@@ -17,7 +17,6 @@
         <EntityTypeShape EntityType="DersSecimDBModel.Ogretmenler" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.Roller" Width="1.5" PointX="1.5" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.SecimDurumlari" Width="1.5" PointX="6" PointY="5.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="DersSecimDBModel.sysdiagrams" Width="1.5" PointX="10.75" PointY="2.25" IsExpanded="true" />
         <AssociationConnector Association="DersSecimDBModel.FK_Dersler_Bolumler" ManuallyRouted="false" />
         <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Bolumler" ManuallyRouted="false" />
         <AssociationConnector Association="DersSecimDBModel.FK_Ogretmenler_Bolumler" ManuallyRouted="false" />

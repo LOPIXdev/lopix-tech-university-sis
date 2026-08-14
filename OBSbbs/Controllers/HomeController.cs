@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using OBSbbs.Models.Entity;
 
 namespace OBSbbs.Controllers
 {
@@ -26,5 +27,7 @@ namespace OBSbbs.Controllers
 
             return View();
         }
+
+
     }
 }
