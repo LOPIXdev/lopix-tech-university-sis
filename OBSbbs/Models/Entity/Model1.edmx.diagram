@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="8add26d58a7f4e909104c3f0b3401e38" Name="Diagram1" ZoomLevel="73">
+        <EntityTypeShape EntityType="DersSecimDBModel.Bolumler" Width="1.5" PointX="0.75" PointY="9.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Dersler" Width="1.5" PointX="3" PointY="8.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.DersSaatleri" Width="1.5" PointX="5.25" PointY="13.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.DersSecimleri" Width="1.5" PointX="8.25" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Donemler" Width="1.5" PointX="0.75" PointY="12.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.IslemLoglari" Width="1.5" PointX="8.75" PointY="2.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Kullanicilar" Width="1.5" PointX="0.75" PointY="3.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Loglar" Width="1.5" PointX="5.75" PointY="2.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Ogrenciler" Width="1.5" PointX="6" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Ogretmenler" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Roller" Width="1.5" PointX="1.5" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.SecimDurumlari" Width="1.5" PointX="6" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.sysdiagrams" Width="1.5" PointX="10.75" PointY="2.25" IsExpanded="true" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Dersler_Bolumler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Bolumler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Ogretmenler_Bolumler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Dersler_Donemler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Dersler_Ogretmenler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSaatleri_Dersler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Dersler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Donemler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Ogrenciler" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_SecimDurumlari" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Kullanicilar_Roller" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Kullanicilar" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Ogretmenler_Kullanicilar" ManuallyRouted="false" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Ogretmenler_Danisman" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
