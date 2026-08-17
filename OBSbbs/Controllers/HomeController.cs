@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using OBSbbs.Models.Entity;
+using OBSbbs.Helpers;
 
 namespace OBSbbs.Controllers
 {
@@ -11,6 +12,7 @@ namespace OBSbbs.Controllers
     {
         public ActionResult Index()
         {
+            LogHelper.Islem("log4net test logu: Sistem basariyla baslatildi.");
             return View();
         }
 
