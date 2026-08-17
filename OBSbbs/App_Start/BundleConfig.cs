@@ -25,6 +25,8 @@ namespace OBSbbs
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css"));
+            // Geliştirme aşamasında CSS/JS sıkıştırmayı (minification) devre dışı bırakır (Debug için true/false)
+            BundleTable.EnableOptimizations = false;
         }
     }
 }

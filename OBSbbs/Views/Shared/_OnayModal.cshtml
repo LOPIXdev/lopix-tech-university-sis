@@ -1,0 +1,28 @@
+﻿<!-- Ortak Onay Modalı -->
+<div class="modal fade" id="ortakOnayModal" tabindex="-1" role="dialog" aria-labelledby="onayModalBaslik" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <!-- Modal Başlık Kısmı -->
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="onayModalBaslik">İşlem Onayı</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <!-- Modal İçerik (Mesaj) Kısmı -->
+            <div class="modal-body">
+                <p id="onayModalMesaj">Bu işlemi gerçekleştirmek istediğinize emin misiniz?</p>
+            </div>
+
+            <!-- Modal Butonlar -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <!-- Asıl işlemi yapacak link/buton -->
+                <a href="#" id="btnOnayIslemi" class="btn btn-danger">Evet, Onaylıyorum</a>
+            </div>
+
+        </div>
+    </div>
+</div>

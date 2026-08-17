@@ -1,0 +1,27 @@
+﻿namespace OBSbbs.Ortak
+{
+    public static class Sabitler
+    {
+        // 1. İş Kuralları (Business Rules) Sabitleri
+        public const int MAKSIMUM_KREDI = 30;
+
+        // 2. Session (Oturum) Anahtar İsimleri
+        // (SessionHelper içinde de kullanabiliriz, Controller'larda doğrudan da çağırabiliriz)
+        public const string SESSION_KULLANICI_ID = "KullaniciID";
+        public const string SESSION_ROL_ID = "RolID";
+        public const string SESSION_ROL = "Rol";
+        public const string SESSION_AD_SOYAD = "AdSoyad";
+
+        // 3. Ortak Sistem Mesajları (TempData ile kullanılacak)
+        public const string MESAJ_KAYIT_BASARILI = "İşlem başarıyla gerçekleştirildi.";
+        public const string MESAJ_KAYIT_GUNCELLENDI = "Kayıt başarıyla güncellendi.";
+        public const string MESAJ_KAYIT_SILINDI = "Kayıt sistemden başarıyla silindi.";
+
+        public const string HATA_BEKLENMEYEN = "İşlem sırasında beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.";
+        public const string HATA_YETKISIZ = "Bu işlemi gerçekleştirmek için gerekli yetkiniz bulunmamaktadır.";
+
+        // 4. Öğrenci / Ders Seçimi Özel Mesajları
+        public const string UYARI_KREDI_ASIMI = "Seçilen derslerin toplam kredisi maksimum sınırı (30) aşamaz!";
+        public const string UYARI_DERS_CAKISMA = "Seçtiğiniz derslerin programlarında çakışma bulunmaktadır.";
+    }
+}

@@ -1,20 +1,83 @@
-﻿/* Set padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
+﻿/* =========================================
+   OBSbbs Temel Kurumsal CSS Ayarları
+   ========================================= */
+
+/* 1. Genel Arka Plan ve Yazı Tipi */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9; /* Göz yormayan açık gri arka plan */
+    color: #333;
+    padding-top: 0;
+    padding-bottom: 20px;
 }
 
-/* Override the default bootstrap behavior where horizontal description lists 
-   will truncate terms that are too long to fit in the left column 
-*/
-.dl-horizontal dt {
-    white-space: normal;
+/* 2. Navbar (Üst Menü) İnce Ayarı */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.08); /* Menü altına hafif derinlik */
 }
 
-/* Set width on the form input elements since they're 100% wide by default */
-input,
-select,
-textarea {
-    max-width: 280px;
+/* 3. Kart (Card) Yapısı - Beyaz, köşeleri yuvarlatılmış ve gölgeli */
+.card {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,.05);
+    margin-bottom: 20px;
 }
+
+.card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 15px 20px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* 4. Veri Tabloları (Grid) Stilleri */
+.table {
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden; /* Kenar yuvarlaklıklarının dışına taşmayı önler */
+    box-shadow: 0 4px 6px rgba(0,0,0,.03);
+    margin-bottom: 0;
+}
+
+    .table thead th {
+        background-color: #343a40; /* Koyu gri başlık */
+        color: #ffffff;
+        font-weight: 500;
+        border: none;
+        vertical-align: middle;
+        padding: 12px 15px;
+    }
+
+    .table tbody td {
+        vertical-align: middle; /* Hücre içindeki yazıları dikeyde ortalar */
+        border-top: 1px solid #dee2e6;
+        padding: 12px 15px;
+    }
+
+.table-hover tbody tr:hover {
+    background-color: #f8f9fa; /* Üzerine gelince çok hafif belirginleşme */
+}
+
+/* 5. Standart Buton Yuvarlatmaları */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+/* 6. Form Elemanları (Inputlar) */
+.form-control {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+}
+
+    .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15); /* Focus olunca daha yumuşak mavi parlama */
+    }

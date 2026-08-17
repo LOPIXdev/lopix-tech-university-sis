@@ -1,0 +1,18 @@
+﻿@{
+    ViewBag.Title = "500 - Sunucu Hatası";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 text-center">
+        <div class="card p-5">
+            <h1 class="display-1 font-weight-bold text-danger">500</h1>
+            <h3 class="mb-3">Beklenmedik Bir Hata Oluştu</h3>
+            <p class="text-muted mb-4">
+                İşleminiz gerçekleştirilirken sistemsel bir sorun meydana geldi. Hata teknik ekip tarafından log kayıtlarına işlendi.
+            </p>
+            <div>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

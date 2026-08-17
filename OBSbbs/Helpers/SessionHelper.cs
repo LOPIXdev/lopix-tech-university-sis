@@ -14,6 +14,7 @@ namespace OBSbbs.Helpers
         private const string KEY_OGRENCI_ID = "OgrenciID";
         private const string KEY_OGRETMEN_ID = "OgretmenID";
         private const string KEY_AKTIF_DONEM_ID = "AktifDonemID";
+        private const string KEY_ROL = "Rol";
 
         public static int KullaniciID
         {
@@ -44,6 +45,22 @@ namespace OBSbbs.Helpers
             set
             {
                 HttpContext.Current.Session[KEY_ROL_ID] = value;
+            }
+        }
+
+        public static string Rol
+        {
+            get
+            {
+                if (HttpContext.Current.Session[KEY_ROL] != null)
+                {
+                    return HttpContext.Current.Session[KEY_ROL].ToString();
+                }
+                return string.Empty;
+            }
+            set
+            {
+                HttpContext.Current.Session[KEY_ROL] = value;
             }
         }
 

@@ -12,7 +12,6 @@ namespace OBSbbs.Controllers
     {
         public ActionResult Index()
         {
-            LogHelper.Islem("log4net test logu: Sistem basariyla baslatildi.");
             return View();
         }
 
