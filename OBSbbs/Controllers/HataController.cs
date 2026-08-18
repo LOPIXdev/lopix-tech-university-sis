@@ -4,6 +4,8 @@ namespace OBSbbs.Controllers
 {
     public class HataController : Controller
     {
+        
+        
         // 404 - Sayfa Bulunamadı
         public ActionResult SayfaBulunamadi()
         {

@@ -3,10 +3,9 @@
     // 2.5.2 - Rol Tipleri (Veritabanındaki Rol tablosu ID'leri ile birebir eşleşir)
     public enum RolTipi
     {
-        Ogrenci = 1,
+        Admin = 1,
         OgretimGorevlisi = 2,
-        Danisman = 3,
-        Admin = 4
+        Ogrenci = 3
     }
 
     // 2.5.2 - Ders Seçim Durumları

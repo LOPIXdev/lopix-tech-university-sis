@@ -11,9 +11,6 @@ namespace OBSbbs.Helpers
         // log4net motorunu buraya bağladık, tek yerden çalışacak. Genel olarak log4net hazır metotlardır detaylar eğitimde.
         private static readonly ILog loglayici = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        // log klasör yolunu buraya alırız belki sonra lazım olur. Şimdilik geçici ekledik asıl yazılacak yer burdan karar verilmeyecek.
-        static string kntLogYolu = "C:/loglar";
-
         // standart işlemler için (ders seçti vs) detaylar eğitimde
         public static void Islem(string msg)
         {
@@ -46,6 +43,14 @@ namespace OBSbbs.Helpers
             if (loglayici.IsWarnEnabled)
             {
                 loglayici.Warn(msg);
+            }
+        }
+        public static void IslemYaz(object db, int? kullaniciId, string islemTuru, string aciklama, string ipAdresi)
+        {
+            // log4net üzerinden bilgi logu olarak yazar
+            if (loglayici.IsInfoEnabled)
+            {
+                loglayici.Info($"[IP: {ipAdresi}] KullanıcıID: {kullaniciId} | Tür: {islemTuru} | Detay: {aciklama}");
             }
         }
     }

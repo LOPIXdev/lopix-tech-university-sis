@@ -1,0 +1,288 @@
+﻿@model OBSbbs.Models.ViewModels.GirisViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBS Giriş Portalı - Kocaeli Üniversitesi</title>
+
+    <!-- Bootstrap 4 & FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* İTÜ Portal Mavisi Arka Plan & Blur Katmanı */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(13, 71, 161, 0.85), rgba(25, 118, 210, 0.75)), url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Ortalanmış Şeffaf/Beyaz Kart */
+        .login-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 440px;
+            padding: 35px 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+            .login-header h2 {
+                font-weight: 700;
+                color: #0d47a1;
+                font-size: 26px;
+                letter-spacing: 0.5px;
+                margin-bottom: 4px;
+            }
+
+            .login-header p {
+                color: #666;
+                font-size: 13px;
+                margin: 0;
+            }
+
+        /* İnput Alanları */
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-right: none;
+            color: #495057;
+        }
+
+        .form-control {
+            border-left: none;
+            height: 46px;
+            font-size: 14px;
+        }
+
+            .form-control:focus {
+                box-shadow: none;
+                border-color: #ced4da;
+            }
+
+        .suffix-select {
+            max-width: 150px;
+            background-color: #e9ecef;
+            font-size: 13px;
+            font-weight: 500;
+            border-left: 1px solid #ced4da;
+        }
+
+        /* İTÜ Yeşili Giriş Butonu */
+        .btn-itu-green {
+            background-color: #4caf50;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            height: 46px;
+            border-radius: 6px;
+            transition: all 0.2s ease-in-out;
+        }
+
+            .btn-itu-green:hover {
+                background-color: #43a047;
+                color: white;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            }
+
+        /* Sahte reCAPTCHA Kutusu */
+        .fake-captcha-box {
+            background: #f9f9f9;
+            border: 1px solid #d3d3d3;
+            border-radius: 4px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .fake-captcha-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #c1c1c1;
+            border-radius: 3px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            transition: all 0.2s;
+        }
+
+        .captcha-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #1a73e8;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer-text {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <div class="login-card">
+            <!-- Logo & Başlık -->
+            <div class="login-header">
+                <div class="mb-2 text-primary">
+                    <i class="fas fa-university fa-3x" style="color: #0d47a1;"></i>
+                </div>
+                <h2>OBS GİRİŞ</h2>
+                <p>Öğrenci Bilgi Sistemi Tekil Oturum Açma</p>
+            </div>
+
+            @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <!-- Hata Özeti -->
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+                if (TempData["Hata"] != null)
+                {
+                    <div class="alert alert-danger py-2 small">@TempData["Hata"]</div>
+                }
+
+                <!-- 1. Kullanıcı Adı + E-posta Uzantısı Dropdown -->
+                <div class="form-group mb-3">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        </div>
+                        @Html.TextBoxFor(m => m.KullaniciAdi, new { @class = "form-control", placeholder = "Kullanıcı Adı", autocomplete = "username", required = "required" })
+
+                        @Html.DropDownListFor(m => m.EpostaUzantisi, new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "@ogr.kou.edu.tr", Value = "@ogr.kou.edu.tr", Selected = true },
+                            new SelectListItem { Text = "@kou.edu.tr", Value = "@kou.edu.tr" }
+                        }, new { @class = "form-control suffix-select" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.KullaniciAdi, "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- 2. Parola -->
+                <div class="form-group mb-3">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        </div>
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = "Şifre / Parola", autocomplete = "current-password", required = "required" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
+                </div>
+
+                <!-- 3. Sahte reCAPTCHA Kutusu -->
+                <div class="fake-captcha-box" id="captchaBox" onclick="validateCaptcha()">
+                    <div class="d-flex align-items-center">
+                        <div class="fake-captcha-checkbox" id="captchaCheck">
+                            <div class="captcha-spinner" id="captchaSpinner"></div>
+                            <i class="fas fa-check text-success" id="captchaSuccessIcon" style="display:none;"></i>
+                        </div>
+                        <span style="font-size: 13px; color: #555;" id="captchaLabel">Ben robot değilim</span>
+                    </div>
+                    <div class="text-right">
+                        <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" width="26" alt="reCAPTCHA" />
+                        <div style="font-size: 8px; color: #888;">reCAPTCHA</div>
+                    </div>
+                </div>
+
+                <!-- 4. Beni Hatırla & Şifremi Unuttum -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="custom-control custom-checkbox">
+                        @Html.CheckBoxFor(m => m.BeniHatirla, new { @class = "custom-control-input", id = "beniHatirlaCheck" })
+                        <label class="custom-control-label small text-muted" for="beniHatirlaCheck">Beni Hatırla</label>
+                    </div>
+                    <a href="#" class="small text-muted" onclick="alert('Lütfen bölüm sekreterliğiniz veya bilgi işlem daire başkanlığı ile iletişime geçiniz.');">Şifremi Unuttum?</a>
+                </div>
+
+                <!-- 5. Giriş Butonu -->
+                <button type="submit" class="btn btn-itu-green btn-block" id="btnGiris">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Giriş Yap
+                </button>
+            }
+        </div>
+
+        <!-- Alt Bilgi -->
+        <div class="footer-text">
+            Kocaeli Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year
+        </div>
+    </div>
+
+    <!-- JS Scriptleri -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        var isCaptchaVerified = false;
+
+        function validateCaptcha() {
+            if (isCaptchaVerified) return;
+
+            var spinner = document.getElementById("captchaSpinner");
+            var icon = document.getElementById("captchaSuccessIcon");
+            var checkDiv = document.getElementById("captchaCheck");
+
+            spinner.style.display = "block";
+            checkDiv.style.border = "none";
+
+            setTimeout(function () {
+                spinner.style.display = "none";
+                icon.style.display = "block";
+                isCaptchaVerified = true;
+                document.getElementById("captchaLabel").innerText = "Doğrulandı";
+                document.getElementById("captchaBox").style.borderColor = "#28a745";
+            }, 600);
+        }
+
+        // Form gönderilmeden önce Captcha kontrolü
+        document.getElementById("girisFormu").addEventListener("submit", function (e) {
+            if (!isCaptchaVerified) {
+                e.preventDefault(); // Formun gitmesini engeller
+                alert("Lütfen robot olmadığınızı doğrulayınız (Güvenlik kutucuğuna tıklayın).");
+                document.getElementById("captchaBox").style.borderColor = "#dc3545";
+            }
+        });
+    </script>
+
+</body>
+</html>
