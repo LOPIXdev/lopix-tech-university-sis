@@ -29,5 +29,6 @@ namespace OBSbbs.Models.Entity
         public virtual Donemler Donemler { get; set; }
         public virtual Ogrenciler Ogrenciler { get; set; }
         public virtual SecimDurumlari SecimDurumlari { get; set; }
+        public virtual Kullanicilar Kullanicilar { get; set; }
     }
 }

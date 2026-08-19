@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="DersSecimDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="DersSecimDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Bolumler">
           <Key>
             <PropertyRef Name="BolumID" />
@@ -65,7 +65,7 @@
           <Key>
             <PropertyRef Name="DonemID" />
           </Key>
-          <Property Name="DonemID" Type="int" Nullable="false" />
+          <Property Name="DonemID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="DonemAd" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="AkademikYil" Type="nvarchar" MaxLength="20" Nullable="false" />
           <Property Name="DonemTipi" Type="tinyint" Nullable="false" />
@@ -143,7 +143,7 @@
           <Key>
             <PropertyRef Name="OgretmenID" />
           </Key>
-          <Property Name="OgretmenID" Type="int" Nullable="false" />
+          <Property Name="OgretmenID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="KullaniciID" Type="int" Nullable="false" />
           <Property Name="SicilNo" Type="nvarchar" MaxLength="20" Nullable="false" />
           <Property Name="Unvan" Type="nvarchar" MaxLength="50" />
@@ -236,6 +236,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_DersSecimleri_Kullanicilar_Onaylayan">
+          <End Role="Kullanicilar" Type="Self.Kullanicilar" Multiplicity="0..1" />
+          <End Role="DersSecimleri" Type="Self.DersSecimleri" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="DersSecimleri">
+              <PropertyRef Name="OnaylayanKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_DersSecimleri_Ogrenciler">
           <End Role="Ogrenciler" Type="Self.Ogrenciler" Multiplicity="1" />
           <End Role="DersSecimleri" Type="Self.DersSecimleri" Multiplicity="*" />
@@ -293,6 +305,18 @@
             </Principal>
             <Dependent Role="Ogrenciler">
               <PropertyRef Name="KullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Ogrenciler_Kullanicilar_Silen">
+          <End Role="Kullanicilar" Type="Self.Kullanicilar" Multiplicity="0..1" />
+          <End Role="Ogrenciler" Type="Self.Ogrenciler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="Ogrenciler">
+              <PropertyRef Name="SilenKullaniciID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -369,6 +393,10 @@
             <End Role="Donemler" EntitySet="Donemler" />
             <End Role="DersSecimleri" EntitySet="DersSecimleri" />
           </AssociationSet>
+          <AssociationSet Name="FK_DersSecimleri_Kullanicilar_Onaylayan" Association="Self.FK_DersSecimleri_Kullanicilar_Onaylayan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="DersSecimleri" EntitySet="DersSecimleri" />
+          </AssociationSet>
           <AssociationSet Name="FK_DersSecimleri_Ogrenciler" Association="Self.FK_DersSecimleri_Ogrenciler">
             <End Role="Ogrenciler" EntitySet="Ogrenciler" />
             <End Role="DersSecimleri" EntitySet="DersSecimleri" />
@@ -389,6 +417,10 @@
             <End Role="Kullanicilar" EntitySet="Kullanicilar" />
             <End Role="Ogrenciler" EntitySet="Ogrenciler" />
           </AssociationSet>
+          <AssociationSet Name="FK_Ogrenciler_Kullanicilar_Silen" Association="Self.FK_Ogrenciler_Kullanicilar_Silen">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="Ogrenciler" EntitySet="Ogrenciler" />
+          </AssociationSet>
           <AssociationSet Name="FK_Ogrenciler_Ogretmenler_Danisman" Association="Self.FK_Ogrenciler_Ogretmenler_Danisman">
             <End Role="Ogretmenler" EntitySet="Ogretmenler" />
             <End Role="Ogrenciler" EntitySet="Ogrenciler" />
@@ -402,8 +434,7 @@
             <End Role="Ogretmenler" EntitySet="Ogretmenler" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="DersSecimDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -475,6 +506,7 @@
           <NavigationProperty Name="Donemler" Relationship="Self.FK_DersSecimleri_Donemler" FromRole="DersSecimleri" ToRole="Donemler" />
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_DersSecimleri_Ogrenciler" FromRole="DersSecimleri" ToRole="Ogrenciler" />
           <NavigationProperty Name="SecimDurumlari" Relationship="Self.FK_DersSecimleri_SecimDurumlari" FromRole="DersSecimleri" ToRole="SecimDurumlari" />
+          <NavigationProperty Name="Kullanicilar" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan" FromRole="DersSecimleri" ToRole="Kullanicilar" />
         </EntityType>
         <EntityType Name="Donemler">
           <Key>
@@ -529,6 +561,8 @@
           <NavigationProperty Name="Roller" Relationship="Self.FK_Kullanicilar_Roller" FromRole="Kullanicilar" ToRole="Roller" />
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_Ogrenciler_Kullanicilar" FromRole="Kullanicilar" ToRole="Ogrenciler" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogretmenler_Kullanicilar" FromRole="Kullanicilar" ToRole="Ogretmenler" />
+          <NavigationProperty Name="DersSecimleri" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan" FromRole="Kullanicilar" ToRole="DersSecimleri" />
+          <NavigationProperty Name="Ogrenciler1" Relationship="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" FromRole="Kullanicilar" ToRole="Ogrenciler" />
         </EntityType>
         <EntityType Name="Loglar">
           <Key>
@@ -562,6 +596,7 @@
           <NavigationProperty Name="DersSecimleri" Relationship="Self.FK_DersSecimleri_Ogrenciler" FromRole="Ogrenciler" ToRole="DersSecimleri" />
           <NavigationProperty Name="Kullanicilar" Relationship="Self.FK_Ogrenciler_Kullanicilar" FromRole="Ogrenciler" ToRole="Kullanicilar" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogrenciler_Ogretmenler_Danisman" FromRole="Ogrenciler" ToRole="Ogretmenler" />
+          <NavigationProperty Name="Kullanicilar1" Relationship="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" FromRole="Ogrenciler" ToRole="Kullanicilar" />
         </EntityType>
         <EntityType Name="Ogretmenler">
           <Key>
@@ -831,7 +866,39 @@
             <End Role="Ogretmenler" EntitySet="Ogretmenler" />
             <End Role="Ogrenciler" EntitySet="Ogrenciler" />
           </AssociationSet>
+          <AssociationSet Name="FK_DersSecimleri_Kullanicilar_Onaylayan" Association="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="DersSecimleri" EntitySet="DersSecimleri" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Ogrenciler_Kullanicilar_Silen" Association="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="Ogrenciler" EntitySet="Ogrenciler" />
+          </AssociationSet>
         </EntityContainer>
+        <Association Name="FK_DersSecimleri_Kullanicilar_Onaylayan">
+          <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
+          <End Type="DersSecimDBModel.DersSecimleri" Role="DersSecimleri" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="DersSecimleri">
+              <PropertyRef Name="OnaylayanKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Ogrenciler_Kullanicilar_Silen">
+          <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
+          <End Type="DersSecimDBModel.Ogrenciler" Role="Ogrenciler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="Ogrenciler">
+              <PropertyRef Name="SilenKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->

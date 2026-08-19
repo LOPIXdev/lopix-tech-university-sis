@@ -36,5 +36,6 @@ namespace OBSbbs.Models.Entity
         public virtual ICollection<DersSecimleri> DersSecimleri { get; set; }
         public virtual Kullanicilar Kullanicilar { get; set; }
         public virtual Ogretmenler Ogretmenler { get; set; }
+        public virtual Kullanicilar Kullanicilar1 { get; set; }
     }
 }

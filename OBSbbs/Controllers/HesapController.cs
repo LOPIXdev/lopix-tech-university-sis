@@ -28,6 +28,29 @@ namespace OBSbbs.Controllers
             return View(new GirisViewModel());
         }
 
+        //TEMP****s
+        public ActionResult SifreSifirla()
+        {
+            using (var db = new OBSbbs.Models.Entity.DersSecimDBEntities())
+            {
+                var tumKullanicilar = System.Linq.Enumerable.ToList(db.Kullanicilar);
+                if (!tumKullanicilar.Any())
+                {
+                    return Content("Sistemde kayıtlı kullanıcı bulunamadı.");
+                }
+
+                foreach (var kullanici in tumKullanicilar)
+                {
+                    string yeniSalt = Guid.NewGuid().ToString("N");
+                    kullanici.ParolaSalt = yeniSalt;
+                    kullanici.ParolaHash = Helpers.SifreHelper.Hashle("***REDACTED-K06***", yeniSalt);
+                }
+
+                db.SaveChanges();
+                return Content($"Başarılı! Toplam {tumKullanicilar.Count} kullanıcının şifresi '***REDACTED-K06***' olarak güncellendi.");
+            }
+        }
+
         // POST: /Hesap/Giris
         [HttpPost]
         [ValidateAntiForgeryToken] // 3.1.5: CSRF Saldırılarını Önler

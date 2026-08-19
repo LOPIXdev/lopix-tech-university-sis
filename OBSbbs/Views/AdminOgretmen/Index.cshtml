@@ -1,0 +1,121 @@
+﻿@model List<OBSbbs.Models.ViewModels.OgretmenViewModel>
+@{
+    ViewBag.Title = "Öğretim Görevlileri";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">Öğretim Görevlisi Yönetimi</h2>
+            <small class="text-muted">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</small>
+        </div>
+        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary">
+            <i class="glyphicon glyphicon-plus"></i> + Yeni Öğretmen Ekle
+        </a>
+    </div>
+
+    <!-- Filtreler -->
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <span class="mr-2 font-weight-bold">Filtrele:</span>
+            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-sm btn-outline-secondary">Tümü</a>
+            <a href="@Url.Action("Index", "AdminOgretmen", new { sadeceAktifler = true })" class="btn btn-sm btn-outline-success">Sadece Aktifler</a>
+            <a href="@Url.Action("Index", "AdminOgretmen", new { sadeceAktifler = false })" class="btn btn-sm btn-outline-danger">Pasifler</a>
+        </div>
+    </div>
+
+    <!-- Liste Tablosu -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Sicil No</th>
+                            <th>Unvan Ad Soyad</th>
+                            <th>Bölüm</th>
+                            <th>E-posta</th>
+                            <th class="text-center">Aktif Danışan</th>
+                            <th class="text-center">Aktif Ders</th>
+                            <th>Durum</th>
+                            <th class="text-center" style="width: 240px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Kayıtlı öğretim görevlisi bulunamadı.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong>@item.SicilNo</strong></td>
+                                    <td>@item.UnvanAdSoyad</td>
+                                    <td>@item.BolumAd</td>
+                                    <td>@item.Eposta</td>
+                                    <td class="text-center">
+                                        <span class="badge @(item.AktifDanisanSayisi > 0 ? "badge-primary" : "badge-light text-muted")">
+                                            @item.AktifDanisanSayisi Öğrenci
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @(item.AktifDersSayisi > 0 ? "badge-info" : "badge-light text-muted")">
+                                            @item.AktifDersSayisi Ders
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.AktifMi)
+                                        {
+                                            <span class="badge badge-success">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="@Url.Action("Detay", "AdminOgretmen", new { id = item.OgretmenID })" class="btn btn-sm btn-outline-info mr-1" title="Danışanlar ve Dersler">
+                                                Detay
+                                            </a>
+                                            <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = item.OgretmenID })" class="btn btn-sm btn-outline-primary mr-1">
+                                                Düzenle
+                                            </a>
+
+                                            @if (item.AktifMi)
+                                            {
+                                                using (Html.BeginForm("Pasiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.OgretmenID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@item.UnvanAdSoyad kaydını pasife almak istiyor musunuz? (Üzerinde aktif danışan veya ders varsa işlem engellenecektir.)');">
+                                                        Pasifleştir
+                                                    </button>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Aktiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.OgretmenID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('@item.UnvanAdSoyad kaydını yeniden aktifleştirmek istiyor musunuz?');">
+                                                        Aktifleştir
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

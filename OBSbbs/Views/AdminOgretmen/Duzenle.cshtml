@@ -1,0 +1,77 @@
+﻿@model OBSbbs.Models.ViewModels.OgretmenViewModel
+@{
+    ViewBag.Title = "Öğretim Görevlisi Düzenle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Öğretim Görevlisi Bilgilerini Güncelle</h4>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("Duzenle", "AdminOgretmen", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.OgretmenID)
+                        @Html.HiddenFor(m => m.KullaniciID)
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.Unvan, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.Unvan, Model.UnvanlarListesi, "Unvan Seçiniz", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Unvan, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.Ad, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.Ad, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.Soyad, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                @Html.LabelFor(m => m.SicilNo, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.SicilNo, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.SicilNo, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                @Html.LabelFor(m => m.BolumID, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "Bölüm Seçiniz", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Eposta, new { @class = "form-label font-weight-bold" })
+                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", type = "email" })
+                            @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- 4.4.3: Opsiyonel Parola Alanı -->
+                        <div class="form-group mb-4">
+                            @Html.LabelFor(m => m.Parola, new { @class = "form-label font-weight-bold" })
+                            @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = "Değiştirmek istemiyorsanız boş bırakınız" })
+                            @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger" })
+                            <small class="form-text text-muted">
+                                <i class="glyphicon glyphicon-info-sign"></i> Parolayı güncellemek istemiyorsanız bu alanı <strong>boş</strong> bırakınız.
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-secondary">İptal / Listeye Dön</a>
+                            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
