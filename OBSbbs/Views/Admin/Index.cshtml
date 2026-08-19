@@ -1,0 +1,142 @@
+﻿@model OBSbbs.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Yönetici Paneli";
+}
+
+<div class="container-fluid mt-4">
+    <!-- 4.1.2 Aktif Dönem Uyarı Bandı -->
+    @if (!Model.AktifDonemVarMi)
+    {
+        <div class="alert alert-danger shadow-sm mb-4" role="alert">
+            <h4 class="alert-heading mb-1"><i class="glyphicon glyphicon-warning-sign"></i> Dikkat: Aktif Dönem Tanımlı Değil!</h4>
+            <p class="mb-0">Sistemde aktif bir akademik dönem bulunmamaktadır. Ders seçimi ve danışman onay süreçleri tamamen kapalıdır.</p>
+        </div>
+    }
+    else if (!Model.DersSecimiAcikMi)
+    {
+        <div class="alert alert-warning shadow-sm mb-4" role="alert">
+            <strong>Bilgi:</strong> Aktif dönem (<strong>@Model.AktifDonemAdi</strong>) mevcut ancak ders seçim penceresi şu an <strong>KAPALI</strong> durumdadır.
+        </div>
+    }
+
+    <!-- Başlık ve Hızlı Bilgi -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Yönetim Paneli</h2>
+            <small class="text-muted">Aktif Dönem: <strong>@Model.AktifDonemAdi</strong></small>
+        </div>
+    </div>
+
+    <!-- 4.1.1 Özet Kartlar -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase mb-2">Aktif Öğrenci</h6>
+                    <h2 class="display-4 font-weight-bold mb-0">@Model.ToplamAktifOgrenci</h2>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="@Url.Action("Index", "AdminOgrenci")" class="text-white text-decoration-none">Öğrencileri Yönet &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase mb-2">Aktif Öğretmen</h6>
+                    <h2 class="display-4 font-weight-bold mb-0">@Model.ToplamAktifOgretmen</h2>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="@Url.Action("Index", "AdminOgretmen")" class="text-white text-decoration-none">Öğretmenleri Yönet &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase mb-2">Aktif Ders</h6>
+                    <h2 class="display-4 font-weight-bold mb-0">@Model.ToplamAktifDers</h2>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <a href="@Url.Action("Index", "AdminDers")" class="text-white text-decoration-none">Dersleri Yönet &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning shadow-sm h-100">
+                <div class="card-body text-dark">
+                    <h6 class="card-title text-uppercase mb-2">Onay Bekleyen Seçim</h6>
+                    <h2 class="display-4 font-weight-bold mb-0">@Model.OnayBekleyenSecimSayisi</h2>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <span class="text-dark font-weight-bold">Faz 6 Onay Paneli</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4.1.4 Hızlı Erişim Butonları -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <strong>Hızlı Tanımlama İşlemleri</strong>
+        </div>
+        <div class="card-body">
+            <a href="@Url.Action("Ekle", "AdminBolum")" class="btn btn-outline-primary mr-2 mb-2">+ Yeni Bölüm Ekle</a>
+            <a href="@Url.Action("Index", "AdminDonem")" class="btn btn-outline-secondary mr-2 mb-2">Dönem Ayarları</a>
+            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-outline-success mr-2 mb-2">+ Öğretmen Ekle</a>
+            <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-info mr-2 mb-2">+ Öğrenci Ekle</a>
+            <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-dark mr-2 mb-2">+ Ders Tanımla</a>
+        </div>
+    </div>
+
+    <!-- 4.1.3 Bekleyen Seçimler Tablosu -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong class="mb-0">Son Onay Bekleyen Ders Seçimleri (İlk 10 Kayıt)</strong>
+            <span class="badge badge-warning">@Model.OnayBekleyenSecimSayisi Bekleyen</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Öğrenci No</th>
+                            <th>Öğrenci Ad Soyad</th>
+                            <th>Bölüm</th>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>Seçim Tarihi</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.BekleyenSecimler == null || !Model.BekleyenSecimler.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Onay bekleyen ders seçimi bulunmamaktadır.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var secim in Model.BekleyenSecimler)
+                            {
+                                <tr>
+                                    <td><strong>@secim.OgrenciNo</strong></td>
+                                    <td>@secim.OgrenciAdSoyad</td>
+                                    <td>@secim.BolumAd</td>
+                                    <td><span class="badge badge-secondary">@secim.DersKodu</span></td>
+                                    <td>@secim.DersAd</td>
+                                    <td>@secim.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td><span class="badge badge-warning">Bekliyor</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

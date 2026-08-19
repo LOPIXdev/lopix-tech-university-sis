@@ -1,6 +1,7 @@
 ﻿@model OBSbbs.Models.ViewModels.GirisViewModel
 @{
     Layout = null;
+    ViewBag.Title = "YDÇÜ GİRİŞ - Öğrenci Bilgi Sistemi";
 }
 
 <!DOCTYPE html>
@@ -8,14 +9,22 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OBS Giriş Portalı - Kocaeli Üniversitesi</title>
+    <title>OBS Giriş Portalı - Yıldız Demir Çelik Üniversitesi</title>
 
     <!-- Bootstrap 4 & FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <style>
-        /* İTÜ Portal Mavisi Arka Plan & Blur Katmanı */
+        :root {
+            --ydcu-bordo: #8B1E28;
+            --ydcu-kirmizi: #C0222D;
+            --ydcu-antrasit: #1E1E1E;
+            --ydcu-celik-koyu: #606062;
+            --ydcu-gumus: #D5D6D8;
+        }
+
+        /* YDÇÜ Premium Bordo-Antrasit Arka Plan & Blur Katmanı */
         body {
             margin: 0;
             padding: 0;
@@ -23,16 +32,19 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, rgba(13, 71, 161, 0.85), rgba(25, 118, 210, 0.75)), url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+            /* Bordo'dan Antrasit'e asil bir geçiş */
+            background: linear-gradient(135deg, rgba(139, 30, 40, 0.88), rgba(30, 30, 30, 0.92)), url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
             background-size: cover;
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         /* Ortalanmış Şeffaf/Beyaz Kart */
         .login-card {
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.96);
             border-radius: 12px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            /* Çelik grisi tonunda hafif bir gölge */
+            box-shadow: 0 15px 35px rgba(30, 30, 30, 0.4);
+            border-top: 4px solid var(--ydcu-bordo); /* Üstte ince kurumsal çizgi */
             width: 100%;
             max-width: 440px;
             padding: 35px 30px;
@@ -44,70 +56,75 @@
             margin-bottom: 25px;
         }
 
-            .login-header h2 {
-                font-weight: 700;
-                color: #0d47a1;
-                font-size: 26px;
-                letter-spacing: 0.5px;
-                margin-bottom: 4px;
-            }
-
-            .login-header p {
-                color: #666;
-                font-size: 13px;
-                margin: 0;
-            }
+        .login-header p {
+            color: var(--ydcu-celik-koyu);
+            font-size: 13.5px;
+            font-weight: 500;
+            margin: 0;
+            letter-spacing: 0.3px;
+        }
 
         /* İnput Alanları */
         .input-group-text {
             background-color: #f8f9fa;
             border-right: none;
-            color: #495057;
+            color: var(--ydcu-celik-koyu);
+            border-color: var(--ydcu-gumus);
         }
 
         .form-control {
             border-left: none;
             height: 46px;
             font-size: 14px;
+            border-color: var(--ydcu-gumus);
+            color: var(--ydcu-antrasit);
         }
 
-            .form-control:focus {
-                box-shadow: none;
-                border-color: #ced4da;
-            }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(139, 30, 40, 0.15); /* Bordo parlama efekti */
+            border-color: var(--ydcu-bordo);
+        }
 
         .suffix-select {
             max-width: 150px;
-            background-color: #e9ecef;
+            background-color: #f8f9fa;
             font-size: 13px;
-            font-weight: 500;
-            border-left: 1px solid #ced4da;
+            font-weight: 600;
+            color: var(--ydcu-antrasit);
+            border-left: 1px solid var(--ydcu-gumus);
+            border-color: var(--ydcu-gumus);
         }
 
-        /* İTÜ Yeşili Giriş Butonu */
-        .btn-itu-green {
-            background-color: #4caf50;
+        .suffix-select:focus {
+            border-color: var(--ydcu-bordo);
+            box-shadow: none;
+        }
+
+        /* YDÇÜ Kurumsal Giriş Butonu */
+        .btn-ydcu-primary {
+            background: linear-gradient(135deg, var(--ydcu-bordo), var(--ydcu-kirmizi));
             border: none;
             color: white;
             font-weight: 600;
             font-size: 15px;
             height: 46px;
             border-radius: 6px;
-            transition: all 0.2s ease-in-out;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease-in-out;
         }
 
-            .btn-itu-green:hover {
-                background-color: #43a047;
-                color: white;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
-            }
+        .btn-ydcu-primary:hover {
+            background: linear-gradient(135deg, var(--ydcu-kirmizi), var(--ydcu-bordo));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(139, 30, 40, 0.35);
+        }
 
         /* Sahte reCAPTCHA Kutusu */
         .fake-captcha-box {
-            background: #f9f9f9;
-            border: 1px solid #d3d3d3;
-            border-radius: 4px;
+            background: #fafafa;
+            border: 1px solid var(--ydcu-gumus);
+            border-radius: 6px;
             padding: 10px 14px;
             display: flex;
             align-items: center;
@@ -115,12 +132,17 @@
             margin-bottom: 20px;
             cursor: pointer;
             user-select: none;
+            transition: border-color 0.2s;
+        }
+
+        .fake-captcha-box:hover {
+            border-color: var(--ydcu-celik-koyu);
         }
 
         .fake-captcha-checkbox {
             width: 24px;
             height: 24px;
-            border: 2px solid #c1c1c1;
+            border: 2px solid var(--ydcu-celik-koyu);
             border-radius: 3px;
             background: #fff;
             display: flex;
@@ -130,45 +152,50 @@
             transition: all 0.2s;
         }
 
+        /* YDÇÜ Bordo Spinner */
         .captcha-spinner {
             display: none;
             width: 18px;
             height: 18px;
-            border: 3px solid #1a73e8;
+            border: 3px solid var(--ydcu-bordo);
             border-top: 3px solid transparent;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
         }
 
         @@keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
-            100% {
-                transform: rotate(360deg);
-            }
+        /* Şifremi Unuttum Linki */
+        .forgot-password-link {
+            font-size: 13px;
+            text-decoration: none;
+            color: var(--ydcu-celik-koyu);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .forgot-password-link:hover {
+            color: var(--ydcu-bordo);
         }
 
         .footer-text {
             text-align: center;
             font-size: 12px;
-            color: rgba(255, 255, 255, 0.85);
-            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 25px;
         }
     </style>
 </head>
 <body>
-
     <div>
         <div class="login-card">
             <!-- Logo & Başlık -->
-            <div class="login-header">
-                <div class="mb-2 text-primary">
-                    <i class="fas fa-university fa-3x" style="color: #0d47a1;"></i>
-                </div>
-                <h2>OBS GİRİŞ</h2>
-                <p>Öğrenci Bilgi Sistemi Tekil Oturum Açma</p>
+            <div class="login-header text-center mb-4">
+                <img src="~/images/ydculogo.png" alt="YDÇÜ Logo" class="img-fluid mb-2" style="max-height: 135px; width: auto;" />
+                <p class="text-muted mb-0" style="font-size: 13px;">Öğrenci Bilgi Sistemi</p>
             </div>
 
             @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu" }))
@@ -192,9 +219,9 @@
                         @Html.TextBoxFor(m => m.KullaniciAdi, new { @class = "form-control", placeholder = "Kullanıcı Adı", autocomplete = "username", required = "required" })
 
                         @Html.DropDownListFor(m => m.EpostaUzantisi, new List<SelectListItem>
-                        {
-                            new SelectListItem { Text = "@ogr.kou.edu.tr", Value = "@ogr.kou.edu.tr", Selected = true },
-                            new SelectListItem { Text = "@kou.edu.tr", Value = "@kou.edu.tr" }
+                                                {
+                            new SelectListItem { Text = "@ogr.ydcu.edu.tr", Value = "@ogr.ydcu.edu.tr", Selected = true },
+                            new SelectListItem { Text = "@ydcu.edu.tr", Value = "@ydcu.edu.tr" }
                         }, new { @class = "form-control suffix-select" })
                     </div>
                     @Html.ValidationMessageFor(m => m.KullaniciAdi, "", new { @class = "text-danger small" })
@@ -228,23 +255,28 @@
 
                 <!-- 4. Beni Hatırla & Şifremi Unuttum -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="custom-control custom-checkbox">
-                        @Html.CheckBoxFor(m => m.BeniHatirla, new { @class = "custom-control-input", id = "beniHatirlaCheck" })
-                        <label class="custom-control-label small text-muted" for="beniHatirlaCheck">Beni Hatırla</label>
+                    <div class="form-check">
+                        @Html.CheckBoxFor(m => m.BeniHatirla, new { @class = "form-check-input", id = "beniHatirla" })
+                        <label class="form-check-label" for="beniHatirla" style="font-size: 13px; color: var(--ydcu-celik-koyu); font-weight: 500;">Beni Hatırla</label>
                     </div>
-                    <a href="#" class="small text-muted" onclick="alert('Lütfen bölüm sekreterliğiniz veya bilgi işlem daire başkanlığı ile iletişime geçiniz.');">Şifremi Unuttum?</a>
+                    <a href="#" class="forgot-password-link">Şifremi Unuttum?</a>
                 </div>
 
-                <!-- 5. Giriş Butonu -->
-                <button type="submit" class="btn btn-itu-green btn-block" id="btnGiris">
-                    <i class="fas fa-sign-in-alt mr-1"></i> Giriş Yap
+                <!-- Giriş Butonu -->
+                <button type="submit" class="btn btn-ydcu-primary w-100">
+                    <i class="fa-solid fa-right-to-bracket me-1"></i> Giriş Yap
                 </button>
             }
         </div>
 
         <!-- Alt Bilgi -->
         <div class="footer-text">
-            Kocaeli Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year
+            <div style="font-weight: 600; letter-spacing: 0.5px; opacity: 0.95;">
+                Yıldızlar Yatırım Holding
+            </div>
+            <div style="font-size: 12px; margin-top: 3px; opacity: 0.85;">
+                Yıldız Demir Çelik Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year
+            </div>
         </div>
     </div>
 

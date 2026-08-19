@@ -1,0 +1,218 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using OBSbbs.Helpers;
+using OBSbbs.Models.Entity;
+using OBSbbs.Models.ViewModels;
+
+namespace OBSbbs.Services
+{
+    public class BolumServisi
+    {
+        // 1. Tüm Bölümleri Listele (Aktiflik filtresine göre)
+        public SonucModel<List<BolumViewModel>> Listele(bool? sadeceAktifler = null)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var sorgu = db.Bolumler.AsQueryable();
+
+                    if (sadeceAktifler.HasValue)
+                    {
+                        sorgu = sorgu.Where(b => b.AktifMi == sadeceAktifler.Value);
+                    }
+
+                    var liste = sorgu.Select(b => new BolumViewModel
+                    {
+                        BolumID = b.BolumID,
+                        BolumKodu = b.BolumKodu,
+                        BolumAd = b.BolumAd,
+                        AktifMi = b.AktifMi,
+                        OlusturmaTarihi = b.OlusturmaTarihi,
+                        AktifOgrenciSayisi = b.Ogrenciler.Count(o => o.AktifMi),
+                        AktifDersSayisi = b.Dersler.Count(d => d.AktifMi)
+                    }).OrderBy(b => b.BolumAd).ToList();
+
+                    return SonucModel<List<BolumViewModel>>.BasariliSonuc(liste);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("BolumServisi.Listele sırasında hata oluştu.", ex);
+                return SonucModel<List<BolumViewModel>>.HataSonuc("Bölüm listesi alınırken bir hata oluştu.");
+            }
+        }
+
+        // 2. ID ile Tek Bölüm Getir (Düzenleme ekranı için)
+        public SonucModel<BolumViewModel> GetirById(int id)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var bolum = db.Bolumler
+                        .Where(b => b.BolumID == id)
+                        .Select(b => new BolumViewModel
+                        {
+                            BolumID = b.BolumID,
+                            BolumKodu = b.BolumKodu,
+                            BolumAd = b.BolumAd,
+                            AktifMi = b.AktifMi,
+                            OlusturmaTarihi = b.OlusturmaTarihi
+                        }).FirstOrDefault();
+
+                    if (bolum == null)
+                        return SonucModel<BolumViewModel>.HataSonuc("Aranan bölüm bulunamadı.");
+
+                    return SonucModel<BolumViewModel>.BasariliSonuc(bolum);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"BolumServisi.GetirById (ID: {id}) sırasında hata oluştu.", ex);
+                return SonucModel<BolumViewModel>.HataSonuc("Bölüm bilgisi yüklenirken bir hata oluştu.");
+            }
+        }
+
+        // 3. Yeni Bölüm Ekle
+        public SonucModel Ekle(BolumViewModel model, int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    // Kural 4.2.2: Aynı kod veya ada sahip aktif bölüm kontrolü
+                    bool varMi = db.Bolumler.Any(b => b.AktifMi &&
+                        (b.BolumKodu.Equals(model.BolumKodu.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                         b.BolumAd.Equals(model.BolumAd.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+                    if (varMi)
+                        return SonucModel.HataSonuc("Bu bölüm kodu veya bölüm adı ile kayıtlı aktif bir bölüm zaten var.");
+
+                    var yeniBolum = new Bolumler
+                    {
+                        BolumKodu = model.BolumKodu.Trim().ToUpper(),
+                        BolumAd = model.BolumAd.Trim(),
+                        AktifMi = true,
+                        OlusturmaTarihi = DateTime.Now
+                    };
+
+                    db.Bolumler.Add(yeniBolum);
+                    db.SaveChanges();
+
+                    LogHelper.IslemYaz(kullaniciId, "Ekle", "Bolumler", yeniBolum.BolumID, $"Yeni bölüm eklendi: {yeniBolum.BolumAd} ({yeniBolum.BolumKodu})");
+
+                    return SonucModel.BasariliSonuc("Bölüm başarıyla kaydedildi.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("BolumServisi.Ekle sırasında hata oluştu.", ex);
+                return SonucModel.HataSonuc("Bölüm kaydedilirken bir sistem hatası oluştu.");
+            }
+        }
+
+        // 4. Bölüm Güncelle
+        public SonucModel Guncelle(BolumViewModel model, int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var bolum = db.Bolumler.Find(model.BolumID);
+                    if (bolum == null)
+                        return SonucModel.HataSonuc("Güncellenecek bölüm bulunamadı.");
+
+                    // Kendisi hariç aynı kod/isim kontrolü
+                    bool cakismaVarMi = db.Bolumler.Any(b => b.BolumID != model.BolumID && b.AktifMi &&
+                        (b.BolumKodu.Equals(model.BolumKodu.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                         b.BolumAd.Equals(model.BolumAd.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+                    if (cakismaVarMi)
+                        return SonucModel.HataSonuc("Girilen bölüm kodu veya adı başka bir aktif bölüm tarafından kullanılıyor.");
+
+                    bolum.BolumKodu = model.BolumKodu.Trim().ToUpper();
+                    bolum.BolumAd = model.BolumAd.Trim();
+                    bolum.GuncellemeTarihi = DateTime.Now;
+
+                    db.SaveChanges();
+
+                    LogHelper.IslemYaz(kullaniciId, "Guncelle", "Bolumler", bolum.BolumID, $"Bölüm güncellendi: {bolum.BolumAd}");
+
+                    return SonucModel.BasariliSonuc("Bölüm bilgileri güncellendi.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"BolumServisi.Guncelle (ID: {model.BolumID}) sırasında hata oluştu.", ex);
+                return SonucModel.HataSonuc("Bölüm güncellenirken bir hata oluştu.");
+            }
+        }
+
+        // 5. Bölümü Pasife Al (Soft Delete — BR-11 Kuralı)
+        public SonucModel Pasiflestir(int id, int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var bolum = db.Bolumler.Find(id);
+                    if (bolum == null)
+                        return SonucModel.HataSonuc("İşlem yapılacak bölüm bulunamadı.");
+
+                    // BR-11: Bağlı aktif öğrenci veya ders var mı?
+                    int aktifOgrenciSayisi = db.Ogrenciler.Count(o => o.BolumID == id && o.AktifMi);
+                    int aktifDersSayisi = db.Dersler.Count(d => d.BolumID == id && d.AktifMi);
+
+                    if (aktifOgrenciSayisi > 0 || aktifDersSayisi > 0)
+                    {
+                        return SonucModel.HataSonuc($"Bu bölüm pasife alınamaz! Bölüme bağlı {aktifOgrenciSayisi} aktif öğrenci ve {aktifDersSayisi} aktif ders bulunmaktadır.");
+                    }
+
+                    bolum.AktifMi = false;
+                    bolum.GuncellemeTarihi = DateTime.Now;
+
+                    db.SaveChanges();
+
+                    LogHelper.IslemYaz(kullaniciId, "Pasiflestir", "Bolumler", bolum.BolumID, $"Bölüm pasife alındı: {bolum.BolumAd}");
+
+                    return SonucModel.BasariliSonuc("Bölüm başarıyla pasife alındı.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"BolumServisi.Pasiflestir (ID: {id}) sırasında hata oluştu.", ex);
+                return SonucModel.HataSonuc("Bölüm pasife alınırken bir hata oluştu.");
+            }
+        }
+
+        // 6. Bölümü Geri Al (Yeniden Aktifleştir)
+        public SonucModel Aktiflestir(int id, int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var bolum = db.Bolumler.Find(id);
+                    if (bolum == null)
+                        return SonucModel.HataSonuc("Bölüm bulunamadı.");
+
+                    bolum.AktifMi = true;
+                    bolum.GuncellemeTarihi = DateTime.Now;
+
+                    db.SaveChanges();
+
+                    LogHelper.IslemYaz(kullaniciId, "Aktiflestir", "Bolumler", bolum.BolumID, $"Bölüm yeniden aktifleştirildi: {bolum.BolumAd}");
+
+                    return SonucModel.BasariliSonuc("Bölüm yeniden aktifleştirildi.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"BolumServisi.Aktiflestir (ID: {id}) sırasında hata oluştu.", ex);
+                return SonucModel.HataSonuc("Bölüm aktifleştirilirken bir hata oluştu.");
+            }
+        }
+    }
+}

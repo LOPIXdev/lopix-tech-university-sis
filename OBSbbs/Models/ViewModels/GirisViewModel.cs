@@ -9,7 +9,7 @@ namespace OBSbbs.Models.ViewModels
         public string KullaniciAdi { get; set; }
 
         [Required(ErrorMessage = "Lütfen e-posta uzantısını seçiniz.")]
-        public string EpostaUzantisi { get; set; } = "@ogr.kou.edu.tr";
+        public string EpostaUzantisi { get; set; } = "@ogr.ydcu.edu.tr";
 
         [Required(ErrorMessage = "Parola alanı zorunludur.")]
         [DataType(DataType.Password)]
