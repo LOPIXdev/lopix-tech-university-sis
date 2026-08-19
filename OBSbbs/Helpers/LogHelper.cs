@@ -53,5 +53,12 @@ namespace OBSbbs.Helpers
                 loglayici.Info($"[IP: {ipAdresi}] KullanıcıID: {kullaniciId} | Tür: {islemTuru} | Detay: {aciklama}");
             }
         }
+        public static void IslemYaz(int kullaniciId, string islemTuru, string tabloAdi, int kayitId, string aciklama)
+        {
+            if (loglayici.IsInfoEnabled)
+            {
+                loglayici.Info($"KullanıcıID: {kullaniciId} | Tür: {islemTuru} | Tablo: {tabloAdi} | KayıtID: {kayitId} | Detay: {aciklama}");
+            }
+        }
     }
 }

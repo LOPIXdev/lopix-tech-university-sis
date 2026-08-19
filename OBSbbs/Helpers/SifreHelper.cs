@@ -24,18 +24,16 @@ namespace OBSbbs.Helpers
 
         //Kullanıcının girdiği düz şifreyle (örneğin "***REDACTED-K06***") o rastgele saltı yan yana yapıştırıyor (bMetin).
         //Sonra bunu alıp SHA-256 denen bir çeviriciye atıp geri dönüşü olmayan random bir metne çeviriyor.
-        public static string Hashle(string sfr, string slt)   //tum teknik detaylar eğitimde.
+        public static string Hashle(string sfr, string slt)
         {
             if (string.IsNullOrEmpty(sfr) || string.IsNullOrEmpty(slt))
                 return string.Empty;
 
-            string bMetin = sfr + slt;
-            byte[] mBytes = Encoding.UTF8.GetBytes(bMetin);
-
-            using (SHA256 sha256 = SHA256.Create())
+            byte[] saltBytes = Encoding.UTF8.GetBytes(slt);
+            // PBKDF2 ile 10.000 iterasyonlu güvenli şifreleme
+            using (var pbkdf2 = new Rfc2898DeriveBytes(sfr, saltBytes, 10000))
             {
-                 byte[] hBytes = sha256.ComputeHash(mBytes);
-                 return Convert.ToBase64String(hBytes);
+                return Convert.ToBase64String(pbkdf2.GetBytes(32));
             }
         }
 
