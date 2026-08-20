@@ -26,4 +26,15 @@
         Persembe = 4,
         Cuma = 5
     }
+
+    public enum GunTipi : byte
+    {
+        Pazartesi = 1,
+        Sali = 2,
+        Carsamba = 3,
+        Persembe = 4,
+        Cuma = 5,
+        Cumartesi = 6,
+        Pazar = 7
+    }
 }

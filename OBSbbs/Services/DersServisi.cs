@@ -1,0 +1,467 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
+using OBSbbs.Helpers;
+using OBSbbs.Models.Entity;
+using OBSbbs.Models.ViewModels;
+using OBSbbs.Ortak;
+
+namespace OBSbbs.Services
+{
+    public class DersServisi
+    {
+        // 1. Ders Listeleme ve Dinamik Filtreleme (4.6.5 Doluluk formatı dahil)
+        public SonucModel<List<DersViewModel>> Listele(string dersKodu = null, string dersAd = null, int? bolumId = null, int? donemId = null, int? ogretmenId = null, bool? sadeceAktifler = null)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var sorgu = db.Dersler.AsQueryable();
+
+                    if (sadeceAktifler.HasValue)
+                        sorgu = sorgu.Where(d => d.AktifMi == sadeceAktifler.Value);
+
+                    if (!string.IsNullOrWhiteSpace(dersKodu))
+                        sorgu = sorgu.Where(d => d.DersKodu.Contains(dersKodu.Trim()));
+
+                    if (!string.IsNullOrWhiteSpace(dersAd))
+                    {
+                        var aranan = dersAd.Trim().ToLower();
+                        sorgu = sorgu.Where(d => d.DersAd.ToLower().Contains(aranan));
+                    }
+
+                    if (bolumId.HasValue && bolumId > 0)
+                        sorgu = sorgu.Where(d => d.BolumID == bolumId.Value);
+
+                    if (donemId.HasValue && donemId > 0)
+                        sorgu = sorgu.Where(d => d.DonemID == donemId.Value);
+
+                    if (ogretmenId.HasValue && ogretmenId > 0)
+                        sorgu = sorgu.Where(d => d.OgretmenID == ogretmenId.Value);
+
+                    var liste = sorgu
+                        .OrderBy(d => d.Sinif)
+                        .ThenBy(d => d.DersKodu)
+                        .Select(d => new DersViewModel
+                        {
+                            DersID = d.DersID,
+                            DersKodu = d.DersKodu,
+                            DersAd = d.DersAd,
+                            Kredi = d.Kredi,
+                            Kontenjan = d.Kontenjan,
+                            DoluKontenjan = d.DoluKontenjan,
+                            Sinif = (byte)(d.Sinif ?? 0), // Nullable byte cast hatası düzeltildi
+                            ZorunluMu = d.ZorunluMu,
+                            AktifMi = d.AktifMi == true,
+                            BolumAd = d.Bolumler.BolumAd,
+                            DonemAd = d.Donemler.DonemAd,
+                            OgretmenAdSoyad = d.Ogretmenler.Unvan + " " + d.Ogretmenler.Kullanicilar.Ad + " " + d.Ogretmenler.Kullanicilar.Soyad
+                        }).ToList();
+
+                    return SonucModel<List<DersViewModel>>.BasariliSonuc(liste);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.Listele hatası", ex);
+                return SonucModel<List<DersViewModel>>.HataSonuc("Ders listesi alınamadı.");
+            }
+        }
+
+        // 2. ID'ye Göre Ders ve Program Getirme
+        public SonucModel<DersViewModel> GetirById(int dersId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
+                    if (ders == null) return SonucModel<DersViewModel>.HataSonuc("Ders bulunamadı.");
+
+                    var model = new DersViewModel
+                    {
+                        DersID = ders.DersID,
+                        DersKodu = ders.DersKodu,
+                        DersAd = ders.DersAd,
+                        Kredi = ders.Kredi,
+                        Kontenjan = ders.Kontenjan,
+                        DoluKontenjan = ders.DoluKontenjan,
+                        OgretmenID = ders.OgretmenID,
+                        BolumID = ders.BolumID,
+                        DonemID = ders.DonemID,
+                        Sinif = (byte)(ders.Sinif ?? 0), // Nullable byte cast hatası düzeltildi
+                        ZorunluMu = ders.ZorunluMu,
+                        AktifMi = ders.AktifMi == true,
+                        DersSaatleri = db.DersSaatleri // DersProgrami tablosu DersSaatleri olarak güncellendi
+                            .Where(dp => dp.DersID == dersId)
+                            .Select(dp => new DersSaatiViewModel
+                            {
+                                ProgramID = dp.DersSaatID,
+                                DersID = dp.DersID,
+                                Gun = dp.Gun,
+                                BaslangicSaati = dp.BaslangicSaati,
+                                BitisSaati = dp.BitisSaati,
+                                Derslik = dp.Derslik
+                            }).ToList()
+                    };
+
+                    foreach (var saat in model.DersSaatleri)
+                    {
+                        saat.GunAdi = Enum.GetName(typeof(GunTipi), (GunTipi)saat.Gun);
+                    }
+
+                    DoldurDropdownlar(model, db);
+                    return SonucModel<DersViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"DersServisi.GetirById({dersId}) hatası", ex);
+                return SonucModel<DersViewModel>.HataSonuc("Ders bilgisi yüklenemedi.");
+            }
+        }
+
+        // 3. 4.6.2: Çakışma Doğrulama Motoru (İş Kuralları)
+        public SonucModel SaatleriDogrula(List<DersSaatiViewModel> saatler, int dersId, int ogretmenId, int donemId, DersSecimDBEntities db)
+        {
+            if (saatler == null || !saatler.Any())
+                return SonucModel.BasariliSonuc();
+
+            // Kural 1 & 4.6.2.2: Kendi içinde başlangıç/bitiş ve çakışma kontrolü
+            for (int i = 0; i < saatler.Count; i++)
+            {
+                var s1 = saatler[i];
+                if (s1.BaslangicSaati >= s1.BitisSaati)
+                {
+                    string gunAdi = Enum.GetName(typeof(GunTipi), (GunTipi)s1.Gun);
+                    return SonucModel.HataSonuc($"{gunAdi} günü için başlangıç saati bitiş saatinden önce olmalıdır.");
+                }
+
+                for (int j = i + 1; j < saatler.Count; j++)
+                {
+                    var s2 = saatler[j];
+                    if (s1.Gun == s2.Gun)
+                    {
+                        // Çakışma Formülü: StartA < EndB && StartB < EndA
+                        if (s1.BaslangicSaati < s2.BitisSaati && s2.BaslangicSaati < s1.BitisSaati)
+                        {
+                            string gunAdi = Enum.GetName(typeof(GunTipi), (GunTipi)s1.Gun);
+                            return SonucModel.HataSonuc($"Dersin kendi saatleri çakışıyor! ({gunAdi}: {s1.BaslangicSaati:hh\\:mm}-{s1.BitisSaati:hh\\:mm} ile {s2.BaslangicSaati:hh\\:mm}-{s2.BitisSaati:hh\\:mm})");
+                        }
+                    }
+                }
+            }
+
+            // 4.6.2.3 & BR-12: Öğretmen Çakışması Kontrolü
+            var ogretmenDigerProgramlar = db.DersSaatleri
+                .Where(dp => dp.DersID != dersId &&
+                             dp.Dersler.OgretmenID == ogretmenId &&
+                             dp.Dersler.DonemID == donemId &&
+                             dp.Dersler.AktifMi == true)
+                .Select(dp => new { dp.Gun, dp.BaslangicSaati, dp.BitisSaati, dp.Dersler.DersKodu, dp.Dersler.DersAd })
+                .ToList();
+
+            foreach (var yeniSaat in saatler)
+            {
+                var cakisim = ogretmenDigerProgramlar.FirstOrDefault(p =>
+                    p.Gun == yeniSaat.Gun &&
+                    p.BaslangicSaati < yeniSaat.BitisSaati &&
+                    yeniSaat.BaslangicSaati < p.BitisSaati);
+
+                if (cakisim != null)
+                {
+                    string gunAdi = Enum.GetName(typeof(GunTipi), (GunTipi)yeniSaat.Gun);
+                    return SonucModel.HataSonuc($"Öğretim görevlisinin bu saatte başka bir dersi var! Çakışan Ders: {cakisim.DersKodu} - {cakisim.DersAd} ({gunAdi} {cakisim.BaslangicSaati:hh\\:mm}-{cakisim.BitisSaati:hh\\:mm})");
+                }
+            }
+
+            // 4.6.2.4: Derslik Çakışması Kontrolü
+            var derslikDigerProgramlar = db.DersSaatleri
+                .Where(dp => dp.DersID != dersId &&
+                             dp.Dersler.DonemID == donemId &&
+                             dp.Dersler.AktifMi == true)
+                .Select(dp => new { dp.Gun, dp.BaslangicSaati, dp.BitisSaati, dp.Derslik, dp.Dersler.DersKodu })
+                .ToList();
+
+            foreach (var yeniSaat in saatler)
+            {
+                if (!string.IsNullOrWhiteSpace(yeniSaat.Derslik))
+                {
+                    var cakisim = derslikDigerProgramlar.FirstOrDefault(p =>
+                        p.Gun == yeniSaat.Gun &&
+                        p.Derslik.Trim().ToLower() == yeniSaat.Derslik.Trim().ToLower() &&
+                        p.BaslangicSaati < yeniSaat.BitisSaati &&
+                        yeniSaat.BaslangicSaati < p.BitisSaati);
+
+                    if (cakisim != null)
+                    {
+                        string gunAdi = Enum.GetName(typeof(GunTipi), (GunTipi)yeniSaat.Gun);
+                        return SonucModel.HataSonuc($"'{yeniSaat.Derslik}' dersliği bu saatte dolu! ({cakisim.DersKodu} dersi - {gunAdi} {cakisim.BaslangicSaati:hh\\:mm}-{cakisim.BitisSaati:hh\\:mm})");
+                    }
+                }
+            }
+
+            return SonucModel.BasariliSonuc();
+        }
+
+        // 4. Yeni Ders Ekleme
+        public SonucModel Ekle(DersViewModel model, int islemYapanId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    string temizKod = model.DersKodu.Trim().ToUpper();
+                    if (db.Dersler.Any(d => d.DersKodu == temizKod && d.DonemID == model.DonemID))
+                    {
+                        return SonucModel.HataSonuc($"'{temizKod}' kodlu ders seçilen dönemde zaten tanımlı.");
+                    }
+
+                    // Ders saatleri çakışma doğrulaması
+                    var dogrulama = SaatleriDogrula(model.DersSaatleri, 0, model.OgretmenID, model.DonemID, db);
+                    if (!dogrulama.Basarili) return dogrulama;
+
+                    using (var tx = db.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            var yeniDers = new Dersler
+                            {
+                                DersKodu = temizKod,
+                                DersAd = model.DersAd.Trim(),
+                                Kredi = model.Kredi,
+                                Kontenjan = model.Kontenjan,
+                                DoluKontenjan = 0,
+                                OgretmenID = model.OgretmenID,
+                                BolumID = model.BolumID,
+                                DonemID = model.DonemID,
+                                Sinif = model.Sinif,
+                                ZorunluMu = model.ZorunluMu,
+                                AktifMi = true
+                            };
+
+                            db.Dersler.Add(yeniDers);
+                            db.SaveChanges(); // DersID oluştu
+
+                            // Saatlerin eklenmesi
+                            if (model.DersSaatleri != null && model.DersSaatleri.Any())
+                            {
+                                foreach (var saat in model.DersSaatleri)
+                                {
+                                    db.DersSaatleri.Add(new DersSaatleri
+                                    {
+                                        DersID = yeniDers.DersID,
+                                        Gun = saat.Gun,
+                                        BaslangicSaati = saat.BaslangicSaati,
+                                        BitisSaati = saat.BitisSaati,
+                                        Derslik = saat.Derslik.Trim()
+                                    });
+                                }
+                                db.SaveChanges();
+                            }
+
+                            tx.Commit();
+                            LogHelper.Islem($"[4.6.1] Yeni ders eklendi: {yeniDers.DersKodu} - {yeniDers.DersAd} (Yapan: {islemYapanId})");
+                            return SonucModel.BasariliSonuc("Ders ve haftalık program başarıyla eklendi.");
+                        }
+                        catch (Exception innerEx)
+                        {
+                            tx.Rollback();
+                            // innerEx doğrudan metoda eklendiğinde patlıyorsa (Kullanılmayan değişken hatası), metne gömüldü
+                            LogHelper.Hata("DersServisi.Ekle transaction hatası: " + innerEx.Message);
+                            return SonucModel.HataSonuc("Ders kaydı sırasında veritabanı hatası oluştu.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.Ekle genel hata", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 5. 4.6.3: Ders Güncelleme (Kontenjan Kuralı Dahil)
+        public SonucModel Guncelle(DersViewModel model, int islemYapanId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ders = db.Dersler.FirstOrDefault(d => d.DersID == model.DersID);
+                    if (ders == null) return SonucModel.HataSonuc("Güncellenecek ders bulunamadı.");
+
+                    // 4.6.3: Kontenjan güncelleme kuralı
+                    if (model.Kontenjan < ders.DoluKontenjan)
+                    {
+                        return SonucModel.HataSonuc($"Yeni kontenjan ({model.Kontenjan}), mevcut kayıtlı öğrenci sayısından ({ders.DoluKontenjan}) küçük olamaz.");
+                    }
+
+                    string temizKod = model.DersKodu.Trim().ToUpper();
+                    if (db.Dersler.Any(d => d.DersKodu == temizKod && d.DonemID == model.DonemID && d.DersID != model.DersID))
+                    {
+                        return SonucModel.HataSonuc($"'{temizKod}' kodlu ders seçilen dönemde başka bir derste tanımlı.");
+                    }
+
+                    var dogrulama = SaatleriDogrula(model.DersSaatleri, model.DersID, model.OgretmenID, model.DonemID, db);
+                    if (!dogrulama.Basarili) return dogrulama;
+
+                    using (var tx = db.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            ders.DersKodu = temizKod;
+                            ders.DersAd = model.DersAd.Trim();
+                            ders.Kredi = model.Kredi;
+                            ders.Kontenjan = model.Kontenjan;
+                            ders.OgretmenID = model.OgretmenID;
+                            ders.BolumID = model.BolumID;
+                            ders.DonemID = model.DonemID;
+                            ders.Sinif = model.Sinif;
+                            ders.ZorunluMu = model.ZorunluMu;
+
+                            // Mevcut saatleri temizleyip yenilerini ekleme
+                            var eskiSaatler = db.DersSaatleri.Where(dp => dp.DersID == ders.DersID).ToList();
+                            db.DersSaatleri.RemoveRange(eskiSaatler);
+
+                            if (model.DersSaatleri != null && model.DersSaatleri.Any())
+                            {
+                                foreach (var saat in model.DersSaatleri)
+                                {
+                                    db.DersSaatleri.Add(new DersSaatleri
+                                    {
+                                        DersID = ders.DersID,
+                                        Gun = saat.Gun,
+                                        BaslangicSaati = saat.BaslangicSaati,
+                                        BitisSaati = saat.BitisSaati,
+                                        Derslik = saat.Derslik.Trim()
+                                    });
+                                }
+                            }
+
+                            db.SaveChanges();
+                            tx.Commit();
+
+                            LogHelper.Islem($"[4.6.3] Ders güncellendi: {ders.DersKodu} (Yapan: {islemYapanId})");
+                            return SonucModel.BasariliSonuc("Ders bilgileri ve saatleri başarıyla güncellendi.");
+                        }
+                        catch (Exception innerEx)
+                        {
+                            tx.Rollback();
+                            LogHelper.Hata("DersServisi.Guncelle transaction hatası: " + innerEx.Message);
+                            return SonucModel.HataSonuc("Güncelleme sırasında hata oluştu.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.Guncelle genel hata", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 6. 4.6.4: Pasife Alma ve Seçim Koruma Kuralı (BR-11)
+        public SonucModel Pasiflestir(int dersId, int islemYapanId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
+                    if (ders == null) return SonucModel.HataSonuc("Ders bulunamadı.");
+
+                    // BR-11: Onaylanmış seçimi varsa pasife alınamaz (DurumID = 2: Onaylandı)
+                    bool onayliSecimVar = db.DersSecimleri.Any(ds => ds.DersID == dersId && ds.DonemID == ders.DonemID && ds.DurumID == 2 && ds.AktifMi == true);
+                    if (onayliSecimVar)
+                    {
+                        return SonucModel.HataSonuc("Bu dersi seçmiş ve danışmanı tarafından onaylanmış öğrenciler bulunmaktadır. Ders pasife alınamaz! (BR-11)");
+                    }
+
+                    ders.AktifMi = false;
+                    db.SaveChanges();
+
+                    LogHelper.Islem($"[4.6.4] Ders pasife alındı: {ders.DersKodu} (Yapan: {islemYapanId})");
+                    return SonucModel.BasariliSonuc("Ders başarıyla pasife alındı.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.Pasiflestir hatası", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 7. Aktifleştirme
+        public SonucModel Aktiflestir(int dersId, int islemYapanId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
+                    if (ders == null) return SonucModel.HataSonuc("Ders bulunamadı.");
+
+                    ders.AktifMi = true;
+                    db.SaveChanges();
+
+                    LogHelper.Islem($"Ders yeniden aktifleştirildi: {ders.DersKodu} (Yapan: {islemYapanId})");
+                    return SonucModel.BasariliSonuc("Ders başarıyla aktifleştirildi.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.Aktiflestir hatası", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 8. Dropdown Doldurucu
+        public void DoldurDropdownlar(DersViewModel model, DersSecimDBEntities db = null)
+        {
+            bool kendiDbAcildi = false;
+            if (db == null)
+            {
+                db = new DersSecimDBEntities();
+                kendiDbAcildi = true;
+            }
+
+            try
+            {
+                model.BolumlerListesi = db.Bolumler
+                    .Where(b => b.AktifMi == true)
+                    .OrderBy(b => b.BolumAd)
+                    .Select(b => new SelectListItem { Value = b.BolumID.ToString(), Text = b.BolumAd }).ToList();
+
+                model.DonemlerListesi = db.Donemler
+                    .Where(d => d.AktifMi == true)
+                    .OrderByDescending(d => d.DonemID)
+                    .Select(d => new SelectListItem { Value = d.DonemID.ToString(), Text = d.DonemAd }).ToList();
+
+                var ogretmenler = db.Ogretmenler
+                    .Where(o => o.AktifMi == true)
+                    .Select(o => new
+                    {
+                        o.OgretmenID,
+                        o.Unvan,
+                        Ad = o.Kullanicilar.Ad,
+                        Soyad = o.Kullanicilar.Soyad
+                    }).ToList();
+
+                model.OgretmenlerListesi = ogretmenler
+                    .OrderBy(o => o.Ad)
+                    .Select(o => new SelectListItem
+                    {
+                        Value = o.OgretmenID.ToString(),
+                        Text = o.Unvan + " " + o.Ad + " " + o.Soyad
+                    }).ToList();
+            }
+            finally
+            {
+                if (kendiDbAcildi) db.Dispose();
+            }
+        }
+    }
+}

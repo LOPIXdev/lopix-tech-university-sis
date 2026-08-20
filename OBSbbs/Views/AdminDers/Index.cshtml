@@ -1,0 +1,154 @@
+﻿@model List<OBSbbs.Models.ViewModels.DersViewModel>
+@{
+    ViewBag.Title = "Ders Yönetimi";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 font-weight-bold text-dark mb-0">Ders Tanımlamaları</h2>
+        <a href="@Url.Action("Ekle", "AdminDers")" class="btn btn-primary font-weight-bold">
+            <i class="fa fa-plus-circle"></i> + Yeni Ders Tanımla
+        </a>
+    </div>
+
+    <!-- Dinamik Filtreleme Kartı -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body bg-light">
+            @using (Html.BeginForm("Index", "AdminDers", FormMethod.Get, new { @class = "row g-2 align-items-end" }))
+            {
+                <div class="col-md-2 form-group mb-2">
+                    <label class="form-label small font-weight-bold">Ders Kodu</label>
+                    <input type="text" name="dersKodu" value="@ViewBag.SeciliDersKodu" class="form-control form-control-sm" placeholder="Örn: BLM101" />
+                </div>
+                <div class="col-md-2 form-group mb-2">
+                    <label class="form-label small font-weight-bold">Ders Adı</label>
+                    <input type="text" name="dersAd" value="@ViewBag.SeciliDersAd" class="form-control form-control-sm" placeholder="Ders Adı..." />
+                </div>
+                <div class="col-md-2 form-group mb-2">
+                    <label class="form-label small font-weight-bold">Bölüm</label>
+                    @Html.DropDownList("bolumId", new SelectList(ViewBag.Bolumler, "Value", "Text", ViewBag.SeciliBolumId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-2 form-group mb-2">
+                    <label class="form-label small font-weight-bold">Dönem</label>
+                    @Html.DropDownList("donemId", new SelectList(ViewBag.Donemler, "Value", "Text", ViewBag.SeciliDonemId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-2 form-group mb-2">
+                    <label class="form-label small font-weight-bold">Öğretmen</label>
+                    @Html.DropDownList("ogretmenId", new SelectList(ViewBag.Ogretmenler, "Value", "Text", ViewBag.SeciliOgretmenId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
+                </div>
+                <div class="col-md-2 form-group mb-2 d-flex">
+                    <button type="submit" class="btn btn-dark btn-sm w-100 mr-1">Filtrele</button>
+                    <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary btn-sm">Temizle</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Dersler Tablosu -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Kod</th>
+                            <th>Ders Adı</th>
+                            <th>Bölüm / Sınıf</th>
+                            <th>Öğretim Görevlisi</th>
+                            <th>Kredi</th>
+                            <th>Tür</th>
+                            <th style="min-width: 170px;">Doluluk (4.6.5)</th>
+                            <th>Durum</th>
+                            <th class="text-right">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-muted">Kayıtlı ders bulunamadı.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                // 1. Küsuratı tam sayıya yuvarlayarak virgül (Culture) sorununu engelliyoruz:
+                                int yuzde = item.Kontenjan > 0 ? (int)Math.Round(((double)item.DoluKontenjan / item.Kontenjan) * 100) : 0;
+                                if (yuzde > 100) { yuzde = 100; }
+
+                                // Renk skalası: %90+ Kırmızı, %70-%90 Sarı, Altı Yeşil
+                                string progressRenk = yuzde >= 90 ? "bg-danger" : (yuzde >= 70 ? "bg-warning" : "bg-success");
+
+                                <tr class="@(!item.AktifMi ? "table-secondary text-muted" : "")">
+                                    <td class="font-weight-bold">@item.DersKodu</td>
+                                    <td>@item.DersAd</td>
+                                    <td>@item.BolumAd <br /><span class="badge badge-info bg-info text-white">@item.Sinif. Sınıf</span></td>
+                                    <td>@item.OgretmenAdSoyad</td>
+                                    <td><span class="badge badge-secondary bg-secondary text-white">@item.Kredi Kredi</span></td>
+                                    <td>
+                                        @if (item.ZorunluMu)
+                                        {
+                                            <span class="badge badge-primary bg-primary text-white">Zorunlu</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary bg-light text-dark border">Seçmeli</span>
+                                        }
+                                    </td>
+
+                                    <!-- 4.6.5 Doluluk Sütunu (Düzeltilen Kısım) -->
+                                    <td style="min-width: 170px;">
+                                        <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                            <span>@item.DoluKontenjan / @item.Kontenjan</span>
+                                            <span>%@yuzde</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px; background-color: #e9ecef; border-radius: 4px;">
+                                            <div class="progress-bar @progressRenk"
+                                                 role="progressbar"
+                                                 style="width: @(yuzde)%;"
+                                                 aria-valuenow="@item.DoluKontenjan"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="@item.Kontenjan">
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if (item.AktifMi)
+                                        {
+                                            <span class="badge badge-success bg-success text-white">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger bg-danger text-white">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        <a href="@Url.Action("Duzenle", "AdminDers", new { id = item.DersID })" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                        @if (item.AktifMi)
+                                        {
+                                            using (Html.BeginForm("Pasiflestir", "AdminDers", new { id = item.DersID }, FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@item.DersAd dersini pasife almak istediğinize emin misiniz?');">Pasife Al</button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            using (Html.BeginForm("Aktiflestir", "AdminDers", new { id = item.DersID }, FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Aktifleştir</button>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

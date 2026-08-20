@@ -1,0 +1,165 @@
+﻿@model OBSbbs.Models.ViewModels.DersViewModel
+@{
+    ViewBag.Title = "Ders Düzenle";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark font-weight-bold">
+                    <h4 class="mb-0">Ders Düzenle: @Model.DersKodu - @Model.DersAd</h4>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("Duzenle", "AdminDers", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+                        @Html.HiddenFor(m => m.DersID)
+
+                        <h5 class="text-warning border-bottom pb-2 mb-3">Temel Ders Bilgileri</h5>
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.DersKodu, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.DersKodu, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.DersKodu, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-8 form-group mb-3">
+                                @Html.LabelFor(m => m.DersAd, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.DersAd, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.DersAd, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                @Html.LabelFor(m => m.BolumID, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                @Html.LabelFor(m => m.OgretmenID, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.OgretmenID, Model.OgretmenlerListesi, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.OgretmenID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.DonemID, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.DonemID, Model.DonemlerListesi, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.DonemID, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                @Html.LabelFor(m => m.Sinif, new { @class = "form-label font-weight-bold" })
+                                @Html.DropDownListFor(m => m.Sinif, Model.SiniflarListesi, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 form-group mb-3">
+                                @Html.LabelFor(m => m.Kredi, new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.Kredi, new { @class = "form-control", type = "number", min = "1", max = "10" })
+                                @Html.ValidationMessageFor(m => m.Kredi, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 form-group mb-3">
+                                @Html.LabelFor(m => m.Kontenjan, "Kontenjan (Dolu: " + Model.DoluKontenjan + ")", new { @class = "form-label font-weight-bold" })
+                                @Html.TextBoxFor(m => m.Kontenjan, new { @class = "form-control border-warning", type = "number", min = Model.DoluKontenjan.ToString(), max = "500" })
+                                <small class="text-muted">En az @Model.DoluKontenjan olmalıdır (4.6.3)</small>
+                                @Html.ValidationMessageFor(m => m.Kontenjan, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            @Html.CheckBoxFor(m => m.ZorunluMu, new { @class = "form-check-input", id = "chkZorunluDuzenle" })
+                            <label class="form-check-label font-weight-bold" for="chkZorunluDuzenle">Bu ders zorunlu bir derstir</label>
+                        </div>
+
+                        <!-- Ders Saatleri -->
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 mt-4">
+                            <h5 class="text-warning mb-0">Haftalık Ders Saatleri</h5>
+                            <button type="button" class="btn btn-outline-success btn-sm font-weight-bold" id="btnSaatEkle">+ Saat Ekle</button>
+                        </div>
+
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-sm" id="tblSaatler">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Gün</th>
+                                        <th>Başlangıç</th>
+                                        <th>Bitiş</th>
+                                        <th>Derslik</th>
+                                        <th style="width: 50px;">Sil</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="saatlerGovdesi">
+                                    @for (int i = 0; i < Model.DersSaatleri.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <select name="DersSaatleri[@i].Gun" class="form-control form-control-sm">
+                                                    <option value="1" @(Model.DersSaatleri[i].Gun == 1 ? "selected" : "")>Pazartesi</option>
+                                                    <option value="2" @(Model.DersSaatleri[i].Gun == 2 ? "selected" : "")>Salı</option>
+                                                    <option value="3" @(Model.DersSaatleri[i].Gun == 3 ? "selected" : "")>Çarşamba</option>
+                                                    <option value="4" @(Model.DersSaatleri[i].Gun == 4 ? "selected" : "")>Perşembe</option>
+                                                    <option value="5" @(Model.DersSaatleri[i].Gun == 5 ? "selected" : "")>Cuma</option>
+                                                    <option value="6" @(Model.DersSaatleri[i].Gun == 6 ? "selected" : "")>Cumartesi</option>
+                                                    <option value="7" @(Model.DersSaatleri[i].Gun == 7 ? "selected" : "")>Pazar</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="time" name="DersSaatleri[@i].BaslangicSaati" class="form-control form-control-sm" required value="@Model.DersSaatleri[i].BaslangicSaati.ToString(@"hh\:mm")" /></td>
+                                            <td><input type="time" name="DersSaatleri[@i].BitisSaati" class="form-control form-control-sm" required value="@Model.DersSaatleri[i].BitisSaati.ToString(@"hh\:mm")" /></td>
+                                            <td><input type="text" name="DersSaatleri[@i].Derslik" class="form-control form-control-sm" required value="@Model.DersSaatleri[i].Derslik" /></td>
+                                            <td class="text-center"><button type="button" class="btn btn-danger btn-sm btnSatirSil">X</button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "AdminDers")" class="btn btn-secondary">İptal / Listeye Dön</a>
+                            <button type="submit" class="btn btn-warning font-weight-bold">Değişiklikleri Kaydet</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var gunler = [
+            { id: 1, ad: "Pazartesi" },
+            { id: 2, ad: "Salı" },
+            { id: 3, ad: "Çarşamba" },
+            { id: 4, ad: "Perşembe" },
+            { id: 5, ad: "Cuma" },
+            { id: 6, ad: "Cumartesi" },
+            { id: 7, ad: "Pazar" }
+        ];
+
+        var satirIndex = @Model.DersSaatleri.Count;
+
+        $("#btnSaatEkle").click(function () {
+            var optionsHtml = "";
+            $.each(gunler, function (i, g) {
+                optionsHtml += '<option value="' + g.id + '">' + g.ad + '</option>';
+            });
+
+            var satir = '<tr>' +
+                '<td><select name="DersSaatleri[' + satirIndex + '].Gun" class="form-control form-control-sm">' + optionsHtml + '</select></td>' +
+                '<td><input type="time" name="DersSaatleri[' + satirIndex + '].BaslangicSaati" class="form-control form-control-sm" required value="09:00" /></td>' +
+                '<td><input type="time" name="DersSaatleri[' + satirIndex + '].BitisSaati" class="form-control form-control-sm" required value="10:50" /></td>' +
+                '<td><input type="text" name="DersSaatleri[' + satirIndex + '].Derslik" class="form-control form-control-sm" placeholder="Örn: D-102" required /></td>' +
+                '<td class="text-center"><button type="button" class="btn btn-danger btn-sm btnSatirSil">X</button></td>' +
+                '</tr>';
+
+            $("#saatlerGovdesi").append(satir);
+            satirIndex++;
+        });
+
+        $(document).on("click", ".btnSatirSil", function () {
+            $(this).closest("tr").remove();
+        });
+    </script>
+}

@@ -29,14 +29,26 @@
                     @Html.ActionLink("Not Girişi", "NotGiris", "OgretimGorevlisi", new { area = "" }, new { @class = "nav-link" })
                 </li>
             }
-            @* 3. Rol: Öğrenci İşleri / Admin *@
+            @* 3. Rol: Öğrenci İşleri / Admin (Faz 4 Modülleri) *@
             else if (SessionHelper.Rol == "Admin" || SessionHelper.Rol == "OgrenciIsleri")
             {
                 <li class="nav-item">
-                    @Html.ActionLink("Ders Tanımlama", "Index", "DersYonetim", new { area = "" }, new { @class = "nav-link" })
+                    @Html.ActionLink("Panel", "Index", "Admin", new { area = "" }, new { @class = "nav-link" })
                 </li>
                 <li class="nav-item">
-                    @Html.ActionLink("Kullanıcılar", "Index", "KullaniciYonetim", new { area = "" }, new { @class = "nav-link" })
+                    @Html.ActionLink("Bölümler", "Index", "AdminBolum", new { area = "" }, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("Dönemler", "Index", "AdminDonem", new { area = "" }, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("Öğretmenler", "Index", "AdminOgretmen", new { area = "" }, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("Öğrenciler", "Index", "AdminOgrenci", new { area = "" }, new { @class = "nav-link" })
+                </li>
+                <li class="nav-item">
+                    @Html.ActionLink("Dersler", "Index", "AdminDers", new { area = "" }, new { @class = "nav-link font-weight-bold text-light" })
                 </li>
             }
         }

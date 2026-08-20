@@ -128,7 +128,7 @@
           <Key>
             <PropertyRef Name="OgrenciID" />
           </Key>
-          <Property Name="OgrenciID" Type="int" Nullable="false" />
+          <Property Name="OgrenciID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="KullaniciID" Type="int" Nullable="false" />
           <Property Name="OgrenciNo" Type="nvarchar" MaxLength="20" Nullable="false" />
           <Property Name="BolumID" Type="int" Nullable="false" />

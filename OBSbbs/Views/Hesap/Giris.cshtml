@@ -187,6 +187,46 @@
             color: rgba(255, 255, 255, 0.9);
             margin-top: 25px;
         }
+        /* Alt Logolar İçin Mikro Kurumsal Efekt */
+            
+
+        /* Logolar İçin 3D Flip-In Giriş Animasyonu */
+        /* 1. Başlangıç Flip-In Animasyonu */
+        @@keyframes logoFlipIn {
+            0% {
+                opacity: 0;
+                transform: perspective(600px) rotateY(70deg) scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: perspective(600px) rotateY(0deg) scale(1);
+            }
+        }
+
+        .logo-anim-wrapper {
+            display: inline-block;
+            animation: logoFlipIn 2.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+            .logo-anim-wrapper.delay-1 {
+                animation-delay: 0.15s;
+            }
+
+        /* 2. Hover (Üzerine Gelme) Efekti */
+        .holding-sub-logo {
+            opacity: 0.85;
+            filter: grayscale(15%);
+            transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+            cursor: pointer;
+            display: block;
+        }
+
+            .holding-sub-logo:hover {
+                opacity: 1;
+                filter: grayscale(0%) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+                transform: translateY(-3px) scale(1.04);
+            }
     </style>
 </head>
 <body>
@@ -194,8 +234,8 @@
         <div class="login-card">
             <!-- Logo & Başlık -->
             <div class="login-header text-center mb-4">
-                <img src="~/images/ydculogo.png" alt="YDÇÜ Logo" class="img-fluid mb-2" style="max-height: 135px; width: auto;" />
-                <p class="text-muted mb-0" style="font-size: 13px;">Öğrenci Bilgi Sistemi</p>
+                <img src="~/images/ydculogo.png" alt="YDÇÜ Logo" class="img-fluid mb-2" style="max-height: 160px; width: auto;" />
+                <p class="text-muted mb-0" style="font-size: 15px;">Öğrenci Bilgi Sistemi</p>
             </div>
 
             @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu" }))
@@ -219,7 +259,7 @@
                         @Html.TextBoxFor(m => m.KullaniciAdi, new { @class = "form-control", placeholder = "Kullanıcı Adı", autocomplete = "username", required = "required" })
 
                         @Html.DropDownListFor(m => m.EpostaUzantisi, new List<SelectListItem>
-                                                {
+                                                        {
                             new SelectListItem { Text = "@ogr.ydcu.edu.tr", Value = "@ogr.ydcu.edu.tr", Selected = true },
                             new SelectListItem { Text = "@ydcu.edu.tr", Value = "@ydcu.edu.tr" }
                         }, new { @class = "form-control suffix-select" })
@@ -254,13 +294,26 @@
                 </div>
 
                 <!-- 4. Beni Hatırla & Şifremi Unuttum -->
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="form-check">
-                        @Html.CheckBoxFor(m => m.BeniHatirla, new { @class = "form-check-input", id = "beniHatirla" })
-                        <label class="form-check-label" for="beniHatirla" style="font-size: 13px; color: var(--ydcu-celik-koyu); font-weight: 500;">Beni Hatırla</label>
-                    </div>
-                    <a href="#" class="forgot-password-link">Şifremi Unuttum?</a>
-                </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <label style="display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; user-select: none;">
+                @Html.CheckBoxFor(m => m.BeniHatirla, new { id = "beniHatirla", style = "margin: 0; cursor: pointer; width: 16px; height: 16px; position: static;" })
+                <span style="font-size: 13.5px; color: var(--ydcu-celik-koyu); font-weight: 500;">Beni Hatırla</span>
+            </label>
+            <a href="#" class="forgot-password-link" style="font-size: 13px;">Şifremi Unuttum?</a>
+        </div>
+
+                <!-- GİRİŞ BUTONU ÜSTÜNDEKİ 2 LOGO ALANI -->
+        <div class="d-flex justify-content-center align-items-center mb-3 py-1" style="gap: 35px; perspective: 1000px;">
+            <!-- Sol Logo -->
+            <div class="logo-anim-wrapper">
+                <img src="~/images/holdinglogo.png" alt="Yıldızlar Yatırım Holding" class="img-fluid holding-sub-logo" style="max-height: 85px; width: auto; object-fit: contain;" />
+            </div>
+
+            <!-- Sağ Logo (Gecikmeli Giriş) -->
+            <div class="logo-anim-wrapper delay-1">
+                <img src="~/images/demirceliklogo.png" alt="Yıldız Demir Çelik" class="img-fluid holding-sub-logo" style="max-height: 65px; width: auto; object-fit: contain;" />
+            </div>
+        </div>
 
                 <!-- Giriş Butonu -->
                 <button type="submit" class="btn btn-ydcu-primary w-100">

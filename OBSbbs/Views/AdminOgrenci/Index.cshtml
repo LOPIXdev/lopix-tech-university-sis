@@ -1,0 +1,243 @@
+﻿@model List<OBSbbs.Models.ViewModels.OgrenciViewModel>
+@{
+    ViewBag.Title = "Öğrenci Yönetimi";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">Öğrenci Yönetimi</h2>
+            <small class="text-muted">Öğrenci kayıtları, bölüm ve danışman atamaları</small>
+        </div>
+        <a href="@Url.Action("Ekle", "AdminOgrenci")" class="btn btn-primary">
+            <i class="glyphicon glyphicon-plus"></i> + Yeni Öğrenci Ekle
+        </a>
+    </div>
+
+    <!-- 4.5.6: Gelişmiş Arama ve Filtreleme Formu -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light font-weight-bold">
+            <i class="glyphicon glyphicon-search"></i> Filtrele ve Ara
+        </div>
+        <div class="card-body pb-2">
+            @using (Html.BeginForm("Index", "AdminOgrenci", FormMethod.Get))
+            {
+                <div class="row">
+                    <div class="col-md-2 form-group mb-3">
+                        <label class="small font-weight-bold text-muted">Öğrenci No</label>
+                        <input type="text" name="ogrenciNo" value="@ViewBag.SeciliOgrenciNo" class="form-control form-control-sm" placeholder="Örn: 2026..." />
+                    </div>
+                    <div class="col-md-3 form-group mb-3">
+                        <label class="small font-weight-bold text-muted">Ad veya Soyad</label>
+                        <input type="text" name="adSoyad" value="@ViewBag.SeciliAdSoyad" class="form-control form-control-sm" placeholder="İsimden kelime girin" />
+                    </div>
+                    <div class="col-md-2 form-group mb-3">
+                        <label class="small font-weight-bold text-muted">Bölüm</label>
+                        @Html.DropDownList("bolumId", new SelectList(ViewBag.BolumlerListesi, "Value", "Text", ViewBag.SeciliBolum), "Tümü", new { @class = "form-control form-control-sm" })
+                    </div>
+                    <div class="col-md-3 form-group mb-3">
+                        <label class="small font-weight-bold text-muted">Danışman</label>
+                        @Html.DropDownList("danismanId", new SelectList(ViewBag.DanismanlarListesi, "Value", "Text", ViewBag.SeciliDanisman), "Tümü", new { @class = "form-control form-control-sm" })
+                    </div>
+                    <div class="col-md-2 form-group mb-3">
+                        <label class="small font-weight-bold text-muted">Durum</label>
+                        <select name="sadeceAktifler" class="form-control form-control-sm">
+                            <option value="">Tümü</option>
+                            <option value="true" @(ViewBag.SadeceAktifler == true ? "selected" : "")>Sadece Aktifler</option>
+                            <option value="false" @(ViewBag.SadeceAktifler == false ? "selected" : "")>Pasif Öğrenciler</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-right">
+                        <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-sm btn-outline-secondary mr-2">Temizle</a>
+                        <button type="submit" class="btn btn-sm btn-primary">Filtreleri Uygula</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Öğrenci Tablosu -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Öğrenci No</th>
+                            <th>Ad Soyad</th>
+                            <th>Bölüm</th>
+                            <th>Danışman</th>
+                            <th class="text-center">Sınıf</th>
+                            <th>Durum</th>
+                            <th class="text-center" style="width: 250px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Kayıtlı öğrenci bulunamadı.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong>@item.OgrenciNo</strong></td>
+                                    <td>@item.AdSoyad</td>
+                                    <td>@item.BolumAd</td>
+                                    <td>@item.DanismanAdSoyad</td>
+                                    <td class="text-center">@item.Sinif</td>
+                                    <td>
+                                        @if (item.AktifMi)
+                                        {
+                                            <span class="badge badge-success">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="@Url.Action("Detay", "AdminOgrenci", new { id = item.OgrenciID })" class="btn btn-sm btn-outline-info mr-1">Detay</a>
+                                            <a href="@Url.Action("Duzenle", "AdminOgrenci", new { id = item.OgrenciID })" class="btn btn-sm btn-outline-primary mr-1">Düzenle</a>
+
+                                            @if (item.AktifMi)
+                                            {
+                                                using (Html.BeginForm("Pasiflestir", "AdminOgrenci", FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.OgrenciID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Öğrenci pasife alınacak, ders seçim geçmişi korunacaktır.');">
+                                                        Pasife Al
+                                                    </button>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Aktiflestir", "AdminOgrenci", FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.OgrenciID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('Öğrenci kaydını yeniden aktifleştirmek istiyor musunuz?');">
+                                                        Geri Al
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4.5.7: Sayfalama Kontrolleri ve Bilgi Çubuğu -->
+        @if (ViewBag.ToplamSayfa > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                <small class="text-muted">
+                    Toplam <strong>@ViewBag.ToplamKayit</strong> kayıttan
+                    <strong>@(((ViewBag.MevcutSayfa - 1) * ViewBag.SayfaBoyutu) + 1)</strong> -
+                    <strong>@(Math.Min((int)ViewBag.MevcutSayfa * (int)ViewBag.SayfaBoyutu, (int)ViewBag.ToplamKayit))</strong> arası gösteriliyor.
+                </small>
+
+                <ul class="pagination pagination-sm mb-0">
+                    <!-- Önceki Sayfa -->
+                    <li class="page-item @(ViewBag.MevcutSayfa == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                            sayfa = ViewBag.MevcutSayfa - 1,
+                            ogrenciNo = ViewBag.SeciliOgrenciNo,
+                            adSoyad = ViewBag.SeciliAdSoyad,
+                            bolumId = ViewBag.SeciliBolum,
+                            danismanId = ViewBag.SeciliDanisman,
+                            sadeceAktifler = ViewBag.SadeceAktifler
+                        })">« Önceki</a>
+                    </li>
+
+                    <!-- Sayfa Numaraları -->
+                    @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.MevcutSayfa ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                                sayfa = i,
+                                ogrenciNo = ViewBag.SeciliOgrenciNo,
+                                adSoyad = ViewBag.SeciliAdSoyad,
+                                bolumId = ViewBag.SeciliBolum,
+                                danismanId = ViewBag.SeciliDanisman,
+                                sadeceAktifler = ViewBag.SadeceAktifler
+                            })">@i</a>
+                        </li>
+                    }
+
+                    <!-- Sonraki Sayfa -->
+                    <li class="page-item @(ViewBag.MevcutSayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                            sayfa = ViewBag.MevcutSayfa + 1,
+                            ogrenciNo = ViewBag.SeciliOgrenciNo,
+                            adSoyad = ViewBag.SeciliAdSoyad,
+                            bolumId = ViewBag.SeciliBolum,
+                            danismanId = ViewBag.SeciliDanisman,
+                            sadeceAktifler = ViewBag.SadeceAktifler
+                        })">Sonraki »</a>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+    <!-- 4.5.7: Sayfalama Kontrolleri ve Bilgi Çubuğu -->
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+        <small class="text-muted">
+            Toplam <strong>@ViewBag.ToplamKayit</strong> kayıttan
+            <strong>@(((ViewBag.MevcutSayfa - 1) * ViewBag.SayfaBoyutu) + (ViewBag.ToplamKayit > 0 ? 1 : 0))</strong> -
+            <strong>@(Math.Min((int)ViewBag.MevcutSayfa * (int)ViewBag.SayfaBoyutu, (int)ViewBag.ToplamKayit))</strong> arası gösteriliyor.
+        </small>
+
+        @if (ViewBag.ToplamSayfa > 1)
+        {
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(ViewBag.MevcutSayfa == 1 ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                            sayfa = ViewBag.MevcutSayfa - 1,
+                            ogrenciNo = ViewBag.SeciliOgrenciNo,
+                            adSoyad = ViewBag.SeciliAdSoyad,
+                            bolumId = ViewBag.SeciliBolum,
+                            danismanId = ViewBag.SeciliDanisman,
+                            sadeceAktifler = ViewBag.SadeceAktifler
+                        })">« Önceki</a>
+                </li>
+
+                @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                {
+                    <li class="page-item @(i == ViewBag.MevcutSayfa ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                                sayfa = i,
+                                ogrenciNo = ViewBag.SeciliOgrenciNo,
+                                adSoyad = ViewBag.SeciliAdSoyad,
+                                bolumId = ViewBag.SeciliBolum,
+                                danismanId = ViewBag.SeciliDanisman,
+                                sadeceAktifler = ViewBag.SadeceAktifler
+                            })">@i</a>
+                        </li>
+                    }
+
+                <li class="page-item @(ViewBag.MevcutSayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", "AdminOgrenci", new {
+                            sayfa = ViewBag.MevcutSayfa + 1,
+                            ogrenciNo = ViewBag.SeciliOgrenciNo,
+                            adSoyad = ViewBag.SeciliAdSoyad,
+                            bolumId = ViewBag.SeciliBolum,
+                            danismanId = ViewBag.SeciliDanisman,
+                            sadeceAktifler = ViewBag.SadeceAktifler
+                        })">Sonraki »</a>
+                </li>
+            </ul>
+        }
+    </div>
+</div>

@@ -1,0 +1,453 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
+using OBSbbs.Helpers;
+using OBSbbs.Models.Entity;
+using OBSbbs.Models.ViewModels;
+using OBSbbs.Ortak;
+
+namespace OBSbbs.Services
+{
+    public class OgrenciServisi
+    {
+        // 1. Öğrenci Listeleme ve Dinamik Filtreleme (4.5.6)
+        public SonucModel<List<OgrenciViewModel>> Listele(string ogrenciNo = null, string adSoyad = null, int? bolumId = null, int? danismanId = null, bool? sadeceAktifler = null)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    // Sorguyu hemen veritabanına göndermemek için IQueryable olarak başlatıyoruz
+                    var sorgu = db.Ogrenciler.AsQueryable();
+
+                    if (sadeceAktifler.HasValue)
+                        sorgu = sorgu.Where(o => o.AktifMi == sadeceAktifler.Value);
+
+                    if (!string.IsNullOrWhiteSpace(ogrenciNo))
+                        sorgu = sorgu.Where(o => o.OgrenciNo.Contains(ogrenciNo.Trim()));
+
+                    if (!string.IsNullOrWhiteSpace(adSoyad))
+                    {
+                        var aranan = adSoyad.Trim().ToLower();
+                        sorgu = sorgu.Where(o => (o.Kullanicilar.Ad + " " + o.Kullanicilar.Soyad).ToLower().Contains(aranan));
+                    }
+
+                    if (bolumId.HasValue && bolumId > 0)
+                        sorgu = sorgu.Where(o => o.BolumID == bolumId.Value);
+
+                    if (danismanId.HasValue && danismanId > 0)
+                        sorgu = sorgu.Where(o => o.DanismanID == danismanId.Value);
+
+                    var liste = sorgu
+                        .OrderBy(o => o.Sinif)
+                        .ThenBy(o => o.OgrenciNo)
+                        .Select(o => new OgrenciViewModel
+                        {
+                            OgrenciID = o.OgrenciID,
+                            KullaniciID = o.KullaniciID,
+                            OgrenciNo = o.OgrenciNo,
+                            Ad = o.Kullanicilar.Ad,
+                            Soyad = o.Kullanicilar.Soyad,
+                            BolumAd = o.Bolumler.BolumAd,
+                            DanismanAdSoyad = o.Ogretmenler.Unvan + " " + o.Ogretmenler.Kullanicilar.Ad + " " + o.Ogretmenler.Kullanicilar.Soyad,
+                            Sinif = o.Sinif,
+                            KayitYili = o.KayitYili,
+                            Eposta = o.Kullanicilar.Eposta,
+                            AktifMi = o.AktifMi == true
+                        }).ToList();
+
+                    return SonucModel<List<OgrenciViewModel>>.BasariliSonuc(liste);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgrenciServisi.Listele hatası", ex);
+                return SonucModel<List<OgrenciViewModel>>.HataSonuc("Öğrenci listesi alınamadı.");
+            }
+        }
+
+        // 2. ID'ye Göre Getir (Düzenleme İçin)
+        public SonucModel<OgrenciViewModel> GetirById(int ogrenciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                    if (ogr == null) return SonucModel<OgrenciViewModel>.HataSonuc("Öğrenci bulunamadı.");
+
+                    var model = new OgrenciViewModel
+                    {
+                        OgrenciID = ogr.OgrenciID,
+                        KullaniciID = ogr.KullaniciID,
+                        OgrenciNo = ogr.OgrenciNo,
+                        Ad = ogr.Kullanicilar.Ad,
+                        Soyad = ogr.Kullanicilar.Soyad,
+                        BolumID = ogr.BolumID,
+                        DanismanID = ogr.DanismanID ?? 0,
+                        Sinif = ogr.Sinif,
+                        KayitYili = ogr.KayitYili,
+                        Eposta = ogr.Kullanicilar.Eposta,
+                        AktifMi = ogr.AktifMi == true
+                    };
+
+                    DoldurDropdownlar(model, ogr.BolumID, db);
+                    return SonucModel<OgrenciViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgrenciServisi.GetirById({ogrenciId}) hatası", ex);
+                return SonucModel<OgrenciViewModel>.HataSonuc("Öğrenci bilgisi alınamadı.");
+            }
+        }
+
+        // 3. 4.5.2 & 4.5.1: Yeni Öğrenci Ekleme (Transaction)
+        public SonucModel Ekle(OgrenciViewModel model, int islemYapanKullaniciId)
+        {
+            if (string.IsNullOrWhiteSpace(model.Parola))
+                return SonucModel.HataSonuc("Yeni öğrenci kaydında parola zorunludur.");
+
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    string epostaGirdisi = model.Eposta.Trim().ToLower();
+                    if (epostaGirdisi.Contains("@"))
+                    {
+                        epostaGirdisi = epostaGirdisi.Split('@')[0];
+                    }
+                    string temizEposta = epostaGirdisi + "@ogr.ydcu.edu.tr";
+                    if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta))
+                    {
+                        return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi sistemde zaten kayıtlı.");
+                    }
+                    string temizOgrenciNo = model.OgrenciNo.Trim();
+                    if (db.Ogrenciler.Any(o => o.OgrenciNo == temizOgrenciNo))
+                        return SonucModel.HataSonuc($"'{model.OgrenciNo}' numaralı öğrenci zaten var.");
+
+                    using (var tx = db.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            string salt = Guid.NewGuid().ToString("N");
+                            string hash = SifreHelper.Hashle(model.Parola, salt);
+
+                            var yeniKullanici = new Kullanicilar
+                            {
+                                Ad = model.Ad.Trim(),
+                                Soyad = model.Soyad.Trim(),
+                                Eposta = temizEposta,
+                                ParolaSalt = salt,
+                                ParolaHash = hash,
+                                RolID = (int)RolTipi.Ogrenci,
+                                AktifMi = true,
+                                BasarisizGirisSayisi = 0,
+                                OlusturmaTarihi = DateTime.Now
+                            };
+
+                            db.Kullanicilar.Add(yeniKullanici);
+                            db.SaveChanges();
+
+                            var yeniOgrenci = new Ogrenciler
+                            {
+                                KullaniciID = yeniKullanici.KullaniciID,
+                                OgrenciNo = temizOgrenciNo,
+                                BolumID = model.BolumID,
+                                DanismanID = model.DanismanID,
+                                KayitYili = model.KayitYili,
+                                Sinif = (byte)model.Sinif,
+                                AktifMi = true
+                            };
+
+                            db.Ogrenciler.Add(yeniOgrenci);
+                            db.SaveChanges();
+
+                            tx.Commit();
+                            LogHelper.Islem($"[4.5.2] Yeni Öğrenci eklendi: {model.OgrenciNo} - {model.Ad} {model.Soyad} (Ekleyen: {islemYapanKullaniciId})");
+                            return SonucModel.BasariliSonuc("Öğrenci başarıyla kaydedildi.");
+                        }
+                        catch (Exception innerEx)
+                        {
+                            tx.Rollback();
+                            LogHelper.Hata("OgrenciServisi.Ekle transaction hatası", innerEx);
+                            return SonucModel.HataSonuc("Kayıt sırasında veritabanı hatası oluştu.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgrenciServisi.Ekle genel hata", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 4. Güncelleme
+        public SonucModel Guncelle(OgrenciViewModel model, int islemYapanId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    using (var transaction = db.Database.BeginTransaction())
+                    {
+                        var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == model.OgrenciID);
+                        if (ogr == null) return SonucModel.HataSonuc("Güncellenecek öğrenci bulunamadı.");
+
+                        // 1. E-posta Formatlama ve Kendi Haricindeki Tekillik Kontrolü
+                        string epostaGirdisi = (model.Eposta ?? "").Trim().ToLower();
+                        if (epostaGirdisi.Contains("@"))
+                        {
+                            epostaGirdisi = epostaGirdisi.Split('@')[0];
+                        }
+                        string temizEposta = epostaGirdisi + "@ogr.ydcu.edu.tr";
+
+                        if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta && k.KullaniciID != ogr.KullaniciID))
+                        {
+                            return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi başka bir kullanıcıya ait.");
+                        }
+
+                        // 2. Kullanıcılar Tablosu Güncellemesi
+                        ogr.Kullanicilar.Ad = model.Ad.Trim();
+                        ogr.Kullanicilar.Soyad = model.Soyad.Trim();
+                        ogr.Kullanicilar.Eposta = temizEposta;
+
+                        // Parola kutusu doluysa şifreyi güncelle (yeni salt oluşturarak), boşsa eski şifreyi koru
+                        if (!string.IsNullOrWhiteSpace(model.Parola))
+                        {
+                            string yeniSalt = Guid.NewGuid().ToString("N");
+                            ogr.Kullanicilar.ParolaSalt = yeniSalt;
+                            ogr.Kullanicilar.ParolaHash = SifreHelper.Hashle(model.Parola, yeniSalt);
+                        }
+
+                        // 3. Öğrenciler Tablosu Güncellemesi
+                        ogr.OgrenciNo = model.OgrenciNo.Trim();
+                        ogr.BolumID = model.BolumID;
+                        ogr.DanismanID = model.DanismanID;
+                        ogr.Sinif = (byte)model.Sinif;
+                        ogr.KayitYili = model.KayitYili;
+
+                        db.SaveChanges();
+                        transaction.Commit();
+
+                        LogHelper.Islem($"[4.5.8] Öğrenci güncellendi. ÖğrenciNo: {ogr.OgrenciNo}, YapanID: {islemYapanId}");
+                        return SonucModel.BasariliSonuc("Öğrenci bilgileri başarıyla güncellendi.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgrenciServisi.Guncelle hatası", ex);
+                return SonucModel.HataSonuc("Güncelleme işlemi sırasında bir veritabanı hatası oluştu.");
+            }
+        }
+
+        // 5. 4.5.4: Soft-Delete (Geçmiş Korunarak Pasifleştirme)
+        public SonucModel Pasiflestir(int ogrenciId, int islemYapanKullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                    if (ogr == null) return SonucModel.HataSonuc("Öğrenci bulunamadı.");
+
+                    using (var tx = db.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            ogr.AktifMi = false;
+                            if (ogr.Kullanicilar != null) ogr.Kullanicilar.AktifMi = false;
+
+                            db.SaveChanges();
+                            tx.Commit();
+
+                            LogHelper.Islem($"[4.5.4] Öğrenci pasife alındı (Ders geçmişi korundu): OgrenciID={ogrenciId} (İşlem Yapan: {islemYapanKullaniciId})");
+                            return SonucModel.BasariliSonuc("Öğrenci pasife alındı. Ders seçim geçmişi korundu.");
+                        }
+                        catch (Exception innerEx)
+                        {
+                            tx.Rollback();
+                            LogHelper.Hata("OgrenciServisi.Pasiflestir hatası", innerEx);
+                            return SonucModel.HataSonuc("İşlem geri alındı.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgrenciServisi.Pasiflestir genel hata", ex);
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 6. 4.5.4.5: Geri Al (Aktifleştir)
+        public SonucModel Aktiflestir(int ogrenciId, int islemYapanKullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                    if (ogr == null) return SonucModel.HataSonuc("Öğrenci bulunamadı.");
+
+                    using (var tx = db.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            ogr.AktifMi = true;
+                            if (ogr.Kullanicilar != null) ogr.Kullanicilar.AktifMi = true;
+
+                            db.SaveChanges();
+                            tx.Commit();
+                            LogHelper.Islem($"Öğrenci yeniden aktifleştirildi: OgrenciID={ogrenciId} (İşlem Yapan: {islemYapanKullaniciId})");
+                            return SonucModel.BasariliSonuc("Öğrenci başarıyla aktifleştirildi.");
+                        }
+                        catch (Exception innerEx)
+                        {
+                            tx.Rollback();
+                            return SonucModel.HataSonuc("İşlem geri alındı.");
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 7. 4.5.3: AJAX İçin Bölüme Göre Danışman Getirme (JSON formatına uygun)
+        public List<SelectListItem> DanismanlariGetirByBolumId(int bolumId)
+        {
+            using (var db = new DersSecimDBEntities())
+            {
+                var ogretmenler = db.Ogretmenler
+                    .Where(o => o.BolumID == bolumId && o.AktifMi == true)
+                    .Select(o => new
+                    {
+                        o.OgretmenID,
+                        o.Unvan,
+                        Ad = o.Kullanicilar.Ad,
+                        Soyad = o.Kullanicilar.Soyad
+                    })
+                    .ToList();
+
+                return ogretmenler
+                    .OrderBy(o => o.Ad)
+                    .Select(o => new SelectListItem
+                    {
+                        Value = o.OgretmenID.ToString(),
+                        Text = o.Unvan + " " + o.Ad + " " + o.Soyad
+                    }).ToList();
+            }
+        }
+
+        // 8. Form Dropdown Doldurucu
+        public void DoldurDropdownlar(OgrenciViewModel model, int? seciliBolumId = null, DersSecimDBEntities db = null)
+        {
+            bool kendiDbAcildi = false;
+            if (db == null)
+            {
+                db = new DersSecimDBEntities();
+                kendiDbAcildi = true;
+            }
+
+            try
+            {
+                model.BolumlerListesi = db.Bolumler
+                    .Where(b => b.AktifMi == true)
+                    .OrderBy(b => b.BolumAd)
+                    .Select(b => new SelectListItem { Value = b.BolumID.ToString(), Text = b.BolumAd }).ToList();
+
+                if (seciliBolumId.HasValue)
+                {
+                    model.DanismanlarListesi = DanismanlariGetirByBolumId(seciliBolumId.Value);
+                }
+            }
+            finally
+            {
+                if (kendiDbAcildi) db.Dispose();
+            }
+        }
+
+        // 4.5.5: Öğrenci Detay ve Aktif Dönem Dersleri
+        public SonucModel<OgrenciViewModel> GetirDetay(int ogrenciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                    if (ogr == null)
+                    {
+                        return SonucModel<OgrenciViewModel>.HataSonuc("Öğrenci bulunamadı.");
+                    }
+
+                    var model = new OgrenciViewModel
+                    {
+                        OgrenciID = ogr.OgrenciID,
+                        KullaniciID = ogr.KullaniciID,
+                        OgrenciNo = ogr.OgrenciNo,
+                        Ad = ogr.Kullanicilar.Ad,
+                        Soyad = ogr.Kullanicilar.Soyad,
+                        BolumAd = ogr.Bolumler.BolumAd,
+                        DanismanAdSoyad = ogr.Ogretmenler.Unvan + " " + ogr.Ogretmenler.Kullanicilar.Ad + " " + ogr.Ogretmenler.Kullanicilar.Soyad,
+                        Sinif = ogr.Sinif,
+                        KayitYili = ogr.KayitYili,
+                        Eposta = ogr.Kullanicilar.Eposta,
+                        AktifMi = ogr.AktifMi == true
+                    };
+
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    if (aktifDonem != null)
+                    {
+                        var secimler = db.DersSecimleri
+                            .Where(ds => ds.OgrenciID == ogrenciId && ds.DonemID == aktifDonem.DonemID && ds.AktifMi == true)
+                            .ToList();
+
+                        foreach (var secim in secimler)
+                        {
+                            string durumMetni = "Bilinmiyor";
+                            if (secim.DurumID == 1) durumMetni = "Onay Bekliyor";
+                            else if (secim.DurumID == 2) durumMetni = "Onaylandı";
+                            else if (secim.DurumID == 3) durumMetni = "Reddedildi";
+
+                            model.SecilenDersler.Add(new OgrenciDersDetayViewModel
+                            {
+                                DersID = secim.DersID,
+                                DersKodu = secim.Dersler.DersKodu,
+                                DersAd = secim.Dersler.DersAd,
+                                Kredi = secim.Dersler.Kredi,
+                                OgretmenAdSoyad = secim.Dersler.Ogretmenler.Kullanicilar.Ad + " " + secim.Dersler.Ogretmenler.Kullanicilar.Soyad,
+                                Durum = durumMetni
+                            });
+                        }
+
+                        model.AktifDonemToplamKredi = secimler
+                            .Where(ds => ds.DurumID != 3)
+                            .Sum(ds => (int?)ds.Dersler.Kredi) ?? 0;
+
+                        if (!secimler.Any()) model.AktifDonemOnayDurumu = "Ders Seçimi Yapılmadı";
+                        else if (secimler.Any(ds => ds.DurumID == 3)) model.AktifDonemOnayDurumu = "Reddedilmiş Dersler Var";
+                        else if (secimler.Any(ds => ds.DurumID == 1)) model.AktifDonemOnayDurumu = "Danışman Onayı Bekliyor";
+                        else model.AktifDonemOnayDurumu = "Tüm Seçimler Onaylandı";
+                    }
+                    else
+                    {
+                        model.AktifDonemOnayDurumu = "Sistemde Aktif Dönem Bulunmamaktadır";
+                    }
+
+                    return SonucModel<OgrenciViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgrenciServisi.GetirDetay({ogrenciId}) sırasında hata.", ex);
+                return SonucModel<OgrenciViewModel>.HataSonuc("Detay bilgisi yüklenirken hata oluştu.");
+            }
+        }
+    }
+}
