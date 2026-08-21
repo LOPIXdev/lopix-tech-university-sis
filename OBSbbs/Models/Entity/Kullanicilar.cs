@@ -21,6 +21,8 @@ namespace OBSbbs.Models.Entity
             this.Ogretmenler = new HashSet<Ogretmenler>();
             this.DersSecimleri = new HashSet<DersSecimleri>();
             this.Ogrenciler1 = new HashSet<Ogrenciler>();
+            this.DersSecimleri1 = new HashSet<DersSecimleri>();
+            this.Donemler = new HashSet<Donemler>();
         }
     
         public int KullaniciID { get; set; }
@@ -36,6 +38,9 @@ namespace OBSbbs.Models.Entity
         public int BasarisizGirisSayisi { get; set; }
         public Nullable<System.DateTime> KilitBitisTarihi { get; set; }
         public System.DateTime OlusturmaTarihi { get; set; }
+        public bool AnonimMi { get; set; }
+        public Nullable<System.DateTime> AnonimlestirmeTarihi { get; set; }
+        public string AnonimlestirmeTalepNo { get; set; }
     
         public virtual Roller Roller { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
@@ -46,5 +51,9 @@ namespace OBSbbs.Models.Entity
         public virtual ICollection<DersSecimleri> DersSecimleri { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Ogrenciler> Ogrenciler1 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DersSecimleri> DersSecimleri1 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Donemler> Donemler { get; set; }
     }
 }

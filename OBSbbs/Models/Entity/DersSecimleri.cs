@@ -24,11 +24,15 @@ namespace OBSbbs.Models.Entity
         public Nullable<System.DateTime> OnayTarihi { get; set; }
         public string RedNedeni { get; set; }
         public bool AktifMi { get; set; }
+        public Nullable<System.DateTime> BirakmaTarihi { get; set; }
+        public Nullable<int> BirakanKullaniciID { get; set; }
+        public byte[] RowVersion { get; set; }
     
         public virtual Dersler Dersler { get; set; }
         public virtual Donemler Donemler { get; set; }
         public virtual Ogrenciler Ogrenciler { get; set; }
         public virtual SecimDurumlari SecimDurumlari { get; set; }
         public virtual Kullanicilar Kullanicilar { get; set; }
+        public virtual Kullanicilar Kullanicilar1 { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 ﻿@using OBSbbs.Helpers
+@using OBSbbs.Ortak
 
 <div class="collapse navbar-collapse" id="anaNavbar">
     <!-- Sol Menü: Kullanıcının Rolüne Göre Dinamik Linkler -->
@@ -7,30 +8,29 @@
             @Html.ActionLink("Ana Sayfa", "Index", "Home", new { area = "" }, new { @class = "nav-link" })
         </li>
 
-        @if (SessionHelper.KullaniciID > 0)
+        @if (SessionHelper.OturumAcikMi)
         {
             @* 1. Rol: Öğrenci *@
-            if (SessionHelper.Rol == "Ogrenci")
+            if (SessionHelper.Rol == RolTipi.Ogrenci)
             {
                 <li class="nav-item">
-                    @Html.ActionLink("Ders Seçimi", "DersSec", "Ogrenci", new { area = "" }, new { @class = "nav-link" })
+                    <a class="nav-link" href="@Url.Action("Index", "Ogrenci")">Öğrenci Paneli</a>
                 </li>
-                <li class="nav-item">
-                    @Html.ActionLink("Notlarım & Transkript", "Notlar", "Ogrenci", new { area = "" }, new { @class = "nav-link" })
-                </li>
+                @* Faz 5 ve Faz 6'da aktif edilecek linkler *@
+                @* <li class="nav-item">@Html.ActionLink("Ders Seçimi", "Sec", "OgrenciDers", new { area = "" }, new { @class = "nav-link" })</li> *@
+                @* <li class="nav-item">@Html.ActionLink("Notlarım & Transkript", "Notlar", "Ogrenci", new { area = "" }, new { @class = "nav-link" })</li> *@
             }
-            @* 2. Rol: Öğretim Görevlisi / Danışman *@
-            else if (SessionHelper.Rol == "OgretimGorevlisi" || SessionHelper.Rol == "Danisman")
+            @* 2. Rol: Öğretim Görevlisi *@
+            else if (SessionHelper.Rol == RolTipi.OgretimGorevlisi)
             {
                 <li class="nav-item">
-                    @Html.ActionLink("Ders Onayları", "OnayBekleyenler", "Danisman", new { area = "" }, new { @class = "nav-link" })
+                    <a class="nav-link" href="@Url.Action("Index", "Ogretmen")">Akademisyen Paneli</a>
                 </li>
-                <li class="nav-item">
-                    @Html.ActionLink("Not Girişi", "NotGiris", "OgretimGorevlisi", new { area = "" }, new { @class = "nav-link" })
-                </li>
+                @* Faz 6'da aktif edilecek linkler *@
+                @* <li class="nav-item">@Html.ActionLink("Ders Onayları", "Index", "Onay", new { area = "" }, new { @class = "nav-link" })</li> *@
             }
-            @* 3. Rol: Öğrenci İşleri / Admin (Faz 4 Modülleri) *@
-            else if (SessionHelper.Rol == "Admin" || SessionHelper.Rol == "OgrenciIsleri")
+            @* 3. Rol: Admin *@
+            else if (SessionHelper.Rol == RolTipi.Admin)
             {
                 <li class="nav-item">
                     @Html.ActionLink("Panel", "Index", "Admin", new { area = "" }, new { @class = "nav-link" })
@@ -56,7 +56,7 @@
 
     <!-- Sağ Menü: Giriş/Çıkış ve Profil Bilgisi -->
     <ul class="navbar-nav ml-auto">
-        @if (SessionHelper.KullaniciID > 0)
+        @if (SessionHelper.OturumAcikMi)
         {
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle text-light" href="#" id="kullaniciMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

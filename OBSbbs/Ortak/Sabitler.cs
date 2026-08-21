@@ -23,5 +23,11 @@
         // 4. Öğrenci / Ders Seçimi Özel Mesajları
         public const string UYARI_KREDI_ASIMI = "Seçilen derslerin toplam kredisi maksimum sınırı (30) aşamaz!";
         public const string UYARI_DERS_CAKISMA = "Seçtiğiniz derslerin programlarında çakışma bulunmaktadır.";
+
+        public const string SESSION_OGRENCI_ID = "OgrenciID";
+        public const string SESSION_OGRETMEN_ID = "OgretmenID";
+        public const string SESSION_BOLUM_ID = "BolumID";
+        public const string SESSION_DANISMAN_ID = "DanismanID";
+        public const string SESSION_AKTIF_DONEM = "AktifDonemID";
     }
 }

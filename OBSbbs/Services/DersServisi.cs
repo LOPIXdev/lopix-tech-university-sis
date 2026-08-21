@@ -373,8 +373,14 @@ namespace OBSbbs.Services
                     var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
                     if (ders == null) return SonucModel.HataSonuc("Ders bulunamadı.");
 
-                    // BR-11: Onaylanmış seçimi varsa pasife alınamaz (DurumID = 2: Onaylandı)
-                    bool onayliSecimVar = db.DersSecimleri.Any(ds => ds.DersID == dersId && ds.DonemID == ders.DonemID && ds.DurumID == 2 && ds.AktifMi == true);
+                    // BR-11: Onaylanmış seçimi varsa pasife alınamaz
+                    byte onayliDurum = (byte)SecimDurumu.Onaylandi;
+                    bool onayliSecimVar = db.DersSecimleri.Any(ds =>
+                        ds.DersID == dersId &&
+                        ds.DonemID == ders.DonemID &&
+                        ds.DurumID == onayliDurum &&
+                        ds.AktifMi == true);
+
                     if (onayliSecimVar)
                     {
                         return SonucModel.HataSonuc("Bu dersi seçmiş ve danışmanı tarafından onaylanmış öğrenciler bulunmaktadır. Ders pasife alınamaz! (BR-11)");

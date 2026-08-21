@@ -6,6 +6,7 @@ using OBSbbs.Helpers;
 using OBSbbs.Models.Entity;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
+using System.Data.Entity;
 
 namespace OBSbbs.Services
 {
@@ -380,7 +381,12 @@ namespace OBSbbs.Services
             {
                 using (var db = new DersSecimDBEntities())
                 {
-                    var ogr = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                    var ogr = db.Ogrenciler
+                        .Include(o => o.Kullanicilar)
+                        .Include(o => o.Bolumler)
+                        .Include(o => o.Ogretmenler.Kullanicilar)
+                        .FirstOrDefault(o => o.OgrenciID == ogrenciId);
+
                     if (ogr == null)
                     {
                         return SonucModel<OgrenciViewModel>.HataSonuc("Öğrenci bulunamadı.");
@@ -391,49 +397,58 @@ namespace OBSbbs.Services
                         OgrenciID = ogr.OgrenciID,
                         KullaniciID = ogr.KullaniciID,
                         OgrenciNo = ogr.OgrenciNo,
-                        Ad = ogr.Kullanicilar.Ad,
-                        Soyad = ogr.Kullanicilar.Soyad,
-                        BolumAd = ogr.Bolumler.BolumAd,
-                        DanismanAdSoyad = ogr.Ogretmenler.Unvan + " " + ogr.Ogretmenler.Kullanicilar.Ad + " " + ogr.Ogretmenler.Kullanicilar.Soyad,
+                        Ad = ogr.Kullanicilar?.Ad,
+                        Soyad = ogr.Kullanicilar?.Soyad,
+                        BolumAd = ogr.Bolumler?.BolumAd,
+                        DanismanAdSoyad = ogr.Ogretmenler != null
+                            ? $"{ogr.Ogretmenler.Unvan} {ogr.Ogretmenler.Kullanicilar?.Ad} {ogr.Ogretmenler.Kullanicilar?.Soyad}"
+                            : "Atanmamış",
                         Sinif = ogr.Sinif,
                         KayitYili = ogr.KayitYili,
-                        Eposta = ogr.Kullanicilar.Eposta,
+                        Eposta = ogr.Kullanicilar?.Eposta,
                         AktifMi = ogr.AktifMi == true
                     };
 
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem != null)
                     {
+                        byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                        byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                        byte reddedildi = (byte)SecimDurumu.Reddedildi;
+
                         var secimler = db.DersSecimleri
+                            .Include(ds => ds.Dersler.Ogretmenler.Kullanicilar)
                             .Where(ds => ds.OgrenciID == ogrenciId && ds.DonemID == aktifDonem.DonemID && ds.AktifMi == true)
                             .ToList();
 
                         foreach (var secim in secimler)
                         {
-                            string durumMetni = "Bilinmiyor";
-                            if (secim.DurumID == 1) durumMetni = "Onay Bekliyor";
-                            else if (secim.DurumID == 2) durumMetni = "Onaylandı";
-                            else if (secim.DurumID == 3) durumMetni = "Reddedildi";
-
                             model.SecilenDersler.Add(new OgrenciDersDetayViewModel
                             {
                                 DersID = secim.DersID,
                                 DersKodu = secim.Dersler.DersKodu,
                                 DersAd = secim.Dersler.DersAd,
                                 Kredi = secim.Dersler.Kredi,
-                                OgretmenAdSoyad = secim.Dersler.Ogretmenler.Kullanicilar.Ad + " " + secim.Dersler.Ogretmenler.Kullanicilar.Soyad,
-                                Durum = durumMetni
+                                OgretmenAdSoyad = secim.Dersler.Ogretmenler != null
+                                    ? $"{secim.Dersler.Ogretmenler.Kullanicilar?.Ad} {secim.Dersler.Ogretmenler.Kullanicilar?.Soyad}"
+                                    : "Atanmamış",
+                                Durum = ((SecimDurumu)secim.DurumID).ToAciklama() // Extension metot ile tek merkezden
                             });
                         }
 
+                        // BR-06: Bekliyor ve Onaylandı durumundaki derslerin kredisi toplanır
                         model.AktifDonemToplamKredi = secimler
-                            .Where(ds => ds.DurumID != 3)
+                            .Where(ds => ds.DurumID == bekliyor || ds.DurumID == onaylandi)
                             .Sum(ds => (int?)ds.Dersler.Kredi) ?? 0;
 
-                        if (!secimler.Any()) model.AktifDonemOnayDurumu = "Ders Seçimi Yapılmadı";
-                        else if (secimler.Any(ds => ds.DurumID == 3)) model.AktifDonemOnayDurumu = "Reddedilmiş Dersler Var";
-                        else if (secimler.Any(ds => ds.DurumID == 1)) model.AktifDonemOnayDurumu = "Danışman Onayı Bekliyor";
-                        else model.AktifDonemOnayDurumu = "Tüm Seçimler Onaylandı";
+                        if (!secimler.Any())
+                            model.AktifDonemOnayDurumu = "Ders Seçimi Yapılmadı";
+                        else if (secimler.Any(ds => ds.DurumID == reddedildi))
+                            model.AktifDonemOnayDurumu = "Reddedilmiş Dersler Var";
+                        else if (secimler.Any(ds => ds.DurumID == bekliyor))
+                            model.AktifDonemOnayDurumu = "Danışman Onayı Bekliyor";
+                        else
+                            model.AktifDonemOnayDurumu = "Tüm Seçimler Onaylandı";
                     }
                     else
                     {

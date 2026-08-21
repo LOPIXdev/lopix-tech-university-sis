@@ -9,12 +9,11 @@
     }
 
     // 2.5.2 - Ders Seçim Durumları
-    public enum SecimDurumu
+    public enum SecimDurumu : byte
     {
-        Taslak = 1,          // Öğrenci dersleri seçti ama danışmana göndermedi
-        OnayBekliyor = 2,    // Danışman onayına gönderildi
-        Onaylandi = 3,       // Danışman onayladı
-        Reddedildi = 4       // Danışman reddetti
+        Bekliyor = 1,
+        Onaylandi = 2,
+        Reddedildi = 3
     }
 
     // 2.5.3 - Haftanın Günleri (Ders programı çakışma kontrolü için)
@@ -36,5 +35,21 @@
         Cuma = 5,
         Cumartesi = 6,
         Pazar = 7
+    }
+
+    public enum IslemTipi
+    {
+        Giris,
+        Cikis,
+        DersSecimi,
+        SecimBirakma,
+        Onay,
+        Red,
+        Ekle,
+        Guncelle,
+        Pasiflestir,
+        Aktiflestir,
+        YetkisizErisim,
+        Guvenlik
     }
 }

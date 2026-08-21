@@ -78,8 +78,9 @@ namespace OBSbbs.Controllers
                     var kullanici = db.Kullanicilar.FirstOrDefault(k => k.KullaniciID == kullaniciId && k.AktifMi == true);
                     if (kullanici != null)
                     {
+                        // Çerezden ayrıştırılan userData verisi içindeki rolID'yi Session'a aktar:
                         Session[Sabitler.SESSION_KULLANICI_ID] = kullanici.KullaniciID;
-                        Session[Sabitler.SESSION_ROL_ID] = kullanici.RolID;
+                        Session[Sabitler.SESSION_ROL_ID] = (int)kullanici.RolID;
                         Session[Sabitler.SESSION_AD_SOYAD] = $"{kullanici.Ad} {kullanici.Soyad}";
 
                         int rolId = kullanici.RolID;

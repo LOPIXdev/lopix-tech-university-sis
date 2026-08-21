@@ -33,6 +33,8 @@
         <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Ogretmenler_Danisman" ManuallyRouted="false" />
         <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan" />
         <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" />
+        <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Birakan" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Donemler_Kullanicilar_Kapatan" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

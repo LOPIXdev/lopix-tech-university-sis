@@ -28,6 +28,7 @@ namespace OBSbbs.Models.Entity
         public bool AktifMi { get; set; }
         public System.DateTime OlusturmaTarihi { get; set; }
         public Nullable<System.DateTime> GuncellemeTarihi { get; set; }
+        public byte[] RowVersion { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Dersler> Dersler { get; set; }

@@ -31,10 +31,15 @@ namespace OBSbbs.Models.Entity
         public Nullable<System.DateTime> SecimBitisTarihi { get; set; }
         public Nullable<bool> AktifMi { get; set; }
         public Nullable<bool> SecimManuelKapali { get; set; }
+        public bool KapatildiMi { get; set; }
+        public Nullable<System.DateTime> KapatilmaTarihi { get; set; }
+        public Nullable<int> KapatanKullaniciID { get; set; }
+        public byte[] RowVersion { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Dersler> Dersler { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<DersSecimleri> DersSecimleri { get; set; }
+        public virtual Kullanicilar Kullanicilar { get; set; }
     }
 }

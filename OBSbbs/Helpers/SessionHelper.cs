@@ -1,137 +1,45 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Web;
+using OBSbbs.Ortak;
 
 namespace OBSbbs.Helpers
 {
     public static class SessionHelper
     {
-        // Anahtarları sabit tanımlıyoruz ki harf hatası yapmayalım. Yapıcı metot const hatırla: 
-        private const string KEY_KULLANICI_ID = "KullaniciID";
-        private const string KEY_ROL_ID = "RolID";
-        private const string KEY_AD_SOYAD = "AdSoyad";
-        private const string KEY_OGRENCI_ID = "OgrenciID";
-        private const string KEY_OGRETMEN_ID = "OgretmenID";
-        private const string KEY_AKTIF_DONEM_ID = "AktifDonemID";
-        private const string KEY_ROL = "Rol";
+        // Tüm anahtarlar tek merkezden (Sabitler.cs) okunur
+        private static object Oku(string key) => HttpContext.Current?.Session?[key];
 
-        public static int KullaniciID
-        {
-            get
-            {   //if parametrleri eğitimde detaylı eklendi.
-                if (HttpContext.Current.Session[KEY_KULLANICI_ID] != null)
-                {
-                    return Convert.ToInt32(HttpContext.Current.Session[KEY_KULLANICI_ID]);
-                }
-                return 0; // Oturum açılmamışsa veya boşsa 0 döner
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_KULLANICI_ID] = value;
-            }
-        }
+        public static int KullaniciID => Convert.ToInt32(Oku(Sabitler.SESSION_KULLANICI_ID) ?? 0);
+        public static int RolID => Convert.ToInt32(Oku(Sabitler.SESSION_ROL_ID) ?? 0);
 
-        public static int RolID
+        // BUL-21: Rol artık string değil, RolID üzerinden doğrudan Enum döner
+        public static RolTipi Rol => (RolTipi)RolID;
+
+        public static string AdSoyad => Oku(Sabitler.SESSION_AD_SOYAD)?.ToString() ?? string.Empty;
+        public static int OgrenciID => Convert.ToInt32(Oku(Sabitler.SESSION_OGRENCI_ID) ?? 0);
+        public static int OgretmenID => Convert.ToInt32(Oku(Sabitler.SESSION_OGRETMEN_ID) ?? 0);
+        public static int BolumID => Convert.ToInt32(Oku(Sabitler.SESSION_BOLUM_ID) ?? 0);
+        public static int AktifDonemID => Convert.ToInt32(Oku(Sabitler.SESSION_AKTIF_DONEM) ?? 0);
+
+        public static int? DanismanID
         {
             get
             {
-                if (HttpContext.Current.Session[KEY_ROL_ID] != null)
-                {
-                    return Convert.ToInt32(HttpContext.Current.Session[KEY_ROL_ID]);
-                }
-                return 0;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_ROL_ID] = value;
+                var val = Oku(Sabitler.SESSION_DANISMAN_ID);
+                return val == null ? (int?)null : Convert.ToInt32(val);
             }
         }
 
-        public static string Rol
-        {
-            get
-            {
-                if (HttpContext.Current.Session[KEY_ROL] != null)
-                {
-                    return HttpContext.Current.Session[KEY_ROL].ToString();
-                }
-                return string.Empty;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_ROL] = value;
-            }
-        }
+        // Yetki ve Durum Kontrolleri
+        public static bool OturumAcikMi => KullaniciID > 0;
+        public static bool AdminMi => Rol == RolTipi.Admin;
+        public static bool OgrenciMi => Rol == RolTipi.Ogrenci;
+        public static bool OgretmenMi => Rol == RolTipi.OgretimGorevlisi;
 
-        public static string AdSoyad
-        {
-            get
-            {
-                if (HttpContext.Current.Session[KEY_AD_SOYAD] != null)
-                {
-                    return HttpContext.Current.Session[KEY_AD_SOYAD].ToString();
-                }
-                return string.Empty;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_AD_SOYAD] = value;
-            }
-        }
-
-        public static int OgrenciID
-        {
-            get
-            {
-                if (HttpContext.Current.Session[KEY_OGRENCI_ID] != null)
-                {
-                    return Convert.ToInt32(HttpContext.Current.Session[KEY_OGRENCI_ID]);
-                }
-                return 0;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_OGRENCI_ID] = value;
-            }
-        }
-
-        public static int OgretmenID
-        {
-            get
-            {
-                if (HttpContext.Current.Session[KEY_OGRETMEN_ID] != null)
-                {
-                    return Convert.ToInt32(HttpContext.Current.Session[KEY_OGRETMEN_ID]);
-                }
-                return 0;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_OGRETMEN_ID] = value;
-            }
-        }
-
-        public static int AktifDonemID
-        {
-            get
-            {
-                if (HttpContext.Current.Session[KEY_AKTIF_DONEM_ID] != null)
-                {
-                    return Convert.ToInt32(HttpContext.Current.Session[KEY_AKTIF_DONEM_ID]);
-                }
-                return 0;
-            }
-            set
-            {
-                HttpContext.Current.Session[KEY_AKTIF_DONEM_ID] = value;
-            }
-        }
-
-        // Çıkış yapıldığında oturumu sıfırlayan yardımcı metot
+        // Çıkış Yardımcısı
         public static void OturumuKapat()
         {
-            if (HttpContext.Current.Session != null)
+            if (HttpContext.Current?.Session != null)
             {
                 HttpContext.Current.Session.Clear();
                 HttpContext.Current.Session.Abandon();

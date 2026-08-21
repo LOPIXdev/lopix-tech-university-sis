@@ -49,7 +49,8 @@ namespace OBSbbs.Services
                     }
 
                     // 3. Onay Bekleyen Ders Seçimleri (DurumID = 2 OnayBekliyor)
-                    byte bekleyenDurumId = (byte)SecimDurumu.OnayBekliyor;
+                    byte bekleyenDurumId = (byte)SecimDurumu.Bekliyor;
+                    model.OnayBekleyenSecimSayisi = db.DersSecimleri.Count(ds => ds.DurumID == bekleyenDurumId && ds.AktifMi == true);
 
                     model.OnayBekleyenSecimSayisi = db.DersSecimleri
                         .Count(s => s.AktifMi == true && s.DurumID == bekleyenDurumId);

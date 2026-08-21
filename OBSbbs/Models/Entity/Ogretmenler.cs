@@ -27,6 +27,7 @@ namespace OBSbbs.Models.Entity
         public string Unvan { get; set; }
         public int BolumID { get; set; }
         public bool AktifMi { get; set; }
+        public byte[] RowVersion { get; set; }
     
         public virtual Bolumler Bolumler { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

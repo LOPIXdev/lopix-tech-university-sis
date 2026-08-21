@@ -30,6 +30,7 @@ namespace OBSbbs.Models.Entity
         public bool AktifMi { get; set; }
         public Nullable<System.DateTime> SilinmeTarihi { get; set; }
         public Nullable<int> SilenKullaniciID { get; set; }
+        public byte[] RowVersion { get; set; }
     
         public virtual Bolumler Bolumler { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

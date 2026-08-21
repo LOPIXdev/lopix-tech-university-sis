@@ -15,6 +15,7 @@
           <Property Name="AktifMi" Type="bit" Nullable="false" />
           <Property Name="OlusturmaTarihi" Type="datetime" Nullable="false" />
           <Property Name="GuncellemeTarihi" Type="datetime" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="Dersler">
           <Key>
@@ -60,6 +61,9 @@
           <Property Name="OnayTarihi" Type="datetime" />
           <Property Name="RedNedeni" Type="nvarchar" MaxLength="50" />
           <Property Name="AktifMi" Type="bit" Nullable="false" />
+          <Property Name="BirakmaTarihi" Type="datetime" />
+          <Property Name="BirakanKullaniciID" Type="int" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="Donemler">
           <Key>
@@ -75,6 +79,10 @@
           <Property Name="SecimBitisTarihi" Type="datetime" />
           <Property Name="AktifMi" Type="bit" />
           <Property Name="SecimManuelKapali" Type="bit" />
+          <Property Name="KapatildiMi" Type="bit" Nullable="false" />
+          <Property Name="KapatilmaTarihi" Type="datetime" />
+          <Property Name="KapatanKullaniciID" Type="int" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="IslemLoglari">
           <Key>
@@ -109,6 +117,9 @@
           <Property Name="BasarisizGirisSayisi" Type="int" Nullable="false" />
           <Property Name="KilitBitisTarihi" Type="datetime" />
           <Property Name="OlusturmaTarihi" Type="datetime" Nullable="false" />
+          <Property Name="AnonimMi" Type="bit" Nullable="false" />
+          <Property Name="AnonimlestirmeTarihi" Type="datetime" />
+          <Property Name="AnonimlestirmeTalepNo" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <EntityType Name="Loglar">
           <Key>
@@ -138,6 +149,7 @@
           <Property Name="AktifMi" Type="bit" Nullable="false" />
           <Property Name="SilinmeTarihi" Type="datetime" />
           <Property Name="SilenKullaniciID" Type="int" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="Ogretmenler">
           <Key>
@@ -149,6 +161,7 @@
           <Property Name="Unvan" Type="nvarchar" MaxLength="50" />
           <Property Name="BolumID" Type="int" Nullable="false" />
           <Property Name="AktifMi" Type="bit" Nullable="false" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="Roller">
           <Key>
@@ -236,6 +249,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_DersSecimleri_Kullanicilar_Birakan">
+          <End Role="Kullanicilar" Type="Self.Kullanicilar" Multiplicity="0..1" />
+          <End Role="DersSecimleri" Type="Self.DersSecimleri" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="DersSecimleri">
+              <PropertyRef Name="BirakanKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_DersSecimleri_Kullanicilar_Onaylayan">
           <End Role="Kullanicilar" Type="Self.Kullanicilar" Multiplicity="0..1" />
           <End Role="DersSecimleri" Type="Self.DersSecimleri" Multiplicity="*" />
@@ -269,6 +294,18 @@
             </Principal>
             <Dependent Role="DersSecimleri">
               <PropertyRef Name="DurumID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Donemler_Kullanicilar_Kapatan">
+          <End Role="Kullanicilar" Type="Self.Kullanicilar" Multiplicity="0..1" />
+          <End Role="Donemler" Type="Self.Donemler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="Donemler">
+              <PropertyRef Name="KapatanKullaniciID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -393,6 +430,10 @@
             <End Role="Donemler" EntitySet="Donemler" />
             <End Role="DersSecimleri" EntitySet="DersSecimleri" />
           </AssociationSet>
+          <AssociationSet Name="FK_DersSecimleri_Kullanicilar_Birakan" Association="Self.FK_DersSecimleri_Kullanicilar_Birakan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="DersSecimleri" EntitySet="DersSecimleri" />
+          </AssociationSet>
           <AssociationSet Name="FK_DersSecimleri_Kullanicilar_Onaylayan" Association="Self.FK_DersSecimleri_Kullanicilar_Onaylayan">
             <End Role="Kullanicilar" EntitySet="Kullanicilar" />
             <End Role="DersSecimleri" EntitySet="DersSecimleri" />
@@ -404,6 +445,10 @@
           <AssociationSet Name="FK_DersSecimleri_SecimDurumlari" Association="Self.FK_DersSecimleri_SecimDurumlari">
             <End Role="SecimDurumlari" EntitySet="SecimDurumlari" />
             <End Role="DersSecimleri" EntitySet="DersSecimleri" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Donemler_Kullanicilar_Kapatan" Association="Self.FK_Donemler_Kullanicilar_Kapatan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="Donemler" EntitySet="Donemler" />
           </AssociationSet>
           <AssociationSet Name="FK_Kullanicilar_Roller" Association="Self.FK_Kullanicilar_Roller">
             <End Role="Roller" EntitySet="Roller" />
@@ -451,6 +496,7 @@
           <NavigationProperty Name="Dersler" Relationship="Self.FK_Dersler_Bolumler" FromRole="Bolumler" ToRole="Dersler" />
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_Ogrenciler_Bolumler" FromRole="Bolumler" ToRole="Ogrenciler" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogretmenler_Bolumler" FromRole="Bolumler" ToRole="Ogretmenler" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
         </EntityType>
         <EntityType Name="Dersler">
           <Key>
@@ -507,6 +553,10 @@
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_DersSecimleri_Ogrenciler" FromRole="DersSecimleri" ToRole="Ogrenciler" />
           <NavigationProperty Name="SecimDurumlari" Relationship="Self.FK_DersSecimleri_SecimDurumlari" FromRole="DersSecimleri" ToRole="SecimDurumlari" />
           <NavigationProperty Name="Kullanicilar" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan" FromRole="DersSecimleri" ToRole="Kullanicilar" />
+          <Property Name="BirakmaTarihi" Type="DateTime" Precision="3" />
+          <Property Name="BirakanKullaniciID" Type="Int32" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <NavigationProperty Name="Kullanicilar1" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Birakan" FromRole="DersSecimleri" ToRole="Kullanicilar" />
         </EntityType>
         <EntityType Name="Donemler">
           <Key>
@@ -524,6 +574,11 @@
           <Property Name="SecimManuelKapali" Type="Boolean" />
           <NavigationProperty Name="Dersler" Relationship="Self.FK_Dersler_Donemler" FromRole="Donemler" ToRole="Dersler" />
           <NavigationProperty Name="DersSecimleri" Relationship="Self.FK_DersSecimleri_Donemler" FromRole="Donemler" ToRole="DersSecimleri" />
+          <Property Name="KapatildiMi" Type="Boolean" Nullable="false" />
+          <Property Name="KapatilmaTarihi" Type="DateTime" Precision="3" />
+          <Property Name="KapatanKullaniciID" Type="Int32" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <NavigationProperty Name="Kullanicilar" Relationship="DersSecimDBModel.FK_Donemler_Kullanicilar_Kapatan" FromRole="Donemler" ToRole="Kullanicilar" />
         </EntityType>
         <EntityType Name="IslemLoglari">
           <Key>
@@ -563,6 +618,11 @@
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogretmenler_Kullanicilar" FromRole="Kullanicilar" ToRole="Ogretmenler" />
           <NavigationProperty Name="DersSecimleri" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Onaylayan" FromRole="Kullanicilar" ToRole="DersSecimleri" />
           <NavigationProperty Name="Ogrenciler1" Relationship="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" FromRole="Kullanicilar" ToRole="Ogrenciler" />
+          <Property Name="AnonimMi" Type="Boolean" Nullable="false" />
+          <Property Name="AnonimlestirmeTarihi" Type="DateTime" Precision="3" />
+          <Property Name="AnonimlestirmeTalepNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DersSecimleri1" Relationship="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Birakan" FromRole="Kullanicilar" ToRole="DersSecimleri" />
+          <NavigationProperty Name="Donemler" Relationship="DersSecimDBModel.FK_Donemler_Kullanicilar_Kapatan" FromRole="Kullanicilar" ToRole="Donemler" />
         </EntityType>
         <EntityType Name="Loglar">
           <Key>
@@ -597,6 +657,7 @@
           <NavigationProperty Name="Kullanicilar" Relationship="Self.FK_Ogrenciler_Kullanicilar" FromRole="Ogrenciler" ToRole="Kullanicilar" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogrenciler_Ogretmenler_Danisman" FromRole="Ogrenciler" ToRole="Ogretmenler" />
           <NavigationProperty Name="Kullanicilar1" Relationship="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" FromRole="Ogrenciler" ToRole="Kullanicilar" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
         </EntityType>
         <EntityType Name="Ogretmenler">
           <Key>
@@ -612,6 +673,7 @@
           <NavigationProperty Name="Dersler" Relationship="Self.FK_Dersler_Ogretmenler" FromRole="Ogretmenler" ToRole="Dersler" />
           <NavigationProperty Name="Kullanicilar" Relationship="Self.FK_Ogretmenler_Kullanicilar" FromRole="Ogretmenler" ToRole="Kullanicilar" />
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_Ogrenciler_Ogretmenler_Danisman" FromRole="Ogretmenler" ToRole="Ogrenciler" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
         </EntityType>
         <EntityType Name="Roller">
           <Key>
@@ -874,6 +936,14 @@
             <End Role="Kullanicilar" EntitySet="Kullanicilar" />
             <End Role="Ogrenciler" EntitySet="Ogrenciler" />
           </AssociationSet>
+          <AssociationSet Name="FK_DersSecimleri_Kullanicilar_Birakan" Association="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Birakan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="DersSecimleri" EntitySet="DersSecimleri" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Donemler_Kullanicilar_Kapatan" Association="DersSecimDBModel.FK_Donemler_Kullanicilar_Kapatan">
+            <End Role="Kullanicilar" EntitySet="Kullanicilar" />
+            <End Role="Donemler" EntitySet="Donemler" />
+          </AssociationSet>
         </EntityContainer>
         <Association Name="FK_DersSecimleri_Kullanicilar_Onaylayan">
           <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
@@ -899,6 +969,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_DersSecimleri_Kullanicilar_Birakan">
+          <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
+          <End Type="DersSecimDBModel.DersSecimleri" Role="DersSecimleri" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="DersSecimleri">
+              <PropertyRef Name="BirakanKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Donemler_Kullanicilar_Kapatan">
+          <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
+          <End Type="DersSecimDBModel.Donemler" Role="Donemler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanicilar">
+              <PropertyRef Name="KullaniciID" />
+            </Principal>
+            <Dependent Role="Donemler">
+              <PropertyRef Name="KapatanKullaniciID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -908,6 +1002,7 @@
           <EntitySetMapping Name="Bolumler">
             <EntityTypeMapping TypeName="DersSecimDBModel.Bolumler">
               <MappingFragment StoreEntitySet="Bolumler">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
                 <ScalarProperty Name="BolumID" ColumnName="BolumID" />
                 <ScalarProperty Name="BolumKodu" ColumnName="BolumKodu" />
                 <ScalarProperty Name="BolumAd" ColumnName="BolumAd" />
@@ -952,6 +1047,9 @@
           <EntitySetMapping Name="DersSecimleri">
             <EntityTypeMapping TypeName="DersSecimDBModel.DersSecimleri">
               <MappingFragment StoreEntitySet="DersSecimleri">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
+                <ScalarProperty Name="BirakanKullaniciID" ColumnName="BirakanKullaniciID" />
+                <ScalarProperty Name="BirakmaTarihi" ColumnName="BirakmaTarihi" />
                 <ScalarProperty Name="SecimID" ColumnName="SecimID" />
                 <ScalarProperty Name="OgrenciID" ColumnName="OgrenciID" />
                 <ScalarProperty Name="DersID" ColumnName="DersID" />
@@ -968,6 +1066,10 @@
           <EntitySetMapping Name="Donemler">
             <EntityTypeMapping TypeName="DersSecimDBModel.Donemler">
               <MappingFragment StoreEntitySet="Donemler">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
+                <ScalarProperty Name="KapatanKullaniciID" ColumnName="KapatanKullaniciID" />
+                <ScalarProperty Name="KapatilmaTarihi" ColumnName="KapatilmaTarihi" />
+                <ScalarProperty Name="KapatildiMi" ColumnName="KapatildiMi" />
                 <ScalarProperty Name="DonemID" ColumnName="DonemID" />
                 <ScalarProperty Name="DonemAd" ColumnName="DonemAd" />
                 <ScalarProperty Name="AkademikYil" ColumnName="AkademikYil" />
@@ -1001,6 +1103,9 @@
           <EntitySetMapping Name="Kullanicilar">
             <EntityTypeMapping TypeName="DersSecimDBModel.Kullanicilar">
               <MappingFragment StoreEntitySet="Kullanicilar">
+                <ScalarProperty Name="AnonimlestirmeTalepNo" ColumnName="AnonimlestirmeTalepNo" />
+                <ScalarProperty Name="AnonimlestirmeTarihi" ColumnName="AnonimlestirmeTarihi" />
+                <ScalarProperty Name="AnonimMi" ColumnName="AnonimMi" />
                 <ScalarProperty Name="KullaniciID" ColumnName="KullaniciID" />
                 <ScalarProperty Name="Eposta" ColumnName="Eposta" />
                 <ScalarProperty Name="ParolaHash" ColumnName="ParolaHash" />
@@ -1035,6 +1140,7 @@
           <EntitySetMapping Name="Ogrenciler">
             <EntityTypeMapping TypeName="DersSecimDBModel.Ogrenciler">
               <MappingFragment StoreEntitySet="Ogrenciler">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
                 <ScalarProperty Name="OgrenciID" ColumnName="OgrenciID" />
                 <ScalarProperty Name="KullaniciID" ColumnName="KullaniciID" />
                 <ScalarProperty Name="OgrenciNo" ColumnName="OgrenciNo" />
@@ -1051,6 +1157,7 @@
           <EntitySetMapping Name="Ogretmenler">
             <EntityTypeMapping TypeName="DersSecimDBModel.Ogretmenler">
               <MappingFragment StoreEntitySet="Ogretmenler">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
                 <ScalarProperty Name="OgretmenID" ColumnName="OgretmenID" />
                 <ScalarProperty Name="KullaniciID" ColumnName="KullaniciID" />
                 <ScalarProperty Name="SicilNo" ColumnName="SicilNo" />
