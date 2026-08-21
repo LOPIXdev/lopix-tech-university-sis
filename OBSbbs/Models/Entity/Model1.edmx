@@ -21,7 +21,7 @@
           <Key>
             <PropertyRef Name="DersID" />
           </Key>
-          <Property Name="DersID" Type="int" Nullable="false" />
+          <Property Name="DersID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="DersKodu" Type="nvarchar" MaxLength="15" Nullable="false" />
           <Property Name="DersAd" Type="nvarchar" MaxLength="150" Nullable="false" />
           <Property Name="Kredi" Type="int" Nullable="false" />
@@ -51,7 +51,7 @@
           <Key>
             <PropertyRef Name="SecimID" />
           </Key>
-          <Property Name="SecimID" Type="int" Nullable="false" />
+          <Property Name="SecimID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="OgrenciID" Type="int" Nullable="false" />
           <Property Name="DersID" Type="int" Nullable="false" />
           <Property Name="DonemID" Type="int" Nullable="false" />

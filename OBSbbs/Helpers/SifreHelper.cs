@@ -9,9 +9,6 @@ namespace OBSbbs.Helpers
 {
     public static class SifreHelper
     {
-        // Burada kaç kere şifre denendiğini sayabiliriz diye bir değişken atadım.
-        static int kntDeneme = 0;
-
         public static string SaltUret(int byt = 32) // Her kullanıcıya özel rastgele, anlamsız bir metin üretici koyduk
         {
             byte[] sBytes = new byte[byt];

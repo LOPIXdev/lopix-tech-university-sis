@@ -1,0 +1,124 @@
+﻿@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
+@{
+    ViewBag.Title = "Seçilen Dersler";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">Seçilen Derslerim</h2>
+            <small class="text-muted">Aktif Dönem: <strong>@Model.DonemBilgisi</strong></small>
+        </div>
+    </div>
+
+    @if (!Model.SecimAcikMi)
+    {
+        <div class="alert alert-warning font-weight-bold shadow-sm" role="alert">
+            <i class="glyphicon glyphicon-info-sign"></i> Ders seçim dönemi kapalı olduğu için mevcut derslerinizi bırakamazsınız.
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>Öğretim Görevlisi</th>
+                            <th class="text-center">Kredi</th>
+                            <th>Gün/Saat</th>
+                            <th>Durum</th>
+                            <th class="text-center">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Dersler == null || !Model.Dersler.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Bu dönem için henüz onaylanmış veya bekleyen bir ders seçiminiz bulunmamaktadır.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var ders in Model.Dersler)
+                            {
+                                // 5.4.2: Renkli Rozet Kuralları
+                                string badgeClass = "badge-secondary";
+                                if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Bekliyor) { badgeClass = "badge-warning text-dark"; }
+                                else if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Onaylandi) { badgeClass = "badge-success"; }
+                                else if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi) { badgeClass = "badge-danger"; }
+
+                                <tr>
+                                    <td><strong>@ders.DersKodu</strong></td>
+                                    <td>
+                                        @ders.DersAd
+                                        @if (!string.IsNullOrEmpty(ders.RedNedeni) && ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi)
+                                        {
+                                            <br /><small class="text-danger"><strong>Red Nedeni:</strong> @ders.RedNedeni</small>
+                                        }
+                                    </td>
+                                    <td><small>@ders.OgretmenAd</small></td>
+                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
+                                    <td><small>@ders.GunSaatBilgisi</small></td>
+                                    <td>
+                                        <span class="badge @badgeClass">@ders.DurumMetni</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (ders.BirakilabilirMi)
+                                        {
+                                            using (Html.BeginForm("Birak", "OgrenciDers", FormMethod.Post, new { @class = "d-inline form-birak" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="secimId" value="@ders.SecimID" />
+                                                <button type="button" class="btn btn-sm btn-danger btn-birak" title="Dersi Bırak">
+                                                    <i class="glyphicon glyphicon-trash"></i> Bırak
+                                                </button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted"><small>-</small></span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 5.4.4: Alt Toplam Satırı -->
+            <div class="card-footer bg-light p-3">
+                <div class="row font-weight-bold">
+                    <div class="col-md-6">
+                        Toplam Onaylı/Bekleyen Ders: <span class="text-primary">@Model.ToplamDersSayisi</span>
+                    </div>
+                    <div class="col-md-6 text-right">
+                        Toplam Kredi: <span class="text-primary">@Model.ToplamKredi / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // 5.4.5.3: Onay modalı/alert ile teyit alınır
+            $('.btn-birak').click(function (e) {
+                e.preventDefault();
+                var form = $(this).closest('form');
+
+                if (confirm("Bu dersi bırakmak istediğinize emin misiniz? (Kontenjan iade edilecektir)")) {
+                    // Çift tıklama koruması
+                    $(this).prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> İşleniyor...');
+                    form.submit();
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,38 @@
+﻿using System.Collections.Generic;
+
+namespace OBSbbs.Models.ViewModels
+{
+    // 5.3.1 DersSecimViewModel Tasarımı
+    public class DersSecimViewModel
+    {
+        public string DonemBilgisi { get; set; }
+        public bool SecimAcikMi { get; set; }
+        public string KapanmaMesaji { get; set; }
+        public int MevcutToplamKredi { get; set; }
+        public int KalanKredi => Ortak.Sabitler.MAKSIMUM_KREDI - MevcutToplamKredi;
+
+        public List<SecilebilirDersViewModel> SecilebilirDersler { get; set; } = new List<SecilebilirDersViewModel>();
+    }
+
+    // 5.3.2 Her ders satırı için gösterilecek veriler
+    public class SecilebilirDersViewModel
+    {
+        public int DersID { get; set; }
+        public string DersKodu { get; set; }
+        public string DersAd { get; set; }
+        public string OgretmenAd { get; set; }
+        public int Kredi { get; set; }
+        public int Kontenjan { get; set; }
+        public int DoluKontenjan { get; set; }
+
+        // Saatleri ekranda yanyana yazmak için (Örn: "Pzt 09:00-11:00, Çar 13:00-15:00")
+        public string GunSaatBilgisi { get; set; }
+
+        // 5.3.3.1 & 5.3.3.2 İş Kuralları Durum Bayrakları
+        public bool ZatenSecildiMi { get; set; }
+        public bool KontenjanDoluMu => DoluKontenjan >= Kontenjan;
+
+        // Arayüzde Checkbox'ın aktif/pasif olmasını belirleyen kural
+        public bool SecilebilirMi => !ZatenSecildiMi && !KontenjanDoluMu;
+    }
+}

@@ -1,0 +1,30 @@
+﻿using System;
+
+namespace OBSbbs.Models.ViewModels
+{
+    public class OgrenciDashboardViewModel
+    {
+        // --- 5.1.1 Karşılama Bilgileri ---
+        public string AdSoyad { get; set; }
+        public string OgrenciNo { get; set; }
+        public string BolumAd { get; set; }
+        public byte Sinif { get; set; }
+
+        // --- 5.1.2 Danışman Bilgi Kartı ---
+        public string DanismanUnvanAdSoyad { get; set; }
+        public string DanismanEposta { get; set; }
+
+        // --- 5.1.3 & 5.1.5 Aktif Dönem ve Pencere Durumu ---
+        public bool AktifDonemVarMi { get; set; }
+        public string AktifDonemAd { get; set; }
+        public bool SecimPenceresiAcikMi { get; set; }
+        public string KalanSureMesaji { get; set; }
+
+        // --- 5.1.4 Özet Kartları (İstatistikler) ---
+        public int SecilenDersSayisi { get; set; }
+        public int ToplamKredi { get; set; } // Max 30 sınırını View'da progress bar için kullanacağız
+        public int OnayBekleyenSayisi { get; set; }
+        public int OnaylananSayisi { get; set; }
+        public int ReddedilenSayisi { get; set; }
+    }
+}

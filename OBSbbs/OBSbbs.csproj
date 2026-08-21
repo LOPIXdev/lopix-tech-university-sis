@@ -142,6 +142,8 @@
     <Compile Include="Controllers\HataController.cs" />
     <Compile Include="Controllers\HesapController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\OgrenciController.cs" />
+    <Compile Include="Controllers\OgrenciDersController.cs" />
     <Compile Include="Filters\NoCacheAttribute.cs" />
     <Compile Include="Filters\RolYetkiAttribute.cs" />
     <Compile Include="Global.asax.cs">
@@ -150,6 +152,7 @@
     <Compile Include="Helpers\DenetimHelper.cs" />
     <Compile Include="Helpers\IslemCalistirici.cs" />
     <Compile Include="Helpers\LogHelper.cs" />
+    <Compile Include="Helpers\SaatCakismaHelper.cs" />
     <Compile Include="Helpers\SessionHelper.cs" />
     <Compile Include="Helpers\SifreHelper.cs" />
     <Compile Include="Models\Entity\Bolumler.cs">
@@ -206,11 +209,14 @@
     <Compile Include="Models\ViewModels\AdminDashboardViewModel.cs" />
     <Compile Include="Models\ViewModels\BolumViewModel.cs" />
     <Compile Include="Models\ViewModels\DersSaatiViewModel.cs" />
+    <Compile Include="Models\ViewModels\DersSecimViewModel.cs" />
     <Compile Include="Models\ViewModels\DersViewModel.cs" />
     <Compile Include="Models\ViewModels\DonemViewModel.cs" />
     <Compile Include="Models\ViewModels\GirisViewModel.cs" />
+    <Compile Include="Models\ViewModels\OgrenciDashboardViewModel.cs" />
     <Compile Include="Models\ViewModels\OgrenciViewModel.cs" />
     <Compile Include="Models\ViewModels\OgretmenViewModel.cs" />
+    <Compile Include="Models\ViewModels\SecilenDerslerViewModel.cs" />
     <Compile Include="Models\ViewModels\SonucModel.cs" />
     <Compile Include="Ortak\Enums.cs" />
     <Compile Include="Ortak\EnumUzantilari.cs" />
@@ -221,6 +227,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AdminServisi.cs" />
     <Compile Include="Services\BolumServisi.cs" />
+    <Compile Include="Services\DersSecimServisi.cs" />
     <Compile Include="Services\DersServisi.cs" />
     <Compile Include="Services\DonemServisi.cs" />
     <Compile Include="Services\OgrenciServisi.cs" />
@@ -321,6 +328,9 @@
     <Content Include="Views\AdminDers\Index.cshtml" />
     <Content Include="Views\AdminDers\Ekle.cshtml" />
     <Content Include="Views\AdminDers\Duzenle.cshtml" />
+    <Content Include="Views\Ogrenci\Index.cshtml" />
+    <Content Include="Views\OgrenciDers\Sec.cshtml" />
+    <Content Include="Views\OgrenciDers\Secilenler.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
@@ -343,7 +353,6 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <None Include="packages.config" />
-    <Content Include="Scripts\bootstrap.min.js.map" />
     <Content Include="Scripts\bootstrap.js.map" />
     <Content Include="Scripts\bootstrap.esm.min.js.map" />
     <Content Include="Scripts\bootstrap.esm.js.map" />

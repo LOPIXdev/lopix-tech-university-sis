@@ -41,7 +41,7 @@ namespace OBSbbs.Services
                     return SonucModel<List<DonemViewModel>>.BasariliSonuc(liste);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return SonucModel<List<DonemViewModel>>.HataSonuc("Dönem listesi yüklenirken hata oluştu.");
             }
@@ -180,7 +180,7 @@ namespace OBSbbs.Services
                             tx.Commit();
                             return SonucModel.BasariliSonuc($"'{hedefDonem.DonemAd}' başarıyla aktif yapıldı.");
                         }
-                        catch (Exception innerEx)
+                        catch (Exception)
                         {
                             tx.Rollback();
                             return SonucModel.HataSonuc("Dönem aktifleştirme iptal edildi.");

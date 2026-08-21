@@ -306,7 +306,7 @@ namespace OBSbbs.Services
                             LogHelper.Islem($"Öğrenci yeniden aktifleştirildi: OgrenciID={ogrenciId} (İşlem Yapan: {islemYapanKullaniciId})");
                             return SonucModel.BasariliSonuc("Öğrenci başarıyla aktifleştirildi.");
                         }
-                        catch (Exception innerEx)
+                        catch (Exception)
                         {
                             tx.Rollback();
                             return SonucModel.HataSonuc("İşlem geri alındı.");
@@ -462,6 +462,110 @@ namespace OBSbbs.Services
             {
                 LogHelper.Hata($"OgrenciServisi.GetirDetay({ogrenciId}) sırasında hata.", ex);
                 return SonucModel<OgrenciViewModel>.HataSonuc("Detay bilgisi yüklenirken hata oluştu.");
+            }
+        }
+
+        // --- FAZ 5.1 ÖĞRENCİ DASHBOARD ÖZETİ ---
+        public SonucModel<OgrenciDashboardViewModel> GetirDashboardOzet(int ogrenciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler
+                        .Include(o => o.Kullanicilar)
+                        .Include(o => o.Bolumler)
+                        .Include(o => o.Ogretmenler.Kullanicilar)
+                        .FirstOrDefault(o => o.OgrenciID == ogrenciId);
+
+                    if (ogr == null) return SonucModel<OgrenciDashboardViewModel>.HataSonuc("Öğrenci kaydı bulunamadı.");
+
+                    var model = new OgrenciDashboardViewModel();
+
+                    // 5.1.1 Karşılama Bilgileri
+                    model.AdSoyad = ogr.Kullanicilar.Ad + " " + ogr.Kullanicilar.Soyad;
+                    model.OgrenciNo = ogr.OgrenciNo;
+                    model.BolumAd = ogr.Bolumler.BolumAd;
+                    model.Sinif = ogr.Sinif;
+
+                    // 5.1.2 Danışman Bilgi Kartı
+                    if (ogr.Ogretmenler != null)
+                    {
+                        model.DanismanUnvanAdSoyad = ogr.Ogretmenler.Unvan + " " + ogr.Ogretmenler.Kullanicilar.Ad + " " + ogr.Ogretmenler.Kullanicilar.Soyad;
+                        model.DanismanEposta = ogr.Ogretmenler.Kullanicilar.Eposta;
+                    }
+                    else
+                    {
+                        model.DanismanUnvanAdSoyad = "Danışman Atanmamış";
+                        model.DanismanEposta = "-";
+                    }
+
+                    // 5.1.3 & 5.1.5 Aktif Dönem ve Pencere Durumu
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    if (aktifDonem != null)
+                    {
+                        model.AktifDonemVarMi = true;
+                        model.AktifDonemAd = aktifDonem.DonemAd;
+
+                        var simdi = DateTime.Now;
+                        bool manuelKapali = aktifDonem.SecimManuelKapali == true;
+
+                        if (manuelKapali)
+                        {
+                            model.SecimPenceresiAcikMi = false;
+                            model.KalanSureMesaji = "Ders seçim işlemleri yönetim tarafından geçici olarak durdurulmuştur.";
+                        }
+                        else if (aktifDonem.SecimBaslangicTarihi.HasValue && simdi < aktifDonem.SecimBaslangicTarihi.Value)
+                        {
+                            model.SecimPenceresiAcikMi = false;
+                            var fark = aktifDonem.SecimBaslangicTarihi.Value - simdi;
+                            model.KalanSureMesaji = $"Ders seçimlerinin başlamasına {fark.Days} gün {fark.Hours} saat kaldı.";
+                        }
+                        else if (aktifDonem.SecimBitisTarihi.HasValue && simdi > aktifDonem.SecimBitisTarihi.Value)
+                        {
+                            model.SecimPenceresiAcikMi = false;
+                            model.KalanSureMesaji = "Ders seçim süresi sona ermiştir.";
+                        }
+                        else if (aktifDonem.SecimBitisTarihi.HasValue)
+                        {
+                            model.SecimPenceresiAcikMi = true;
+                            var fark = aktifDonem.SecimBitisTarihi.Value - simdi;
+                            model.KalanSureMesaji = $"Ders seçimi bitimine {fark.Days} gün {fark.Hours} saat kaldı.";
+                        }
+
+                        // 5.1.4 İstatistik ve Özet Kartları
+                        byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                        byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                        byte reddedildi = (byte)SecimDurumu.Reddedildi;
+
+                        var secimler = db.DersSecimleri.Include(ds => ds.Dersler)
+                            .Where(ds => ds.OgrenciID == ogrenciId && ds.DonemID == aktifDonem.DonemID && ds.AktifMi == true)
+                            .ToList();
+
+                        model.SecilenDersSayisi = secimler.Count;
+                        model.OnayBekleyenSayisi = secimler.Count(s => s.DurumID == bekliyor);
+                        model.OnaylananSayisi = secimler.Count(s => s.DurumID == onaylandi);
+                        model.ReddedilenSayisi = secimler.Count(s => s.DurumID == reddedildi);
+
+                        // BR-06 Uyarınca Toplam Kredi Yalnızca Bekleyen ve Onaylananlardan Hesaplanır
+                        model.ToplamKredi = secimler
+                            .Where(s => s.DurumID == bekliyor || s.DurumID == onaylandi)
+                            .Sum(s => (int?)s.Dersler.Kredi) ?? 0;
+                    }
+                    else
+                    {
+                        model.AktifDonemVarMi = false;
+                        model.SecimPenceresiAcikMi = false;
+                        model.KalanSureMesaji = "Sistemde aktif bir akademik dönem tanımlanmamıştır.";
+                    }
+
+                    return SonucModel<OgrenciDashboardViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgrenciServisi.GetirDashboardOzet(OgrenciID={ogrenciId}) sırasında hata.", ex);
+                return SonucModel<OgrenciDashboardViewModel>.HataSonuc("Dashboard verileri yüklenirken bir hata oluştu.");
             }
         }
     }
