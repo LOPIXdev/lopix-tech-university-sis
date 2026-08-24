@@ -14,6 +14,7 @@ namespace OBSbbs.Controllers
     public class AdminOgrenciController : BaseController
     {
         private readonly OgrenciServisi _ogrenciServisi = new OgrenciServisi();
+        private readonly OBSbbs.Services.OnayServisi _onayServisi = new OBSbbs.Services.OnayServisi();
 
         // 4.5.3: AJAX ile Bölüme Göre Danışman Getiren JSON Uç Noktası
         [HttpGet]
@@ -239,6 +240,43 @@ namespace OBSbbs.Controllers
             TempData["Hata"] = sonuc.Mesaj;
             _ogrenciServisi.DoldurDropdownlar(model, model.BolumID > 0 ? (int?)model.BolumID : null);
             return View(model);
+        }
+
+        [HttpGet]
+        public ActionResult OnayPaneli(int ogrenciId)
+        {
+            var sonuc = _onayServisi.GetirOnayPaneli(ogrenciId, SessionHelper.KullaniciID, SessionHelper.RolID);
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return RedirectToAction("Index");
+            }
+            // DİKKAT: Öğretmen ile birebir aynı arayüzü render ediyoruz (Kod tekrarını önledik)
+            return View("~/Views/Ogretmen/OnayPaneli.cshtml", sonuc.Veri);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DersOnayla(int secimId, int ogrenciId)
+        {
+            var sonuc = _onayServisi.DersOnayla(secimId, SessionHelper.KullaniciID, SessionHelper.RolID);
+            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
+            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DersReddet(int secimId, int ogrenciId, string redNedeni)
+        {
+            var sonuc = _onayServisi.DersReddet(secimId, redNedeni, SessionHelper.KullaniciID, SessionHelper.RolID);
+            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
+            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult TopluOnayla(int ogrenciId)
+        {
+            var sonuc = _onayServisi.TopluOnayla(ogrenciId, SessionHelper.KullaniciID, SessionHelper.RolID);
+            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
+            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
         }
     }
 }

@@ -10,7 +10,7 @@ namespace OBSbbs.Filtreler
 {
     /// <summary>
     /// Controller veya Action seviyesinde Rol Tabanlı Erişim Denetimi (RBAC) sağlar.
-    /// Kullanım Örneği: [RolYetki(RolTipi.Admin, RolTipi.Danisman)]
+    /// Kullanım Örneği: [RolYetki(RolTipi.Admin, RolTipi.OgretimGorevlisi)]
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
     public class RolYetkiAttribute : AuthorizeAttribute
@@ -35,10 +35,9 @@ namespace OBSbbs.Filtreler
             }
 
             var httpContext = filterContext.HttpContext;
-            var session = httpContext.Session;
 
-            // 1. Oturum hiç yoksa BaseController zaten yakalayacak, ancak tedbiren:
-            if (session == null || session[Sabitler.SESSION_ROL_ID] == null)
+            // 1. Oturum kontrolü (SessionHelper üzerinden)
+            if (!SessionHelper.OturumAcikMi || SessionHelper.RolID == 0)
             {
                 filterContext.Result = new RedirectToRouteResult(
                     new RouteValueDictionary
@@ -49,15 +48,15 @@ namespace OBSbbs.Filtreler
                 return;
             }
 
-            int kullaniciRolId = (int)session[Sabitler.SESSION_ROL_ID];
-            int? kullaniciId = session[Sabitler.SESSION_KULLANICI_ID] as int?;
+            int kullaniciRolId = SessionHelper.RolID;
+            int kullaniciId = SessionHelper.KullaniciID;
 
             // 2. Kullanıcının rolü izin verilen roller dizisinde var mı kontrol et
             bool yetkiliMi = _izinVerilenRoller.Any(rol => (int)rol == kullaniciRolId);
 
             if (!yetkiliMi)
             {
-                // 3.4.2.1: Yetkisiz Erişim Olayını GÜVENLİK İHLALİ Olarak Logla
+                // Yetkisiz Erişim Olayını GÜVENLİK İHLALİ Olarak Logla
                 string istenenUrl = httpContext.Request.RawUrl;
                 string ipAdresi = httpContext.Request.UserHostAddress;
                 string aciklama = $"YETKİSİZ ERİŞİM DENEMESİ! Kullanıcı Rolü: {(RolTipi)kullaniciRolId}, Talep Edilen Adres: {istenenUrl}";

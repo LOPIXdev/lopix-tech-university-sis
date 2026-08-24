@@ -40,7 +40,7 @@
           <Key>
             <PropertyRef Name="DersSaatID" />
           </Key>
-          <Property Name="DersSaatID" Type="int" Nullable="false" />
+          <Property Name="DersSaatID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="DersID" Type="int" Nullable="false" />
           <Property Name="Gun" Type="tinyint" Nullable="false" />
           <Property Name="BaslangicSaati" Type="time" Precision="0" Nullable="false" />
@@ -515,7 +515,7 @@
           <Property Name="ZorunluMu" Type="Boolean" Nullable="false" />
           <Property Name="OrtakMi" Type="Boolean" Nullable="false" />
           <Property Name="AktifMi" Type="Boolean" Nullable="false" />
-          <Property Name="RowVersion" Type="Binary" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="RowVersion" Type="Binary" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" ConcurrencyMode="Fixed" />
           <NavigationProperty Name="Bolumler" Relationship="Self.FK_Dersler_Bolumler" FromRole="Dersler" ToRole="Bolumler" />
           <NavigationProperty Name="Donemler" Relationship="Self.FK_Dersler_Donemler" FromRole="Dersler" ToRole="Donemler" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Dersler_Ogretmenler" FromRole="Dersler" ToRole="Ogretmenler" />

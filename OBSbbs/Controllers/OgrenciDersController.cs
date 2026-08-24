@@ -67,7 +67,7 @@ namespace OBSbbs.Controllers
             }
             else if (basariliSayisi > 0 && hatalar.Count > 0)
             {
-                TempData["Uyari"] = $"<strong>{basariliSayisi} ders eklendi ancak bazı dersler eklenemedi:</strong><br/>" + string.Join("<br/>", hatalar);
+                TempData["Uyari"] = $"{basariliSayisi} ders eklendi ancak bazı dersler eklenemedi: " + string.Join(" • ", hatalar);
             }
             else if (basariliSayisi == 0 && hatalar.Count > 0)
             {

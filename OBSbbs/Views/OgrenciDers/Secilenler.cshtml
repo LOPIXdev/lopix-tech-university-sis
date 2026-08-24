@@ -1,4 +1,6 @@
-﻿@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
+﻿@using OBSbbs.Ortak
+@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
+
 @{
     ViewBag.Title = "Seçilen Dersler";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -45,17 +47,11 @@
                         {
                             foreach (var ders in Model.Dersler)
                             {
-                                // 5.4.2: Renkli Rozet Kuralları
-                                string badgeClass = "badge-secondary";
-                                if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Bekliyor) { badgeClass = "badge-warning text-dark"; }
-                                else if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Onaylandi) { badgeClass = "badge-success"; }
-                                else if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi) { badgeClass = "badge-danger"; }
-
                                 <tr>
                                     <td><strong>@ders.DersKodu</strong></td>
                                     <td>
                                         @ders.DersAd
-                                        @if (!string.IsNullOrEmpty(ders.RedNedeni) && ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi)
+                                        @if (!string.IsNullOrEmpty(ders.RedNedeni) && ders.DurumID == (byte)SecimDurumu.Reddedildi)
                                         {
                                             <br /><small class="text-danger"><strong>Red Nedeni:</strong> @ders.RedNedeni</small>
                                         }
@@ -64,7 +60,8 @@
                                     <td class="text-center font-weight-bold">@ders.Kredi</td>
                                     <td><small>@ders.GunSaatBilgisi</small></td>
                                     <td>
-                                        <span class="badge @badgeClass">@ders.DurumMetni</span>
+                                        <!-- Tek merkezden rozet sınıfı -->
+                                        <span class="@(((SecimDurumu)ders.DurumID).ToRozetCss())">@ders.DurumMetni</span>
                                     </td>
                                     <td class="text-center">
                                         @if (ders.BirakilabilirMi)
@@ -97,7 +94,7 @@
                         Toplam Onaylı/Bekleyen Ders: <span class="text-primary">@Model.ToplamDersSayisi</span>
                     </div>
                     <div class="col-md-6 text-right">
-                        Toplam Kredi: <span class="text-primary">@Model.ToplamKredi / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</span>
+                        Toplam Kredi: <span class="text-primary">@Model.ToplamKredi / @Sabitler.MAKSIMUM_KREDI</span>
                     </div>
                 </div>
             </div>

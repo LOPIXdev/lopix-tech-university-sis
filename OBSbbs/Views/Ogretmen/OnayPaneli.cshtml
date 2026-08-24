@@ -1,0 +1,219 @@
+﻿@model OBSbbs.Models.ViewModels.OnayPaneliViewModel
+@{
+    ViewBag.Title = "Ders Seçim Onay Paneli";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    byte bekliyor = (byte)OBSbbs.Ortak.SecimDurumu.Bekliyor;
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Ders Onay Paneli</h2>
+        <a href="@Url.Action("Danisanlarim", "Ogretmen")" class="btn btn-outline-secondary">
+            <i class="glyphicon glyphicon-arrow-left"></i> Listeye Dön
+        </a>
+    </div>
+
+    <!-- 6.3.2: Üst Bilgi Paneli -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="glyphicon glyphicon-user"></i> Öğrenci Bilgileri</h5>
+        </div>
+        <div class="card-body bg-light">
+            <div class="row">
+                <div class="col-md-4">
+                    <p class="mb-1"><strong>Öğrenci No:</strong> @Model.OgrenciNo</p>
+                    <p class="mb-1"><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
+                    <p class="mb-0"><strong>Bölüm / Sınıf:</strong> @Model.BolumAd / @Model.Sinif. Sınıf</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1"><strong>Aktif Dönem:</strong> <span class="badge badge-primary">@Model.AktifDonem</span></p>
+                    <p class="mb-1"><strong>Danışman:</strong> @Model.DanismanAdSoyad</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-warning p-2 text-center mb-0 shadow-sm">
+                        <strong class="d-block mb-1">Onaylı/Bekleyen Kredi</strong>
+                        <h4 class="mb-0">@Model.ToplamKredi / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h4>
+                        <small>Toplam Ders: @Model.ToplamDersSayisi</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6.3.3: Seçim Tablosu -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+            <h5 class="mb-0">Ders Seçimleri</h5>
+
+            <!-- 6.3.6: Toplu Onay Butonu (Dinamik Controller) -->
+            @if (Model.Dersler.Any(d => d.DurumID == bekliyor))
+            {
+                using (Html.BeginForm("TopluOnayla", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { @class = "d-inline form-toplu-onay" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
+                    <button type="submit" class="btn btn-success btn-sm btn-toplu-onay">
+                        <i class="glyphicon glyphicon-ok-sign"></i> Tüm Bekleyenleri Onayla
+                    </button>
+                }
+            }
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th class="text-center">Kredi</th>
+                            <th>Gün/Saat</th>
+                            <th>Tarih</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-center" style="min-width: 150px;">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Dersler.Any())
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-4">Bu öğrencinin aktif dönemde ders seçimi bulunmamaktadır.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var ders in Model.Dersler)
+                            {
+                                <tr>
+                                    <td><strong>@ders.DersKodu</strong></td>
+                                    <td>
+                                        @ders.DersAd
+                                        @if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi)
+                                        {
+                                            <br /><small class="text-danger"><strong>Neden:</strong> @ders.RedNedeni</small>
+                                        }
+                                    </td>
+                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
+                                    <td><small>@ders.GunSaatBilgisi</small></td>
+                                    <td><small>@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</small></td>
+                                    <td class="text-center">
+                                        <span class="@ders.DurumCss">@ders.DurumMetni</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (ders.DurumID == bekliyor)
+                                        {
+                                            <!-- Tekil Onay Formu (Dinamik Controller) -->
+                                            using (Html.BeginForm("DersOnayla", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { @class = "d-inline form-onayla" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="secimId" value="@ders.SecimID" />
+                                                <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
+                                                <button type="button" class="btn btn-sm btn-success btn-onayla" title="Onayla">
+                                                    <i class="glyphicon glyphicon-ok"></i>
+                                                </button>
+                                            }
+                                            <!-- Red Modalı Tetikleyici -->
+                                            <button type="button" class="btn btn-sm btn-danger btn-modal-reddet ml-1"
+                                                    data-toggle="modal" data-target="#redModal"
+                                                    data-secimid="@ders.SecimID"
+                                                    data-dersadi="@ders.DersKodu - @ders.DersAd"
+                                                    title="Reddet">
+                                                <i class="glyphicon glyphicon-remove"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted"><small>-</small></span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6.3.5.1: Red Nedeni Modalı (Bootstrap 4 - Dinamik Controller) -->
+<div class="modal fade" id="redModal" tabindex="-1" aria-labelledby="redModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="redModalLabel">Ders Seçimini Reddet</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            @using (Html.BeginForm("DersReddet", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { id = "formReddet" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="secimId" id="redSecimId" />
+                    <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
+
+                    <div class="alert alert-warning shadow-sm">
+                        <i class="glyphicon glyphicon-warning-sign"></i> <strong>Dikkat:</strong> Reddedilen dersin kontenjanı anında <u>sisteme iade edilecektir</u>.
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reddedilecek Ders:</label>
+                        <input type="text" class="form-control" id="redDersAdi" readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="redNedeni" class="font-weight-bold">Red Nedeni (Öğrenciye Gösterilecek): <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="redNedeni" name="redNedeni" rows="3" minlength="10" required
+                                  placeholder="Örn: Ders programınızda saat çakışması riski bulunmaktadır..."></textarea>
+                        <small class="text-muted">En az 10 karakter girmelisiniz (BR-15).</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger" id="btnRedOnayla">Reddet ve Kontenjanı İade Et</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Modal veri doldurma
+            $('.btn-modal-reddet').click(function () {
+                var secimId = $(this).data('secimid');
+                var dersAdi = $(this).data('dersadi');
+
+                $('#redSecimId').val(secimId);
+                $('#redDersAdi').val(dersAdi);
+                $('#redNedeni').val('');
+            });
+
+            // Form Submit Korumaları (Çift tıklama)
+            $('.btn-onayla').click(function (e) {
+                e.preventDefault();
+                if (confirm("Bu dersi onaylamak istediğinize emin misiniz?")) {
+                    $(this).prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i>');
+                    $(this).closest('form').submit();
+                }
+            });
+
+            $('.form-toplu-onay').submit(function () {
+                if (!confirm("Tüm bekleyen dersleri tek seferde onaylamak istediğinize emin misiniz?")) {
+                    return false;
+                }
+                $('.btn-toplu-onay').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> İşleniyor...');
+                return true;
+            });
+
+            $('#formReddet').submit(function () {
+                var neden = $('#redNedeni').val().trim();
+                if (neden.length < 10) {
+                    alert("Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.");
+                    return false;
+                }
+                $('#btnRedOnayla').prop('disabled', true).text('İşleniyor...');
+                return true;
+            });
+        });
+    </script>
+}

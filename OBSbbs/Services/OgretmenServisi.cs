@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using System.Data.Entity; // Faz 6 Include işlemleri için eklendi
 using OBSbbs.Helpers;
 using OBSbbs.Models.Entity;
 using OBSbbs.Models.ViewModels;
@@ -191,7 +192,7 @@ namespace OBSbbs.Services
                     {
                         try
                         {
-                            // Adım A: Kullanicilar Tablosuna Ekleme (RolID = 2 OgretimGorevlisi)
+                            // Adım A: Kullanicilar Tablosuna Ekleme
                             string salt = Guid.NewGuid().ToString("N");
                             string hash = SifreHelper.Hashle(model.Parola, salt);
 
@@ -205,11 +206,11 @@ namespace OBSbbs.Services
                                 RolID = (int)RolTipi.OgretimGorevlisi,
                                 AktifMi = true,
                                 BasarisizGirisSayisi = 0,
-                                OlusturmaTarihi = DateTime.Now // datetime2 hatasını çözen zorunlu alan
+                                OlusturmaTarihi = DateTime.Now
                             };
 
                             db.Kullanicilar.Add(yeniKullanici);
-                            db.SaveChanges(); // Yeni KullaniciID üretilir
+                            db.SaveChanges();
 
                             // Adım B: Ogretmenler Tablosuna Ekleme
                             var yeniOgretmen = new Ogretmenler
@@ -264,7 +265,6 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("Öğretmene bağlı kullanıcı hesabı bulunamadı.");
                     }
 
-                    // E-posta ve Sicil No Çakışma Kontrolü (Kendisi hariç)
                     string temizEposta = model.Eposta.Trim().ToLower();
                     if (db.Kullanicilar.Any(k => k.KullaniciID != kullanici.KullaniciID && k.Eposta.ToLower() == temizEposta))
                     {
@@ -281,12 +281,10 @@ namespace OBSbbs.Services
                     {
                         try
                         {
-                            // 1. Kullanıcı Bilgilerini Güncelle
                             kullanici.Ad = model.Ad.Trim();
                             kullanici.Soyad = model.Soyad.Trim();
                             kullanici.Eposta = temizEposta;
 
-                            // 4.4.3: Parola doluysa PBKDF2 ile yeniden hashle, boşsa dokunma
                             if (!string.IsNullOrWhiteSpace(model.Parola))
                             {
                                 string yeniSalt = Guid.NewGuid().ToString("N");
@@ -294,7 +292,6 @@ namespace OBSbbs.Services
                                 kullanici.ParolaHash = SifreHelper.Hashle(model.Parola, yeniSalt);
                             }
 
-                            // 2. Öğretmen Bilgilerini Güncelle
                             ogretmen.BolumID = model.BolumID;
                             ogretmen.SicilNo = temizSicilNo;
                             ogretmen.Unvan = model.Unvan.Trim();
@@ -334,7 +331,6 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("Öğretim görevlisi bulunamadı.");
                     }
 
-                    // BR-11: Aktif danışan veya aktif ders kontrolü
                     int aktifDanisan = db.Ogrenciler.Count(ogr => ogr.DanismanID == ogretmenId && ogr.AktifMi == true);
                     int aktifDers = db.Dersler.Count(d => d.OgretmenID == ogretmenId && d.AktifMi == true);
 
@@ -457,6 +453,160 @@ namespace OBSbbs.Services
                 {
                     db.Dispose();
                 }
+            }
+        }
+
+        // =====================================================================
+        // FAZ 6: DANIŞMAN PANELİ VE ONAY MEKANİZMASI (DASHBOARD VE LİSTE A)
+        // =====================================================================
+
+        // 6.1.1: Dashboard Özet Kartları
+        public SonucModel<OgretmenDashboardViewModel> GetirDashboard(int ogretmenKullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == ogretmenKullaniciId && o.AktifMi == true);
+                    if (ogretmen == null) return SonucModel<OgretmenDashboardViewModel>.HataSonuc("Öğretmen kaydı bulunamadı.");
+
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    int donemId = aktifDonem != null ? aktifDonem.DonemID : 0;
+
+                    var model = new OgretmenDashboardViewModel();
+
+                    // Danışan İstatistikleri
+                    var danisanlar = db.Ogrenciler.Where(o => o.DanismanID == ogretmen.OgretmenID && o.AktifMi == true).ToList();
+                    var danisanIdListesi = danisanlar.Select(o => o.OgrenciID).ToList();
+
+                    model.ToplamDanisanSayisi = danisanlar.Count;
+
+                    // Bu dönemki seçim istatistikleri
+                    var buDonemkiSecimler = db.DersSecimleri
+                        .Where(ds => ds.DonemID == donemId && ds.AktifMi == true && danisanIdListesi.Contains(ds.OgrenciID))
+                        .ToList();
+
+                    byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                    byte reddedildi = (byte)SecimDurumu.Reddedildi;
+
+                    model.OnayBekleyenSecimSayisi = buDonemkiSecimler.Count(s => s.DurumID == bekliyor);
+                    model.OnaylananSecimSayisi = buDonemkiSecimler.Count(s => s.DurumID == onaylandi);
+                    model.ReddedilenSecimSayisi = buDonemkiSecimler.Count(s => s.DurumID == reddedildi);
+
+                    return SonucModel<OgretmenDashboardViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgretmenServisi.GetirDashboard(KullaniciID={ogretmenKullaniciId}) hatası.", ex);
+                return SonucModel<OgretmenDashboardViewModel>.HataSonuc("Dashboard bilgileri yüklenirken hata oluştu.");
+            }
+        }
+
+        // 6.1.2.1: Liste A - Dersimi Seçen Öğrenciler (Salt Okunur)
+        public SonucModel<List<DersimiSecenOgrenciViewModel>> GetirDersimiSecenler(int ogretmenKullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == ogretmenKullaniciId && o.AktifMi == true);
+                    if (ogretmen == null) return SonucModel<List<DersimiSecenOgrenciViewModel>>.HataSonuc("Öğretmen bulunamadı.");
+
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    if (aktifDonem == null) return SonucModel<List<DersimiSecenOgrenciViewModel>>.BasariliSonuc(new List<DersimiSecenOgrenciViewModel>());
+
+                    // Sadece bu öğretmenin verdiği derslere yapılmış, aktif ve iptal edilmemiş seçimler
+                    var secimler = db.DersSecimleri
+                        .Include(ds => ds.Dersler)
+                        .Include(ds => ds.Ogrenciler.Kullanicilar)
+                        .Include(ds => ds.Ogrenciler.Bolumler)
+                        .Where(ds => ds.Dersler.OgretmenID == ogretmen.OgretmenID
+                                  && ds.DonemID == aktifDonem.DonemID
+                                  && ds.AktifMi == true)
+                        .OrderBy(ds => ds.Dersler.DersKodu)
+                        .ThenBy(ds => ds.Ogrenciler.OgrenciNo)
+                        .ToList();
+
+                    var liste = secimler.Select(s => new DersimiSecenOgrenciViewModel
+                    {
+                        DersKoduVeAd = $"{s.Dersler.DersKodu} - {s.Dersler.DersAd}",
+                        OgrenciNo = s.Ogrenciler.OgrenciNo,
+                        AdSoyad = $"{s.Ogrenciler.Kullanicilar.Ad} {s.Ogrenciler.Kullanicilar.Soyad}",
+                        Bolum = s.Ogrenciler.Bolumler != null ? s.Ogrenciler.Bolumler.BolumAd : "Bölüm Tanımsız",
+                        SecimTarihi = s.SecimTarihi,
+                        DurumMetni = ((SecimDurumu)s.DurumID).ToAciklama(),
+                        DurumCss = ((SecimDurumu)s.DurumID).ToRozetCss()
+                    }).ToList();
+
+                    return SonucModel<List<DersimiSecenOgrenciViewModel>>.BasariliSonuc(liste);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgretmenServisi.GetirDersimiSecenler(KullaniciID={ogretmenKullaniciId}) hatası.", ex);
+                return SonucModel<List<DersimiSecenOgrenciViewModel>>.HataSonuc("Liste yüklenirken hata oluştu.");
+            }
+        }
+
+        // 6.2: Danışan Listesi (Liste B)
+        public SonucModel<List<DanisanOgrenciViewModel>> GetirDanisanlar(int ogretmenKullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == ogretmenKullaniciId && o.AktifMi == true);
+                    if (ogretmen == null) return SonucModel<List<DanisanOgrenciViewModel>>.HataSonuc("Öğretmen bulunamadı.");
+
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    int donemId = aktifDonem != null ? aktifDonem.DonemID : 0;
+
+                    byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+
+                    // Yalnızca bu öğretmenin danışmanı olduğu aktif öğrenciler
+                    var danisanlar = db.Ogrenciler
+                        .Include(o => o.Kullanicilar)
+                        .Where(o => o.DanismanID == ogretmen.OgretmenID && o.AktifMi == true)
+                        .ToList();
+
+                    var danisanIdListesi = danisanlar.Select(o => o.OgrenciID).ToList();
+
+                    // Bu öğrencilerin aktif dönemdeki seçimleri
+                    var secimler = db.DersSecimleri
+                        .Include(ds => ds.Dersler)
+                        .Where(ds => ds.DonemID == donemId && ds.AktifMi == true && danisanIdListesi.Contains(ds.OgrenciID))
+                        .ToList();
+
+                    var liste = new List<DanisanOgrenciViewModel>();
+
+                    foreach (var ogr in danisanlar)
+                    {
+                        var ogrSecimler = secimler.Where(s => s.OgrenciID == ogr.OgrenciID).ToList();
+
+                        liste.Add(new DanisanOgrenciViewModel
+                        {
+                            OgrenciID = ogr.OgrenciID,
+                            OgrenciNo = ogr.OgrenciNo,
+                            AdSoyad = $"{ogr.Kullanicilar.Ad} {ogr.Kullanicilar.Soyad}",
+                            Sinif = ogr.Sinif,
+                            // Kredi ve Ders Sayısı hesabında reddedilenler sayılmaz
+                            SecilenDersSayisi = ogrSecimler.Count(s => s.DurumID == bekliyor || s.DurumID == onaylandi),
+                            ToplamKredi = ogrSecimler.Where(s => s.DurumID == bekliyor || s.DurumID == onaylandi).Sum(s => (int?)s.Dersler.Kredi) ?? 0,
+                            BekleyenOnaySayisi = ogrSecimler.Count(s => s.DurumID == bekliyor)
+                        });
+                    }
+
+                    // Varsayılan sıralama: Numaraya göre
+                    return SonucModel<List<DanisanOgrenciViewModel>>.BasariliSonuc(liste.OrderBy(x => x.OgrenciNo).ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgretmenServisi.GetirDanisanlar(KullaniciID={ogretmenKullaniciId}) hatası.", ex);
+                return SonucModel<List<DanisanOgrenciViewModel>>.HataSonuc("Danışan listesi yüklenirken hata oluştu.");
             }
         }
     }

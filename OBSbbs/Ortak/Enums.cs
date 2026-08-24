@@ -16,16 +16,6 @@
         Reddedildi = 3
     }
 
-    // 2.5.3 - Haftanın Günleri (Ders programı çakışma kontrolü için)
-    public enum HaftaninGunu
-    {
-        Pazartesi = 1,
-        Sali = 2,
-        Carsamba = 3,
-        Persembe = 4,
-        Cuma = 5
-    }
-
     public enum GunTipi : byte
     {
         Pazartesi = 1,

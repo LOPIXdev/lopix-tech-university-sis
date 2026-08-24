@@ -1,0 +1,116 @@
+﻿@model List<OBSbbs.Models.ViewModels.DanisanOgrenciViewModel>
+@{
+    ViewBag.Title = "Danışanlarım (Liste B)";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Danışan Listesi (Liste B)</h2>
+        <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary">
+            <i class="glyphicon glyphicon-arrow-left"></i> Dashboard'a Dön
+        </a>
+    </div>
+
+    <div class="alert alert-info shadow-sm">
+        <i class="glyphicon glyphicon-info-sign"></i>
+        <strong>Onay ve Ret İşlemleri:</strong> Sadece bu listedeki kendi danışanlarınıza ait ders seçimlerini yönetebilirsiniz. Öğrencinin detaylarına girmek için satırdaki "Onay Paneli" butonunu kullanın.
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0">Danışanlarım</h5>
+
+            <!-- 6.2.4: Sadece bekleyeni olanlar filtresi (Switch) -->
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="chkSadeceBekleyenler">
+                <label class="custom-control-label font-weight-bold" for="chkSadeceBekleyenler" style="cursor: pointer;">Sadece Onay Bekleyenleri Göster</label>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered w-100" id="tblDanisanlar">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Öğrenci No</th>
+                            <th>Ad Soyad</th>
+                            <th class="text-center">Sınıf</th>
+                            <th class="text-center">Ders Sayısı</th>
+                            <th class="text-center">Toplam Kredi</th>
+                            <th class="text-center">Bekleyen Onay</th>
+                            <th class="text-center">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ogr in Model)
+                        {
+                            // 6.2.2: Bekleyen onayı olan satırlar görsel olarak uyarı rengi alır
+                            string rowClass = ogr.BekleyenOnaySayisi > 0 ? "table-warning" : "";
+
+                            // JS ile filtreleme yapabilmek için satıra data-bekleyen eklendi
+                            <tr class="@rowClass" data-bekleyen="@ogr.BekleyenOnaySayisi">
+                                <td><strong>@ogr.OgrenciNo</strong></td>
+                                <td>@ogr.AdSoyad</td>
+                                <td class="text-center">@ogr.Sinif</td>
+                                <td class="text-center">@ogr.SecilenDersSayisi</td>
+                                <td class="text-center font-weight-bold">@ogr.ToplamKredi</td>
+                                <td class="text-center">
+                                    @if (ogr.BekleyenOnaySayisi > 0)
+                                    {
+                                        <span class="badge badge-warning text-dark px-2 py-1" style="font-size:14px;">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <!-- 6.2.3: Öğrenci ID Parametresi ile Onay Paneline yönlendiren buton -->
+                                    <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary">
+                                        <i class="glyphicon glyphicon-check"></i> Onay Paneli
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var table = $('#tblDanisanlar').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
+                },
+                // Varsayılan sıralama: Önce bekleyen onayı olanlar (Büyükten Küçüğe), Sonra Öğrenci No
+                "order": [[5, "desc"], [0, "asc"]],
+                "pageLength": 10
+            });
+
+            // 6.2.4: DataTables Özel Filtresi (Sadece bekleyenleri göster/gizle)
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'tblDanisanlar') return true;
+
+                var isChecked = $('#chkSadeceBekleyenler').is(':checked');
+                if (!isChecked) return true; // Tümü seçiliyse herkesi göster
+
+                var node = settings.aoData[dataIndex].nTr;
+                var bekleyenSayisi = parseInt($(node).attr('data-bekleyen')) || 0;
+
+                return bekleyenSayisi > 0; // Checkbox açıksa sadece 0'dan büyükleri göster
+            });
+
+            $('#chkSadeceBekleyenler').on('change', function () {
+                table.draw();
+            });
+        });
+    </script>
+}
