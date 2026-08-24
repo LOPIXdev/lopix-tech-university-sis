@@ -32,7 +32,7 @@
                 <div class="col-md-4">
                     <div class="alert alert-warning p-2 text-center mb-0 shadow-sm">
                         <strong class="d-block mb-1">Onaylı/Bekleyen Kredi</strong>
-                        <h4 class="mb-0">@Model.ToplamKredi / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h4>
+                        <h4 class="mb-0"><span id="lblKredi">@Model.ToplamKredi</span> / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h4>
                         <small>Toplam Ders: @Model.ToplamDersSayisi</small>
                     </div>
                 </div>
@@ -178,6 +178,9 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+            // Admin ve Danışman ortak paneli kullandığı için aktif Controller'ı dinamik alıyoruz
+            var currentCtrl = '@ViewContext.RouteData.Values["controller"].ToString()';
+
             // Modal veri doldurma
             $('.btn-modal-reddet').click(function () {
                 var secimId = $(this).data('secimid');
@@ -188,32 +191,91 @@
                 $('#redNedeni').val('');
             });
 
-            // Form Submit Korumaları (Çift tıklama)
+            // 7.3.1: Tekil Onay AJAX
             $('.btn-onayla').click(function (e) {
-                e.preventDefault();
+                e.preventDefault(); // Klasik form postunu durdur
+                var btn = this;
+                var $form = $(this).closest('form');
+
                 if (confirm("Bu dersi onaylamak istediğinize emin misiniz?")) {
-                    $(this).prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i>');
-                    $(this).closest('form').submit();
+                    App.ajaxGonder('/' + currentCtrl + '/DersOnayla', $form.serialize(), btn, function (res) {
+                        if (res.Basarili) {
+                            App.bildirimGoster(res.Mesaj, 'success');
+                            // 7.3.3: Satırı anlık güncelle (DOM Manipülasyonu)
+                            var $row = $form.closest('tr');
+                            $row.find('td:eq(5)').html('<span class="badge badge-success">Onaylandı</span>');
+                            $row.find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>'); // Butonları uçur
+                        } else {
+                            App.bildirimGoster(res.Mesaj, 'danger');
+                        }
+                    });
                 }
             });
 
-            $('.form-toplu-onay').submit(function () {
-                if (!confirm("Tüm bekleyen dersleri tek seferde onaylamak istediğinize emin misiniz?")) {
-                    return false;
-                }
-                $('.btn-toplu-onay').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> İşleniyor...');
-                return true;
-            });
-
-            $('#formReddet').submit(function () {
+            // 7.3.2: Red Modal İşlemi AJAX
+            $('#formReddet').submit(function (e) {
+                e.preventDefault();
                 var neden = $('#redNedeni').val().trim();
+
+                // İstemci tarafı doğrulama
                 if (neden.length < 10) {
-                    alert("Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.");
+                    App.bildirimGoster("Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.", "warning");
                     return false;
                 }
-                $('#btnRedOnayla').prop('disabled', true).text('İşleniyor...');
-                return true;
+
+                var $form = $(this);
+                var btn = $('#btnRedOnayla')[0];
+
+                App.ajaxGonder('/' + currentCtrl + '/DersReddet', $form.serialize(), btn, function (res) {
+                    if (res.Basarili) {
+                        App.bildirimGoster(res.Mesaj, 'success');
+                        $('#redModal').modal('hide');
+
+                        // İlgili satırı bul
+                        var secimId = $('#redSecimId').val();
+                        var $row = $('input[name="secimId"][value="' + secimId + '"]').closest('tr');
+
+                        // 7.3.3: Satıra Red Nedenini ve Rozetini Ekle
+                        $row.find('td:eq(1)').append('<br/><small class="text-danger"><strong>Neden:</strong> ' + neden + '</small>');
+                        $row.find('td:eq(5)').html('<span class="badge badge-danger">Reddedildi</span>');
+                        $row.find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>'); // Butonları uçur
+
+                        // 7.3.3: Üst Kredi sayacını sunucudan gelen gerçek güncel veri ile ez
+                        $('#lblKredi').text(res.GuncelKredi);
+                    } else {
+                        App.bildirimGoster(res.Mesaj, 'danger');
+                    }
+                });
+            });
+
+            // 7.3.6: Toplu Onay AJAX
+            $('.form-toplu-onay').submit(function (e) {
+                e.preventDefault();
+                var $form = $(this);
+                var btn = $form.find('.btn-toplu-onay')[0];
+
+                if (confirm("Tüm bekleyen dersleri tek seferde onaylamak istediğinize emin misiniz?")) {
+                    App.ajaxGonder('/' + currentCtrl + '/TopluOnayla', $form.serialize(), btn, function (res) {
+                        if (res.Basarili) {
+                            App.bildirimGoster(res.Mesaj, 'success');
+
+                            // Ekrandaki tüm "Bekliyor" satırlarını topluca güncelle
+                            $('tr').each(function () {
+                                var isBekliyor = $(this).find('td:eq(5)').text().indexOf('Bekliyor') !== -1;
+                                if (isBekliyor) {
+                                    $(this).find('td:eq(5)').html('<span class="badge badge-success">Onaylandı</span>');
+                                    $(this).find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>');
+                                }
+                            });
+
+                            $form.remove(); // İşlem bitince Toplu Onay butonunu ekrandan kaldır
+                        } else {
+                            App.bildirimGoster(res.Mesaj, 'danger');
+                        }
+                    });
+                }
             });
         });
     </script>
+}
 }

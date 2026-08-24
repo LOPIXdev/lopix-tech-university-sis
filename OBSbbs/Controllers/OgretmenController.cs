@@ -1,9 +1,11 @@
-﻿using OBSbbs.Filtreler;
+﻿using OBSbbs.Filters;
+using OBSbbs.Filtreler;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
@@ -68,52 +70,53 @@ namespace OBSbbs.Controllers
             return View(sonuc.Veri);
         }
 
-        // 6.3.4: Tekil Ders Onaylama
+        // 7.3.1: Tekil Ders Onaylama (AJAX)
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult DersOnayla(int secimId, int ogrenciId)
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersOnayla(int secimId, int ogrenciId)
         {
             int kullaniciId = SessionHelper.KullaniciID;
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersOnayla(secimId, kullaniciId, rolId);
-
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj;
-            else TempData["Hata"] = sonuc.Mesaj;
-
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
 
-        // 6.3.5: Ders Reddetme (K-2 Atomik Kontenjan İadesi ile)
+        // 7.3.2 & 7.3.3: Ders Reddetme ve Anlık Kredi Hesaplaması (AJAX)
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult DersReddet(int secimId, int ogrenciId, string redNedeni)
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersReddet(int secimId, int ogrenciId, string redNedeni)
         {
             int kullaniciId = SessionHelper.KullaniciID;
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersReddet(secimId, redNedeni, kullaniciId, rolId);
 
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj;
-            else TempData["Hata"] = sonuc.Mesaj;
+            // Red işlemi onaylı krediyi düşüreceği için güncel krediyi hesaplayıp arayüze iletiyoruz
+            int guncelKredi = 0;
+            if (sonuc.Basarili)
+            {
+                using (var db = new Models.Entity.DersSecimDBEntities())
+                {
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    if (aktifDonem != null)
+                        guncelKredi = new Services.DersSecimServisi().KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
+                }
+            }
 
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, GuncelKredi = guncelKredi });
         }
 
-        // 6.3.6: Toplu Onay İşlemi
+        // 7.3.1: Toplu Onay İşlemi (AJAX)
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult TopluOnayla(int ogrenciId)
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult TopluOnayla(int ogrenciId)
         {
             int kullaniciId = SessionHelper.KullaniciID;
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.TopluOnayla(ogrenciId, kullaniciId, rolId);
-
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj;
-            else TempData["Hata"] = sonuc.Mesaj;
-
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
     }
 }

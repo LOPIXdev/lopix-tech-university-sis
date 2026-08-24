@@ -1,4 +1,5 @@
 ﻿@model OBSbbs.Models.ViewModels.OgrenciViewModel
+
 @{
     ViewBag.Title = "Yeni Öğrenci Tanımla";
 }
@@ -34,7 +35,7 @@
                             </div>
                         </div>
 
-                        <!-- 4.5.3: Bölüm ve AJAX Danışman Dropdown Alanı -->
+                        <!-- Bölüm ve Danışman Dropdown Alanı -->
                         <div class="row">
                             <div class="col-md-6 form-group mb-3">
                                 @Html.LabelFor(m => m.BolumID, new { @class = "form-label font-weight-bold" })
@@ -42,8 +43,8 @@
                                 @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger" })
                             </div>
                             <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.DanismanID, new { @class = "form-label font-weight-bold" })
-                                @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "--- Önce Bölüm Seçiniz ---", new { @class = "form-control", id = "ddlDanisman", disabled = "disabled" })
+                                <label for="DanismanID" class="form-label font-weight-bold">Danışman</label>
+                                @Html.DropDownList("DanismanID", (SelectList)ViewBag.Danismanlar, "--- Danışman Seçiniz ---", new { @class = "form-control", id = "DanismanID" })
                                 @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger" })
                             </div>
                         </div>
@@ -99,55 +100,42 @@
 @section scripts {
     <script>
         $(document).ready(function () {
-            var $bolum = $("#ddlBolum");
-            var $danisman = $("#ddlDanisman");
+            var kontrolZamanlayici;
 
-            function danismanlariYukle(bolumId, seciliDanismanId) {
-                if (bolumId === undefined || bolumId === null || bolumId === "") {
-                    $danisman.empty().append($('<option>', { value: '', text: '--- Önce Bölüm Seçiniz ---' })).prop('disabled', true);
+            // Öğrenci No alanına her yazıldığında veya alandan çıkıldığında çalışır
+            $('#OgrenciNo').on('input blur', function () {
+                clearTimeout(kontrolZamanlayici);
+                var val = $(this).val().trim();
+                var $input = $(this);
+
+                var $feedback = $('#no-feedback');
+                if ($feedback.length === 0) {
+                    $input.after('<small id="no-feedback" class="form-text mt-1 font-weight-bold"></small>');
+                    $feedback = $('#no-feedback');
+                }
+
+                if (val.length < 3) {
+                    $feedback.text('');
+                    $input.removeClass('is-invalid is-valid');
                     return;
                 }
 
-                $danisman.prop('disabled', true).empty().append($('<option>', { value: '', text: 'Danışmanlar yükleniyor...' }));
+                // Yazarken sunucuya gereksiz yük binmemesi için 350ms bekletir (Debounce)
+                kontrolZamanlayici = setTimeout(function () {
+                    $feedback.text('Kontrol ediliyor...').removeClass('text-danger text-success').addClass('text-info');
+                    $input.removeClass('is-invalid is-valid');
 
-                $.ajax({
-                    url: '@Url.Action("DanismanlariGetir", "AdminOgrenci")',
-                    type: 'GET',
-                    data: { bolumId: bolumId },
-                    dataType: 'json',
-                    success: function (data) {
-                        $danisman.empty().append($('<option>', { value: '', text: '--- Danışman Seçiniz ---' }));
-                        if (data && data.length > 0) {
-                            $.each(data, function (i, item) {
-                                var option = $('<option>', { value: item.Value, text: item.Text });
-                                if (seciliDanismanId && item.Value.toString() === seciliDanismanId.toString()) {
-                                    option.prop('selected', true);
-                                }
-                                $danisman.append(option);
-                            });
-                            $danisman.prop('disabled', false);
+                    App.ajaxGonder('/AdminOgrenci/OgrenciNoBenzersizMi', { ogrenciNo: val }, null, function (res) {
+                        if (res.Musait) {
+                            $feedback.text('✓ Bu öğrenci numarası kullanılabilir.').removeClass('text-info text-danger').addClass('text-success');
+                            $input.removeClass('is-invalid').addClass('is-valid');
                         } else {
-                            $danisman.empty().append($('<option>', { value: '', text: 'Bu bölümde aktif danışman bulunamadı' })).prop('disabled', true);
+                            $feedback.text('✗ Uyarı: Bu öğrenci numarası sistemde zaten kayıtlı!').removeClass('text-info text-success').addClass('text-danger');
+                            $input.removeClass('is-valid').addClass('is-invalid');
                         }
-                    },
-                    error: function () {
-                        alert('Danışman listesi yüklenirken bir iletişim hatası oluştu.');
-                        $danisman.empty().append($('<option>', { value: '', text: '--- Danışman Seçiniz ---' })).prop('disabled', false);
-                    }
-                });
-            }
-
-            // Bölüm seçimi değiştiğinde AJAX tetikle
-            $bolum.change(function () {
-                danismanlariYukle($(this).val(), null);
+                    });
+                }, 350);
             });
-
-            // Form doğrulama hatası sonrası geri dönüldüğünde mevcut seçimi koru
-            var baslangicBolum = $bolum.val();
-            var baslangicDanisman = '@Model.DanismanID';
-            if (baslangicBolum !== undefined && baslangicBolum !== "") {
-                danismanlariYukle(baslangicBolum, baslangicDanisman);
-            }
         });
     </script>
 }

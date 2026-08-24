@@ -1,4 +1,5 @@
-﻿using OBSbbs.Filtreler;
+﻿using OBSbbs.Filters;
+using OBSbbs.Filtreler;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
@@ -89,12 +90,32 @@ namespace OBSbbs.Controllers
             return View(sayfalanmisListe);
         }
 
-        // Yeni Öğrenci Ekleme Formu
+        // Yeni Öğrenci Ekleme Formu (DÜZELTİLDİ: NullReference Hatası Giderildi)
         [HttpGet]
         public ActionResult Ekle()
         {
+            // 1. Sayfanın patlamaması için modeli ayaklandırıyoruz
             var model = new OgrenciViewModel();
-            _ogrenciServisi.DoldurDropdownlar(model);
+
+            // 2. Model.BolumlerListesi'nin dolması için servisi çağırıyoruz (POST'ta yapıldığı gibi)
+            _ogrenciServisi.DoldurDropdownlar(model, null);
+
+            // 3. View'daki "DanismanID" dropdown'ı için ViewBag'i dolduruyoruz
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                var danismanlar = db.Ogretmenler
+                    .Include("Kullanicilar")
+                    .Where(o => o.AktifMi == true)
+                    .ToList()
+                    .Select(o => new {
+                        o.OgretmenID,
+                        AdSoyad = (string.IsNullOrEmpty(o.Unvan) ? "" : o.Unvan + " ") + o.Kullanicilar.Ad + " " + o.Kullanicilar.Soyad
+                    }).ToList();
+
+                ViewBag.Danismanlar = new SelectList(danismanlar, "OgretmenID", "AdSoyad");
+            }
+
+            // 4. Modeli sayfaya GÖNDERİYORUZ (Hatanın çözüldüğü asıl nokta)
             return View(model);
         }
         // 4.5.8: Düzenleme Ekranı (GET)
@@ -255,28 +276,91 @@ namespace OBSbbs.Controllers
             return View("~/Views/Ogretmen/OnayPaneli.cshtml", sonuc.Veri);
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult DersOnayla(int secimId, int ogrenciId)
+        // 7.3.1: Tekil Ders Onaylama (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersOnayla(int secimId, int ogrenciId)
         {
-            var sonuc = _onayServisi.DersOnayla(secimId, SessionHelper.KullaniciID, SessionHelper.RolID);
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _onayServisi.DersOnayla(secimId, kullaniciId, rolId);
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult DersReddet(int secimId, int ogrenciId, string redNedeni)
+        // 7.3.2 & 7.3.3: Ders Reddetme ve Anlık Kredi Hesaplaması (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersReddet(int secimId, int ogrenciId, string redNedeni)
         {
-            var sonuc = _onayServisi.DersReddet(secimId, redNedeni, SessionHelper.KullaniciID, SessionHelper.RolID);
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _onayServisi.DersReddet(secimId, redNedeni, kullaniciId, rolId);
+
+            // Red işlemi onaylı krediyi düşüreceği için güncel krediyi hesaplayıp arayüze iletiyoruz
+            int guncelKredi = 0;
+            if (sonuc.Basarili)
+            {
+                using (var db = new Models.Entity.DersSecimDBEntities())
+                {
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    if (aktifDonem != null)
+                        guncelKredi = new Services.DersSecimServisi().KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
+                }
+            }
+
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, GuncelKredi = guncelKredi });
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult TopluOnayla(int ogrenciId)
+        // 7.3.1: Toplu Onay İşlemi (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult TopluOnayla(int ogrenciId)
         {
-            var sonuc = _onayServisi.TopluOnayla(ogrenciId, SessionHelper.KullaniciID, SessionHelper.RolID);
-            if (sonuc.Basarili) TempData["Basari"] = sonuc.Mesaj; else TempData["Hata"] = sonuc.Mesaj;
-            return RedirectToAction("OnayPaneli", new { ogrenciId = ogrenciId });
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _onayServisi.TopluOnayla(ogrenciId, kullaniciId, rolId);
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+        }
+
+        // 7.4.4: Form gönderilmeden önce Öğrenci Numarası benzersizlik kontrolü (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult OgrenciNoBenzersizMi(string ogrenciNo, int? haricTutulacakOgrenciId)
+        {
+            if (string.IsNullOrWhiteSpace(ogrenciNo)) return Json(new { Musait = false });
+
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                // Verilen numara veritabanında var mı? (Kendi ID'si hariç - Düzenleme ekranı için)
+                bool kullaniliyor = db.Ogrenciler.Any(o => o.OgrenciNo == ogrenciNo && o.OgrenciID != (haricTutulacakOgrenciId ?? 0));
+                return Json(new { Musait = !kullaniliyor });
+            }
+        }
+
+        // 7.4.3: Sayfa yenilenmeden Öğrenci Pasifleştirme (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult PasiflestirAjax(int ogrenciId)
+        {
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                var ogr = db.Ogrenciler.Include("Kullanicilar").FirstOrDefault(o => o.OgrenciID == ogrenciId);
+                if (ogr == null) return Json(new { Basarili = false, Mesaj = "Öğrenci bulunamadı." });
+
+                if (ogr.AktifMi == false) return Json(new { Basarili = false, Mesaj = "Öğrenci zaten pasif durumda." });
+
+                ogr.AktifMi = false;
+                if (ogr.Kullanicilar != null) ogr.Kullanicilar.AktifMi = false;
+
+                db.SaveChanges();
+
+                Helpers.DenetimHelper.YazBagimsiz(Helpers.SessionHelper.KullaniciID, Ortak.IslemTipi.Pasiflestir, $"Öğrenci (ID:{ogrenciId}, No:{ogr.OgrenciNo}) pasifleştirildi.");
+
+                return Json(new { Basarili = true, Mesaj = "Öğrenci başarıyla pasifleştirildi." });
+            }
         }
     }
 }

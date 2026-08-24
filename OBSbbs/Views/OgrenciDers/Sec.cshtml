@@ -5,179 +5,192 @@
 }
 
 <div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h2 class="mb-0">Ders Seçim Ekranı</h2>
-            <small class="text-muted">Aktif Dönem: <strong>@Model.DonemBilgisi</strong></small>
-        </div>
-        <div class="text-right">
-            <h5 class="mb-0">
-                Kullanılan Kredi:
-                <span id="txtMevcutKredi" class="font-weight-bold @(Model.MevcutToplamKredi >= 30 ? "text-danger" : "text-primary")">
-                    @Model.MevcutToplamKredi
-                </span> / 30
-            </h5>
-            <small class="text-muted" id="txtSecilenKredi">Bu formda eklenen: 0 Kredi</small>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Ders Seçimi <span class="badge badge-info" style="font-size:16px;">@Model.DonemBilgisi</span></h2>
+
+        <div class="alert alert-warning p-2 mb-0 shadow-sm d-flex align-items-center">
+            <h5 class="mb-0 mr-3">Kredi Durumu:</h5>
+            <h3 class="mb-0 text-dark"><span id="lblGuncelKredi">@Model.MevcutToplamKredi</span> / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h3>
         </div>
     </div>
 
-    <!-- 5.3.8: Seçim Penceresi Kapalıysa Uyarı Bandı -->
     @if (!Model.SecimAcikMi)
     {
-        <div class="alert alert-danger font-weight-bold shadow-sm" role="alert">
-            <i class="glyphicon glyphicon-ban-circle"></i> DİKKAT: @Model.KapanmaMesaji Tüm seçim işlemleri devre dışıdır.
+        <div class="alert alert-danger shadow-sm">
+            <i class="glyphicon glyphicon-ban-circle"></i> <strong>Sistem Kapalı:</strong> @Model.KapanmaMesaji
         </div>
     }
+    else
+    {
+        <div class="alert alert-info shadow-sm">
+            <i class="glyphicon glyphicon-info-sign"></i> Seçmek istediğiniz dersleri tek tek veya kutucukları işaretleyerek toplu olarak seçebilirsiniz.
+        </div>
 
-    <!-- Seçim Formu -->
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-0">
-            @using (Html.BeginForm("TopluSec", "OgrenciDers", FormMethod.Post, new { id = "frmDersSecim" }))
-            {
-                @Html.AntiForgeryToken()
-
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+                <h5 class="mb-0">Seçilebilir Dersler</h5>
+                <button type="button" class="btn btn-success btn-sm font-weight-bold" id="btnTopluSec">
+                    <i class="glyphicon glyphicon-check"></i> Seçilenleri Toplu Ekle
+                </button>
+            </div>
+            <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped mb-0 align-middle">
-                        <thead class="thead-dark">
+                    <table class="table table-hover table-striped mb-0 align-middle" id="tblSecilebilirDersler">
+                        <thead class="thead-light">
                             <tr>
-                                <th class="text-center" style="width: 50px;">Seç</th>
-                                <th>Ders Kodu</th>
-                                <th>Ders Adı</th>
-                                <th>Öğretim Görevlisi</th>
+                                <th class="text-center" style="width: 40px;">
+                                    <input type="checkbox" id="chkTumunuSec" />
+                                </th>
+                                <th>Kodu</th>
+                                <th>Adı</th>
+                                <th>Öğretmen</th>
                                 <th class="text-center">Kredi</th>
-                                <th>Gün/Saat</th>
                                 <th class="text-center">Kontenjan</th>
-                                <th>Durum</th>
+                                <th>Gün/Saat</th>
+                                <th class="text-center">İşlem</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if (Model.SecilebilirDersler == null || !Model.SecilebilirDersler.Any())
+                            @foreach (var ders in Model.SecilebilirDersler)
                             {
-                                <tr>
-                                    <td colspan="8" class="text-center text-muted py-4">Bu dönem için seçebileceğiniz ders bulunmamaktadır.</td>
-                                </tr>
-                            }
-                            else
-                            {
-                                foreach (var ders in Model.SecilebilirDersler)
-                                {
-                                    // 5.3.3.1 & 5.3.3.2 Görsel Kuralları
-                                    string rowClass = "";
-                                    if (ders.ZatenSecildiMi) { rowClass = "table-success text-muted"; }
-                                    else if (ders.KontenjanDoluMu) { rowClass = "table-danger text-muted"; }
+                                // Zaten seçilmiş dersleri farklı göster
+                                string rowClass = ders.ZatenSecildiMi ? "table-success text-muted" : "";
+                                string rowId = $"row-ders-{ders.DersID}";
 
-                                    <tr class="@rowClass">
-                                        <td class="text-center">
-                                            @if (ders.SecilebilirMi && Model.SecimAcikMi)
-                                            {
-                                                <input type="checkbox" name="seciliDersler" value="@ders.DersID"
-                                                       class="chkDersSecim" data-kredi="@ders.Kredi" style="width: 18px; height: 18px;" />
-                                            }
-                                            else
-                                            {
-                                                <input type="checkbox" disabled checked="@(ders.ZatenSecildiMi ? "checked" : null)" style="width: 18px; height: 18px;" />
-                                            }
-                                        </td>
-                                        <td><strong>@ders.DersKodu</strong></td>
-                                        <td>@ders.DersAd</td>
-                                        <td><small>@ders.OgretmenAd</small></td>
-                                        <td class="text-center font-weight-bold">@ders.Kredi</td>
-                                        <td><small>@ders.GunSaatBilgisi</small></td>
-                                        <td class="text-center">
-                                            <span class="badge @(ders.KontenjanDoluMu ? "badge-danger" : "badge-secondary")">
-                                                @ders.DoluKontenjan / @ders.Kontenjan
-                                            </span>
-                                        </td>
-                                        <td>
-                                            @if (ders.ZatenSecildiMi)
-                                            {
-                                                <span class="badge badge-success">SEÇİLDİ</span>
-                                            }
-                                            else if (ders.KontenjanDoluMu)
-                                            {
-                                                <span class="badge badge-danger">KONTENJAN DOLU</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge badge-primary">SEÇİLEBİLİR</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
+                                <tr class="@rowClass" id="@rowId" data-dersid="@ders.DersID">
+                                    <td class="text-center">
+                                        @if (!ders.ZatenSecildiMi)
+                                        {
+                                            <input type="checkbox" class="chk-ders" value="@ders.DersID" />
+                                        }
+                                    </td>
+                                    <td><strong>@ders.DersKodu</strong></td>
+                                    <td>@ders.DersAd</td>
+                                    <td><small>@ders.OgretmenAd</small></td>
+                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-pill badge-secondary p-2 lbl-kontenjan" style="font-size: 13px;">
+                                            <span class="dolu-sayi">@ders.DoluKontenjan</span> / @ders.Kontenjan
+                                        </span>
+                                    </td>
+                                    <td><small>@ders.GunSaatBilgisi</small></td>
+                                    <td class="text-center td-islem">
+                                        @if (ders.ZatenSecildiMi)
+                                        {
+                                            <span class="badge badge-success px-2 py-1"><i class="glyphicon glyphicon-ok"></i> Eklendi</span>
+                                        }
+                                        else
+                                        {
+                                            <!-- 7.2.2: AJAX Butonu (Form silindi) -->
+                                            <button type="button" class="btn btn-sm btn-primary btn-tekil-sec" data-id="@ders.DersID">
+                                                <i class="glyphicon glyphicon-plus"></i> Seç
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
                             }
                         </tbody>
                     </table>
                 </div>
-
-                <div class="card-footer bg-light d-flex justify-content-end p-3">
-                    @if (Model.SecimAcikMi && Model.SecilebilirDersler.Any(d => d.SecilebilirMi))
-                    {
-                        <button type="submit" class="btn btn-success font-weight-bold px-4" id="btnKaydet">
-                            <i class="glyphicon glyphicon-floppy-disk"></i> Seçilenleri Kaydet
-                        </button>
-                    }
-                    else
-                    {
-                        <button type="button" class="btn btn-secondary font-weight-bold px-4" disabled>
-                            İşlem Yapılamaz
-                        </button>
-                    }
-                </div>
-            }
+            </div>
         </div>
-    </div>
+    }
 </div>
 
 @section Scripts {
     <script>
         $(document).ready(function () {
-            var mevcutKredi = parseInt("@Model.MevcutToplamKredi");
-            var makSimumKredi = parseInt("@OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI");
 
-            // 5.3.4 & 5.3.5: Client-Side Anlık Kredi Hesaplayıcı ve Uyarı Sistemi
-            $('.chkDersSecim').change(function () {
-                var eklenecekKredi = 0;
+            // Satırı Başarılı Duruma Geçirme Fonksiyonu
+            function basariliSatirYap(dersId, doluKontenjan) {
+                var $row = $('#row-ders-' + dersId);
+                $row.addClass('table-success text-muted');
+                $row.find('.chk-ders').remove(); // Checkbox'ı kaldır
+                $row.find('.td-islem').html('<span class="badge badge-success px-2 py-1"><i class="glyphicon glyphicon-ok"></i> Eklendi</span>');
+                $row.find('.dolu-sayi').text(doluKontenjan);
+            }
 
-                $('.chkDersSecim:checked').each(function () {
-                    eklenecekKredi += parseInt($(this).data('kredi'));
+            // 7.2.2: Tekil Seçim AJAX Gönderimi
+            $('.btn-tekil-sec').click(function () {
+                var btn = this;
+                var dersId = $(btn).data('id');
+
+                App.ajaxGonder('/OgrenciDers/DersSecAjax', { dersId: dersId }, btn, function (res) {
+                    if (res.Basarili) {
+                        App.bildirimGoster(res.Mesaj, "success");
+                        basariliSatirYap(res.DersID, res.DoluKontenjan);
+
+                        // 7.2.6: Sunucudan gelen kesin Kredi değerini yaz
+                        $('#lblGuncelKredi').text(res.GuncelKredi);
+                    } else {
+                        // 7.2.5: Hata durumunda hiçbir arayüz değişikliği yapılmaz, sadece bildirim verilir
+                        App.bildirimGoster(res.Mesaj, "danger");
+                    }
+                });
+            });
+
+            // Toplu Seçim Checkbox İşlemleri
+            $('#chkTumunuSec').change(function () {
+                $('.chk-ders').prop('checked', $(this).prop('checked'));
+            });
+
+            // 7.2.4: Toplu Seçim AJAX Gönderimi (Kısmi Başarı)
+            $('#btnTopluSec').click(function () {
+                var btn = this;
+                var secilenler = [];
+                $('.chk-ders:checked').each(function () {
+                    secilenler.push($(this).val());
                 });
 
-                var yeniToplam = mevcutKredi + eklenecekKredi;
+                if (secilenler.length === 0) {
+                    App.bildirimGoster("Lütfen toplu işlem için en az bir ders seçin.", "warning");
+                    return;
+                }
 
-                if (yeniToplam > makSimumKredi) {
-                    alert("Kredi limitini (" + makSimumKredi + ") aşıyorsunuz! Bu dersi ekleyemezsiniz.");
-                    $(this).prop('checked', false); // Limit aşıldıysa son işareti iptal et
+                App.ajaxGonder('/OgrenciDers/TopluSecAjax', { secilenDersler: secilenler }, btn, function (res) {
+                    if (res.Basarili) {
+                        // Her bir sonucun detayını arayüze işle
+                        var basariliSayisi = 0;
+                        $.each(res.Sonuclar, function (index, item) {
+                            if (item.Basarili) {
+                                basariliSatirYap(item.DersID, item.DoluKontenjan);
+                                basariliSayisi++;
+                            } else {
+                                // Hata verenler için ayrı ayrı bildirim bas (sınır 3)
+                                if (index < 3) App.bildirimGoster("Hata: " + item.Mesaj, "danger");
+                            }
+                        });
 
-                    // İptalden sonra tekrar hesapla
-                    eklenecekKredi = 0;
-                    $('.chkDersSecim:checked').each(function () {
-                        eklenecekKredi += parseInt($(this).data('kredi'));
+                        if (basariliSayisi > 0) {
+                            App.bildirimGoster(basariliSayisi + " ders başarıyla eklendi.", "success");
+                        }
+
+                        $('#lblGuncelKredi').text(res.GuncelKredi);
+                        $('#chkTumunuSec').prop('checked', false);
+                    } else {
+                        App.bildirimGoster(res.Mesaj, "danger");
+                    }
+                });
+            });
+
+            // Ekstra: Bayat Veri (Stale Data) Polling - Her 25 Saniyede Bir Kontenjanları Güncelle
+            setInterval(function () {
+                var sayfadakiDersIdler = [];
+                $('tr[data-dersid]').each(function () {
+                    sayfadakiDersIdler.push($(this).data('dersid'));
+                });
+
+                if (sayfadakiDersIdler.length > 0) {
+                    App.ajaxGonder('/OgrenciDers/CanliVerileriGetir', { dersIdListesi: sayfadakiDersIdler }, null, function (res) {
+                        if (res.Basarili) {
+                            $.each(res.Data, function (i, d) {
+                                $('#row-ders-' + d.DersID).find('.dolu-sayi').text(d.DoluKontenjan);
+                            });
+                        }
                     });
-                    yeniToplam = mevcutKredi + eklenecekKredi;
                 }
-
-                // Ekrandaki metinleri güncelle
-                $('#txtMevcutKredi').text(yeniToplam);
-                $('#txtSecilenKredi').text("Bu formda eklenen: " + eklenecekKredi + " Kredi");
-
-                if (yeniToplam >= makSimumKredi) {
-                    $('#txtMevcutKredi').removeClass('text-primary').addClass('text-danger');
-                } else {
-                    $('#txtMevcutKredi').removeClass('text-danger').addClass('text-primary');
-                }
-            });
-
-            // Gelişmiş güvenlik: Form submit anında tekrar kontrol (Client-Side son savunma)
-            $('#frmDersSecim').submit(function (e) {
-                if ($('.chkDersSecim:checked').length === 0) {
-                    e.preventDefault();
-                    alert("Kaydetmek için en az bir ders seçmelisiniz.");
-                    return false;
-                }
-
-                // 7.1.4: Çift tıklama koruması (Butonu kilitle)
-                $('#btnKaydet').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> İşleniyor...');
-            });
+            }, 25000);
+            // 25.000 ms = 25 Saniye
         });
     </script>
 }

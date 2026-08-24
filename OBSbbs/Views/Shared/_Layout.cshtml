@@ -26,6 +26,14 @@
         </div>
     </nav>
 
+    <!-- 7.1.2.1: Sayfaya gizli token alanı basılır -->
+    <div id="global-csrf-token" style="display:none;">
+        @Html.AntiForgeryToken()
+    </div>
+
+    <!-- 7.1.5: Bootstrap Alert Bildirim Konteyneri -->
+    <div id="alert-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+
     <!-- Ana İçerik Alanı -->
     <main class="container body-content" style="min-height: 75vh; margin-top:15px;">
         <!-- Bildirim Mesajları (TempData) -->
@@ -45,6 +53,7 @@
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    <script src="~/Scripts/site.js"></script>
 
     @RenderSection("Scripts", required: false)
 </body>

@@ -1,9 +1,11 @@
-﻿using OBSbbs.Filtreler;
+﻿using OBSbbs.Filters;
+using OBSbbs.Filtreler;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
@@ -113,6 +115,90 @@ namespace OBSbbs.Controllers
             }
 
             return RedirectToAction("Secilenler");
+        }
+
+        // 7.2.1: Tekil Ders Seçimi (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersSecAjax(int dersId)
+        {
+            int ogrenciId = SessionHelper.OgrenciID;
+            int kullaniciId = SessionHelper.KullaniciID;
+
+            var sonuc = _dersSecimServisi.DersSec(ogrenciId, dersId, kullaniciId);
+
+            // 7.2.6: İşlem sonrası sunucudaki güncel kredi ve kontenjanı hesaplayıp arayüze yolluyoruz
+            int guncelKredi = 0;
+            int guncelKontenjan = 0;
+
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                if (aktifDonem != null)
+                {
+                    guncelKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
+                }
+                var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
+                if (ders != null) guncelKontenjan = ders.DoluKontenjan;
+            }
+
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, DersID = dersId, GuncelKredi = guncelKredi, DoluKontenjan = guncelKontenjan });
+        }
+
+        // 7.2.4: Toplu Ders Seçimi (AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult TopluSecAjax(List<int> secilenDersler)
+        {
+            int ogrenciId = SessionHelper.OgrenciID;
+            int kullaniciId = SessionHelper.KullaniciID;
+
+            if (secilenDersler == null || !secilenDersler.Any())
+                return Json(new { Basarili = false, Mesaj = "Lütfen en az bir ders seçin." });
+
+            var sonuclar = new List<object>();
+
+            foreach (var dersId in secilenDersler)
+            {
+                var islem = _dersSecimServisi.DersSec(ogrenciId, dersId, kullaniciId);
+
+                int guncelKontenjan = 0;
+                using (var db = new Models.Entity.DersSecimDBEntities())
+                {
+                    var d = db.Dersler.FirstOrDefault(x => x.DersID == dersId);
+                    if (d != null) guncelKontenjan = d.DoluKontenjan;
+                }
+
+                sonuclar.Add(new { DersID = dersId, Basarili = islem.Basarili, Mesaj = islem.Mesaj, DoluKontenjan = guncelKontenjan });
+            }
+
+            int guncelKredi = 0;
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                if (aktifDonem != null) guncelKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
+            }
+
+            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI });
+        }
+
+        // 7.4.5: Canlı Kontenjan Güncelleme (Stale Data Polling)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult CanliVerileriGetir(List<int> dersIdListesi)
+        {
+            if (dersIdListesi == null || !dersIdListesi.Any()) return Json(new { Basarili = false });
+
+            var kontenjanlar = new List<object>();
+            using (var db = new Models.Entity.DersSecimDBEntities())
+            {
+                var dersler = db.Dersler.Where(d => dersIdListesi.Contains(d.DersID)).Select(d => new { d.DersID, d.DoluKontenjan }).ToList();
+                foreach (var d in dersler)
+                {
+                    kontenjanlar.Add(new { DersID = d.DersID, DoluKontenjan = d.DoluKontenjan });
+                }
+            }
+            return Json(new { Basarili = true, Data = kontenjanlar });
         }
     }
 }

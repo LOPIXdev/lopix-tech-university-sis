@@ -241,3 +241,43 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(document).on('click', '.btn-danger', function (e) {
+                if ($(this).attr('onclick')) return;
+
+                e.preventDefault();
+                var btn = this;
+                var url = $(btn).attr('href');
+                var ogrenciId = $(btn).data('id');
+
+                if (!ogrenciId && url) {
+                    var parts = url.split('/');
+                    ogrenciId = parts[parts.length - 1];
+                }
+
+                if (!ogrenciId || isNaN(ogrenciId)) {
+                    window.location.href = url;
+                    return;
+                }
+
+                if (confirm("Bu öğrenciyi pasifleştirmek istediğinize emin misiniz? Öğrencinin ders seçimleri de etkilenebilir.")) {
+                    App.ajaxGonder('/AdminOgrenci/PasiflestirAjax', { ogrenciId: ogrenciId }, btn, function (res) {
+                        if (res.Basarili) {
+                            App.bildirimGoster(res.Mesaj, 'success');
+
+                            var $row = $(btn).closest('tr');
+                            $row.addClass('table-danger text-muted');
+                            $row.find('td:eq(4)').html('<span class="badge badge-danger">Pasif</span>');
+                            $(btn).remove();
+                        } else {
+                            App.bildirimGoster(res.Mesaj, 'danger');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
