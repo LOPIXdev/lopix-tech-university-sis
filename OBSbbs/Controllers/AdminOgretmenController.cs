@@ -1,12 +1,13 @@
 ﻿using OBSbbs.Filters;
-using System;
-using System.Collections.Generic;
-using System.Web.Mvc;
 using OBSbbs.Filtreler;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
 {
@@ -17,16 +18,22 @@ namespace OBSbbs.Controllers
 
         // 1. Öğretmen Listesi
         [HttpGet]
-        public ActionResult Index(bool? sadeceAktifler = null)
+        public ActionResult Index()
         {
-            var sonuc = _ogretmenServisi.Listele(sadeceAktifler);
+            // Sunucudan tüm liste çekilir (filtreleme ve sayaçlar tek kaynaktan beslenir)
+            var sonuc = _ogretmenServisi.Listele(null);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new List<OgretmenViewModel>());
             }
 
-            return View(sonuc.Veri);
+            var liste = sonuc.Veri ?? new List<OgretmenViewModel>();
+            ViewBag.ToplamSayisi = liste.Count;
+            ViewBag.AktifSayisi = liste.Count(o => o.AktifMi);
+            ViewBag.PasifSayisi = liste.Count(o => !o.AktifMi);
+
+            return View(liste);
         }
 
         // 2. Yeni Öğretmen Ekle Formu

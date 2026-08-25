@@ -89,6 +89,22 @@ namespace OBSbbs.Services
                     {
                         return SonucModel.HataSonuc($"'{model.AkademikYil} - {model.DonemTipi}' dönemi sistemde zaten tanımlı.");
                     }
+                    // 1. Tarihlerin Kendi İçinde Mantık Kontrolü
+                    if (model.BaslangicTarihi >= model.BitisTarihi)
+                    {
+                        return SonucModel.HataSonuc("Dönem başlangıç tarihi, dönem bitiş tarihinden önce olmalıdır.");
+                    }
+
+                    if (model.SecimBaslangicTarihi >= model.SecimBitisTarihi)
+                    {
+                        return SonucModel.HataSonuc("Ders seçim başlangıç tarihi, seçim bitiş tarihinden önce olmalıdır.");
+                    }
+
+                    // 2. Kesin Öncelik Kontrolü (Eşitlik kabul edilmez, seçim dönem başlamadan önce bitmelidir)
+                    if (model.SecimBitisTarihi >= model.BaslangicTarihi)
+                    {
+                        return SonucModel.HataSonuc("Ders seçimi, dönem başlangıç tarihinden kesinlikle önce tamamlanmış olmalıdır.");
+                    }
 
                     var yeniDonem = new Donemler
                     {
@@ -137,7 +153,22 @@ namespace OBSbbs.Services
                     {
                         return SonucModel.HataSonuc("Bu kombinasyona sahip başka bir dönem mevcut.");
                     }
+                    // 1. Tarihlerin Kendi İçinde Mantık Kontrolü
+                    if (model.BaslangicTarihi >= model.BitisTarihi)
+                    {
+                        return SonucModel.HataSonuc("Dönem başlangıç tarihi, dönem bitiş tarihinden önce olmalıdır.");
+                    }
 
+                    if (model.SecimBaslangicTarihi >= model.SecimBitisTarihi)
+                    {
+                        return SonucModel.HataSonuc("Ders seçim başlangıç tarihi, seçim bitiş tarihinden önce olmalıdır.");
+                    }
+
+                    // 2. Kesin Öncelik Kontrolü (Eşitlik kabul edilmez, seçim dönem başlamadan önce bitmelidir)
+                    if (model.SecimBitisTarihi >= model.BaslangicTarihi)
+                    {
+                        return SonucModel.HataSonuc("Ders seçimi, dönem başlangıç tarihinden kesinlikle önce tamamlanmış olmalıdır.");
+                    }
                     donem.DonemAd = model.DonemAd.Trim();
                     donem.AkademikYil = model.AkademikYil.Trim();
                     donem.DonemTipi = tipByte;

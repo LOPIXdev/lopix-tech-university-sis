@@ -1,126 +1,126 @@
 ﻿@model OBSbbs.Models.ViewModels.OnayPaneliViewModel
 @{
-    ViewBag.Title = "Ders Seçim Onay Paneli";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Ders Onay Paneli";
     byte bekliyor = (byte)OBSbbs.Ortak.SecimDurumu.Bekliyor;
+    byte onaylandi = (byte)OBSbbs.Ortak.SecimDurumu.Onaylandi;
+    byte reddedildi = (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi;
+
+    int bekleyenKredi = Model.Dersler != null ? Model.Dersler.Where(d => d.DurumID == bekliyor).Sum(d => d.Kredi) : 0;
+    int onayliKredi = Model.Dersler != null ? Model.Dersler.Where(d => d.DurumID == onaylandi).Sum(d => d.Kredi) : 0;
+
+    string aktifController = ViewContext.RouteData.Values["controller"].ToString();
+    bool adminErisimi = string.Equals(aktifController, "AdminOgrenci", System.StringComparison.OrdinalIgnoreCase);
+    string listeyeDonUrl = adminErisimi ? Url.Action("Index", "AdminOgrenci") : Url.Action("Danisanlarim", "Ogretmen");
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Ders Onay Paneli</h2>
-        <a href="@Url.Action("Danisanlarim", "Ogretmen")" class="btn btn-outline-secondary">
-            <i class="glyphicon glyphicon-arrow-left"></i> Listeye Dön
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Ders Onay Paneli</h1>
+        <a href="@listeyeDonUrl" class="btn btn-outline-secondary">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+            <span>Listeye Dön</span>
         </a>
     </div>
 
-    <!-- 6.3.2: Üst Bilgi Paneli -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-info text-white">
-            <h5 class="mb-0"><i class="glyphicon glyphicon-user"></i> Öğrenci Bilgileri</h5>
+    <!-- ============ ÖĞRENCİ BİLGİ ŞERİDİ ============ -->
+    <div class="ydcu-ogrenci-serit">
+        <div class="ydcu-ogrenci-serit-header">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+            <span>Öğrenci Bilgileri</span>
         </div>
-        <div class="card-body bg-light">
-            <div class="row">
-                <div class="col-md-4">
-                    <p class="mb-1"><strong>Öğrenci No:</strong> @Model.OgrenciNo</p>
-                    <p class="mb-1"><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
-                    <p class="mb-0"><strong>Bölüm / Sınıf:</strong> @Model.BolumAd / @Model.Sinif. Sınıf</p>
-                </div>
-                <div class="col-md-4">
-                    <p class="mb-1"><strong>Aktif Dönem:</strong> <span class="badge badge-primary">@Model.AktifDonem</span></p>
-                    <p class="mb-1"><strong>Danışman:</strong> @Model.DanismanAdSoyad</p>
-                </div>
-                <div class="col-md-4">
-                    <div class="alert alert-warning p-2 text-center mb-0 shadow-sm">
-                        <strong class="d-block mb-1">Onaylı/Bekleyen Kredi</strong>
-                        <h4 class="mb-0"><span id="lblKredi">@Model.ToplamKredi</span> / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h4>
-                        <small>Toplam Ders: @Model.ToplamDersSayisi</small>
-                    </div>
+        <div class="ydcu-ogrenci-serit-body">
+            <div class="ydcu-serit-sol">
+                <p><strong>Öğrenci No:</strong> @Model.OgrenciNo</p>
+                <p><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
+                <p><strong>Bölüm / Sınıf:</strong> @Model.BolumAd / @Model.Sinif. Sınıf</p>
+                <p class="mb-0"><strong>Danışman:</strong> @Model.DanismanAdSoyad</p>
+            </div>
+            <div class="ydcu-serit-orta">
+                <span class="ydcu-donem-rozet">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+                    @Model.AktifDonem
+                </span>
+            </div>
+            <div class="ydcu-serit-sag">
+                <div class="ydcu-kredi-kutu">
+                    <strong>Bekleyen / Onaylı Kredi</strong>
+                    <h2>
+                        <span id="krediBekleyenDeger" class="text-warning font-weight-bold">@bekleyenKredi</span>
+                        <span class="text-muted">/</span>
+                        <span id="krediOnayliDeger" class="text-success font-weight-bold">@onayliKredi</span>
+                    </h2>
+                    <small>Toplam Ders: @(Model.Dersler?.Count ?? Model.ToplamDersSayisi)</small>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 6.3.3: Seçim Tablosu -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
-            <h5 class="mb-0">Ders Seçimleri</h5>
-
-            <!-- 6.3.6: Toplu Onay Butonu (Dinamik Controller) -->
-            @if (Model.Dersler.Any(d => d.DurumID == bekliyor))
+    <!-- ============ DERS SEÇİMLERİ TABLOSU ============ -->
+    <div class="card">
+        <div class="card-header ydcu-onay-tablo-header">
+            <span>Ders Seçimleri</span>
+            @if (Model.Dersler != null && Model.Dersler.Any(d => d.DurumID == bekliyor))
             {
-                using (Html.BeginForm("TopluOnayla", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { @class = "d-inline form-toplu-onay" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
-                    <button type="submit" class="btn btn-success btn-sm btn-toplu-onay">
-                        <i class="glyphicon glyphicon-ok-sign"></i> Tüm Bekleyenleri Onayla
-                    </button>
-                }
+                <button type="button" class="btn btn-success btn-sm" id="topluOnaylaBtn" data-ogrenci-id="@Model.OgrenciID">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                    <span>Tüm Bekleyenleri Onayla</span>
+                </button>
             }
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle">
-                    <thead class="thead-light">
+                <table class="table table-sm table-hover ydcu-onay-tablosu" id="onayTablosu">
+                    <thead>
                         <tr>
                             <th>Ders Kodu</th>
                             <th>Ders Adı</th>
                             <th class="text-center">Kredi</th>
-                            <th>Gün/Saat</th>
-                            <th>Tarih</th>
+                            <th>Gün / Saat Bilgisi</th>
+                            <th>Seçim Tarihi</th>
                             <th class="text-center">Durum</th>
-                            <th class="text-center" style="min-width: 150px;">İşlem</th>
+                            <th class="text-center" style="min-width:130px;">İşlemler</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @if (!Model.Dersler.Any())
+                        @if (Model.Dersler == null || !Model.Dersler.Any())
                         {
-                            <tr><td colspan="7" class="text-center text-muted py-4">Bu öğrencinin aktif dönemde ders seçimi bulunmamaktadır.</td></tr>
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Bu öğrencinin aktif dönemde ders seçimi bulunmamaktadır.</td>
+                            </tr>
                         }
                         else
                         {
                             foreach (var ders in Model.Dersler)
                             {
-                                <tr>
+                                <tr data-secim-id="@ders.SecimID" data-kredi="@ders.Kredi">
                                     <td><strong>@ders.DersKodu</strong></td>
-                                    <td>
+                                    <td class="ydcu-ders-ad-hucre">
                                         @ders.DersAd
-                                        @if (ders.DurumID == (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi)
+                                        @if (ders.DurumID == reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
                                         {
-                                            <br /><small class="text-danger"><strong>Neden:</strong> @ders.RedNedeni</small>
+                                            <div class="ydcu-red-nedeni-metin"><strong>Neden:</strong> @ders.RedNedeni</div>
                                         }
                                     </td>
-                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
-                                    <td><small>@ders.GunSaatBilgisi</small></td>
-                                    <td><small>@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</small></td>
-                                    <td class="text-center">
+                                    <td class="text-center"><strong>@ders.Kredi</strong></td>
+                                    <td class="text-muted">@ders.GunSaatBilgisi</td>
+                                    <td class="text-muted">@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="text-center ydcu-durum-hucre">
                                         <span class="@ders.DurumCss">@ders.DurumMetni</span>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center ydcu-islem-hucre">
                                         @if (ders.DurumID == bekliyor)
                                         {
-                                            <!-- Tekil Onay Formu (Dinamik Controller) -->
-                                            using (Html.BeginForm("DersOnayla", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { @class = "d-inline form-onayla" }))
-                                            {
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="secimId" value="@ders.SecimID" />
-                                                <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
-                                                <button type="button" class="btn btn-sm btn-success btn-onayla" title="Onayla">
-                                                    <i class="glyphicon glyphicon-ok"></i>
-                                                </button>
-                                            }
-                                            <!-- Red Modalı Tetikleyici -->
-                                            <button type="button" class="btn btn-sm btn-danger btn-modal-reddet ml-1"
-                                                    data-toggle="modal" data-target="#redModal"
-                                                    data-secimid="@ders.SecimID"
-                                                    data-dersadi="@ders.DersKodu - @ders.DersAd"
-                                                    title="Reddet">
-                                                <i class="glyphicon glyphicon-remove"></i>
+                                            <button type="button" class="btn btn-sm btn-success ydcu-onayla-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" title="Onayla">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger ydcu-reddet-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" data-ders-adi="@ders.DersKodu - @ders.DersAd" title="Reddet">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                                             </button>
                                         }
                                         else
                                         {
-                                            <span class="text-muted"><small>-</small></span>
+                                            <span class="text-muted">-</span>
                                         }
                                     </td>
                                 </tr>
@@ -133,149 +133,345 @@
     </div>
 </div>
 
-<!-- 6.3.5.1: Red Nedeni Modalı (Bootstrap 4 - Dinamik Controller) -->
+<!-- ============ RED GEREKÇESİ MODALI ============ -->
 <div class="modal fade" id="redModal" tabindex="-1" aria-labelledby="redModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="redModalLabel">Ders Seçimini Reddet</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+            <div class="modal-header">
+                <h5 class="modal-title text-white" id="redModalLabel">Ders Seçimini Reddet</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            @using (Html.BeginForm("DersReddet", ViewContext.RouteData.Values["controller"].ToString(), FormMethod.Post, new { id = "formReddet" }))
-            {
-                @Html.AntiForgeryToken()
-                <div class="modal-body">
-                    <input type="hidden" name="secimId" id="redSecimId" />
-                    <input type="hidden" name="ogrenciId" value="@Model.OgrenciID" />
+            <div class="modal-body">
+                <div class="ydcu-uyari-panel warning mb-3">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+                    <div><strong>Dikkat:</strong> Reddedilen dersin kontenjanı anında sisteme iade edilecektir.</div>
+                </div>
 
-                    <div class="alert alert-warning shadow-sm">
-                        <i class="glyphicon glyphicon-warning-sign"></i> <strong>Dikkat:</strong> Reddedilen dersin kontenjanı anında <u>sisteme iade edilecektir</u>.
-                    </div>
+                <div class="form-group">
+                    <label>Reddedilecek Ders:</label>
+                    <input type="text" class="form-control" id="redDersAdi" readonly />
+                </div>
 
-                    <div class="form-group">
-                        <label>Reddedilecek Ders:</label>
-                        <input type="text" class="form-control" id="redDersAdi" readonly />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="redNedeni" class="font-weight-bold">Red Nedeni (Öğrenciye Gösterilecek): <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="redNedeni" name="redNedeni" rows="3" minlength="10" required
-                                  placeholder="Örn: Ders programınızda saat çakışması riski bulunmaktadır..."></textarea>
-                        <small class="text-muted">En az 10 karakter girmelisiniz (BR-15).</small>
+                <div class="form-group mb-0">
+                    <label for="redNedeni">Red Nedeni (Öğrenciye Gösterilecek): <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="redNedeni" rows="3" placeholder="Örn: Ders programınızda saat çakışması riski bulunmaktadır..."></textarea>
+                    <small class="text-muted">En az 10 karakter girmelisiniz.</small>
+                    <div class="ydcu-inline-uyari-metin" id="redNedeniHata" style="display:none;">
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+                        <span>Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.</span>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
-                    <button type="submit" class="btn btn-danger" id="btnRedOnayla">Reddet ve Kontenjanı İade Et</button>
-                </div>
-            }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-danger" id="redOnaylaBtn">Reddet ve Kontenjanı İade Et</button>
+            </div>
         </div>
     </div>
 </div>
 
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1.1rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0;
+        }
+
+        .ydcu-sayfa-baslik-satir .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+    .ydcu-ogrenci-serit {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+
+    .ydcu-ogrenci-serit-header {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: var(--ydcu-antrasit);
+        color: #fff;
+        font-weight: 700;
+        font-size: .88rem;
+        padding: .75rem 1.25rem;
+    }
+
+    .ydcu-ogrenci-serit-body {
+        display: grid;
+        grid-template-columns: 1.4fr .8fr 1fr;
+        gap: 1.25rem;
+        align-items: center;
+        padding: 1.25rem;
+    }
+
+    .ydcu-serit-sol p {
+        font-size: .85rem;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .35rem;
+    }
+
+        .ydcu-serit-sol p strong {
+            color: var(--ydcu-celik);
+            font-weight: 600;
+        }
+
+    .ydcu-serit-orta {
+        text-align: center;
+    }
+
+    .ydcu-donem-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        font-size: .8rem;
+        padding: .45rem .85rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-kredi-kutu {
+        background: var(--ydcu-uyari-zemin);
+        border: 1px solid var(--ydcu-uyari-border);
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        text-align: center;
+    }
+
+        .ydcu-kredi-kutu strong {
+            display: block;
+            font-size: .74rem;
+            font-weight: 700;
+            color: var(--ydcu-uyari-yazi);
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            margin-bottom: .3rem;
+        }
+
+        .ydcu-kredi-kutu h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin-bottom: .2rem;
+        }
+
+        .ydcu-kredi-kutu small {
+            color: var(--ydcu-celik);
+            font-size: .74rem;
+        }
+
+    .ydcu-onay-tablo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+        .ydcu-onay-tablo-header .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+    .ydcu-onay-tablosu {
+        background: #fff;
+        margin-bottom: 0;
+    }
+
+    .ydcu-red-nedeni-metin {
+        margin-top: .3rem;
+        font-size: .74rem;
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-onayla-btn, .ydcu-reddet-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+    }
+
+        .ydcu-onayla-btn .svg-ikon, .ydcu-reddet-btn .svg-ikon {
+            width: 15px;
+            height: 15px;
+        }
+
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .85rem 1rem;
+        font-size: .83rem;
+    }
+
+        .ydcu-uyari-panel.warning {
+            background: var(--ydcu-uyari-zemin);
+            border: 1px solid var(--ydcu-uyari-border);
+            color: #92400E;
+        }
+
+    .ydcu-inline-uyari-metin {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-top: .5rem;
+        color: var(--ydcu-hata-yazi);
+        font-size: .78rem;
+        font-weight: 600;
+        background: var(--ydcu-hata-zemin);
+        border: 1px solid var(--ydcu-hata-border);
+        border-radius: 8px;
+        padding: .5rem .7rem;
+    }
+
+    @@media (max-width: 900px) {
+        .ydcu-ogrenci-serit-body {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 @section Scripts {
     <script>
-        $(document).ready(function () {
-            // Admin ve Danışman ortak paneli kullandığı için aktif Controller'ı dinamik alıyoruz
-            var currentCtrl = '@ViewContext.RouteData.Values["controller"].ToString()';
+        $(function () {
+            var currentCtrl = '@aktifController';
+            var $redModal = $('#redModal');
+            var aktifSecimId = null;
+            var aktifOgrenciId = null;
+            var aktifKredi = 0;
 
-            // Modal veri doldurma
-            $('.btn-modal-reddet').click(function () {
-                var secimId = $(this).data('secimid');
-                var dersAdi = $(this).data('dersadi');
+            function durumHucresiGuncelle($tr, cssSinif, metin) {
+                $tr.find('.ydcu-durum-hucre').html('<span class="' + cssSinif + '">' + metin + '</span>');
+                $tr.find('.ydcu-islem-hucre').html('<span class="text-muted">-</span>');
+            }
 
-                $('#redSecimId').val(secimId);
-                $('#redDersAdi').val(dersAdi);
-                $('#redNedeni').val('');
-            });
-
-            // 7.3.1: Tekil Onay AJAX
-            $('.btn-onayla').click(function (e) {
-                e.preventDefault(); // Klasik form postunu durdur
-                var btn = this;
-                var $form = $(this).closest('form');
-
-                if (confirm("Bu dersi onaylamak istediğinize emin misiniz?")) {
-                    App.ajaxGonder('/' + currentCtrl + '/DersOnayla', $form.serialize(), btn, function (res) {
-                        if (res.Basarili) {
-                            App.bildirimGoster(res.Mesaj, 'success');
-                            // 7.3.3: Satırı anlık güncelle (DOM Manipülasyonu)
-                            var $row = $form.closest('tr');
-                            $row.find('td:eq(5)').html('<span class="badge badge-success">Onaylandı</span>');
-                            $row.find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>'); // Butonları uçur
-                        } else {
-                            App.bildirimGoster(res.Mesaj, 'danger');
-                        }
-                    });
+            function topluBtnKontrolEt() {
+                if ($('.ydcu-onayla-btn').length === 0) {
+                    $('#topluOnaylaBtn').remove();
                 }
-            });
+            }
 
-            // 7.3.2: Red Modal İşlemi AJAX
-            $('#formReddet').submit(function (e) {
-                e.preventDefault();
-                var neden = $('#redNedeni').val().trim();
+            // ---- 1. Tekil Onayla ----
+            $(document).on('click', '.ydcu-onayla-btn', function () {
+                var $btn = $(this);
+                var $tr = $btn.closest('tr');
+                var secimId = $btn.data('secim-id');
+                var ogrenciId = $btn.data('ogrenci-id');
+                var dersKredi = parseInt($btn.data('kredi')) || 0;
 
-                // İstemci tarafı doğrulama
-                if (neden.length < 10) {
-                    App.bildirimGoster("Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.", "warning");
-                    return false;
-                }
+                App.ajaxGonder('/' + currentCtrl + '/DersOnayla', { secimId: secimId, ogrenciId: ogrenciId }, $btn, function (response) {
+                    if (response.Basarili) {
+                        durumHucresiGuncelle($tr, 'badge badge-success', 'Onaylandı');
 
-                var $form = $(this);
-                var btn = $('#btnRedOnayla')[0];
+                        // Kredi Sayaçlarını Güncelle
+                        var bekleyen = parseInt($('#krediBekleyenDeger').text()) || 0;
+                        var onayli = parseInt($('#krediOnayliDeger').text()) || 0;
+                        $('#krediBekleyenDeger').text(Math.max(0, bekleyen - dersKredi));
+                        $('#krediOnayliDeger').text(onayli + dersKredi);
 
-                App.ajaxGonder('/' + currentCtrl + '/DersReddet', $form.serialize(), btn, function (res) {
-                    if (res.Basarili) {
-                        App.bildirimGoster(res.Mesaj, 'success');
-                        $('#redModal').modal('hide');
-
-                        // İlgili satırı bul
-                        var secimId = $('#redSecimId').val();
-                        var $row = $('input[name="secimId"][value="' + secimId + '"]').closest('tr');
-
-                        // 7.3.3: Satıra Red Nedenini ve Rozetini Ekle
-                        $row.find('td:eq(1)').append('<br/><small class="text-danger"><strong>Neden:</strong> ' + neden + '</small>');
-                        $row.find('td:eq(5)').html('<span class="badge badge-danger">Reddedildi</span>');
-                        $row.find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>'); // Butonları uçur
-
-                        // 7.3.3: Üst Kredi sayacını sunucudan gelen gerçek güncel veri ile ez
-                        $('#lblKredi').text(res.GuncelKredi);
+                        App.bildirimGoster(response.Mesaj, 'success');
+                        topluBtnKontrolEt();
                     } else {
-                        App.bildirimGoster(res.Mesaj, 'danger');
+                        App.bildirimGoster(response.Mesaj, 'danger');
                     }
                 });
             });
 
-            // 7.3.6: Toplu Onay AJAX
-            $('.form-toplu-onay').submit(function (e) {
-                e.preventDefault();
-                var $form = $(this);
-                var btn = $form.find('.btn-toplu-onay')[0];
+            // ---- 2. Reddet: Modalı Aç ----
+            $(document).on('click', '.ydcu-reddet-btn', function () {
+                aktifSecimId = $(this).data('secim-id');
+                aktifOgrenciId = $(this).data('ogrenci-id');
+                aktifKredi = parseInt($(this).data('kredi')) || 0;
 
-                if (confirm("Tüm bekleyen dersleri tek seferde onaylamak istediğinize emin misiniz?")) {
-                    App.ajaxGonder('/' + currentCtrl + '/TopluOnayla', $form.serialize(), btn, function (res) {
-                        if (res.Basarili) {
-                            App.bildirimGoster(res.Mesaj, 'success');
+                $('#redDersAdi').val($(this).data('ders-adi'));
+                $('#redNedeni').val('');
+                $('#redNedeniHata').hide();
+                $redModal.modal('show');
+            });
 
-                            // Ekrandaki tüm "Bekliyor" satırlarını topluca güncelle
-                            $('tr').each(function () {
-                                var isBekliyor = $(this).find('td:eq(5)').text().indexOf('Bekliyor') !== -1;
-                                if (isBekliyor) {
-                                    $(this).find('td:eq(5)').html('<span class="badge badge-success">Onaylandı</span>');
-                                    $(this).find('td:eq(6)').html('<span class="text-muted"><small>-</small></span>');
-                                }
-                            });
-
-                            $form.remove(); // İşlem bitince Toplu Onay butonunu ekrandan kaldır
-                        } else {
-                            App.bildirimGoster(res.Mesaj, 'danger');
-                        }
-                    });
+            $('#redNedeni').on('input', function () {
+                if ($(this).val().trim().length >= 10) {
+                    $('#redNedeniHata').hide();
                 }
+            });
+
+            // ---- 3. Red Onayla & Gönder ----
+            $('#redOnaylaBtn').on('click', function () {
+                var neden = $('#redNedeni').val().trim();
+
+                if (neden.length < 10) {
+                    $('#redNedeniHata').show();
+                    return;
+                }
+
+                var $btn = $(this);
+                App.ajaxGonder('/' + currentCtrl + '/DersReddet', { secimId: aktifSecimId, ogrenciId: aktifOgrenciId, redNedeni: neden }, $btn, function (response) {
+                    if (response.Basarili) {
+                        $redModal.modal('hide');
+
+                        var $tr = $('tr[data-secim-id="' + aktifSecimId + '"]');
+                        durumHucresiGuncelle($tr, 'badge badge-danger', 'Reddedildi');
+                        $tr.find('.ydcu-ders-ad-hucre').append('<div class="ydcu-red-nedeni-metin"><strong>Neden:</strong> ' + neden + '</div>');
+
+                        // Bekleyen Krediyi Düşür (Onaylı kredi değişmez)
+                        var bekleyen = parseInt($('#krediBekleyenDeger').text()) || 0;
+                        $('#krediBekleyenDeger').text(Math.max(0, bekleyen - aktifKredi));
+
+                        App.bildirimGoster(response.Mesaj, 'success');
+                        topluBtnKontrolEt();
+                    } else {
+                        App.bildirimGoster(response.Mesaj, 'danger');
+                    }
+                });
+            });
+
+            // ---- 4. Toplu Onayla ----
+            $('#topluOnaylaBtn').on('click', function () {
+                var $btn = $(this);
+                var ogrenciId = $btn.data('ogrenci-id');
+
+                App.ajaxGonder('/' + currentCtrl + '/TopluOnayla', { ogrenciId: ogrenciId }, $btn, function (response) {
+                    if (response.Basarili) {
+                        $('.ydcu-onayla-btn').each(function () {
+                            durumHucresiGuncelle($(this).closest('tr'), 'badge badge-success', 'Onaylandı');
+                        });
+
+                        // Tüm bekleyen krediyi onaylıya aktar
+                        var bekleyen = parseInt($('#krediBekleyenDeger').text()) || 0;
+                        var onayli = parseInt($('#krediOnayliDeger').text()) || 0;
+                        $('#krediOnayliDeger').text(onayli + bekleyen);
+                        $('#krediBekleyenDeger').text(0);
+
+                        $btn.remove();
+                        App.bildirimGoster(response.Mesaj, 'success');
+                    } else {
+                        App.bildirimGoster(response.Mesaj, 'danger');
+                    }
+                });
             });
         });
     </script>
-}
 }

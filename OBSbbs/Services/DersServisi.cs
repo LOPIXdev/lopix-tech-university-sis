@@ -52,6 +52,9 @@ namespace OBSbbs.Services
                             Kredi = d.Kredi,
                             Kontenjan = d.Kontenjan,
                             DoluKontenjan = d.DoluKontenjan,
+                            OgretmenID = d.OgretmenID,
+                            BolumID = d.BolumID,
+                            DonemID = d.DonemID,
                             Sinif = (byte)(d.Sinif ?? 0), // Nullable byte cast hatası düzeltildi
                             ZorunluMu = d.ZorunluMu,
                             AktifMi = d.AktifMi == true,

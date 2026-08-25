@@ -174,10 +174,16 @@ namespace OBSbbs.Services
                 using (var db = new DersSecimDBEntities())
                 {
                     // 1. E-posta Tekillik Kontrolü
-                    string temizEposta = model.Eposta.Trim().ToLower();
+                    string epostaGirdisi = (model.Eposta ?? "").Trim().ToLower();
+                    if (epostaGirdisi.Contains("@"))
+                    {
+                        epostaGirdisi = epostaGirdisi.Split('@')[0];
+                    }
+                    string temizEposta = epostaGirdisi + "@ydcu.edu.tr";
+
                     if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta))
                     {
-                        return SonucModel.HataSonuc($"'{model.Eposta}' e-posta adresi sistemde zaten kayıtlı.");
+                        return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi sistemde zaten kayıtlı.");
                     }
 
                     // 2. Sicil No Tekillik Kontrolü

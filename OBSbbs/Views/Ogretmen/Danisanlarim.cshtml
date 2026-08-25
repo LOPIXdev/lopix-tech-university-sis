@@ -1,115 +1,433 @@
 ﻿@model List<OBSbbs.Models.ViewModels.DanisanOgrenciViewModel>
 @{
     ViewBag.Title = "Danışanlarım (Liste B)";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
+<div class="container-fluid">
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Danışan Listesi (Liste B)</h2>
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Danışan Listesi (Liste B)</h1>
         <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary">
-            <i class="glyphicon glyphicon-arrow-left"></i> Dashboard'a Dön
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+            <span>Dashboard'a Dön</span>
         </a>
     </div>
 
-    <div class="alert alert-info shadow-sm">
-        <i class="glyphicon glyphicon-info-sign"></i>
-        <strong>Onay ve Ret İşlemleri:</strong> Sadece bu listedeki kendi danışanlarınıza ait ders seçimlerini yönetebilirsiniz. Öğrencinin detaylarına girmek için satırdaki "Onay Paneli" butonunu kullanın.
+    <div class="ydcu-uyari-panel info mb-3">
+        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+        <div><strong>Onay ve Ret İşlemleri:</strong> Sadece bu listedeki kendi danışanlarınıza ait ders seçimlerini yönetebilirsiniz. Öğrencinin detaylarına girmek için satırdaki "Onay Paneli" butonunu kullanın.</div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-            <h5 class="mb-0">Danışanlarım</h5>
-
-            <!-- 6.2.4: Sadece bekleyeni olanlar filtresi (Switch) -->
-            <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="chkSadeceBekleyenler">
-                <label class="custom-control-label font-weight-bold" for="chkSadeceBekleyenler" style="cursor: pointer;">Sadece Onay Bekleyenleri Göster</label>
-            </div>
+    <div class="card">
+        <div class="card-header ydcu-danisanlar-header">
+            <span>Danışanlarım</span>
+            <label class="ydcu-toggle-switch">
+                <input type="checkbox" id="sadeceBekleyenlerToggle" />
+                <span class="ydcu-toggle-slider"></span>
+                <span class="ydcu-toggle-metin">Sadece Onay Bekleyenleri Göster</span>
+            </label>
         </div>
         <div class="card-body">
+
+            <div class="ydcu-tablo-arac-cubugu">
+                <div class="ydcu-sayfa-uzunluk">
+                    <span>Sayfada</span>
+                    <select id="danisanSayfaUzunluk">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="-1">Tümü</option>
+                    </select>
+                    <span>kayıt göster</span>
+                </div>
+                <div class="ydcu-arama-kutusu">
+                    <span>Ara:</span>
+                    <input type="text" id="danisanArama" placeholder="Öğrenci no veya ad soyad..." />
+                </div>
+            </div>
+
             <div class="table-responsive">
-                <table class="table table-hover table-bordered w-100" id="tblDanisanlar">
-                    <thead class="thead-light">
+                <table class="table table-sm table-hover ydcu-veri-tablosu" id="danisanlarTablosu">
+                    <thead>
                         <tr>
-                            <th>Öğrenci No</th>
-                            <th>Ad Soyad</th>
-                            <th class="text-center">Sınıf</th>
-                            <th class="text-center">Ders Sayısı</th>
-                            <th class="text-center">Toplam Kredi</th>
-                            <th class="text-center">Bekleyen Onay</th>
+                            <th data-sort="metin">Öğrenci No</th>
+                            <th data-sort="metin">Ad Soyad</th>
+                            <th data-sort="sayi" class="text-center">Sınıf</th>
+                            <th data-sort="sayi" class="text-center">Ders Sayısı</th>
+                            <th data-sort="sayi" class="text-center">Toplam Kredi</th>
+                            <th data-sort="sayi" class="text-center">Onay Bekleyen Ders</th>
                             <th class="text-center">İşlem</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var ogr in Model)
+                        @if (Model != null && Model.Count > 0)
                         {
-                            // 6.2.2: Bekleyen onayı olan satırlar görsel olarak uyarı rengi alır
-                            string rowClass = ogr.BekleyenOnaySayisi > 0 ? "table-warning" : "";
-
-                            // JS ile filtreleme yapabilmek için satıra data-bekleyen eklendi
-                            <tr class="@rowClass" data-bekleyen="@ogr.BekleyenOnaySayisi">
-                                <td><strong>@ogr.OgrenciNo</strong></td>
-                                <td>@ogr.AdSoyad</td>
-                                <td class="text-center">@ogr.Sinif</td>
-                                <td class="text-center">@ogr.SecilenDersSayisi</td>
-                                <td class="text-center font-weight-bold">@ogr.ToplamKredi</td>
-                                <td class="text-center">
-                                    @if (ogr.BekleyenOnaySayisi > 0)
-                                    {
-                                        <span class="badge badge-warning text-dark px-2 py-1" style="font-size:14px;">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td class="text-center">
-                                    <!-- 6.2.3: Öğrenci ID Parametresi ile Onay Paneline yönlendiren buton -->
-                                    <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary">
-                                        <i class="glyphicon glyphicon-check"></i> Onay Paneli
-                                    </a>
-                                </td>
+                            foreach (var ogr in Model)
+                            {
+                                string satirClass = ogr.BekleyenOnaySayisi > 0 ? "ydcu-satir-bekleyen" : "";
+                                <tr class="@satirClass" data-bekleyen="@ogr.BekleyenOnaySayisi">
+                                    <td><strong>@ogr.OgrenciNo</strong></td>
+                                    <td>@ogr.AdSoyad</td>
+                                    <td class="text-center">@ogr.Sinif</td>
+                                    <td class="text-center">@ogr.SecilenDersSayisi</td>
+                                    <td class="text-center"><strong>@ogr.ToplamKredi</strong></td>
+                                    <td class="text-center">
+                                        @if (ogr.BekleyenOnaySayisi > 0)
+                                        {
+                                            <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                            <span>Onay Paneli</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Danışanlığınızda kayıtlı öğrenci bulunmuyor.</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
+            <div class="ydcu-tablo-alt-cubuk">
+                <span id="danisanKayitBilgisi" class="text-muted"></span>
+                <div class="ydcu-sayfalama">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanOnceki">Önceki</button>
+                    <span id="danisanSayfaNo" class="ydcu-sayfa-no"></span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanSonraki">Sonraki</button>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
 
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1.1rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0;
+        }
+
+        .ydcu-sayfa-baslik-satir .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.info {
+            background: var(--ydcu-bilgi-zemin);
+            border: 1px solid var(--ydcu-bilgi-border);
+            color: var(--ydcu-bilgi-yazi);
+        }
+
+    .ydcu-danisanlar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .ydcu-toggle-switch {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin: 0;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: .82rem;
+        color: var(--ydcu-antrasit);
+    }
+
+        .ydcu-toggle-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .ydcu-toggle-slider {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        background: #D5D6D8;
+        border-radius: 999px;
+        transition: background .2s ease;
+        flex-shrink: 0;
+    }
+
+        .ydcu-toggle-slider:before {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s ease;
+        }
+
+    .ydcu-toggle-switch input:checked + .ydcu-toggle-slider {
+        background: var(--ydcu-bordo);
+    }
+
+        .ydcu-toggle-switch input:checked + .ydcu-toggle-slider:before {
+            transform: translateX(18px);
+        }
+
+    .ydcu-tablo-arac-cubugu {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-sayfa-uzunluk, .ydcu-arama-kutusu {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .82rem;
+        color: var(--ydcu-celik);
+    }
+
+        .ydcu-sayfa-uzunluk select, .ydcu-arama-kutusu input {
+            border: 1px solid var(--ydcu-gumus);
+            border-radius: 8px;
+            padding: .35rem .6rem;
+            font-size: .82rem;
+        }
+
+            .ydcu-sayfa-uzunluk select:focus, .ydcu-arama-kutusu input:focus {
+                outline: none;
+                border-color: var(--ydcu-bordo);
+                box-shadow: 0 0 0 .15rem rgba(var(--ydcu-bordo-rgb), .15);
+            }
+
+    .ydcu-veri-tablosu thead th[data-sort] {
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        padding-right: 1.1rem;
+    }
+
+        .ydcu-veri-tablosu thead th[data-sort]:after {
+            content: "\2195";
+            position: absolute;
+            right: .4rem;
+            opacity: .4;
+            font-size: .7rem;
+        }
+
+        .ydcu-veri-tablosu thead th[data-sort][data-yon="asc"]:after {
+            content: "\2191";
+            opacity: 1;
+            color: var(--ydcu-bordo);
+        }
+
+        .ydcu-veri-tablosu thead th[data-sort][data-yon="desc"]:after {
+            content: "\2193";
+            opacity: 1;
+            color: var(--ydcu-bordo);
+        }
+
+    tr.ydcu-satir-bekleyen {
+        background-color: var(--ydcu-uyari-zemin) !important;
+    }
+
+    .ydcu-bekleyen-rozet {
+        display: inline-block;
+        background: var(--ydcu-uyari-zemin);
+        color: var(--ydcu-uyari-yazi);
+        border: 1px solid var(--ydcu-uyari-border);
+        font-weight: 700;
+        font-size: .74rem;
+        padding: .3rem .6rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-tablo-alt-cubuk {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-top: .9rem;
+        font-size: .8rem;
+    }
+
+    .ydcu-sayfalama {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .ydcu-sayfa-no {
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        font-size: .8rem;
+    }
+</style>
+
 @section Scripts {
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
     <script>
-        $(document).ready(function () {
-            var table = $('#tblDanisanlar').DataTable({
-                "language": {
-                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
-                },
-                // Varsayılan sıralama: Önce bekleyen onayı olanlar (Büyükten Küçüğe), Sonra Öğrenci No
-                "order": [[5, "desc"], [0, "asc"]],
-                "pageLength": 10
+        // ------------------------------------------------------------
+        // Hafif, bağımlılıksız tablo yardımcısı (arama + sayfalama + sıralama)
+        // Harici DataTables.js / CDN kütüphanesi KULLANILMAZ (performans optimizasyonu).
+        // ------------------------------------------------------------
+        function ydcuTabloKur(ayar) {
+            var $tablo = $(ayar.tablo);
+            var $tbody = $tablo.find('tbody');
+            var satirlar = $tbody.find('tr').toArray();
+            var sayfa = 1;
+            var sayfaUzunluk = ayar.sayfaUzunluk ? parseInt($(ayar.sayfaUzunluk).val()) : 10;
+
+            function eslesiyorMu(satir) {
+                var arama = ayar.arama ? ($(ayar.arama).val() || '').toLowerCase().trim() : '';
+                if (arama && $(satir).text().toLowerCase().indexOf(arama) === -1) { return false; }
+                if (ayar.ekstraFiltre && !ayar.ekstraFiltre(satir)) { return false; }
+                return true;
+            }
+
+            function ciz() {
+                var filtreli = satirlar.filter(eslesiyorMu);
+                var etkinUzunluk = sayfaUzunluk === -1 ? filtreli.length : sayfaUzunluk;
+                var toplamSayfa = Math.max(1, Math.ceil(filtreli.length / (etkinUzunluk || 1)));
+                if (sayfa > toplamSayfa) { sayfa = toplamSayfa; }
+
+                var baslangicIdx = (sayfa - 1) * etkinUzunluk;
+                var gosterilecek = etkinUzunluk === filtreli.length ? filtreli : filtreli.slice(baslangicIdx, baslangicIdx + etkinUzunluk);
+
+                $tbody.empty();
+                if (gosterilecek.length === 0) {
+                    var kolonSayisi = $tablo.find('thead th').length;
+                    $tbody.append('<tr><td colspan="' + kolonSayisi + '" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>');
+                } else {
+                    $.each(gosterilecek, function (i, satir) { $tbody.append(satir); });
+                }
+
+                if (ayar.kayitBilgisi) {
+                    if (filtreli.length === 0) {
+                        $(ayar.kayitBilgisi).text('Kayıt bulunamadı.');
+                    } else {
+                        var bas = baslangicIdx + 1;
+                        var bit = Math.min(baslangicIdx + etkinUzunluk, filtreli.length);
+                        $(ayar.kayitBilgisi).text(filtreli.length + ' kayıttan ' + bas + ' - ' + bit + ' arasındaki kayıtlar gösteriliyor');
+                    }
+                }
+                if (ayar.sayfaNo) { $(ayar.sayfaNo).text(sayfa + ' / ' + toplamSayfa); }
+                if (ayar.onceki) { $(ayar.onceki).prop('disabled', sayfa <= 1); }
+                if (ayar.sonraki) { $(ayar.sonraki).prop('disabled', sayfa >= toplamSayfa); }
+            }
+
+            if (ayar.arama) { $(ayar.arama).on('input', function () { sayfa = 1; ciz(); }); }
+            if (ayar.sayfaUzunluk) {
+                $(ayar.sayfaUzunluk).on('change', function () {
+                    sayfaUzunluk = parseInt($(this).val());
+                    sayfa = 1;
+                    ciz();
+                });
+            }
+            if (ayar.onceki) { $(ayar.onceki).on('click', function () { if (sayfa > 1) { sayfa--; ciz(); } }); }
+            if (ayar.sonraki) { $(ayar.sonraki).on('click', function () { sayfa++; ciz(); }); }
+
+            $tablo.find('thead th[data-sort]').on('click', function () {
+                var $th = $(this);
+                var index = $th.index();
+                var tip = $th.data('sort');
+                var yon = $th.attr('data-yon') === 'asc' ? 'desc' : 'asc';
+
+                $tablo.find('thead th').removeAttr('data-yon');
+                $th.attr('data-yon', yon);
+
+                satirlar.sort(function (a, b) {
+                    var av = $(a).find('td').eq(index).text().trim();
+                    var bv = $(b).find('td').eq(index).text().trim();
+                    var sonuc;
+
+                    if (tip === 'sayi') {
+                        sonuc = (parseFloat(av) || 0) - (parseFloat(bv) || 0);
+                    } else if (tip === 'tarih') {
+                        var ad = av.split(' ');
+                        var bd = bv.split(' ');
+                        var at = new Date(ad[0].split('.').reverse().join('-') + 'T' + (ad[1] || '00:00'));
+                        var bt = new Date(bd[0].split('.').reverse().join('-') + 'T' + (bd[1] || '00:00'));
+                        sonuc = at - bt;
+                    } else {
+                        sonuc = av.localeCompare(bv, 'tr');
+                    }
+                    return yon === 'asc' ? sonuc : -sonuc;
+                });
+                ciz();
             });
 
-            // 6.2.4: DataTables Özel Filtresi (Sadece bekleyenleri göster/gizle)
-            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
-                if (settings.nTable.id !== 'tblDanisanlar') return true;
+            ciz();
+            return { yenidenCiz: ciz };
+        }
 
-                var isChecked = $('#chkSadeceBekleyenler').is(':checked');
-                if (!isChecked) return true; // Tümü seçiliyse herkesi göster
+        $(function () {
+            // Varsayılan sıralama: önce bekleyen onayı olanlar, sonra öğrenci no
+            var $tbody = $('#danisanlarTablosu tbody');
+            var baslangicSirali = $tbody.find('tr').toArray().sort(function (a, b) {
+                var ab = parseInt($(a).attr('data-bekleyen')) || 0;
+                var bb = parseInt($(b).attr('data-bekleyen')) || 0;
+                if (bb !== ab) { return bb - ab; }
+                return $(a).find('td').eq(0).text().localeCompare($(b).find('td').eq(0).text(), 'tr');
+            });
+            $.each(baslangicSirali, function (i, satir) { $tbody.append(satir); });
 
-                var node = settings.aoData[dataIndex].nTr;
-                var bekleyenSayisi = parseInt($(node).attr('data-bekleyen')) || 0;
+            var sadeceBekleyen = false;
 
-                return bekleyenSayisi > 0; // Checkbox açıksa sadece 0'dan büyükleri göster
+            var tablo = ydcuTabloKur({
+                tablo: '#danisanlarTablosu',
+                arama: '#danisanArama',
+                sayfaUzunluk: '#danisanSayfaUzunluk',
+                onceki: '#danisanOnceki',
+                sonraki: '#danisanSonraki',
+                sayfaNo: '#danisanSayfaNo',
+                kayitBilgisi: '#danisanKayitBilgisi',
+                ekstraFiltre: function (satir) {
+                    if (!sadeceBekleyen) { return true; }
+                    return (parseInt($(satir).attr('data-bekleyen')) || 0) > 0;
+                }
             });
 
-            $('#chkSadeceBekleyenler').on('change', function () {
-                table.draw();
+            $('#sadeceBekleyenlerToggle').on('change', function () {
+                sadeceBekleyen = $(this).is(':checked');
+                tablo.yenidenCiz();
             });
         });
     </script>

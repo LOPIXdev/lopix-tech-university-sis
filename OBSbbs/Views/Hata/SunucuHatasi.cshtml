@@ -2,17 +2,102 @@
     ViewBag.Title = "500 - Sunucu Hatası";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-8 text-center">
-        <div class="card p-5">
-            <h1 class="display-1 font-weight-bold text-danger">500</h1>
-            <h3 class="mb-3">Beklenmedik Bir Hata Oluştu</h3>
-            <p class="text-muted mb-4">
-                İşleminiz gerçekleştirilirken sistemsel bir sorun meydana geldi. Hata teknik ekip tarafından log kayıtlarına işlendi.
-            </p>
-            <div>
-                <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
-            </div>
+<div class="ydcu-hata-sahne">
+    <div class="ydcu-hata-kart">
+        <div class="ydcu-hata-ikon-cember hata">
+            <svg class="svg-ikon-hata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+        </div>
+
+        <div class="ydcu-hata-kod hata">500</div>
+        <h1 class="ydcu-hata-baslik">Beklenmedik Bir Hata Oluştu</h1>
+        <p class="ydcu-hata-aciklama">
+            İşleminiz gerçekleştirilirken sistemsel bir sorun meydana geldi. Hata, teknik ekip
+            tarafından incelenmek üzere log kayıtlarına otomatik olarak işlendi.
+        </p>
+
+        <div class="ydcu-hata-butonlar">
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="window.location.reload();">
+                Tekrar Dene
+            </button>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
         </div>
     </div>
 </div>
+
+<style>
+    .ydcu-hata-sahne {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 62vh;
+        padding: 1rem;
+    }
+
+    .ydcu-hata-kart {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 3rem 2.25rem;
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .05);
+    }
+
+    .ydcu-hata-ikon-cember {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+    }
+
+        .ydcu-hata-ikon-cember.hata {
+            background: var(--ydcu-hata-zemin, #FFF1F2);
+            color: var(--ydcu-hata-yazi, #E11D48);
+        }
+
+    .svg-ikon-hata {
+        width: 36px;
+        height: 36px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ydcu-hata-kod {
+        font-size: 3.4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: .5rem;
+    }
+
+        .ydcu-hata-kod.hata {
+            color: var(--ydcu-hata-yazi, #E11D48);
+        }
+
+    .ydcu-hata-baslik {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .75rem;
+    }
+
+    .ydcu-hata-aciklama {
+        font-size: .87rem;
+        color: var(--ydcu-celik);
+        line-height: 1.65;
+        margin-bottom: 1.75rem;
+    }
+
+    .ydcu-hata-butonlar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .6rem;
+    }
+</style>

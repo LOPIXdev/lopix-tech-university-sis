@@ -3,7 +3,6 @@
     Layout = null;
     ViewBag.Title = "YDÇÜ GİRİŞ - Öğrenci Bilgi Sistemi";
 }
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -11,64 +10,166 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OBS Giriş Portalı - Yıldız Demir Çelik Üniversitesi</title>
 
-    <!-- Bootstrap 4 & FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Performans: Harici CDN yok, tüm varlıklar proje içinden (self-hosted) yüklenir -->
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css">
 
     <style>
         :root {
             --ydcu-bordo: #8B1E28;
+            --ydcu-bordo-rgb: 139, 30, 40;
             --ydcu-kirmizi: #C0222D;
             --ydcu-antrasit: #1E1E1E;
-            --ydcu-celik-koyu: #606062;
+            --ydcu-celik: #606062;
             --ydcu-gumus: #D5D6D8;
         }
 
-        /* YDÇÜ Premium Bordo-Antrasit Arka Plan & Blur Katmanı */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
         body {
             margin: 0;
-            padding: 0;
+            padding: 24px 16px;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Bordo'dan Antrasit'e asil bir geçiş */
-            background: linear-gradient(135deg, rgba(139, 30, 40, 0.88), rgba(30, 30, 30, 0.92)), url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
-            background-size: cover;
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--ydcu-bordo) 0%, #5c1219 45%, var(--ydcu-antrasit) 100%);
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow-x: hidden;
         }
 
-        /* Ortalanmış Şeffaf/Beyaz Kart */
-        .login-card {
-            background: rgba(255, 255, 255, 0.96);
-            border-radius: 12px;
-            /* Çelik grisi tonunda hafif bir gölge */
-            box-shadow: 0 15px 35px rgba(30, 30, 30, 0.4);
-            border-top: 4px solid var(--ydcu-bordo); /* Üstte ince kurumsal çizgi */
+            /* Saf CSS ile üretilen dekoratif katman: harici görsel isteği YOK (CLS/ağ maliyeti sıfır) */
+            body::before, body::after {
+                content: "";
+                position: fixed;
+                border-radius: 50%;
+                filter: blur(60px);
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            body::before {
+                width: 480px;
+                height: 480px;
+                background: rgba(192, 34, 45, .28);
+                top: -160px;
+                right: -140px;
+            }
+
+            body::after {
+                width: 420px;
+                height: 420px;
+                background: rgba(255, 255, 255, .06);
+                bottom: -180px;
+                left: -140px;
+            }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 440px;
-            padding: 35px 30px;
-            backdrop-filter: blur(10px);
+        }
+
+        .svg-ikon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* Ortalanmış Beyaz Kart */
+        .login-card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, .35);
+            border-top: 4px solid var(--ydcu-bordo);
+            width: 100%;
+            padding: 34px 30px 28px;
         }
 
         .login-header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
-        .login-header p {
-            color: var(--ydcu-celik-koyu);
-            font-size: 13.5px;
-            font-weight: 500;
-            margin: 0;
-            letter-spacing: 0.3px;
+            .login-header img {
+                max-width: 150px;
+                width: 100%;
+                height: auto;
+            }
+
+            .login-header p {
+                color: var(--ydcu-celik);
+                font-size: 13.5px;
+                font-weight: 600;
+                margin: 6px 0 0;
+                letter-spacing: .3px;
+            }
+
+        /* Inline Uyarı Kutusu (TempData / ValidationSummary / Captcha) — tarayıcı alert() YASAK */
+        .inline-uyari {
+            background: #FFF1F2;
+            border: 1px solid #FECDD3;
+            color: #B91C3C;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
         }
 
-        /* İnput Alanları */
+            .inline-uyari .svg-ikon {
+                flex-shrink: 0;
+            }
+
+        #captchaUyari {
+            display: none;
+        }
+
+            #captchaUyari.titriyor {
+                animation: titre .45s ease;
+            }
+
+        @@keyframes titre {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-6px);
+            }
+
+            40% {
+                transform: translateX(6px);
+            }
+
+            60% {
+                transform: translateX(-4px);
+            }
+
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
         .input-group-text {
-            background-color: #f8f9fa;
+            background-color: #F8FAFC;
             border-right: none;
-            color: var(--ydcu-celik-koyu);
+            color: var(--ydcu-celik);
             border-color: var(--ydcu-gumus);
         }
 
@@ -80,294 +181,388 @@
             color: var(--ydcu-antrasit);
         }
 
-        .form-control:focus {
-            box-shadow: 0 0 0 0.2rem rgba(139, 30, 40, 0.15); /* Bordo parlama efekti */
-            border-color: var(--ydcu-bordo);
-        }
+            .form-control:focus {
+                box-shadow: 0 0 0 .2rem rgba(var(--ydcu-bordo-rgb), .15);
+                border-color: var(--ydcu-bordo);
+                z-index: 3;
+            }
 
         .suffix-select {
-            max-width: 150px;
-            background-color: #f8f9fa;
-            font-size: 13px;
-            font-weight: 600;
+            max-width: 168px;
+            background-color: #F8FAFC;
+            font-size: 12.5px;
+            font-weight: 700;
             color: var(--ydcu-antrasit);
             border-left: 1px solid var(--ydcu-gumus);
             border-color: var(--ydcu-gumus);
         }
 
-        .suffix-select:focus {
-            border-color: var(--ydcu-bordo);
-            box-shadow: none;
+            .suffix-select:focus {
+                border-color: var(--ydcu-bordo);
+                box-shadow: none;
+            }
+
+        .sifre-goster-btn {
+            background-color: #F8FAFC;
+            border-color: var(--ydcu-gumus);
+            border-left: none;
+            color: var(--ydcu-celik);
+            cursor: pointer;
         }
 
-        /* YDÇÜ Kurumsal Giriş Butonu */
+            .sifre-goster-btn:hover {
+                color: var(--ydcu-bordo);
+            }
+
+            .sifre-goster-btn:focus {
+                outline: none;
+                box-shadow: none;
+            }
+
         .btn-ydcu-primary {
             background: linear-gradient(135deg, var(--ydcu-bordo), var(--ydcu-kirmizi));
             border: none;
-            color: white;
-            font-weight: 600;
+            color: #fff;
+            font-weight: 700;
             font-size: 15px;
             height: 46px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease-in-out;
+            border-radius: 8px;
+            letter-spacing: .3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform .2s ease, box-shadow .2s ease;
         }
 
-        .btn-ydcu-primary:hover {
-            background: linear-gradient(135deg, var(--ydcu-kirmizi), var(--ydcu-bordo));
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(139, 30, 40, 0.35);
-        }
+            .btn-ydcu-primary:hover {
+                color: #fff;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 22px rgba(var(--ydcu-bordo-rgb), .35);
+            }
 
-        /* Sahte reCAPTCHA Kutusu */
+            .btn-ydcu-primary:active {
+                transform: translateY(0);
+            }
+
+        /* Özel reCAPTCHA Kutusu */
         .fake-captcha-box {
-            background: #fafafa;
+            background: #FAFAFA;
             border: 1px solid var(--ydcu-gumus);
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 10px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             cursor: pointer;
             user-select: none;
-            transition: border-color 0.2s;
+            transition: border-color .2s;
         }
 
-        .fake-captcha-box:hover {
-            border-color: var(--ydcu-celik-koyu);
-        }
+            .fake-captcha-box:hover {
+                border-color: var(--ydcu-celik);
+            }
+
+            .fake-captcha-box.captcha-hata {
+                border-color: var(--ydcu-kirmizi);
+            }
+
+            .fake-captcha-box.captcha-onayli {
+                border-color: #059669;
+            }
 
         .fake-captcha-checkbox {
             width: 24px;
             height: 24px;
-            border: 2px solid var(--ydcu-celik-koyu);
-            border-radius: 3px;
+            border: 2px solid var(--ydcu-celik);
+            border-radius: 4px;
             background: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-right: 12px;
-            transition: all 0.2s;
+            transition: all .2s;
+            flex-shrink: 0;
         }
 
-        /* YDÇÜ Bordo Spinner */
+        .fake-captcha-box.captcha-onayli .fake-captcha-checkbox {
+            border-color: #059669;
+            background: #ECFDF5;
+        }
+
         .captcha-spinner {
             display: none;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border: 3px solid var(--ydcu-bordo);
             border-top: 3px solid transparent;
             border-radius: 50%;
-            animation: spin 0.7s linear infinite;
+            animation: donme .7s linear infinite;
         }
 
-        @@keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        @@keyframes donme {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
-        /* Şifremi Unuttum Linki */
+        .captcha-marka {
+            text-align: right;
+            font-size: 8px;
+            color: #9AA0A6;
+            font-weight: 600;
+            letter-spacing: .04em;
+            line-height: 1.3;
+        }
+
         .forgot-password-link {
-            font-size: 13px;
+            font-size: 12.5px;
             text-decoration: none;
-            color: var(--ydcu-celik-koyu);
-            font-weight: 500;
-            transition: color 0.2s;
+            color: var(--ydcu-celik);
+            font-weight: 600;
+            transition: color .2s;
         }
 
-        .forgot-password-link:hover {
-            color: var(--ydcu-bordo);
+            .forgot-password-link:hover {
+                color: var(--ydcu-bordo);
+            }
+
+        .beni-hatirla-satir {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
         }
+
+            .beni-hatirla-satir label {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin: 0;
+                cursor: pointer;
+                user-select: none;
+                font-size: 13px;
+                color: var(--ydcu-celik);
+                font-weight: 600;
+            }
+
+            .beni-hatirla-satir input[type="checkbox"] {
+                width: 16px;
+                height: 16px;
+                margin: 0;
+                cursor: pointer;
+                accent-color: var(--ydcu-bordo);
+            }
+
+        .kurumsal-logolar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 18px;
+            padding: 4px 0;
+        }
+
+            .kurumsal-logolar img {
+                opacity: .82;
+                filter: grayscale(12%);
+                transition: opacity .2s ease, filter .2s ease, transform .2s ease;
+                display: block;
+                height: auto;
+            }
+
+                .kurumsal-logolar img:hover {
+                    opacity: 1;
+                    filter: grayscale(0%);
+                    transform: translateY(-2px);
+                }
 
         .footer-text {
             text-align: center;
             font-size: 12px;
-            color: rgba(255, 255, 255, 0.9);
-            margin-top: 25px;
+            color: rgba(255, 255, 255, .92);
+            margin-top: 20px;
         }
-        /* Alt Logolar İçin Mikro Kurumsal Efekt */
-            
 
-        /* Logolar İçin 3D Flip-In Giriş Animasyonu */
-        /* 1. Başlangıç Flip-In Animasyonu */
-        @@keyframes logoFlipIn {
-            0% {
-                opacity: 0;
-                transform: perspective(600px) rotateY(70deg) scale(0.8);
+            .footer-text .kalin {
+                font-weight: 700;
+                letter-spacing: .3px;
             }
 
-            100% {
-                opacity: 1;
-                transform: perspective(600px) rotateY(0deg) scale(1);
-            }
-        }
-
-        .logo-anim-wrapper {
-            display: inline-block;
-            animation: logoFlipIn 2.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        }
-
-            .logo-anim-wrapper.delay-1 {
-                animation-delay: 0.15s;
-            }
-
-        /* 2. Hover (Üzerine Gelme) Efekti */
-        .holding-sub-logo {
-            opacity: 0.85;
-            filter: grayscale(15%);
-            transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
-            cursor: pointer;
-            display: block;
-        }
-
-            .holding-sub-logo:hover {
-                opacity: 1;
-                filter: grayscale(0%) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
-                transform: translateY(-3px) scale(1.04);
+            .footer-text .ince {
+                font-size: 11.5px;
+                margin-top: 3px;
+                opacity: .85;
             }
     </style>
 </head>
 <body>
-    <div>
+    <div class="login-wrapper">
         <div class="login-card">
             <!-- Logo & Başlık -->
-            <div class="login-header text-center mb-4">
-                <img src="~/images/ydculogo.png" alt="YDÇÜ Logo" class="img-fluid mb-2" style="max-height: 160px; width: auto;" />
-                <p class="text-muted mb-0" style="font-size: 15px;">Öğrenci Bilgi Sistemi</p>
+            <div class="login-header">
+                <img src="~/images/ydculogo.png" alt="YDÇÜ Logo" width="150" height="140" />
+                <p>Öğrenci Bilgi Sistemi</p>
             </div>
 
-            @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu" }))
+            @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu", autocomplete = "off" }))
             {
                 @Html.AntiForgeryToken()
 
-                <!-- Hata Özeti -->
-                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+                <!-- Sunucudan Gelen Hata Özeti (ModelState) -->
+                @Html.ValidationSummary(true, "", new { @class = "inline-uyari", role = "alert" })
 
                 if (TempData["Hata"] != null)
                 {
-                    <div class="alert alert-danger py-2 small">@TempData["Hata"]</div>
+                    <div class="inline-uyari" role="alert">
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+                        <span>@TempData["Hata"]</span>
+                    </div>
                 }
 
-                <!-- 1. Kullanıcı Adı + E-posta Uzantısı Dropdown -->
+                <!-- Captcha Uyarısı: alert() KESİNLİKLE kullanılmaz, animasyonlu inline banner -->
+                <div class="inline-uyari" id="captchaUyari" role="alert">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+                    <span>Lütfen robot olmadığınızı doğrulayınız.</span>
+                </div>
+
+                <!-- 1. Kullanıcı Adı + E-posta Uzantısı -->
                 <div class="form-group mb-3">
                     <div class="input-group">
                         <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <span class="input-group-text">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                            </span>
                         </div>
                         @Html.TextBoxFor(m => m.KullaniciAdi, new { @class = "form-control", placeholder = "Kullanıcı Adı", autocomplete = "username", required = "required" })
 
                         @Html.DropDownListFor(m => m.EpostaUzantisi, new List<SelectListItem>
                                                         {
                             new SelectListItem { Text = "@ogr.ydcu.edu.tr", Value = "@ogr.ydcu.edu.tr", Selected = true },
-                            new SelectListItem { Text = "@ydcu.edu.tr", Value = "@ydcu.edu.tr" }
+                            new SelectListItem { Text = "@ydcu.edu.tr", Value = "@ydcu.edu.tr" },
                         }, new { @class = "form-control suffix-select" })
                     </div>
                     @Html.ValidationMessageFor(m => m.KullaniciAdi, "", new { @class = "text-danger small" })
                 </div>
 
-                <!-- 2. Parola -->
+                <!-- 2. Parola (göster/gizle ikonlu) -->
                 <div class="form-group mb-3">
                     <div class="input-group">
                         <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <span class="input-group-text">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+                            </span>
                         </div>
                         @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = "Şifre / Parola", autocomplete = "current-password", required = "required" })
+                        <div class="input-group-append">
+                            <button type="button" class="input-group-text sifre-goster-btn" id="sifreGosterBtn" tabindex="-1" aria-label="Şifreyi Göster/Gizle">
+                                <svg class="svg-ikon" id="sifreIkonAcik" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                                <svg class="svg-ikon" id="sifreIkonKapali" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a20.3 20.3 0 0 1 5.06-5.94M9.9 4.24A9.13 9.13 0 0 1 12 4c7 0 11 8 11 8a20.4 20.4 0 0 1-2.16 3.19" /><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" /><path d="M1 1l22 22" /></svg>
+                            </button>
+                        </div>
                     </div>
                     @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
                 </div>
 
-                <!-- 3. Sahte reCAPTCHA Kutusu -->
-                <div class="fake-captcha-box" id="captchaBox" onclick="validateCaptcha()">
+                <!-- 3. Özel reCAPTCHA Kutusu -->
+                <div class="fake-captcha-box" id="captchaBox">
                     <div class="d-flex align-items-center">
                         <div class="fake-captcha-checkbox" id="captchaCheck">
                             <div class="captcha-spinner" id="captchaSpinner"></div>
-                            <i class="fas fa-check text-success" id="captchaSuccessIcon" style="display:none;"></i>
+                            <svg class="svg-ikon" id="captchaSuccessIcon" viewBox="0 0 24 24" style="display:none; color:#059669; width:16px; height:16px;"><path d="M20 6 9 17l-5-5" /></svg>
                         </div>
                         <span style="font-size: 13px; color: #555;" id="captchaLabel">Ben robot değilim</span>
                     </div>
-                    <div class="text-right">
-                        <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" width="26" alt="reCAPTCHA" />
-                        <div style="font-size: 8px; color: #888;">reCAPTCHA</div>
+                    <div class="captcha-marka">
+                        <svg class="svg-ikon" viewBox="0 0 24 24" style="width:22px;height:22px;color:#9AA0A6;"><path d="M3 12a9 9 0 1 1 9 9" /><path d="M3 12a9 9 0 0 1 9-9" /><circle cx="12" cy="12" r="2.5" /></svg>
+                        <div>GÜVENLİK<br />DOĞRULAMA</div>
                     </div>
                 </div>
 
                 <!-- 4. Beni Hatırla & Şifremi Unuttum -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <label style="display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; user-select: none;">
-                @Html.CheckBoxFor(m => m.BeniHatirla, new { id = "beniHatirla", style = "margin: 0; cursor: pointer; width: 16px; height: 16px; position: static;" })
-                <span style="font-size: 13.5px; color: var(--ydcu-celik-koyu); font-weight: 500;">Beni Hatırla</span>
-            </label>
-            <a href="#" class="forgot-password-link" style="font-size: 13px;">Şifremi Unuttum?</a>
-        </div>
+                <div class="beni-hatirla-satir">
+                    <label for="beniHatirla">
+                        @Html.CheckBoxFor(m => m.BeniHatirla, new { id = "beniHatirla" })
+                        <span>Beni Hatırla</span>
+                    </label>
+                    <a href="#" class="forgot-password-link">Şifremi Unuttum?</a>
+                </div>
 
-                <!-- GİRİŞ BUTONU ÜSTÜNDEKİ 2 LOGO ALANI -->
-        <div class="d-flex justify-content-center align-items-center mb-3 py-1" style="gap: 35px; perspective: 1000px;">
-            <!-- Sol Logo -->
-            <div class="logo-anim-wrapper">
-                <img src="~/images/holdinglogo.png" alt="Yıldızlar Yatırım Holding" class="img-fluid holding-sub-logo" style="max-height: 85px; width: auto; object-fit: contain;" />
-            </div>
-
-            <!-- Sağ Logo (Gecikmeli Giriş) -->
-            <div class="logo-anim-wrapper delay-1">
-                <img src="~/images/demirceliklogo.png" alt="Yıldız Demir Çelik" class="img-fluid holding-sub-logo" style="max-height: 65px; width: auto; object-fit: contain;" />
-            </div>
-        </div>
+                <!-- Kurumsal Logolar -->
+                <div class="kurumsal-logolar">
+                    <img src="~/images/holdinglogo.png" alt="Yıldızlar Yatırım Holding" width="140" height="85" style="max-height:78px; width:auto;" />
+                    <img src="~/images/demirceliklogo.png" alt="Yıldız Demir Çelik" width="160" height="65" style="max-height:58px; width:auto;" />
+                </div>
 
                 <!-- Giriş Butonu -->
                 <button type="submit" class="btn btn-ydcu-primary w-100">
-                    <i class="fa-solid fa-right-to-bracket me-1"></i> Giriş Yap
+                    <svg class="svg-ikon" viewBox="0 0 24 24" style="color:#fff;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
+                    <span>Giriş Yap</span>
                 </button>
             }
         </div>
 
         <!-- Alt Bilgi -->
         <div class="footer-text">
-            <div style="font-weight: 600; letter-spacing: 0.5px; opacity: 0.95;">
-                Yıldızlar Yatırım Holding
-            </div>
-            <div style="font-size: 12px; margin-top: 3px; opacity: 0.85;">
-                Yıldız Demir Çelik Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year
-            </div>
+            <div class="kalin">Yıldızlar Yatırım Holding</div>
+            <div class="ince">Yıldız Demir Çelik Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year</div>
         </div>
     </div>
 
-    <!-- JS Scriptleri -->
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-
+    <!-- JS: Sadece proje içinden (self-hosted) yüklenir, harici CDN yok -->
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
     <script>
-        var isCaptchaVerified = false;
+        (function ($) {
+            var isCaptchaVerified = false;
 
-        function validateCaptcha() {
-            if (isCaptchaVerified) return;
+            // ---- Özel reCAPTCHA Simülasyonu ----
+            $('#captchaBox').on('click', function () {
+                if (isCaptchaVerified) { return; }
 
-            var spinner = document.getElementById("captchaSpinner");
-            var icon = document.getElementById("captchaSuccessIcon");
-            var checkDiv = document.getElementById("captchaCheck");
+                var $spinner = $('#captchaSpinner');
+                var $icon = $('#captchaSuccessIcon');
+                var $box = $('#captchaBox');
 
-            spinner.style.display = "block";
-            checkDiv.style.border = "none";
+                $spinner.css('display', 'block');
 
-            setTimeout(function () {
-                spinner.style.display = "none";
-                icon.style.display = "block";
-                isCaptchaVerified = true;
-                document.getElementById("captchaLabel").innerText = "Doğrulandı";
-                document.getElementById("captchaBox").style.borderColor = "#28a745";
-            }, 600);
-        }
+                setTimeout(function () {
+                    $spinner.css('display', 'none');
+                    $icon.css('display', 'block');
+                    isCaptchaVerified = true;
+                    $('#captchaLabel').text('Doğrulandı');
+                    $box.addClass('captcha-onayli').removeClass('captcha-hata');
+                    $('#captchaUyari').slideUp(150);
+                }, 600);
+            });
 
-        // Form gönderilmeden önce Captcha kontrolü
-        document.getElementById("girisFormu").addEventListener("submit", function (e) {
-            if (!isCaptchaVerified) {
-                e.preventDefault(); // Formun gitmesini engeller
-                alert("Lütfen robot olmadığınızı doğrulayınız (Güvenlik kutucuğuna tıklayın).");
-                document.getElementById("captchaBox").style.borderColor = "#dc3545";
-            }
-        });
+            // ---- Şifre Göster/Gizle ----
+            $('#sifreGosterBtn').on('click', function () {
+                var $parola = $('#Parola');
+                var gizliMi = $parola.attr('type') === 'password';
+                $parola.attr('type', gizliMi ? 'text' : 'password');
+                $('#sifreIkonAcik').css('display', gizliMi ? 'none' : 'block');
+                $('#sifreIkonKapali').css('display', gizliMi ? 'block' : 'none');
+            });
+
+            // ---- Form Gönderimi: Captcha kontrolü (alert() KULLANILMAZ) ----
+            $('#girisFormu').on('submit', function (e) {
+                if (!isCaptchaVerified) {
+                    e.preventDefault();
+                    var $uyari = $('#captchaUyari');
+                    $('#captchaBox').addClass('captcha-hata');
+                    $uyari.stop(true, true).slideDown(180, function () {
+                        $uyari.addClass('titriyor');
+                        setTimeout(function () { $uyari.removeClass('titriyor'); }, 450);
+                    });
+                    $('html, body').animate({ scrollTop: 0 }, 200);
+                }
+            });
+        })(jQuery);
     </script>
-
 </body>
 </html>

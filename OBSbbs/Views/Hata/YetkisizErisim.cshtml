@@ -2,17 +2,100 @@
     ViewBag.Title = "403 - Yetkisiz Erişim";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-8 text-center">
-        <div class="card p-5">
-            <h1 class="display-1 font-weight-bold text-warning">403</h1>
-            <h3 class="mb-3">Erişim İzniniz Yok</h3>
-            <p class="text-muted mb-4">
-                Bu sayfayı görüntülemek veya bu işlemi gerçekleştirmek için gerekli yetki rolüne sahip değilsiniz.
-            </p>
-            <div>
-                <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
-            </div>
+<div class="ydcu-hata-sahne">
+    <div class="ydcu-hata-kart">
+        <div class="ydcu-hata-ikon-cember uyari">
+            <svg class="svg-ikon-hata" viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5z" /><path d="M9.5 12l1.8 1.8L15 10" /></svg>
+        </div>
+
+        <div class="ydcu-hata-kod uyari">403</div>
+        <h1 class="ydcu-hata-baslik">Erişim İzniniz Yok</h1>
+        <p class="ydcu-hata-aciklama">
+            Bu sayfayı görüntülemek veya bu işlemi gerçekleştirmek için gerekli yetki rolüne
+            sahip değilsiniz. Bu erişim denemesi güvenlik amacıyla kayıt altına alınmıştır.
+        </p>
+
+        <div class="ydcu-hata-butonlar">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+            <a href="@Url.Action("Giris", "Hesap")" class="btn btn-outline-primary px-4">Giriş Ekranına Dön</a>
         </div>
     </div>
 </div>
+
+<style>
+    .ydcu-hata-sahne {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 62vh;
+        padding: 1rem;
+    }
+
+    .ydcu-hata-kart {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 3rem 2.25rem;
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .05);
+    }
+
+    .ydcu-hata-ikon-cember {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+    }
+
+        .ydcu-hata-ikon-cember.uyari {
+            background: var(--ydcu-uyari-zemin, #FFFBEB);
+            color: var(--ydcu-uyari-yazi, #D97706);
+        }
+
+    .svg-ikon-hata {
+        width: 36px;
+        height: 36px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ydcu-hata-kod {
+        font-size: 3.4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: .5rem;
+    }
+
+        .ydcu-hata-kod.uyari {
+            color: var(--ydcu-uyari-yazi, #D97706);
+        }
+
+    .ydcu-hata-baslik {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .75rem;
+    }
+
+    .ydcu-hata-aciklama {
+        font-size: .87rem;
+        color: var(--ydcu-celik);
+        line-height: 1.65;
+        margin-bottom: 1.75rem;
+    }
+
+    .ydcu-hata-butonlar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .6rem;
+    }
+</style>

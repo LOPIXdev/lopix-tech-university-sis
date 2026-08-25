@@ -1,11 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Web.Mvc;
-using OBSbbs.Filtreler;
+﻿using OBSbbs.Filtreler;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
 {
@@ -16,16 +17,21 @@ namespace OBSbbs.Controllers
 
         // 1. Dönem Listesi (4.3.4 Rozet gösterimi burada listelenir)
         [HttpGet]
-        public ActionResult Index(bool? sadeceAktifler = null)
+        public ActionResult Index()
         {
-            var sonuc = _donemServisi.Listele(sadeceAktifler);
+            var sonuc = _donemServisi.Listele(null);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new List<DonemViewModel>());
             }
 
-            return View(sonuc.Veri);
+            var liste = sonuc.Veri ?? new List<DonemViewModel>();
+            ViewBag.ToplamSayisi = liste.Count;
+            ViewBag.AktifSayisi = liste.Count(d => d.AktifMi);
+            ViewBag.PasifSayisi = liste.Count(d => !d.AktifMi);
+
+            return View(liste);
         }
 
         // 2. Yeni Dönem Ekle Formu

@@ -131,28 +131,53 @@ namespace OBSbbs.Services
                     if (etkilenen == 0)
                         return SonucModel.HataSonuc("[BR-08] Bu dersin kontenjanı az önce doldu, lütfen sayfayı yenileyin.");
 
+                    // 1. Öğrencinin bu dönem bu ders için var olan aktif kaydını bul
+                    var mevcutSecim = db.DersSecimleri.FirstOrDefault(ds =>
+                        ds.OgrenciID == ogrenciId &&
+                        ds.DersID == dersId &&
+                        ds.DonemID == aktifDonem.DonemID &&
+                        ds.AktifMi == true);
+
+                    if (mevcutSecim != null)
+                    {
+                        // Zaten bekliyor veya onaylandıysa tekrar ekletme
+                        if (mevcutSecim.DurumID == (byte)SecimDurumu.Bekliyor || mevcutSecim.DurumID == (byte)SecimDurumu.Onaylandi)
+                        {
+                            return SonucModel.HataSonuc("[BR-06] Bu ders zaten seçim listenizde bulunmaktadır.");
+                        }
+
+                        // Eğer daha önce REDDEDİLMİŞ ise, yeni satır eklemek yerine mevcut satırı tekrar 'Bekliyor'a çek
+                        if (mevcutSecim.DurumID == (byte)SecimDurumu.Reddedildi)
+                        {
+                            mevcutSecim.DurumID = (byte)SecimDurumu.Bekliyor;
+                            mevcutSecim.SecimTarihi = DateTime.Now;
+                            mevcutSecim.RedNedeni = null;
+                            mevcutSecim.OnaylayanKullaniciID = null;
+                            mevcutSecim.OnayTarihi = null;
+
+                            db.SaveChanges();
+
+                            DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", mevcutSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini tekrar seçti (Red durumu sıfırlandı).");
+                            return SonucModel.BasariliSonuc($"'{secilecekDers.DersKodu} - {secilecekDers.DersAd}' dersi başarıyla seçildi.");
+                        }
+                    }
+
+                    // 2. Hiç kaydı yoksa yeni kayıt oluştur (INSERT)
                     var yeniSecim = new DersSecimleri
                     {
                         OgrenciID = ogrenciId,
                         DersID = dersId,
                         DonemID = aktifDonem.DonemID,
                         SecimTarihi = DateTime.Now,
-                        DurumID = bekliyor,
+                        DurumID = (byte)SecimDurumu.Bekliyor,
                         AktifMi = true
                     };
 
                     db.DersSecimleri.Add(yeniSecim);
                     db.SaveChanges();
 
-                    DenetimHelper.Yaz(
-                        db,
-                        oturumdakiKullaniciId,
-                        IslemTipi.DersSecimi,
-                        "DersSecimleri",
-                        yeniSecim.SecimID,
-                        $"Öğrenci '{secilecekDers.DersKodu}' dersini seçti.");
-
-                    return SonucModel.BasariliSonuc($"'{secilecekDers.DersKodu}' kodlu ders başarıyla eklendi.");
+                    DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", yeniSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini seçti.");
+                    return SonucModel.BasariliSonuc($"'{secilecekDers.DersKodu} - {secilecekDers.DersAd}' dersi başarıyla seçildi.");
                 });
             }
             catch (DbUpdateException ex)

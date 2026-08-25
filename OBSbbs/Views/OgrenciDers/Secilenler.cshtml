@@ -1,120 +1,247 @@
-﻿@using OBSbbs.Ortak
-@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
-
+﻿@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
+@using OBSbbs.Ortak
 @{
-    ViewBag.Title = "Seçilen Dersler";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Seçilen Derslerim";
+    int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / 30);
+    string barRenk = Model.ToplamKredi <= 20 ? "bg-success" : (Model.ToplamKredi <= 28 ? "bg-info" : "bg-warning");
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h2 class="mb-0">Seçilen Derslerim</h2>
-            <small class="text-muted">Aktif Dönem: <strong>@Model.DonemBilgisi</strong></small>
-        </div>
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik">
+        <h1>Seçilen Derslerim</h1>
+        <p>Ders seçim sepetinizdeki tüm kayıtları ve onay durumlarını buradan takip edebilirsiniz.</p>
     </div>
 
-    @if (!Model.SecimAcikMi)
-    {
-        <div class="alert alert-warning font-weight-bold shadow-sm" role="alert">
-            <i class="glyphicon glyphicon-info-sign"></i> Ders seçim dönemi kapalı olduğu için mevcut derslerinizi bırakamazsınız.
-        </div>
-    }
-
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Ders Kodu</th>
-                            <th>Ders Adı</th>
-                            <th>Öğretim Görevlisi</th>
-                            <th class="text-center">Kredi</th>
-                            <th>Gün/Saat</th>
-                            <th>Durum</th>
-                            <th class="text-center">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model.Dersler == null || !Model.Dersler.Any())
-                        {
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-4">Bu dönem için henüz onaylanmış veya bekleyen bir ders seçiminiz bulunmamaktadır.</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var ders in Model.Dersler)
-                            {
-                                <tr>
-                                    <td><strong>@ders.DersKodu</strong></td>
-                                    <td>
-                                        @ders.DersAd
-                                        @if (!string.IsNullOrEmpty(ders.RedNedeni) && ders.DurumID == (byte)SecimDurumu.Reddedildi)
-                                        {
-                                            <br /><small class="text-danger"><strong>Red Nedeni:</strong> @ders.RedNedeni</small>
-                                        }
-                                    </td>
-                                    <td><small>@ders.OgretmenAd</small></td>
-                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
-                                    <td><small>@ders.GunSaatBilgisi</small></td>
-                                    <td>
-                                        <!-- Tek merkezden rozet sınıfı -->
-                                        <span class="@(((SecimDurumu)ders.DurumID).ToRozetCss())">@ders.DurumMetni</span>
-                                    </td>
-                                    <td class="text-center">
-                                        @if (ders.BirakilabilirMi)
-                                        {
-                                            using (Html.BeginForm("Birak", "OgrenciDers", FormMethod.Post, new { @class = "d-inline form-birak" }))
-                                            {
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="secimId" value="@ders.SecimID" />
-                                                <button type="button" class="btn btn-sm btn-danger btn-birak" title="Dersi Bırak">
-                                                    <i class="glyphicon glyphicon-trash"></i> Bırak
-                                                </button>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted"><small>-</small></span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
+    <!-- ============ ÖZET KARTI ============ -->
+    <div class="ydcu-ozet-karti">
+        <div class="ydcu-ozet-satir">
+            <div class="ydcu-ozet-blok">
+                <span class="ydcu-ozet-etiket">Aktif Dönem</span>
+                <span class="ydcu-ozet-deger">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+                    @Model.DonemBilgisi
+                </span>
             </div>
-
-            <!-- 5.4.4: Alt Toplam Satırı -->
-            <div class="card-footer bg-light p-3">
-                <div class="row font-weight-bold">
-                    <div class="col-md-6">
-                        Toplam Onaylı/Bekleyen Ders: <span class="text-primary">@Model.ToplamDersSayisi</span>
-                    </div>
-                    <div class="col-md-6 text-right">
-                        Toplam Kredi: <span class="text-primary">@Model.ToplamKredi / @Sabitler.MAKSIMUM_KREDI</span>
-                    </div>
+            <div class="ydcu-ozet-blok">
+                <span class="ydcu-ozet-etiket">Toplam Seçilen Ders</span>
+                <span class="ydcu-ozet-deger ydcu-ozet-sayi">@Model.ToplamDersSayisi</span>
+            </div>
+            <div class="ydcu-ozet-blok ydcu-ozet-kredi-blok">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="ydcu-ozet-etiket">Toplam Onaylı / Bekleyen Kredi</span>
+                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / 30 Kredi</span>
+                </div>
+                <div class="ydcu-kredi-bar-disi">
+                    <div class="ydcu-kredi-bar-ici @barRenk" style="width:@(yuzde)%;"></div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- ============ SEÇİLEN DERSLER TABLOSU ============ -->
+    <div class="table-responsive">
+        <table class="table table-sm table-hover ydcu-ders-tablosu">
+            <thead>
+                <tr>
+                    <th>Ders Kodu</th>
+                    <th>Ders Adı</th>
+                    <th>Öğretim Görevlisi</th>
+                    <th>Kredi</th>
+                    <th>Gün ve Saat</th>
+                    <th>Seçim Tarihi</th>
+                    <th>Onay Durumu</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Dersler != null && Model.Dersler.Count > 0)
+                {
+                    foreach (var ders in Model.Dersler)
+                    {
+                        var durum = (SecimDurumu)ders.DurumID;
+                        <tr>
+                            <td><strong>@ders.DersKodu</strong></td>
+                            <td>@ders.DersAd</td>
+                            <td class="text-muted">@ders.OgretmenAd</td>
+                            <td>@ders.Kredi</td>
+                            <td class="text-muted">@ders.GunSaatBilgisi</td>
+                            <td class="text-muted">@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <span class="@durum.ToRozetCss()">@ders.DurumMetni</span>
+                                @if (durum == SecimDurumu.Reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
+                                {
+                                    <div class="ydcu-red-nedeni"><em>@ders.RedNedeni</em></div>
+                                }
+                            </td>
+                            <td>
+                                @if (ders.BirakilabilirMi)
+                                {
+                                    <button type="button" class="btn btn-sm ydcu-birak-btn" data-secim-id="@ders.SecimID" data-ders-kod="@ders.DersKodu">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                                        <span>Bırak</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Henüz seçilmiş bir ders bulunmuyor.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Ders Bırakma için gizli form: App.onayModal onayından sonra submit edilir -->
+    @using (Html.BeginForm("Birak", "OgrenciDers", FormMethod.Post, new { id = "birakForm" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="birakSecimId" name="secimId" value="" />
+    }
+
 </div>
+
+<style>
+    .ydcu-sayfa-baslik {
+        margin-bottom: 1.25rem;
+    }
+
+        .ydcu-sayfa-baslik h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin-bottom: .2rem;
+        }
+
+        .ydcu-sayfa-baslik p {
+            font-size: .84rem;
+            color: var(--ydcu-celik);
+            margin: 0;
+        }
+
+    .ydcu-ozet-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .ydcu-ozet-satir {
+        display: grid;
+        grid-template-columns: 1fr 1fr 2fr;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .ydcu-ozet-blok {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .ydcu-ozet-etiket {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .ydcu-ozet-deger {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .95rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-ozet-sayi {
+        font-size: 1.5rem;
+        color: var(--ydcu-bordo);
+    }
+
+    .ydcu-ozet-kredi-blok {
+        min-width: 220px;
+    }
+
+    .ydcu-kredi-bar-disi {
+        width: 100%;
+        height: 12px;
+        background: #F1F5F9;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .ydcu-kredi-bar-ici {
+        height: 100%;
+        border-radius: 999px;
+        transition: width .6s ease;
+    }
+
+    .ydcu-ders-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-red-nedeni {
+        margin-top: .2rem;
+        font-size: .72rem;
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-birak-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        background: var(--ydcu-hata-yazi, #E11D48);
+        border-color: var(--ydcu-hata-yazi, #E11D48);
+        color: #fff;
+        font-weight: 700;
+    }
+
+        .ydcu-birak-btn:hover {
+            background: #BE123C;
+            border-color: #BE123C;
+            color: #fff;
+        }
+
+        .ydcu-birak-btn .svg-ikon {
+            width: 14px;
+            height: 14px;
+        }
+
+    @@media (max-width: 800px) {
+        .ydcu-ozet-satir {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
-            // 5.4.5.3: Onay modalı/alert ile teyit alınır
-            $('.btn-birak').click(function (e) {
-                e.preventDefault();
-                var form = $(this).closest('form');
+        $(function () {
+            // ---- Ders Bırakma: tarayıcı confirm() YERİNE App.onayModal ----
+            $(document).on('click', '.ydcu-birak-btn', function () {
+                var secimId = $(this).data('secim-id');
+                var dersKod = $(this).data('ders-kod');
 
-                if (confirm("Bu dersi bırakmak istediğinize emin misiniz? (Kontenjan iade edilecektir)")) {
-                    // Çift tıklama koruması
-                    $(this).prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> İşleniyor...');
-                    form.submit();
-                }
+                App.onayModal(
+                    'Ders Bırakma Onayı',
+                    "'" + dersKod + "' dersini listenizden çıkarmak istediğinize emin misiniz? Kontenjan sisteme iade edilecektir.",
+                    function () {
+                        $('#birakSecimId').val(secimId);
+                        $('#birakForm').submit();
+                    }
+                );
             });
         });
     </script>

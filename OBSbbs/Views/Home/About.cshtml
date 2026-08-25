@@ -1,9 +1,254 @@
 ﻿@{
-    ViewBag.Title = "About";
+    ViewBag.Title = "Hakkımızda";
 }
-<main aria-labelledby="title">
-    <h2 id="title">@ViewBag.Title.</h2>
-    <h3>@ViewBag.Message</h3>
 
-    <p>Use this area to provide additional information.</p>
-</main>
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik">
+        <h1>Hakkımızda</h1>
+        <p>Yıldız Demir Çelik Üniversitesi Bilgi İşlem Daire Başkanlığı</p>
+    </div>
+
+    <div class="ydcu-about-grid">
+
+        <!-- SOL KOLON: Kurum Tanıtımı -->
+        <div class="ydcu-about-kart">
+            <div class="ydcu-about-ikon">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 9h1" /><path d="M14 9h1" /><path d="M9 13h1" /><path d="M14 13h1" /><path d="M9 17h1" /><path d="M14 17h1" /></svg>
+            </div>
+            <h2>Öğrenci Bilgi Sistemi (OBS)</h2>
+            <p>
+                OBSbbs, Yıldız Demir Çelik Üniversitesi bünyesindeki tüm akademik süreçlerin
+                (ders kayıt, danışman onayı, dönem yönetimi ve akademik takip) tek bir kurumsal
+                platform üzerinden, güvenli ve izlenebilir şekilde yürütülmesi amacıyla Bilgi İşlem
+                Daire Başkanlığı tarafından geliştirilmiştir.
+            </p>
+            <p>
+                Sistem; öğrenci, öğretim görevlisi ve yönetim birimlerinin ihtiyaçlarını tek çatı
+                altında birleştirerek kredi sınırı kontrolü, ders çakışma denetimi ve danışman onay
+                akışı gibi kritik iş kurallarını otomatikleştirir.
+            </p>
+
+            <ul class="ydcu-madde-listesi">
+                <li>
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                    <span>Rol tabanlı erişim kontrolü (Admin / Öğretim Görevlisi / Öğrenci)</span>
+                </li>
+                <li>
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                    <span>Anlık kredi ve çakışma denetimli ders seçim motoru</span>
+                </li>
+                <li>
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                    <span>Danışman onay / red iş akışı ve işlem günlüğü (log) kayıtları</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SAĞ KOLON: Misyon / Vizyon / Sürüm -->
+        <div class="ydcu-about-yan-kolon">
+
+            <div class="ydcu-about-mini-kart">
+                <div class="ydcu-about-mini-baslik">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 2" /></svg>
+                    <span>Misyonumuz</span>
+                </div>
+                <p>
+                    Akademik süreçleri dijitalleştirerek öğrenci ve akademisyenlere hızlı, şeffaf ve
+                    hatasız bir bilgi sistemi deneyimi sunmak.
+                </p>
+            </div>
+
+            <div class="ydcu-about-mini-kart">
+                <div class="ydcu-about-mini-baslik">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                    <span>Vizyonumuz</span>
+                </div>
+                <p>
+                    Yıldız Demir Çelik Üniversitesi'nin dijital dönüşümüne öncülük eden, sürekli
+                    gelişen bir kurumsal bilgi sistemi altyapısı olmak.
+                </p>
+            </div>
+
+            <div class="ydcu-about-mini-kart">
+                <div class="ydcu-about-mini-baslik">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 9h20" /></svg>
+                    <span>Sistem Bilgisi</span>
+                </div>
+                <div class="ydcu-surum-satir">
+                    <span>Sürüm</span>
+                    <span class="ydcu-surum-rozet">OBS v1.0</span>
+                </div>
+                <div class="ydcu-surum-satir">
+                    <span>Altyapı</span>
+                    <span>.NET Kurumsal Web Platformu</span>
+                </div>
+                <div class="ydcu-surum-satir">
+                    <span>Geliştirme</span>
+                    <span>YDÇÜ Bilgi İşlem Daire Başkanlığı</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-sayfa-baslik {
+        margin-bottom: 1.5rem;
+    }
+
+        .ydcu-sayfa-baslik h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin-bottom: .2rem;
+        }
+
+        .ydcu-sayfa-baslik p {
+            color: var(--ydcu-celik);
+            font-size: .85rem;
+            margin: 0;
+        }
+
+    .ydcu-about-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .ydcu-about-kart {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.75rem;
+    }
+
+    .ydcu-about-ikon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+        .ydcu-about-ikon .svg-ikon {
+            width: 26px;
+            height: 26px;
+        }
+
+    .ydcu-about-kart h2 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .85rem;
+    }
+
+    .ydcu-about-kart p {
+        font-size: .87rem;
+        color: #40464D;
+        line-height: 1.75;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-madde-listesi {
+        list-style: none;
+        margin: 1.25rem 0 0;
+        padding: 0;
+    }
+
+        .ydcu-madde-listesi li {
+            display: flex;
+            align-items: flex-start;
+            gap: .6rem;
+            font-size: .84rem;
+            color: var(--ydcu-antrasit);
+            padding: .5rem 0;
+            border-top: 1px solid #F1F5F9;
+        }
+
+            .ydcu-madde-listesi li:first-child {
+                border-top: none;
+            }
+
+            .ydcu-madde-listesi li .svg-ikon {
+                width: 17px;
+                height: 17px;
+                color: #059669;
+                margin-top: 2px;
+                flex-shrink: 0;
+            }
+
+    .ydcu-about-yan-kolon {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .ydcu-about-mini-kart {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.15rem 1.25rem;
+    }
+
+    .ydcu-about-mini-baslik {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-weight: 700;
+        font-size: .88rem;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .6rem;
+    }
+
+        .ydcu-about-mini-baslik .svg-ikon {
+            color: var(--ydcu-bordo);
+        }
+
+    .ydcu-about-mini-kart > p {
+        font-size: .82rem;
+        color: var(--ydcu-celik);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .ydcu-surum-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: .78rem;
+        padding: .45rem 0;
+        border-top: 1px solid #F1F5F9;
+        color: var(--ydcu-celik);
+    }
+
+        .ydcu-surum-satir:first-of-type {
+            border-top: none;
+        }
+
+        .ydcu-surum-satir span:first-child {
+            font-weight: 600;
+            color: var(--ydcu-antrasit);
+        }
+
+    .ydcu-surum-rozet {
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        padding: .18rem .5rem;
+        border-radius: 999px;
+        font-size: .72rem;
+    }
+
+    @@media (max-width: 850px) {
+        .ydcu-about-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

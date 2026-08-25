@@ -1,135 +1,387 @@
 ﻿@model List<OBSbbs.Models.ViewModels.DonemViewModel>
 @{
-    ViewBag.Title = "Akademik Dönem Tanımlamaları";
+    ViewBag.Title = "Akademik Dönem Yönetimi";
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="container-fluid">
+
+    <!-- ============ BAŞLIK VE YENİ EKLE BUTONU ============ -->
+    <div class="ydcu-sayfa-baslik-satir">
         <div>
-            <h2 class="mb-0">Akademik Dönem Yönetimi</h2>
-            <small class="text-muted">Dönem takvimi, aktif dönem seçimi ve ders seçim pencereleri</small>
+            <h1>Akademik Dönem Yönetimi</h1>
+            <p class="ydcu-sayfa-alt-baslik">Dönem takvimi, aktif dönem seçimi ve ders seçim pencereleri</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminDonem")" class="btn btn-primary">
-            <i class="glyphicon glyphicon-plus"></i> + Yeni Dönem Tanımla
+        <a href="@Url.Action("Ekle", "AdminDonem")" class="btn btn-primary btn-sm">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            <span>Yeni Dönem Tanımla</span>
         </a>
     </div>
 
-    <!-- Filtreleme -->
-    <div class="card mb-3">
-        <div class="card-body py-2">
-            <span class="mr-2 font-weight-bold">Filtrele:</span>
-            <a href="@Url.Action("Index", "AdminDonem")" class="btn btn-sm btn-outline-secondary">Tümü</a>
-            <a href="@Url.Action("Index", "AdminDonem", new { sadeceAktifler = true })" class="btn btn-sm btn-outline-success">Sadece Aktif Dönem</a>
-            <a href="@Url.Action("Index", "AdminDonem", new { sadeceAktifler = false })" class="btn btn-sm btn-outline-danger">Pasif Dönemler</a>
+    <!-- ============ SIFIR GECİKMELİ KOMPAKT FİLTRE VE ARAMA ŞERİDİ ============ -->
+    <div class="ydcu-kompakt-filtre-alani">
+        <div class="ydcu-segmented-grup" id="durumFiltreGrup">
+            <button type="button" class="ydcu-seg-btn aktif-tumu" data-durum="hepsi">
+                <span>Tümü</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.ToplamSayisi ?? Model.Count)</span>
+            </button>
+            <button type="button" class="ydcu-seg-btn" data-durum="aktif">
+                <span class="ydcu-durum-nokta yesil"></span>
+                <span>Aktif Dönem</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.AktifSayisi ?? 0)</span>
+            </button>
+            <button type="button" class="ydcu-seg-btn" data-durum="pasif">
+                <span class="ydcu-durum-nokta kirmizi"></span>
+                <span>Pasif Dönemler</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.PasifSayisi ?? 0)</span>
+            </button>
+        </div>
+
+        <div class="ydcu-hizli-arama-kutu">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input type="text" id="tabloHizliArama" placeholder="Dönem adı veya yıl ile anında filtrele..." autocomplete="off" />
         </div>
     </div>
 
-    <!-- Tablo Listesi -->
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Dönem Adı</th>
-                            <th>Akademik Yıl</th>
-                            <th>Tip</th>
-                            <th>Dönem Tarihleri</th>
-                            <th>Seçim Penceresi</th>
-                            <th>Dönem Durumu</th>
-                            <th>Ders Seçimi Durumu (4.3.4)</th>
-                            <th class="text-center" style="width: 280px;">İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model == null || !Model.Any())
-                        {
-                            <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Kayıtlı dönem bulunamadı.</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var item in Model)
-                            {
-                                <tr class="@(item.AktifMi ? "table-success-subtle font-weight-bold" : "")">
-                                    <td>@item.DonemAd</td>
-                                    <td>@item.AkademikYil</td>
-                                    <td><span class="badge badge-info">@item.DonemTipi</span></td>
-                                    <td>
-                                        <small>@item.BaslangicTarihi.ToString("dd.MM.yyyy") - @item.BitisTarihi.ToString("dd.MM.yyyy")</small>
-                                    </td>
-                                    <td>
-                                        <small>@item.SecimBaslangicTarihi.ToString("dd.MM.yyyy") - @item.SecimBitisTarihi.ToString("dd.MM.yyyy")</small>
-                                    </td>
-                                    <td>
-                                        @if (item.AktifMi)
+    <!-- ============ TABLO ALANI ============ -->
+    <div class="table-responsive">
+        <table class="table table-sm table-hover ydcu-veri-tablosu" id="donemTablosu">
+            <thead>
+                <tr>
+                    <th>Dönem Adı</th>
+                    <th>Akademik Yıl</th>
+                    <th>Tip</th>
+                    <th>Dönem Tarihleri</th>
+                    <th>Seçim Penceresi</th>
+                    <th class="text-center">Dönem Durumu</th>
+                    <th class="text-center">Ders Seçimi Durumu</th>
+                    <th class="text-center" style="min-width:230px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var d in Model)
+                    {
+                        <tr data-aktif="@(d.AktifMi ? "true" : "false")" class="ydcu-tablo-satir">
+                            <td><strong>@d.DonemAd</strong></td>
+                            <td>@d.AkademikYil</td>
+                            <td><span class="ydcu-tip-rozet">@d.DonemTipi</span></td>
+                            <td class="text-muted">@d.BaslangicTarihi.ToString("dd.MM.yyyy") - @d.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="text-muted">@d.SecimBaslangicTarihi.ToString("dd.MM.yyyy") - @d.SecimBitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="text-center">
+                                @if (d.AktifMi)
+                                {
+                                    <span class="badge badge-success">AKTİF DÖNEM</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-center"><span class="badge @d.DersSecimRozetCss">@d.DersSecimDurumu</span></td>
+                            <td class="text-center">
+                                <div class="ydcu-islem-buton-grubu">
+                                    <a href="@Url.Action("Duzenle", "AdminDonem", new { id = d.DonemID })" class="btn btn-sm btn-outline-primary">Düzenle</a>
+
+                                    @if (!d.AktifMi)
+                                    {
+                                        using (Html.BeginForm("AktifYap", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
                                         {
-                                            <span class="badge badge-success">AKTİF DÖNEM</span>
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.DonemID" />
+                                            <button type="button" class="btn btn-sm btn-success ydcu-onay-tetikleyici"
+                                                    data-baslik="Dönemi Aktif Yap"
+                                                    data-mesaj="Bu dönemi aktif dönem yapmak istediğinize emin misiniz? Mevcut aktif dönem varsa otomatik olarak pasifleştirilecektir.">
+                                                Aktif Yap
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        using (Html.BeginForm("Pasiflestir", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.DonemID" />
+                                            <button type="button" class="btn btn-sm btn-danger ydcu-onay-tetikleyici"
+                                                    data-baslik="Dönemi Pasifleştir"
+                                                    data-mesaj="Aktif dönemi pasife almak istediğinize emin misiniz? Ders seçimleri tamamen duracaktır.">
+                                                Pasifleştir
+                                            </button>
+                                        }
+
+                                        if (!d.SecimManuelKapali)
+                                        {
+                                            using (Html.BeginForm("ManuelSecimDurumu", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.DonemID" />
+                                                <input type="hidden" name="manuelKapali" value="true" />
+                                                <button type="button" class="btn btn-sm btn-dark ydcu-onay-tetikleyici"
+                                                        data-baslik="Seçimi Durdur"
+                                                        data-mesaj="Ders seçim penceresini manuel olarak kapatmak istediğinize emin misiniz? Tarih aralığında olsa bile ders seçimi engellenir.">
+                                                    Seçimi Durdur
+                                                </button>
+                                            }
                                         }
                                         else
                                         {
-                                            <span class="badge badge-secondary">Pasif</span>
+                                            using (Html.BeginForm("ManuelSecimDurumu", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@d.DonemID" />
+                                                <input type="hidden" name="manuelKapali" value="false" />
+                                                <button type="button" class="btn btn-sm btn-warning ydcu-onay-tetikleyici"
+                                                        data-baslik="Seçimi Aç"
+                                                        data-mesaj="Ders seçim penceresini yeniden açmak istediğinize emin misiniz?">
+                                                    Seçimi Aç
+                                                </button>
+                                            }
                                         }
-                                    </td>
-                                    <!-- 4.3.4 Rozet Alanı -->
-                                    <td>
-                                        <span class="badge @item.DersSecimRozetCss p-2">
-                                            @item.DersSecimDurumu
-                                        </span>
-                                    </td>
-                                    <!-- İşlem Butonları -->
-                                    <td class="text-center">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="@Url.Action("Duzenle", "AdminDonem", new { id = item.DonemID })" class="btn btn-sm btn-outline-primary mr-1">
-                                                Düzenle
-                                            </a>
-
-                                            <!-- BR-10: Aktif Yap Butonu -->
-                                            @if (!item.AktifMi)
-                                            {
-                                                using (Html.BeginForm("AktifYap", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
-                                                {
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.DonemID" />
-                                                    <button type="submit" class="btn btn-sm btn-success mr-1" onclick="return confirm('@item.DonemAd dönemini aktif yapmak istiyor musunuz? Diğer tüm dönemler pasife alınacaktır.');">
-                                                        Aktif Yap
-                                                    </button>
-                                                }
-                                            }
-                                            else
-                                            {
-                                                using (Html.BeginForm("Pasiflestir", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
-                                                {
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.DonemID" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger mr-1" onclick="return confirm('Aktif dönemi pasife almak istediğinize emin misiniz? Ders seçimleri tamamen duracaktır.');">
-                                                        Pasifleştir
-                                                    </button>
-                                                }
-                                            }
-
-                                            <!-- 4.3.5: Manuel Seçim Aç/Kapat Butonu -->
-                                            @if (item.AktifMi)
-                                            {
-                                                using (Html.BeginForm("ManuelSecimDurumu", "AdminDonem", FormMethod.Post, new { @class = "d-inline" }))
-                                                {
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.DonemID" />
-                                                    <input type="hidden" name="manuelKapali" value="@(item.SecimManuelKapali ? "false" : "true")" />
-                                                    <button type="submit" class="btn btn-sm @(item.SecimManuelKapali ? "btn-warning" : "btn-dark")" title="Sunum Manuel Seçim Anahtarı">
-                                                        @(item.SecimManuelKapali ? "Seçimi Aç" : "Seçimi Durdur")
-                                                    </button>
-                                                }
-                                            }
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr class="ydcu-bos-satir">
+                        <td colspan="8" class="text-center text-muted py-4">Kayıtlı dönem bulunmuyor.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: .85rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0 0 .2rem;
+        }
+
+    .ydcu-sayfa-alt-baslik {
+        font-size: .84rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+    }
+
+    .ydcu-sayfa-baslik-satir .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    .ydcu-kompakt-filtre-alani {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
+        padding: .5rem .75rem;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-segmented-grup {
+        display: inline-flex;
+        background: #F1F5F9;
+        padding: 3px;
+        border-radius: 8px;
+        gap: 2px;
+    }
+
+    .ydcu-seg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .35rem .75rem;
+        border-radius: 6px;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--ydcu-celik);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+        .ydcu-seg-btn:hover {
+            color: var(--ydcu-antrasit);
+            background: rgba(255, 255, 255, .6);
+        }
+
+        .ydcu-seg-btn.aktif-tumu {
+            background: #fff;
+            color: var(--ydcu-bordo);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .ydcu-seg-btn.aktif-yesil {
+            background: #fff;
+            color: var(--ydcu-basari-yazi);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .ydcu-seg-btn.aktif-kirmizi {
+            background: #fff;
+            color: var(--ydcu-hata-yazi);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+    .ydcu-durum-nokta {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+        .ydcu-durum-nokta.yesil {
+            background-color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-durum-nokta.kirmizi {
+            background-color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-seg-sayac {
+        background: rgba(0, 0, 0, .06);
+        padding: .1rem .4rem;
+        border-radius: 999px;
+        font-size: .7rem;
+    }
+
+    .ydcu-hizli-arama-kutu {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: #F8FAFC;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 8px;
+        padding: .35rem .75rem;
+        flex: 1;
+        max-width: 320px;
+    }
+
+        .ydcu-hizli-arama-kutu .svg-ikon {
+            width: 15px;
+            height: 15px;
+            color: var(--ydcu-celik);
+        }
+
+        .ydcu-hizli-arama-kutu input {
+            border: none;
+            background: transparent;
+            font-size: .82rem;
+            width: 100%;
+            color: var(--ydcu-antrasit);
+        }
+
+            .ydcu-hizli-arama-kutu input:focus {
+                outline: none;
+            }
+
+    .ydcu-tip-rozet {
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        font-size: .72rem;
+        padding: .2rem .55rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-tablo-satir {
+        transition: opacity .15s ease;
+    }
+
+    .ydcu-veri-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-islem-buton-grubu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        justify-content: center;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var seciliDurum = 'hepsi';
+
+            function tabloyuFiltrele() {
+                var aramaMetni = $('#tabloHizliArama').val().toLocaleLowerCase('tr-TR').trim();
+                var gorunurAdet = 0;
+
+                $('#donemTablosu tbody tr.ydcu-tablo-satir').each(function () {
+                    var $satir = $(this);
+                    var isAktif = $satir.attr('data-aktif') === 'true';
+                    var satirMetni = $satir.text().toLocaleLowerCase('tr-TR');
+
+                    var durumUygun = true;
+                    if (seciliDurum === 'aktif' && !isAktif) durumUygun = false;
+                    if (seciliDurum === 'pasif' && isAktif) durumUygun = false;
+
+                    var aramaUygun = aramaMetni.length === 0 || satirMetni.indexOf(aramaMetni) > -1;
+
+                    if (durumUygun && aramaUygun) {
+                        $satir.show();
+                        gorunurAdet++;
+                    } else {
+                        $satir.hide();
+                    }
+                });
+
+                if (gorunurAdet === 0) {
+                    if ($('#donemTablosu tbody .ydcu-arama-yok-satir').length === 0) {
+                        $('#donemTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="8" class="text-center text-muted py-4">Filtre kriterlerine uygun dönem bulunamadı.</td></tr>');
+                    }
+                } else {
+                    $('#donemTablosu tbody .ydcu-arama-yok-satir').remove();
+                }
+            }
+
+            $('#durumFiltreGrup .ydcu-seg-btn').on('click', function () {
+                var $btn = $(this);
+                seciliDurum = $btn.data('durum');
+
+                $('#durumFiltreGrup .ydcu-seg-btn').removeClass('aktif-tumu aktif-yesil aktif-kirmizi');
+
+                if (seciliDurum === 'hepsi') $btn.addClass('aktif-tumu');
+                else if (seciliDurum === 'aktif') $btn.addClass('aktif-yesil');
+                else if (seciliDurum === 'pasif') $btn.addClass('aktif-kirmizi');
+
+                tabloyuFiltrele();
+            });
+
+            $('#tabloHizliArama').on('input', function () {
+                tabloyuFiltrele();
+            });
+
+            $(document).on('click', '.ydcu-onay-tetikleyici', function () {
+                var $btn = $(this);
+                var $form = $btn.closest('form');
+                App.onayModal($btn.data('baslik'), $btn.data('mesaj'), function () {
+                    $form.trigger('submit');
+                });
+            });
+        });
+    </script>
+}

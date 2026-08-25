@@ -1,154 +1,474 @@
 ﻿@model List<OBSbbs.Models.ViewModels.DersViewModel>
 @{
-    ViewBag.Title = "Ders Yönetimi";
+    ViewBag.Title = "Ders Tanımlamaları";
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h3 font-weight-bold text-dark mb-0">Ders Tanımlamaları</h2>
-        <a href="@Url.Action("Ekle", "AdminDers")" class="btn btn-primary font-weight-bold">
-            <i class="fa fa-plus-circle"></i> + Yeni Ders Tanımla
-        </a>
-    </div>
+<div class="container-fluid">
 
-    <!-- Dinamik Filtreleme Kartı -->
-    <div class="card shadow-sm mb-4 border-0">
-        <div class="card-body bg-light">
-            @using (Html.BeginForm("Index", "AdminDers", FormMethod.Get, new { @class = "row g-2 align-items-end" }))
-            {
-                <div class="col-md-2 form-group mb-2">
-                    <label class="form-label small font-weight-bold">Ders Kodu</label>
-                    <input type="text" name="dersKodu" value="@ViewBag.SeciliDersKodu" class="form-control form-control-sm" placeholder="Örn: BLM101" />
-                </div>
-                <div class="col-md-2 form-group mb-2">
-                    <label class="form-label small font-weight-bold">Ders Adı</label>
-                    <input type="text" name="dersAd" value="@ViewBag.SeciliDersAd" class="form-control form-control-sm" placeholder="Ders Adı..." />
-                </div>
-                <div class="col-md-2 form-group mb-2">
-                    <label class="form-label small font-weight-bold">Bölüm</label>
-                    @Html.DropDownList("bolumId", new SelectList(ViewBag.Bolumler, "Value", "Text", ViewBag.SeciliBolumId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
-                </div>
-                <div class="col-md-2 form-group mb-2">
-                    <label class="form-label small font-weight-bold">Dönem</label>
-                    @Html.DropDownList("donemId", new SelectList(ViewBag.Donemler, "Value", "Text", ViewBag.SeciliDonemId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
-                </div>
-                <div class="col-md-2 form-group mb-2">
-                    <label class="form-label small font-weight-bold">Öğretmen</label>
-                    @Html.DropDownList("ogretmenId", new SelectList(ViewBag.Ogretmenler, "Value", "Text", ViewBag.SeciliOgretmenId), "--- Tümü ---", new { @class = "form-control form-control-sm" })
-                </div>
-                <div class="col-md-2 form-group mb-2 d-flex">
-                    <button type="submit" class="btn btn-dark btn-sm w-100 mr-1">Filtrele</button>
-                    <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary btn-sm">Temizle</a>
-                </div>
-            }
+    <!-- ============ SAYFA BAŞLIĞI VE AKSİYON BUTONLARI ============ -->
+    <div class="ydcu-sayfa-baslik-satir">
+        <div>
+            <h1>Ders Tanımlamaları</h1>
+            <p class="ydcu-sayfa-alt-baslik">Müfredat dersleri, haftalık programlar ve kontenjan durumları</p>
+        </div>
+        <div class="ydcu-baslik-sag-aksiyonlar">
+            <button type="button" class="btn btn-outline-secondary btn-sm ydcu-filtre-tetik-btn" id="filtrePanelToggle">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
+                <span>Filtreler</span>
+                <span class="ydcu-filtre-aktif-sayac" id="filtreSayacRozet" style="display:none;">0</span>
+                <svg class="svg-ikon ydcu-chevron-ok" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+
+            <a href="@Url.Action("Ekle", "AdminDers")" class="btn btn-primary btn-sm">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+                <span>Yeni Ders Tanımla</span>
+            </a>
         </div>
     </div>
 
-    <!-- Dersler Tablosu -->
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Kod</th>
-                            <th>Ders Adı</th>
-                            <th>Bölüm / Sınıf</th>
-                            <th>Öğretim Görevlisi</th>
-                            <th>Kredi</th>
-                            <th>Tür</th>
-                            <th style="min-width: 170px;">Doluluk (4.6.5)</th>
-                            <th>Durum</th>
-                            <th class="text-right">İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model == null || !Model.Any())
-                        {
-                            <tr>
-                                <td colspan="9" class="text-center py-4 text-muted">Kayıtlı ders bulunamadı.</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var item in Model)
-                            {
-                                // 1. Küsuratı tam sayıya yuvarlayarak virgül (Culture) sorununu engelliyoruz:
-                                int yuzde = item.Kontenjan > 0 ? (int)Math.Round(((double)item.DoluKontenjan / item.Kontenjan) * 100) : 0;
-                                if (yuzde > 100) { yuzde = 100; }
+    <!-- ============ ULTRA-SMOOTH SAKLANABİLİR FİLTRE PANELİ ============ -->
+    <div class="ydcu-filtre-akordiyon-sarici" id="filtreAkordiyon">
+        <div class="ydcu-filtre-akordiyon-icerik">
+            <div class="ydcu-filtre-kart-govde">
+                <form id="dersFiltreForm" class="ydcu-filtre-form" onsubmit="return false;">
+                    <div class="ydcu-filtre-grid-5">
+                        <div class="form-group mb-0">
+                            <label class="ydcu-mikro-label">Ders Kodu</label>
+                            <input type="text" id="filtreDersKodu" class="form-control form-control-sm" placeholder="Örn: BLM101" autocomplete="off" />
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="ydcu-mikro-label">Ders Adı</label>
+                            <input type="text" id="filtreDersAd" class="form-control form-control-sm" placeholder="Ders adı ara..." autocomplete="off" />
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="ydcu-mikro-label">Bölüm</label>
+                            @Html.DropDownList("filtreBolumId", (IEnumerable<SelectListItem>)ViewBag.Bolumler, "--- Tümü ---", new { @class = "form-control form-control-sm", id = "filtreBolumId" })
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="ydcu-mikro-label">Dönem</label>
+                            @Html.DropDownList("filtreDonemId", (IEnumerable<SelectListItem>)ViewBag.Donemler, "--- Tümü ---", new { @class = "form-control form-control-sm", id = "filtreDonemId" })
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="ydcu-mikro-label">Öğretmen</label>
+                            @Html.DropDownList("filtreOgretmenId", (IEnumerable<SelectListItem>)ViewBag.Ogretmenler, "--- Tümü ---", new { @class = "form-control form-control-sm", id = "filtreOgretmenId" })
+                        </div>
+                    </div>
 
-                                // Renk skalası: %90+ Kırmızı, %70-%90 Sarı, Altı Yeşil
-                                string progressRenk = yuzde >= 90 ? "bg-danger" : (yuzde >= 70 ? "bg-warning" : "bg-success");
-
-                                <tr class="@(!item.AktifMi ? "table-secondary text-muted" : "")">
-                                    <td class="font-weight-bold">@item.DersKodu</td>
-                                    <td>@item.DersAd</td>
-                                    <td>@item.BolumAd <br /><span class="badge badge-info bg-info text-white">@item.Sinif. Sınıf</span></td>
-                                    <td>@item.OgretmenAdSoyad</td>
-                                    <td><span class="badge badge-secondary bg-secondary text-white">@item.Kredi Kredi</span></td>
-                                    <td>
-                                        @if (item.ZorunluMu)
-                                        {
-                                            <span class="badge badge-primary bg-primary text-white">Zorunlu</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-secondary bg-light text-dark border">Seçmeli</span>
-                                        }
-                                    </td>
-
-                                    <!-- 4.6.5 Doluluk Sütunu (Düzeltilen Kısım) -->
-                                    <td style="min-width: 170px;">
-                                        <div class="d-flex justify-content-between small font-weight-bold mb-1">
-                                            <span>@item.DoluKontenjan / @item.Kontenjan</span>
-                                            <span>%@yuzde</span>
-                                        </div>
-                                        <div class="progress" style="height: 10px; background-color: #e9ecef; border-radius: 4px;">
-                                            <div class="progress-bar @progressRenk"
-                                                 role="progressbar"
-                                                 style="width: @(yuzde)%;"
-                                                 aria-valuenow="@item.DoluKontenjan"
-                                                 aria-valuemin="0"
-                                                 aria-valuemax="@item.Kontenjan">
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        @if (item.AktifMi)
-                                        {
-                                            <span class="badge badge-success bg-success text-white">Aktif</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-danger bg-danger text-white">Pasif</span>
-                                        }
-                                    </td>
-                                    <td class="text-right">
-                                        <a href="@Url.Action("Duzenle", "AdminDers", new { id = item.DersID })" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                                        @if (item.AktifMi)
-                                        {
-                                            using (Html.BeginForm("Pasiflestir", "AdminDers", new { id = item.DersID }, FormMethod.Post, new { @class = "d-inline" }))
-                                            {
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@item.DersAd dersini pasife almak istediğinize emin misiniz?');">Pasife Al</button>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            using (Html.BeginForm("Aktiflestir", "AdminDers", new { id = item.DersID }, FormMethod.Post, new { @class = "d-inline" }))
-                                            {
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-success">Aktifleştir</button>
-                                            }
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
+                    <div class="ydcu-filtre-aksiyon-satir">
+                        <div class="ydcu-filtre-bilgi-metin" id="filtreBilgiMetin">
+                            <span>Filtrelemek istediğiniz kriterleri belirleyin</span>
+                        </div>
+                        <div class="ydcu-filtre-buton-grubu">
+                            <button type="button" class="btn btn-outline-danger btn-sm ydcu-filtre-temizle-btn" id="filtreTemizleBtn" style="display:none;">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+                                <span>Filtreleri Temizle</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+
+    <!-- ============ DERS TABLOSU ============ -->
+    <div class="table-responsive mt-2">
+        <table class="table table-sm table-hover ydcu-veri-tablosu" id="dersTablosu">
+            <thead>
+                <tr>
+                    <th>Kod</th>
+                    <th>Ders Adı</th>
+                    <th>Bölüm / Sınıf</th>
+                    <th>Öğretim Görevlisi</th>
+                    <th class="text-center">Kredi</th>
+                    <th class="text-center">Tür</th>
+                    <th>Doluluk</th>
+                    <th class="text-center">Durum</th>
+                    <th class="text-center" style="min-width:170px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var d in Model)
+                    {
+                        int yuzde = d.Kontenjan > 0 ? (d.DoluKontenjan * 100) / d.Kontenjan : 0;
+                        string barRenk = yuzde >= 90 ? "bg-danger" : (yuzde >= 60 ? "bg-warning" : "bg-success");
+                        <tr class="ydcu-tablo-satir"
+                            data-kod="@(d.DersKodu?.ToLower() ?? "")"
+                            data-ad="@(d.DersAd?.ToLower() ?? "")"
+                            data-bolum-id="@d.BolumID"
+                            data-donem-id="@d.DonemID"
+                            data-ogretmen-id="@d.OgretmenID">
+                            <td><strong>@d.DersKodu</strong></td>
+                            <td>@d.DersAd</td>
+                            <td class="text-muted">
+                                @d.BolumAd<br />
+                                <span class="ydcu-sinif-rozet">@d.Sinif. Sınıf</span>
+                            </td>
+                            <td class="text-muted">@d.OgretmenAdSoyad</td>
+                            <td class="text-center"><strong>@d.Kredi</strong> Kredi</td>
+                            <td class="text-center">
+                                @if (d.ZorunluMu)
+                                {
+                                    <span class="badge badge-primary">Zorunlu</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Seçmeli</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="ydcu-doluluk-metin">@d.DoluKontenjan / @d.Kontenjan &nbsp;<span class="text-muted">(%@yuzde)</span></div>
+                                <div class="ydcu-doluluk-bar-disi">
+                                    <div class="ydcu-doluluk-bar-ici @barRenk" style="width:@(yuzde)%;"></div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                @if (d.AktifMi)
+                                {
+                                    <span class="badge badge-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="ydcu-islem-buton-grubu">
+                                    <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })" class="btn btn-sm btn-outline-warning">Düzenle</a>
+
+                                    @if (d.AktifMi)
+                                    {
+                                        using (Html.BeginForm("Pasiflestir", "AdminDers", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.DersID" />
+                                            <button type="button" class="btn btn-sm btn-danger ydcu-onay-tetikleyici"
+                                                    data-baslik="Dersi Pasife Al"
+                                                    data-mesaj="'@d.DersKodu - @d.DersAd' dersini pasife almak istediğinize emin misiniz?">
+                                                Pasife Al
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        using (Html.BeginForm("Aktiflestir", "AdminDers", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@d.DersID" />
+                                            <button type="button" class="btn btn-sm btn-success ydcu-onay-tetikleyici"
+                                                    data-baslik="Dersi Aktifleştir"
+                                                    data-mesaj="'@d.DersKodu - @d.DersAd' dersini yeniden aktifleştirmek istediğinize emin misiniz?">
+                                                Aktifleştir
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr class="ydcu-bos-satir">
+                        <td colspan="9" class="text-center text-muted py-4">Kayıtlı ders bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: .85rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0 0 .2rem;
+        }
+
+    .ydcu-sayfa-alt-baslik {
+        font-size: .84rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+    }
+
+    .ydcu-baslik-sag-aksiyonlar {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .ydcu-baslik-sag-aksiyonlar .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+    .ydcu-filtre-tetik-btn {
+        transition: all .2s ease;
+    }
+
+        .ydcu-filtre-tetik-btn .ydcu-chevron-ok {
+            width: 14px;
+            height: 14px;
+            transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ydcu-filtre-tetik-btn.panel-acik {
+            background-color: #E2E8F0;
+            color: var(--ydcu-antrasit);
+            border-color: #CBD5E1;
+        }
+
+            .ydcu-filtre-tetik-btn.panel-acik .ydcu-chevron-ok {
+                transform: rotate(180deg);
+            }
+
+    .ydcu-filtre-aktif-sayac {
+        background: var(--ydcu-bordo);
+        color: #fff;
+        font-size: .68rem;
+        font-weight: 700;
+        padding: .1rem .4rem;
+        border-radius: 999px;
+        line-height: 1;
+    }
+
+    .ydcu-filtre-akordiyon-sarici {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, visibility 0.35s;
+        margin-bottom: 0;
+    }
+
+        .ydcu-filtre-akordiyon-sarici.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            visibility: visible;
+            margin-bottom: 1rem;
+        }
+
+    .ydcu-filtre-akordiyon-icerik {
+        overflow: hidden;
+    }
+
+    .ydcu-filtre-kart-govde {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1rem 1.1rem .85rem;
+        box-shadow: 0 2px 8px rgba(16, 24, 40, .04);
+    }
+
+    .ydcu-filtre-grid-5 {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: .75rem;
+    }
+
+    .ydcu-mikro-label {
+        display: block;
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--ydcu-celik);
+        margin-bottom: .25rem;
+    }
+
+    .ydcu-filtre-aksiyon-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: .85rem;
+        padding-top: .75rem;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    .ydcu-filtre-bilgi-metin {
+        font-size: .78rem;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-filtre-buton-grubu {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .btn-ghost {
+        background: transparent;
+        border: none;
+        color: var(--ydcu-celik);
+        font-weight: 600;
+    }
+
+        .btn-ghost:hover {
+            color: var(--ydcu-hata-yazi);
+            text-decoration: underline;
+        }
+
+    .ydcu-veri-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-sinif-rozet {
+        display: inline-block;
+        background: #F1F5F9;
+        color: var(--ydcu-celik);
+        font-size: .68rem;
+        font-weight: 700;
+        padding: .12rem .45rem;
+        border-radius: 999px;
+        margin-top: .2rem;
+    }
+
+    .ydcu-doluluk-metin {
+        font-size: .76rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        white-space: nowrap;
+        margin-bottom: .25rem;
+    }
+
+    .ydcu-doluluk-bar-disi {
+        width: 100%;
+        min-width: 90px;
+        height: 8px;
+        background: #F1F5F9;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .ydcu-doluluk-bar-ici {
+        height: 100%;
+        border-radius: 999px;
+        transition: width .4s ease;
+    }
+
+    .ydcu-islem-buton-grubu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        justify-content: center;
+    }
+
+    @@media (max-width: 991.98px) {
+        .ydcu-filtre-grid-5 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .ydcu-filtre-grid-5 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var tumSatirlar = $('#dersTablosu tbody tr.ydcu-tablo-satir').toArray();
+
+            function filtrele() {
+                var kodArama = ($('#filtreDersKodu').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var adArama = ($('#filtreDersAd').val() || '').toLocaleLowerCase('tr-TR').trim();
+                var bolumId = $('#filtreBolumId').val();
+                var donemId = $('#filtreDonemId').val();
+                var ogretmenId = $('#filtreOgretmenId').val();
+
+                // Aktif filtre sayacı
+                var aktifFiltreSayisi = 0;
+                if (kodArama) aktifFiltreSayisi++;
+                if (adArama) aktifFiltreSayisi++;
+                if (bolumId) aktifFiltreSayisi++;
+                if (donemId) aktifFiltreSayisi++;
+                if (ogretmenId) aktifFiltreSayisi++;
+
+                if (aktifFiltreSayisi > 0) {
+                    $('#filtreSayacRozet').text(aktifFiltreSayisi).show();
+                    $('#filtreBilgiMetin').html('<span><strong class="text-dark">' + aktifFiltreSayisi + '</strong> filtre devrede</span>');
+                    $('#filtreTemizleBtn').show();
+                } else {
+                    $('#filtreSayacRozet').hide();
+                    $('#filtreBilgiMetin').html('<span>Filtrelemek istediğiniz kriterleri belirleyin</span>');
+                    $('#filtreTemizleBtn').hide();
+                }
+
+                var gorunurSayisi = 0;
+                $('#dersTablosu tbody .ydcu-arama-yok-satir').remove();
+
+                $.each(tumSatirlar, function (i, el) {
+                    var $tr = $(el);
+                    var kod = $tr.attr('data-kod');
+                    var ad = $tr.attr('data-ad');
+                    var bolum = $tr.attr('data-bolum-id');
+                    var donem = $tr.attr('data-donem-id');
+                    var ogretmen = $tr.attr('data-ogretmen-id');
+
+                    var uygun = true;
+                    if (kodArama && kod.indexOf(kodArama) === -1) uygun = false;
+                    if (adArama && ad.indexOf(adArama) === -1) uygun = false;
+                    if (bolumId && bolum !== bolumId) uygun = false;
+                    if (donemId && donem !== donemId) uygun = false;
+                    if (ogretmenId && ogretmen !== ogretmenId) uygun = false;
+
+                    if (uygun) {
+                        $tr.show();
+                        gorunurSayisi++;
+                    } else {
+                        $tr.hide();
+                    }
+                });
+
+                if (gorunurSayisi === 0) {
+                    $('#dersTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="9" class="text-center text-muted py-4">Kriterlere uyan ders bulunamadı.</td></tr>');
+                }
+            }
+
+            // Anlık Giriş Dinleyicileri
+            $('#filtreDersKodu, #filtreDersAd').on('input', filtrele);
+            $('#filtreBolumId, #filtreDonemId, #filtreOgretmenId').on('change', filtrele);
+
+            // Temizle Butonu
+            $('#filtreTemizleBtn').on('click', function () {
+                $('#dersFiltreForm')[0].reset();
+                $('#filtreBolumId, #filtreDonemId, #filtreOgretmenId').val('');
+                filtrele();
+            });
+
+            // Akordiyon Aç/Kapat
+            $('#filtrePanelToggle').on('click', function () {
+                var $btn = $(this);
+                var $panel = $('#filtreAkordiyon');
+                $panel.toggleClass('is-open');
+                $btn.toggleClass('panel-acik');
+            });
+
+            // Modal Onay Dinleyicisi
+            $(document).on('click', '.ydcu-onay-tetikleyici', function () {
+                var $btn = $(this);
+                var $form = $btn.closest('form');
+                App.onayModal($btn.data('baslik'), $btn.data('mesaj'), function () {
+                    $form.trigger('submit');
+                });
+            });
+
+            // İlk Çalıştırma
+            filtrele();
+        });
+    </script>
+}

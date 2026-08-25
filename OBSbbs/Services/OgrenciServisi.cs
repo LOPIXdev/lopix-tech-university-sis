@@ -50,6 +50,8 @@ namespace OBSbbs.Services
                             OgrenciNo = o.OgrenciNo,
                             Ad = o.Kullanicilar.Ad,
                             Soyad = o.Kullanicilar.Soyad,
+                            BolumID = o.BolumID,
+                            DanismanID = o.DanismanID ?? 0,
                             BolumAd = o.Bolumler.BolumAd,
                             DanismanAdSoyad = o.Ogretmenler.Unvan + " " + o.Ogretmenler.Kullanicilar.Ad + " " + o.Ogretmenler.Kullanicilar.Soyad,
                             Sinif = o.Sinif,

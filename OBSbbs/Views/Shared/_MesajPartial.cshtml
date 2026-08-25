@@ -1,43 +1,36 @@
-﻿@* Başarı Mesajı *@
-@if (TempData["Basari"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show my-3" role="alert">
-        <strong>Başarılı!</strong> @TempData["Basari"]
-        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
+﻿@using System.Web
+@{
+    // Kural #3: Statik Bootstrap alert kutuları yerine, tüm TempData mesajları
+    // App.bildirimGoster() ile sağ üstte Toast bildirimi olarak gösterilir.
+    // DOMContentLoaded kullanılır: bu partial DOM'da site.js'ten ÖNCE render
+    // edilse dahi (script sayfa sonunda), tetikleyici olay her zaman
+    // jQuery/site.js yüklendikten sonra ateşlenir; bu yüzden hata oluşmaz.
+    bool herhangiMesajVarMi = TempData["Basari"] != null || TempData["Hata"] != null
+                            || TempData["Uyari"] != null || TempData["Bilgi"] != null;
 }
 
-@* Hata Mesajı *@
-@if (TempData["Hata"] != null)
+@if (herhangiMesajVarMi)
 {
-    <div class="alert alert-danger alert-dismissible fade show my-3" role="alert">
-        <strong>Hata!</strong> @TempData["Hata"]
-        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof App === 'undefined' || !App.bildirimGoster) { return; }
 
-@* Uyarı Mesajı *@
-@if (TempData["Uyari"] != null)
-{
-    <div class="alert alert-warning alert-dismissible fade show my-3" role="alert">
-        <strong>Uyarı!</strong> @TempData["Uyari"]
-        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-}
-
-@* Bilgi Mesajı *@
-@if (TempData["Bilgi"] != null)
-{
-    <div class="alert alert-info alert-dismissible fade show my-3" role="alert">
-        <strong>Bilgi:</strong> @TempData["Bilgi"]
-        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
+            @if (TempData["Basari"] != null)
+            {
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Basari"].ToString(), true)), 'success');</text>
+            }
+            @if (TempData["Hata"] != null)
+            {
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Hata"].ToString(), true)), 'danger');</text>
+            }
+            @if (TempData["Uyari"] != null)
+            {
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Uyari"].ToString(), true)), 'warning');</text>
+            }
+            @if (TempData["Bilgi"] != null)
+            {
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Bilgi"].ToString(), true)), 'info');</text>
+            }
+        });
+    </script>
 }

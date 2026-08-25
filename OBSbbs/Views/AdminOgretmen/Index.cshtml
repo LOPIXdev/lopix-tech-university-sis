@@ -1,121 +1,360 @@
 ﻿@model List<OBSbbs.Models.ViewModels.OgretmenViewModel>
 @{
-    ViewBag.Title = "Öğretim Görevlileri";
+    ViewBag.Title = "Öğretim Görevlisi Yönetimi";
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="container-fluid">
+
+    <!-- ============ BAŞLIK VE YENİ EKLE BUTONU ============ -->
+    <div class="ydcu-sayfa-baslik-satir">
         <div>
-            <h2 class="mb-0">Öğretim Görevlisi Yönetimi</h2>
-            <small class="text-muted">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</small>
+            <h1>Öğretim Görevlisi Yönetimi</h1>
+            <p class="ydcu-sayfa-alt-baslik">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary">
-            <i class="glyphicon glyphicon-plus"></i> + Yeni Öğretmen Ekle
+        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary btn-sm">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            <span>Yeni Öğretmen Ekle</span>
         </a>
     </div>
 
-    <!-- Filtreler -->
-    <div class="card mb-3">
-        <div class="card-body py-2">
-            <span class="mr-2 font-weight-bold">Filtrele:</span>
-            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-sm btn-outline-secondary">Tümü</a>
-            <a href="@Url.Action("Index", "AdminOgretmen", new { sadeceAktifler = true })" class="btn btn-sm btn-outline-success">Sadece Aktifler</a>
-            <a href="@Url.Action("Index", "AdminOgretmen", new { sadeceAktifler = false })" class="btn btn-sm btn-outline-danger">Pasifler</a>
+    <!-- ============ SIFIR GECİKMELİ KOMPAKT FİLTRE VE ARAMA ŞERİDİ ============ -->
+    <div class="ydcu-kompakt-filtre-alani">
+        <div class="ydcu-segmented-grup" id="durumFiltreGrup">
+            <button type="button" class="ydcu-seg-btn aktif-tumu" data-durum="hepsi">
+                <span>Tümü</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.ToplamSayisi ?? Model.Count)</span>
+            </button>
+            <button type="button" class="ydcu-seg-btn" data-durum="aktif">
+                <span class="ydcu-durum-nokta yesil"></span>
+                <span>Aktifler</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.AktifSayisi ?? 0)</span>
+            </button>
+            <button type="button" class="ydcu-seg-btn" data-durum="pasif">
+                <span class="ydcu-durum-nokta kirmizi"></span>
+                <span>Pasifler</span>
+                <span class="ydcu-seg-sayac">@(ViewBag.PasifSayisi ?? 0)</span>
+            </button>
+        </div>
+
+        <div class="ydcu-hizli-arama-kutu">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input type="text" id="tabloHizliArama" placeholder="İsim, sicil veya bölüm ile anında filtrele..." autocomplete="off" />
         </div>
     </div>
 
-    <!-- Liste Tablosu -->
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0 align-middle">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Sicil No</th>
-                            <th>Unvan Ad Soyad</th>
-                            <th>Bölüm</th>
-                            <th>E-posta</th>
-                            <th class="text-center">Aktif Danışan</th>
-                            <th class="text-center">Aktif Ders</th>
-                            <th>Durum</th>
-                            <th class="text-center" style="width: 240px;">İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model == null || !Model.Any())
-                        {
-                            <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Kayıtlı öğretim görevlisi bulunamadı.</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td><strong>@item.SicilNo</strong></td>
-                                    <td>@item.UnvanAdSoyad</td>
-                                    <td>@item.BolumAd</td>
-                                    <td>@item.Eposta</td>
-                                    <td class="text-center">
-                                        <span class="badge @(item.AktifDanisanSayisi > 0 ? "badge-primary" : "badge-light text-muted")">
-                                            @item.AktifDanisanSayisi Öğrenci
-                                        </span>
-                                    </td>
-                                    <td class="text-center">
-                                        <span class="badge @(item.AktifDersSayisi > 0 ? "badge-info" : "badge-light text-muted")">
-                                            @item.AktifDersSayisi Ders
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @if (item.AktifMi)
-                                        {
-                                            <span class="badge badge-success">Aktif</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-secondary">Pasif</span>
-                                        }
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="@Url.Action("Detay", "AdminOgretmen", new { id = item.OgretmenID })" class="btn btn-sm btn-outline-info mr-1" title="Danışanlar ve Dersler">
-                                                Detay
-                                            </a>
-                                            <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = item.OgretmenID })" class="btn btn-sm btn-outline-primary mr-1">
-                                                Düzenle
-                                            </a>
+    <!-- ============ TABLO ALANI ============ -->
+    <div class="table-responsive">
+        <table class="table table-sm table-hover ydcu-veri-tablosu" id="ogretmenTablosu">
+            <thead>
+                <tr>
+                    <th>Sicil No</th>
+                    <th>Unvan Ad Soyad</th>
+                    <th>Bölüm</th>
+                    <th>E-posta</th>
+                    <th class="text-center">Aktif Danışan</th>
+                    <th class="text-center">Aktif Ders</th>
+                    <th class="text-center">Durum</th>
+                    <th class="text-center" style="min-width:210px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var o in Model)
+                    {
+                        <tr data-aktif="@(o.AktifMi ? "true" : "false")" class="ydcu-tablo-satir">
+                            <td><strong>@o.SicilNo</strong></td>
+                            <td>@o.UnvanAdSoyad</td>
+                            <td class="text-muted">@o.BolumAd</td>
+                            <td class="text-muted">@o.Eposta</td>
+                            <td class="text-center"><span class="ydcu-sayac-rozet mavi">@o.AktifDanisanSayisi Öğrenci</span></td>
+                            <td class="text-center"><span class="ydcu-sayac-rozet mavi">@o.AktifDersSayisi Ders</span></td>
+                            <td class="text-center">
+                                @if (o.AktifMi)
+                                {
+                                    <span class="badge badge-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="ydcu-islem-buton-grubu">
+                                    <a href="@Url.Action("Detay", "AdminOgretmen", new { id = o.OgretmenID })" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                    <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = o.OgretmenID })" class="btn btn-sm btn-outline-warning">Düzenle</a>
 
-                                            @if (item.AktifMi)
-                                            {
-                                                using (Html.BeginForm("Pasiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
-                                                {
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.OgretmenID" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('@item.UnvanAdSoyad kaydını pasife almak istiyor musunuz? (Üzerinde aktif danışan veya ders varsa işlem engellenecektir.)');">
-                                                        Pasifleştir
-                                                    </button>
-                                                }
-                                            }
-                                            else
-                                            {
-                                                using (Html.BeginForm("Aktiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
-                                                {
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.OgretmenID" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('@item.UnvanAdSoyad kaydını yeniden aktifleştirmek istiyor musunuz?');">
-                                                        Aktifleştir
-                                                    </button>
-                                                }
-                                            }
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                                    @if (o.AktifMi)
+                                    {
+                                        using (Html.BeginForm("Pasiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@o.OgretmenID" />
+                                            <button type="button" class="btn btn-sm btn-danger ydcu-onay-tetikleyici"
+                                                    data-baslik="Öğretim Görevlisini Pasifleştir"
+                                                    data-mesaj="'@o.UnvanAdSoyad' isimli öğretim görevlisini pasifleştirmek istediğinize emin misiniz?">
+                                                Pasife Al
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        using (Html.BeginForm("Aktiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@o.OgretmenID" />
+                                            <button type="button" class="btn btn-sm btn-success ydcu-onay-tetikleyici"
+                                                    data-baslik="Öğretim Görevlisini Aktifleştir"
+                                                    data-mesaj="'@o.UnvanAdSoyad' isimli öğretim görevlisini yeniden aktifleştirmek istediğinize emin misiniz?">
+                                                Aktifleştir
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr class="ydcu-bos-satir">
+                        <td colspan="8" class="text-center text-muted py-4">Kayıtlı öğretim görevlisi bulunmuyor.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: .85rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0 0 .2rem;
+        }
+
+    .ydcu-sayfa-alt-baslik {
+        font-size: .84rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+    }
+
+    .ydcu-sayfa-baslik-satir .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    .ydcu-kompakt-filtre-alani {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
+        padding: .5rem .75rem;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-segmented-grup {
+        display: inline-flex;
+        background: #F1F5F9;
+        padding: 3px;
+        border-radius: 8px;
+        gap: 2px;
+    }
+
+    .ydcu-seg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .35rem .75rem;
+        border-radius: 6px;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--ydcu-celik);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+        .ydcu-seg-btn:hover {
+            color: var(--ydcu-antrasit);
+            background: rgba(255, 255, 255, .6);
+        }
+
+        .ydcu-seg-btn.aktif-tumu {
+            background: #fff;
+            color: var(--ydcu-bordo);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .ydcu-seg-btn.aktif-yesil {
+            background: #fff;
+            color: var(--ydcu-basari-yazi);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .ydcu-seg-btn.aktif-kirmizi {
+            background: #fff;
+            color: var(--ydcu-hata-yazi);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+    .ydcu-durum-nokta {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+        .ydcu-durum-nokta.yesil {
+            background-color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-durum-nokta.kirmizi {
+            background-color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-seg-sayac {
+        background: rgba(0, 0, 0, .06);
+        padding: .1rem .4rem;
+        border-radius: 999px;
+        font-size: .7rem;
+    }
+
+    .ydcu-hizli-arama-kutu {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: #F8FAFC;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 8px;
+        padding: .35rem .75rem;
+        flex: 1;
+        max-width: 320px;
+    }
+
+        .ydcu-hizli-arama-kutu .svg-ikon {
+            width: 15px;
+            height: 15px;
+            color: var(--ydcu-celik);
+        }
+
+        .ydcu-hizli-arama-kutu input {
+            border: none;
+            background: transparent;
+            font-size: .82rem;
+            width: 100%;
+            color: var(--ydcu-antrasit);
+        }
+
+            .ydcu-hizli-arama-kutu input:focus {
+                outline: none;
+            }
+
+    .ydcu-tablo-satir {
+        transition: opacity .15s ease;
+    }
+
+    .ydcu-veri-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-sayac-rozet.mavi {
+        background: var(--ydcu-bilgi-zemin);
+        color: var(--ydcu-bilgi-yazi);
+        border: 1px solid var(--ydcu-bilgi-border);
+        font-weight: 700;
+        font-size: .74rem;
+        padding: .2rem .55rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-islem-buton-grubu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        justify-content: center;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var seciliDurum = 'hepsi';
+
+            function tabloyuFiltrele() {
+                var aramaMetni = $('#tabloHizliArama').val().toLocaleLowerCase('tr-TR').trim();
+                var gorunurAdet = 0;
+
+                $('#ogretmenTablosu tbody tr.ydcu-tablo-satir').each(function () {
+                    var $satir = $(this);
+                    var isAktif = $satir.attr('data-aktif') === 'true';
+                    var satirMetni = $satir.text().toLocaleLowerCase('tr-TR');
+
+                    var durumUygun = true;
+                    if (seciliDurum === 'aktif' && !isAktif) durumUygun = false;
+                    if (seciliDurum === 'pasif' && isAktif) durumUygun = false;
+
+                    var aramaUygun = aramaMetni.length === 0 || satirMetni.indexOf(aramaMetni) > -1;
+
+                    if (durumUygun && aramaUygun) {
+                        $satir.show();
+                        gorunurAdet++;
+                    } else {
+                        $satir.hide();
+                    }
+                });
+
+                if (gorunurAdet === 0) {
+                    if ($('#ogretmenTablosu tbody .ydcu-arama-yok-satir').length === 0) {
+                        $('#ogretmenTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="8" class="text-center text-muted py-4">Filtre kriterlerine uygun öğretim görevlisi bulunamadı.</td></tr>');
+                    }
+                } else {
+                    $('#ogretmenTablosu tbody .ydcu-arama-yok-satir').remove();
+                }
+            }
+
+            $('#durumFiltreGrup .ydcu-seg-btn').on('click', function () {
+                var $btn = $(this);
+                seciliDurum = $btn.data('durum');
+
+                $('#durumFiltreGrup .ydcu-seg-btn').removeClass('aktif-tumu aktif-yesil aktif-kirmizi');
+
+                if (seciliDurum === 'hepsi') $btn.addClass('aktif-tumu');
+                else if (seciliDurum === 'aktif') $btn.addClass('aktif-yesil');
+                else if (seciliDurum === 'pasif') $btn.addClass('aktif-kirmizi');
+
+                tabloyuFiltrele();
+            });
+
+            $('#tabloHizliArama').on('input', function () {
+                tabloyuFiltrele();
+            });
+
+            $(document).on('click', '.ydcu-onay-tetikleyici', function () {
+                var $btn = $(this);
+                var $form = $btn.closest('form');
+                App.onayModal($btn.data('baslik'), $btn.data('mesaj'), function () {
+                    $form.trigger('submit');
+                });
+            });
+        });
+    </script>
+}

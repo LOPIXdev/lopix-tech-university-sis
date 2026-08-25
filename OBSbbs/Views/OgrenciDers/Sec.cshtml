@@ -1,196 +1,388 @@
 ﻿@model OBSbbs.Models.ViewModels.DersSecimViewModel
 @{
     ViewBag.Title = "Ders Seçimi";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / 30);
+    string baslangicRenk = Model.MevcutToplamKredi <= 20 ? "bg-success" : (Model.MevcutToplamKredi <= 28 ? "bg-info" : "bg-warning");
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Ders Seçimi <span class="badge badge-info" style="font-size:16px;">@Model.DonemBilgisi</span></h2>
+<div class="container-fluid">
 
-        <div class="alert alert-warning p-2 mb-0 shadow-sm d-flex align-items-center">
-            <h5 class="mb-0 mr-3">Kredi Durumu:</h5>
-            <h3 class="mb-0 text-dark"><span id="lblGuncelKredi">@Model.MevcutToplamKredi</span> / @OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI</h3>
+    <!-- ============ ÜST KONTROL BARI ============ -->
+    <div class="ydcu-sec-ust-bar">
+        <div class="ydcu-sec-baslik">
+            <h1>Ders Seçimi</h1>
+            <span class="ydcu-donem-rozet">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+                @Model.DonemBilgisi
+            </span>
         </div>
+
+        <div class="ydcu-canli-kredi-kutu">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="ydcu-kredi-etiket">Canlı Kredi Durumu</span>
+                <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / 30 Kredi</span>
+            </div>
+            <div class="ydcu-kredi-bar-disi">
+                <div class="ydcu-kredi-bar-ici @baslangicRenk" id="canliKrediBar" style="width:@(baslangicYuzde)%;"></div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-success ydcu-toplu-btn" id="topluEkleBtn" disabled>
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            <span>Seçilenleri Toplu Ekle</span>
+        </button>
     </div>
 
+    <!-- ============ SEÇİM KAPALI UYARISI ============ -->
     @if (!Model.SecimAcikMi)
     {
-        <div class="alert alert-danger shadow-sm">
-            <i class="glyphicon glyphicon-ban-circle"></i> <strong>Sistem Kapalı:</strong> @Model.KapanmaMesaji
+        <div class="ydcu-uyari-panel danger mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+            <div>
+                <strong>Ders Seçim Penceresi Kapalı</strong>
+                <div>@Model.KapanmaMesaji</div>
+            </div>
         </div>
     }
     else
     {
-        <div class="alert alert-info shadow-sm">
-            <i class="glyphicon glyphicon-info-sign"></i> Seçmek istediğiniz dersleri tek tek veya kutucukları işaretleyerek toplu olarak seçebilirsiniz.
-        </div>
-
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
-                <h5 class="mb-0">Seçilebilir Dersler</h5>
-                <button type="button" class="btn btn-success btn-sm font-weight-bold" id="btnTopluSec">
-                    <i class="glyphicon glyphicon-check"></i> Seçilenleri Toplu Ekle
-                </button>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped mb-0 align-middle" id="tblSecilebilirDersler">
-                        <thead class="thead-light">
-                            <tr>
-                                <th class="text-center" style="width: 40px;">
-                                    <input type="checkbox" id="chkTumunuSec" />
-                                </th>
-                                <th>Kodu</th>
-                                <th>Adı</th>
-                                <th>Öğretmen</th>
-                                <th class="text-center">Kredi</th>
-                                <th class="text-center">Kontenjan</th>
-                                <th>Gün/Saat</th>
-                                <th class="text-center">İşlem</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var ders in Model.SecilebilirDersler)
-                            {
-                                // Zaten seçilmiş dersleri farklı göster
-                                string rowClass = ders.ZatenSecildiMi ? "table-success text-muted" : "";
-                                string rowId = $"row-ders-{ders.DersID}";
-
-                                <tr class="@rowClass" id="@rowId" data-dersid="@ders.DersID">
-                                    <td class="text-center">
-                                        @if (!ders.ZatenSecildiMi)
-                                        {
-                                            <input type="checkbox" class="chk-ders" value="@ders.DersID" />
-                                        }
-                                    </td>
-                                    <td><strong>@ders.DersKodu</strong></td>
-                                    <td>@ders.DersAd</td>
-                                    <td><small>@ders.OgretmenAd</small></td>
-                                    <td class="text-center font-weight-bold">@ders.Kredi</td>
-                                    <td class="text-center">
-                                        <span class="badge badge-pill badge-secondary p-2 lbl-kontenjan" style="font-size: 13px;">
-                                            <span class="dolu-sayi">@ders.DoluKontenjan</span> / @ders.Kontenjan
-                                        </span>
-                                    </td>
-                                    <td><small>@ders.GunSaatBilgisi</small></td>
-                                    <td class="text-center td-islem">
-                                        @if (ders.ZatenSecildiMi)
-                                        {
-                                            <span class="badge badge-success px-2 py-1"><i class="glyphicon glyphicon-ok"></i> Eklendi</span>
-                                        }
-                                        else
-                                        {
-                                            <!-- 7.2.2: AJAX Butonu (Form silindi) -->
-                                            <button type="button" class="btn btn-sm btn-primary btn-tekil-sec" data-id="@ders.DersID">
-                                                <i class="glyphicon glyphicon-plus"></i> Seç
-                                            </button>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="ydcu-uyari-panel info mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+            <div>Seçmek istediğiniz dersleri tek tek "Seç" butonuyla veya kutucukları işaretleyerek toplu olarak ekleyebilirsiniz.</div>
         </div>
     }
+
+    <!-- ============ DERS LİSTESİ TABLOSU ============ -->
+    <div class="table-responsive">
+        <table class="table table-sm table-hover ydcu-ders-tablosu">
+            <thead>
+                <tr>
+                    <th style="width:36px;"></th>
+                    <th>Ders Kodu</th>
+                    <th>Ders Adı</th>
+                    <th>Öğretim Görevlisi</th>
+                    <th>Kredi</th>
+                    <th>Kontenjan</th>
+                    <th>Gün / Saat</th>
+                    <th>Aksiyon</th>
+                </tr>
+            </thead>
+            <tbody id="dersTabloGovdesi">
+                @if (Model.SecilebilirDersler != null && Model.SecilebilirDersler.Count > 0)
+                {
+                    foreach (var ders in Model.SecilebilirDersler)
+                    {
+                        string satirClass = ders.ZatenSecildiMi ? "ydcu-satir-eklendi" : (ders.KontenjanDoluMu ? "ydcu-satir-dolu" : "");
+                        <tr data-id="@ders.DersID" class="@satirClass">
+                            <td>
+                                @if (ders.SecilebilirMi)
+                                {
+                                    <input type="checkbox" class="ydcu-toplu-checkbox" data-id="@ders.DersID" data-kredi="@ders.Kredi" data-ders-kod="@ders.DersKodu" />
+                                }
+                            </td>
+                            <td><strong>@ders.DersKodu</strong></td>
+                            <td>@ders.DersAd</td>
+                            <td class="text-muted">@ders.OgretmenAd</td>
+                            <td>@ders.Kredi</td>
+                            <td>
+                                <span class="ydcu-kontenjan-metin">
+                                    <span class="ydcu-dolu-deger">@ders.DoluKontenjan</span> / @ders.Kontenjan
+                                </span>
+                            </td>
+                            <td class="text-muted">@ders.GunSaatBilgisi</td>
+                            <td>
+                                @if (ders.ZatenSecildiMi)
+                                {
+                                    <span class="ydcu-eklendi-rozet">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                                        Eklendi
+                                    </span>
+                                }
+                                else if (ders.KontenjanDoluMu)
+                                {
+                                    <span class="badge badge-danger">Kontenjan Dolu</span>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm ydcu-sec-btn" data-id="@ders.DersID" data-kredi="@ders.Kredi" data-ders-kod="@ders.DersKodu">
+                                        Seç
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Görüntülenecek ders bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<style>
+    .ydcu-sec-ust-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .ydcu-sec-baslik h1 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .35rem;
+    }
+
+    .ydcu-donem-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        font-size: .76rem;
+        padding: .3rem .65rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-canli-kredi-kutu {
+        flex: 1 1 260px;
+        min-width: 220px;
+    }
+
+    .ydcu-kredi-etiket {
+        font-size: .76rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-kredi-deger {
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-kredi-bar-disi {
+        width: 100%;
+        height: 12px;
+        background: #F1F5F9;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .ydcu-kredi-bar-ici {
+        height: 100%;
+        border-radius: 999px;
+        transition: width .6s ease, background-color .4s ease;
+    }
+
+    .ydcu-toplu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+        .ydcu-toplu-btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.danger {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-uyari-panel.info {
+            background: var(--ydcu-bilgi-zemin);
+            border: 1px solid var(--ydcu-bilgi-border);
+            color: var(--ydcu-bilgi-yazi);
+        }
+
+    .ydcu-ders-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-toplu-checkbox {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: var(--ydcu-bordo);
+    }
+
+    .ydcu-kontenjan-metin {
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        font-size: .8rem;
+    }
+
+    tr.ydcu-satir-eklendi {
+        background-color: var(--ydcu-basari-zemin) !important;
+    }
+
+    tr.ydcu-satir-dolu {
+        opacity: .58;
+    }
+
+    .ydcu-eklendi-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        color: var(--ydcu-basari-yazi);
+        background: var(--ydcu-basari-zemin);
+        border: 1px solid var(--ydcu-basari-border);
+        font-weight: 700;
+        font-size: .74rem;
+        padding: .3rem .6rem;
+        border-radius: 999px;
+    }
+
+        .ydcu-eklendi-rozet .svg-ikon {
+            width: 13px;
+            height: 13px;
+        }
+
+    .ydcu-sec-btn {
+        background: var(--ydcu-bilgi-yazi, #1D4ED8);
+        border-color: var(--ydcu-bilgi-yazi, #1D4ED8);
+        color: #fff;
+        font-weight: 700;
+        min-width: 64px;
+    }
+
+        .ydcu-sec-btn:hover {
+            background: #1741B0;
+            border-color: #1741B0;
+            color: #fff;
+        }
+</style>
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
+        $(function () {
+            var MAKS_KREDI = 30;
 
-            // Satırı Başarılı Duruma Geçirme Fonksiyonu
-            function basariliSatirYap(dersId, doluKontenjan) {
-                var $row = $('#row-ders-' + dersId);
-                $row.addClass('table-success text-muted');
-                $row.find('.chk-ders').remove(); // Checkbox'ı kaldır
-                $row.find('.td-islem').html('<span class="badge badge-success px-2 py-1"><i class="glyphicon glyphicon-ok"></i> Eklendi</span>');
-                $row.find('.dolu-sayi').text(doluKontenjan);
+            // ---- Kredi Barı Güncelleme (animasyonlu) ----
+            function krediBarGuncelle(yeniKredi) {
+                var yuzde = Math.min(100, Math.round((yeniKredi * 100) / MAKS_KREDI));
+                var renk = yeniKredi <= 20 ? 'bg-success' : (yeniKredi <= 28 ? 'bg-info' : 'bg-warning');
+                var $bar = $('#canliKrediBar');
+
+                $bar.removeClass('bg-success bg-info bg-warning').addClass(renk);
+                $bar.css('width', yuzde + '%');
+                $('#canliKrediMetin').text(yeniKredi + ' / ' + MAKS_KREDI + ' Kredi');
             }
 
-            // 7.2.2: Tekil Seçim AJAX Gönderimi
-            $('.btn-tekil-sec').click(function () {
-                var btn = this;
-                var dersId = $(btn).data('id');
+            // ---- Satırı "Eklendi" durumuna çevir ----
+            function satiriEklendiYap($tr, guncelDoluKontenjan) {
+                $tr.addClass('ydcu-satir-eklendi').removeClass('ydcu-satir-dolu');
+                $tr.find('.ydcu-toplu-checkbox').prop('checked', false).hide();
 
-                App.ajaxGonder('/OgrenciDers/DersSecAjax', { dersId: dersId }, btn, function (res) {
-                    if (res.Basarili) {
-                        App.bildirimGoster(res.Mesaj, "success");
-                        basariliSatirYap(res.DersID, res.DoluKontenjan);
-
-                        // 7.2.6: Sunucudan gelen kesin Kredi değerini yaz
-                        $('#lblGuncelKredi').text(res.GuncelKredi);
-                    } else {
-                        // 7.2.5: Hata durumunda hiçbir arayüz değişikliği yapılmaz, sadece bildirim verilir
-                        App.bildirimGoster(res.Mesaj, "danger");
-                    }
-                });
-            });
-
-            // Toplu Seçim Checkbox İşlemleri
-            $('#chkTumunuSec').change(function () {
-                $('.chk-ders').prop('checked', $(this).prop('checked'));
-            });
-
-            // 7.2.4: Toplu Seçim AJAX Gönderimi (Kısmi Başarı)
-            $('#btnTopluSec').click(function () {
-                var btn = this;
-                var secilenler = [];
-                $('.chk-ders:checked').each(function () {
-                    secilenler.push($(this).val());
-                });
-
-                if (secilenler.length === 0) {
-                    App.bildirimGoster("Lütfen toplu işlem için en az bir ders seçin.", "warning");
-                    return;
+                if (typeof guncelDoluKontenjan !== 'undefined') {
+                    $tr.find('.ydcu-dolu-deger').text(guncelDoluKontenjan);
                 }
 
-                App.ajaxGonder('/OgrenciDers/TopluSecAjax', { secilenDersler: secilenler }, btn, function (res) {
-                    if (res.Basarili) {
-                        // Her bir sonucun detayını arayüze işle
-                        var basariliSayisi = 0;
-                        $.each(res.Sonuclar, function (index, item) {
-                            if (item.Basarili) {
-                                basariliSatirYap(item.DersID, item.DoluKontenjan);
-                                basariliSayisi++;
-                            } else {
-                                // Hata verenler için ayrı ayrı bildirim bas (sınır 3)
-                                if (index < 3) App.bildirimGoster("Hata: " + item.Mesaj, "danger");
-                            }
-                        });
+                $tr.find('td').last().html(
+                    '<span class="ydcu-eklendi-rozet">' +
+                    '<svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' +
+                    'Eklendi</span>'
+                );
 
-                        if (basariliSayisi > 0) {
-                            App.bildirimGoster(basariliSayisi + " ders başarıyla eklendi.", "success");
-                        }
+                topluBtnDurumGuncelle();
+            }
 
-                        $('#lblGuncelKredi').text(res.GuncelKredi);
-                        $('#chkTumunuSec').prop('checked', false);
+            // ---- Toplu Ekle butonunun aktif/pasif durumu ----
+            function topluBtnDurumGuncelle() {
+                var seciliAdet = $('.ydcu-toplu-checkbox:checked').length;
+                $('#topluEkleBtn').prop('disabled', seciliAdet === 0);
+            }
+
+            $(document).on('change', '.ydcu-toplu-checkbox', topluBtnDurumGuncelle);
+
+            // ---- Tekil "Seç" Butonu ----
+            $(document).on('click', '.ydcu-sec-btn', function () {
+                var $btn = $(this);
+                var $tr = $btn.closest('tr');
+                var dersId = $btn.data('id');
+
+                App.ajaxGonder('/OgrenciDers/DersSecAjax', { dersId: dersId }, $btn, function (response) {
+                    if (response.Basarili) {
+                        satiriEklendiYap($tr, response.DoluKontenjan);
+                        krediBarGuncelle(response.GuncelKredi);
+                        App.bildirimGoster(response.Mesaj, 'success');
                     } else {
-                        App.bildirimGoster(res.Mesaj, "danger");
+                        App.bildirimGoster(response.Mesaj, 'danger');
                     }
                 });
             });
 
-            // Ekstra: Bayat Veri (Stale Data) Polling - Her 25 Saniyede Bir Kontenjanları Güncelle
-            setInterval(function () {
-                var sayfadakiDersIdler = [];
-                $('tr[data-dersid]').each(function () {
-                    sayfadakiDersIdler.push($(this).data('dersid'));
-                });
+            // ---- Toplu Ekle Butonu ----
+            $('#topluEkleBtn').on('click', function () {
+                var $btn = $(this);
+                var idListesi = $('.ydcu-toplu-checkbox:checked').map(function () {
+                    return $(this).data('id');
+                }).get();
 
-                if (sayfadakiDersIdler.length > 0) {
-                    App.ajaxGonder('/OgrenciDers/CanliVerileriGetir', { dersIdListesi: sayfadakiDersIdler }, null, function (res) {
-                        if (res.Basarili) {
-                            $.each(res.Data, function (i, d) {
-                                $('#row-ders-' + d.DersID).find('.dolu-sayi').text(d.DoluKontenjan);
-                            });
+                if (idListesi.length === 0) { return; }
+
+                // ÖNEMLİ: MVC'nin List<int> parametresini doğru bağlayabilmesi için
+                // jQuery'nin "traditional" (klasik) serileştirmesi kullanılır:
+                // secilenDersler=1&secilenDersler=2&secilenDersler=3
+                var veri = $.param({ secilenDersler: idListesi }, true);
+
+                App.ajaxGonder('/OgrenciDers/TopluSecAjax', veri, $btn, function (response) {
+                    if (!response.Basarili) {
+                        App.bildirimGoster(response.Mesaj || 'İşlem gerçekleştirilemedi.', 'danger');
+                        return;
+                    }
+
+                    var basariliSayisi = 0;
+                    var hataSayisi = 0;
+
+                    $.each(response.Sonuclar, function (i, sonuc) {
+                        var $tr = $('tr[data-id="' + sonuc.DersID + '"]');
+                        if (sonuc.Basarili) {
+                            basariliSayisi++;
+                            satiriEklendiYap($tr, sonuc.DoluKontenjan);
+                        } else {
+                            hataSayisi++;
+                            $tr.find('.ydcu-toplu-checkbox').prop('checked', false);
                         }
                     });
-                }
-            }, 25000);
-            // 25.000 ms = 25 Saniye
+
+                    krediBarGuncelle(response.GuncelKredi);
+                    topluBtnDurumGuncelle();
+
+                    if (basariliSayisi > 0 && hataSayisi === 0) {
+                        App.bildirimGoster(basariliSayisi + ' ders başarıyla eklendi.', 'success');
+                    } else if (basariliSayisi > 0 && hataSayisi > 0) {
+                        App.bildirimGoster(basariliSayisi + ' ders eklendi, ' + hataSayisi + ' ders eklenemedi.', 'warning');
+                    } else {
+                        App.bildirimGoster('Seçilen dersler eklenemedi.', 'danger');
+                    }
+                });
+            });
         });
     </script>
 }

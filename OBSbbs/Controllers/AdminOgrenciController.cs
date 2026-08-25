@@ -35,17 +35,12 @@ namespace OBSbbs.Controllers
 
         // 1. Öğrenci Listesi, Filtreleme ve Sayfalama (4.5.6 & 4.5.7)
         [HttpGet]
-        public ActionResult Index(string ogrenciNo = null, string adSoyad = null, int? bolumId = null, int? danismanId = null, bool? sadeceAktifler = null, int sayfa = 1)
+        public ActionResult Index()
         {
-            const int sayfaBoyutu = 20;
-            if (sayfa < 1) sayfa = 1;
-
-            // Arama formundaki Dropdown'ları doldurmak için geçici model
             var formModel = new OgrenciViewModel();
             _ogrenciServisi.DoldurDropdownlar(formModel);
             ViewBag.BolumlerListesi = formModel.BolumlerListesi;
 
-            // Tüm danışmanları getiren liste
             using (var db = new OBSbbs.Models.Entity.DersSecimDBEntities())
             {
                 ViewBag.DanismanlarListesi = db.Ogretmenler
@@ -57,65 +52,33 @@ namespace OBSbbs.Controllers
                     }).ToList();
             }
 
-            // Arama kriterlerini view'da ve sayfalama linklerinde tutmak için ViewBag aktarımı
-            ViewBag.SeciliOgrenciNo = ogrenciNo;
-            ViewBag.SeciliAdSoyad = adSoyad;
-            ViewBag.SeciliBolum = bolumId;
-            ViewBag.SeciliDanisman = danismanId;
-            ViewBag.SadeceAktifler = sadeceAktifler;
-
-            var sonuc = _ogrenciServisi.Listele(ogrenciNo, adSoyad, bolumId, danismanId, sadeceAktifler);
+            var sonuc = _ogrenciServisi.Listele(null, null, null, null, null);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new List<OgrenciViewModel>());
             }
 
-            var tumListe = sonuc.Veri ?? new List<OgrenciViewModel>();
-            int toplamKayit = tumListe.Count;
-            int toplamSayfa = (int)Math.Ceiling((double)toplamKayit / sayfaBoyutu);
-            if (toplamSayfa == 0) toplamSayfa = 1;
-            if (sayfa > toplamSayfa) sayfa = toplamSayfa;
-
-            var sayfalanmisListe = tumListe
-                .Skip((sayfa - 1) * sayfaBoyutu)
-                .Take(sayfaBoyutu)
-                .ToList();
-
-            ViewBag.MevcutSayfa = sayfa;
-            ViewBag.ToplamSayfa = toplamSayfa;
-            ViewBag.ToplamKayit = toplamKayit;
-            ViewBag.SayfaBoyutu = sayfaBoyutu;
-
-            return View(sayfalanmisListe);
+            return View(sonuc.Veri ?? new List<OgrenciViewModel>());
         }
 
         // Yeni Öğrenci Ekleme Formu (DÜZELTİLDİ: NullReference Hatası Giderildi)
         [HttpGet]
         public ActionResult Ekle()
         {
-            // 1. Sayfanın patlamaması için modeli ayaklandırıyoruz
             var model = new OgrenciViewModel();
 
-            // 2. Model.BolumlerListesi'nin dolması için servisi çağırıyoruz (POST'ta yapıldığı gibi)
+            // Dropdownları doldur (Bölümler listesi yüklenir)
             _ogrenciServisi.DoldurDropdownlar(model, null);
 
-            // 3. View'daki "DanismanID" dropdown'ı için ViewBag'i dolduruyoruz
-            using (var db = new Models.Entity.DersSecimDBEntities())
+            // İlk bölüm varsa, onun danışmanlarını peşin yükle
+            if (model.BolumlerListesi != null && model.BolumlerListesi.Any())
             {
-                var danismanlar = db.Ogretmenler
-                    .Include("Kullanicilar")
-                    .Where(o => o.AktifMi == true)
-                    .ToList()
-                    .Select(o => new {
-                        o.OgretmenID,
-                        AdSoyad = (string.IsNullOrEmpty(o.Unvan) ? "" : o.Unvan + " ") + o.Kullanicilar.Ad + " " + o.Kullanicilar.Soyad
-                    }).ToList();
-
-                ViewBag.Danismanlar = new SelectList(danismanlar, "OgretmenID", "AdSoyad");
+                int ilkBolumId = Convert.ToInt32(model.BolumlerListesi.First().Value);
+                model.BolumID = ilkBolumId;
+                model.DanismanlarListesi = _ogrenciServisi.DanismanlariGetirByBolumId(ilkBolumId);
             }
 
-            // 4. Modeli sayfaya GÖNDERİYORUZ (Hatanın çözüldüğü asıl nokta)
             return View(model);
         }
         // 4.5.8: Düzenleme Ekranı (GET)

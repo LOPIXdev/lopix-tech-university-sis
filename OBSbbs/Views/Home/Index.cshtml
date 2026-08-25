@@ -1,33 +1,294 @@
 ﻿@{
-    ViewBag.Title = "Home Page";
+    ViewBag.Title = "Ana Sayfa";
 }
 
-<main>
-    <section class="row" aria-labelledby="aspnetTitle">
-        <h1 id="title">ASP.NET</h1>
-        <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-        <p><a href="https://asp.net" class="btn btn-primary btn-md">Learn more &raquo;</a></p>
-    </section>
+<div class="container-fluid">
 
-    <div class="row">
-        <section class="col-md-4" aria-labelledby="gettingStartedTitle">
-            <h2 id="gettingStartedTitle">Getting started</h2>
-            <p>
-                ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-                enables a clean separation of concerns and gives you full control over markup
-                for enjoyable, agile development.
-            </p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="librariesTitle">
-            <h2 id="librariesTitle">Get more libraries</h2>
-            <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="hostingTitle">
-            <h2 id="hostingTitle">Web Hosting</h2>
-            <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-        </section>
+    <!-- ============ HERO / KARŞILAMA BANNERI ============ -->
+    <div class="ydcu-hero">
+        <div class="ydcu-hero-icon">
+            <svg viewBox="0 0 24 24" class="svg-ikon-buyuk"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
+        </div>
+        <h1>Yıldız Demir Çelik Üniversitesi<br>Öğrenci Bilgi Sistemi</h1>
+        <p>
+            Ders kayıt işlemleri, danışman onay süreçleri ve akademik takip modüllerinin tek merkezden
+            yönetildiği kurumsal öğrenci bilgi sistemine hoş geldiniz.
+        </p>
+        <a href="@Url.Action("Giris", "Hesap")" class="ydcu-hero-btn">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
+            <span>Sisteme Giriş Yap</span>
+        </a>
+
+        <div class="ydcu-hero-alt-linkler">
+            <a href="@Url.Action("About", "Home")">Hakkımızda</a>
+            <span>&bull;</span>
+            <a href="@Url.Action("Contact", "Home")">İletişim</a>
+        </div>
     </div>
-</main>
+
+    <!-- ============ HIZLI ERİŞİM KARTLARI ============ -->
+    <h2 class="ydcu-bolum-baslik">Hızlı Erişim</h2>
+
+    <div class="ydcu-hizli-erisim-grid">
+
+        <a href="@Url.Action("Giris", "Hesap")" class="ydcu-erisim-karti aktif-karti">
+            <div class="ydcu-erisim-ikon bordo">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>OBS Giriş Portalına Git</h3>
+                <p>Ders kayıt, not ve danışman işlemleriniz için oturum açın.</p>
+            </div>
+            <svg class="svg-ikon ydcu-erisim-ok" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
+
+        <div class="ydcu-erisim-karti pasif-karti">
+            <span class="ydcu-yakinda-rozet">Yakında</span>
+            <div class="ydcu-erisim-ikon celik">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>Akademik Takvim</h3>
+                <p>Dönem başlangıç/bitiş ve sınav tarihleri.</p>
+            </div>
+        </div>
+
+        <div class="ydcu-erisim-karti pasif-karti">
+            <span class="ydcu-yakinda-rozet">Yakında</span>
+            <div class="ydcu-erisim-ikon celik">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>Bölüm Ders Planları &amp; Müfredat</h3>
+                <p>Bölümlere ait yıllık müfredat ve ders planları.</p>
+            </div>
+        </div>
+
+        <div class="ydcu-erisim-karti pasif-karti">
+            <span class="ydcu-yakinda-rozet">Yakında</span>
+            <div class="ydcu-erisim-ikon celik">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>Haftalık Ders Programları</h3>
+                <p>Şube bazlı haftalık ders saatleri ve derslikler.</p>
+            </div>
+        </div>
+
+        <div class="ydcu-erisim-karti pasif-karti">
+            <span class="ydcu-yakinda-rozet">Yakında</span>
+            <div class="ydcu-erisim-ikon celik">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>Önşart ve Yönetmelikler</h3>
+                <p>Ders önşartları ve akademik yönetmelik metinleri.</p>
+            </div>
+        </div>
+
+        <a href="@Url.Action("Contact", "Home")" class="ydcu-erisim-karti aktif-karti">
+            <div class="ydcu-erisim-ikon bordo">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 16v.01" /><path d="M12 8a2.5 2.5 0 0 1 2 4c-.6.5-1.4.9-1.7 1.3-.2.3-.3.6-.3 1" /></svg>
+            </div>
+            <div class="ydcu-erisim-metin">
+                <h3>Öğrenci İşleri İletişim &amp; Destek</h3>
+                <p>Sorularınız için Bilgi İşlem ve Öğrenci İşleri iletişim bilgileri.</p>
+            </div>
+            <svg class="svg-ikon ydcu-erisim-ok" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
+
+    </div>
+</div>
+
+<style>
+    .svg-ikon-buyuk {
+        width: 40px;
+        height: 40px;
+        stroke: #fff;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ydcu-hero {
+        background: linear-gradient(135deg, var(--ydcu-bordo) 0%, #5c1219 55%, var(--ydcu-antrasit) 100%);
+        border-radius: 14px;
+        padding: 2.75rem 2rem;
+        text-align: center;
+        color: #fff;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 10px 30px rgba(var(--ydcu-bordo-rgb), .18);
+    }
+
+    .ydcu-hero-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .ydcu-hero h1 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: .75rem;
+        line-height: 1.35;
+    }
+
+    .ydcu-hero p {
+        max-width: 640px;
+        margin: 0 auto 1.5rem;
+        font-size: .92rem;
+        color: rgba(255, 255, 255, .88);
+        line-height: 1.6;
+    }
+
+    .ydcu-hero-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        background: #fff;
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        font-size: .9rem;
+        padding: .7rem 1.5rem;
+        border-radius: 8px;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+        .ydcu-hero-btn:hover {
+            color: var(--ydcu-bordo);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, .25);
+        }
+
+    .ydcu-hero-alt-linkler {
+        margin-top: 1.1rem;
+        font-size: .8rem;
+        color: rgba(255, 255, 255, .75);
+    }
+
+        .ydcu-hero-alt-linkler a {
+            color: rgba(255, 255, 255, .92);
+            font-weight: 600;
+        }
+
+            .ydcu-hero-alt-linkler a:hover {
+                color: #fff;
+                text-decoration: underline;
+            }
+
+        .ydcu-hero-alt-linkler span {
+            margin: 0 .5rem;
+            opacity: .5;
+        }
+
+    .ydcu-bolum-baslik {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-hizli-erisim-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .ydcu-erisim-karti {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: .85rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.1rem;
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    a.ydcu-erisim-karti.aktif-karti {
+        cursor: pointer;
+    }
+
+        a.ydcu-erisim-karti.aktif-karti:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(16, 24, 40, .08);
+            border-color: var(--ydcu-bordo);
+        }
+
+    .ydcu-erisim-karti.pasif-karti {
+        opacity: .72;
+    }
+
+    .ydcu-yakinda-rozet {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        font-size: .62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--ydcu-uyari-yazi);
+        background: var(--ydcu-uyari-zemin);
+        border: 1px solid var(--ydcu-uyari-border);
+        padding: .2rem .5rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-erisim-ikon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .ydcu-erisim-ikon.bordo {
+            background: rgba(var(--ydcu-bordo-rgb), .1);
+            color: var(--ydcu-bordo);
+        }
+
+        .ydcu-erisim-ikon.celik {
+            background: #F1F5F9;
+            color: var(--ydcu-celik);
+        }
+
+    .ydcu-erisim-metin h3 {
+        font-size: .9rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .25rem;
+    }
+
+    .ydcu-erisim-metin p {
+        font-size: .78rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+        line-height: 1.45;
+    }
+
+    .ydcu-erisim-ok {
+        margin-left: auto;
+        align-self: center;
+        color: var(--ydcu-celik);
+        flex-shrink: 0;
+    }
+
+    @@media (max-width: 575.98px) {
+        .ydcu-hero {
+            padding: 2rem 1.25rem;
+        }
+
+            .ydcu-hero h1 {
+                font-size: 1.3rem;
+            }
+    }
+</style>

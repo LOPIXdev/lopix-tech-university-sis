@@ -3,87 +3,201 @@
     ViewBag.Title = "Dönem Düzenle";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-warning text-dark">
-                    <h4 class="mb-0">Dönem Bilgilerini Güncelle</h4>
+<div class="ydcu-form-sayfa">
+    <div class="ydcu-form-karti">
+        <div class="ydcu-form-karti-header amber">Dönem Bilgilerini Güncelle</div>
+
+        @using (Html.BeginForm("Duzenle", "AdminDonem", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.DonemID)
+            @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
+
+            <div class="ydcu-form-govde">
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.AkademikYil)
+                        @Html.TextBoxFor(m => m.AkademikYil, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.AkademikYil, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DonemTipi)
+                        @Html.DropDownListFor(m => m.DonemTipi, new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "Güz", Value = "Güz", Selected = Model.DonemTipi == "Güz" },
+                            new SelectListItem { Text = "Bahar", Value = "Bahar", Selected = Model.DonemTipi == "Bahar" },
+                            new SelectListItem { Text = "Yaz", Value = "Yaz", Selected = Model.DonemTipi == "Yaz" }
+                        }, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.DonemTipi, "", new { @class = "text-danger small" })
+                    </div>
                 </div>
-                <div class="card-body">
-                    @using (Html.BeginForm("Duzenle", "AdminDonem", FormMethod.Post))
-                    {
-                        @Html.AntiForgeryToken()
-                        @Html.HiddenFor(m => m.DonemID)
-                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
 
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.AkademikYil, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.AkademikYil, new { @class = "form-control" })
-                                @Html.ValidationMessageFor(m => m.AkademikYil, "", new { @class = "text-danger" })
-                            </div>
+                <div class="form-group">
+                    @Html.LabelFor(m => m.DonemAd)
+                    @Html.TextBoxFor(m => m.DonemAd, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.DonemAd, "", new { @class = "text-danger small" })
+                </div>
 
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.DonemTipi, new { @class = "form-label font-weight-bold" })
-                                @Html.DropDownListFor(m => m.DonemTipi, new List<SelectListItem>
-                                {
-                                    new SelectListItem { Text = "Güz", Value = "Güz" },
-                                    new SelectListItem { Text = "Bahar", Value = "Bahar" },
-                                    new SelectListItem { Text = "Yaz", Value = "Yaz" }
-                                }, new { @class = "form-control" })
-                                @Html.ValidationMessageFor(m => m.DonemTipi, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
+                <div class="ydcu-form-ayrac">Takvim Bilgileri</div>
 
-                        <div class="form-group mb-3">
-                            @Html.LabelFor(m => m.DonemAd, new { @class = "form-label font-weight-bold" })
-                            @Html.TextBoxFor(m => m.DonemAd, new { @class = "form-control" })
-                            @Html.ValidationMessageFor(m => m.DonemAd, "", new { @class = "text-danger" })
-                        </div>
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BaslangicTarihi)
+                        @Html.TextBoxFor(m => m.BaslangicTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.ValidationMessageFor(m => m.BaslangicTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BitisTarihi)
+                        @Html.TextBoxFor(m => m.BitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.ValidationMessageFor(m => m.BitisTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
 
-                        <hr />
-                        <h5 class="text-secondary mb-3">Takvim Bilgileri</h5>
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SecimBaslangicTarihi)
+                        @Html.TextBoxFor(m => m.SecimBaslangicTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.ValidationMessageFor(m => m.SecimBaslangicTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.SecimBitisTarihi)
+                        @Html.TextBoxFor(m => m.SecimBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.ValidationMessageFor(m => m.SecimBitisTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
 
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.BaslangicTarihi, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.BaslangicTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                                @Html.ValidationMessageFor(m => m.BaslangicTarihi, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.BitisTarihi, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.BitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                                @Html.ValidationMessageFor(m => m.BitisTarihi, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.SecimBaslangicTarihi, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.SecimBaslangicTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                                @Html.ValidationMessageFor(m => m.SecimBaslangicTarihi, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.SecimBitisTarihi, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.SecimBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                                @Html.ValidationMessageFor(m => m.SecimBitisTarihi, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
-
-                        <div class="form-check mb-4">
-                            @Html.CheckBoxFor(m => m.SecimManuelKapali, new { @class = "form-check-input" })
-                            @Html.LabelFor(m => m.SecimManuelKapali, new { @class = "form-check-label font-weight-bold text-danger" })
-                            <small class="form-text text-muted">İşaretlenirse tarih aralığında olsa bile ders seçimi engellenir.</small>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="@Url.Action("Index", "AdminDonem")" class="btn btn-secondary">İptal / Listeye Dön</a>
-                            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
-                        </div>
-                    }
+                <div class="ydcu-manuel-kapat-kutu">
+                    <label class="ydcu-checkbox-satir">
+                        @Html.CheckBoxFor(m => m.SecimManuelKapali, new { id = "SecimManuelKapali" })
+                        <span class="ydcu-manuel-kapat-baslik">Ders Seçimini Manuel Kapat</span>
+                    </label>
+                    <p>İşaretlenirse tarih aralığında olsa bile ders seçimi engellenir.</p>
                 </div>
             </div>
-        </div>
+
+            <div class="ydcu-form-alt-cubuk">
+                <a href="@Url.Action("Index", "AdminDonem")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
+                <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            </div>
+        }
     </div>
 </div>
+
+<style>
+    .ydcu-form-sayfa {
+        display: flex;
+        justify-content: center;
+        padding: .5rem 0 2rem;
+    }
+
+    .ydcu-form-karti {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        max-width: 760px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .06);
+        border: 1px solid var(--ydcu-gumus);
+    }
+
+    .ydcu-form-karti-header {
+        padding: 1.15rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+        .ydcu-form-karti-header.mavi {
+            background: var(--ydcu-bilgi-yazi, #1D4ED8);
+        }
+
+        .ydcu-form-karti-header.amber {
+            background: var(--ydcu-uyari-yazi, #D97706);
+            color: #241300;
+        }
+
+    .ydcu-form-govde {
+        padding: 1.5rem;
+    }
+
+    .ydcu-form-hata-ozeti {
+        margin: 0 1.5rem 1rem;
+    }
+
+        .ydcu-form-hata-ozeti ul {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+            border-radius: 8px;
+            padding: .75rem 1rem .75rem 2rem;
+            font-size: .82rem;
+            margin: 0;
+        }
+
+    .ydcu-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .ydcu-form-ayrac {
+        font-size: .78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--ydcu-celik);
+        border-top: 1px solid var(--ydcu-gumus);
+        padding-top: 1rem;
+        margin: .5rem 0 1rem;
+    }
+
+    .ydcu-manuel-kapat-kutu {
+        background: var(--ydcu-hata-zemin);
+        border: 1px solid var(--ydcu-hata-border);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        margin-top: .5rem;
+    }
+
+    .ydcu-checkbox-satir {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0;
+        cursor: pointer;
+    }
+
+        .ydcu-checkbox-satir input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--ydcu-hata-yazi);
+            cursor: pointer;
+        }
+
+    .ydcu-manuel-kapat-baslik {
+        font-weight: 700;
+        color: var(--ydcu-hata-yazi);
+        font-size: .87rem;
+    }
+
+    .ydcu-manuel-kapat-kutu p {
+        font-size: .78rem;
+        color: #9F1239;
+        margin: .4rem 0 0 1.75rem;
+    }
+
+    .ydcu-form-alt-cubuk {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.1rem 1.5rem;
+        border-top: 1px solid var(--ydcu-gumus);
+        background: #FAFBFC;
+    }
+
+    @@media (max-width: 600px) {
+        .ydcu-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

@@ -5,6 +5,7 @@ using OBSbbs.Ortak;
 using OBSbbs.Services;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
@@ -16,16 +17,22 @@ namespace OBSbbs.Controllers
 
         // 1. Bölüm Listesi
         [HttpGet]
-        public ActionResult Index(bool? sadeceAktifler = null)
+        public ActionResult Index()
         {
-            var sonuc = _bolumServisi.Listele(sadeceAktifler);
+            // Filtre null gönderilerek tüm liste çekilir
+            var sonuc = _bolumServisi.Listele(null);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new List<BolumViewModel>());
             }
 
-            return View(sonuc.Veri);
+            var liste = sonuc.Veri ?? new List<BolumViewModel>();
+            ViewBag.ToplamSayisi = liste.Count;
+            ViewBag.AktifSayisi = liste.Count(b => b.AktifMi);
+            ViewBag.PasifSayisi = liste.Count(b => !b.AktifMi);
+
+            return View(liste);
         }
 
         // 2. Yeni Bölüm Ekleme Formu

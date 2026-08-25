@@ -1,60 +1,153 @@
-﻿<!DOCTYPE html>
+﻿@using OBSbbs.Helpers
+@using OBSbbs.Ortak
+@{
+    string ktAdSoyad = SessionHelper.AdSoyad;
+    if (string.IsNullOrWhiteSpace(ktAdSoyad)) { ktAdSoyad = "Kullanıcı"; }
+
+    string ktRolGoster = "Kullanıcı";
+    if (SessionHelper.AdminMi) { ktRolGoster = "Sistem Yöneticisi"; }
+    else if (SessionHelper.OgretmenMi) { ktRolGoster = "Öğretim Görevlisi"; }
+    else if (SessionHelper.OgrenciMi) { ktRolGoster = "Öğrenci"; }
+
+    string ktBasHarfler = "K";
+    if (!string.IsNullOrWhiteSpace(ktAdSoyad) && ktAdSoyad != "Kullanıcı")
+    {
+        var parcalar = ktAdSoyad.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parcalar.Length >= 2)
+        {
+            ktBasHarfler = ("" + parcalar[0][0] + parcalar[parcalar.Length - 1][0]).ToUpper();
+        }
+        else if (parcalar.Length == 1 && parcalar[0].Length > 0)
+        {
+            ktBasHarfler = parcalar[0][0].ToString().ToUpper();
+        }
+    }
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - OBSbbs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " — YDÇÜ OBS" : "YDÇÜ OBS — Öğrenci Bilgi Sistemi")</title>
 
-    @* CSS paketleri *@
-    @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    <link rel="icon" href="~/favicon.ico" />
+
+    @* --- STİL DOSYALARI --- *@
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+
+    @RenderSection("styles", required: false)
 </head>
 <body>
-    <!-- Üst menü barı -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand font-weight-bold" href="@Url.Action("Index", "Home")">
-                OBSbbs
-            </a>
+    @* --- FLICKER ÖNLEYİCİ --- *@
+    <script>
+        if (window.innerWidth >= 992 && localStorage.getItem('ydcu_sidebar_mini') === 'true') {
+            document.body.classList.add('sidebar-mini');
+        }
+    </script>
 
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#anaNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+    @* --- MOBİL SIDEBAR OVERLAY --- *@
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-            <!-- Dinamik Menü Partial'ı -->
-            @Html.Partial("_NavbarPartial")
-        </div>
-    </nav>
+    @* --- SOL DİKEY SIDEBAR --- *@
+    <aside class="sidebar" id="ydcuSidebar">
+        @Html.Partial("_NavbarPartial")
+    </aside>
 
-    <!-- 7.1.2.1: Sayfaya gizli token alanı basılır -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        @* --- ÜST TOPBAR --- *@
+        <header class="topbar">
+            <div class="topbar-sol">
+                <button type="button" class="topbar-mobil-btn d-lg-none" id="sidebarMobilToggle" aria-label="Menü">
+                    <svg viewBox="0 0 24 24" class="svg-ikon"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <span class="topbar-sayfa-baslik">@(ViewBag.Title ?? "Öğrenci Bilgi Sistemi")</span>
+            </div>
+
+            <div class="topbar-sag">
+                @if (SessionHelper.OturumAcikMi)
+                {
+                    <!-- 1. DİL SEÇİCİ -->
+                    <div class="topbar-dil-kutu" title="Dil Seçimi">
+                        <span class="dil-metin">Türkçe</span>
+                        <svg class="dil-ok" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+
+                    <!-- 2. ÇIKIŞ YAP (İkon + Metin) -->
+                    <a href="@Url.Action("Cikis", "Hesap")" class="topbar-cikis-btn" title="Güvenli Çıkış Yap">
+                        <svg class="cikis-ikon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>Çıkış Yap</span>
+                    </a>
+
+                    <div class="topbar-dikey-ayrac"></div>
+
+                    <!-- 3. GITHUB STİLİ PROFİL TOGGLE -->
+                    <div class="dropdown">
+                        <button class="github-profil-btn" type="button" data-toggle="dropdown" data-bs-toggle="dropdown" aria-expanded="false" title="@ktAdSoyad">
+                            <span class="github-avatar">@ktBasHarfler</span>
+                            <svg class="github-ok" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-right dropdown-menu-end github-dropdown-menu">
+                            <!-- Profil Başlık Alanı -->
+                            <div class="gh-dropdown-header">
+                                <div class="gh-user-avatar">@ktBasHarfler</div>
+                                <div class="gh-user-info">
+                                    <div class="gh-adsoyad">@ktAdSoyad</div>
+                                    <div class="gh-rol">@ktRolGoster</div>
+                                </div>
+                            </div>
+
+                            <div class="gh-dropdown-divider"></div>
+
+                            <a class="gh-dropdown-item" href="@Url.Action("SifreDegistir", "Hesap")">
+                                <svg viewBox="0 0 24 24" class="gh-item-icon"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>
+                                <span>Şifre Değiştir</span>
+                            </a>
+                            
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="@Url.Action("Giris", "Hesap")" class="btn btn-sm btn-primary">Giriş Yap</a>
+                }
+            </div>
+        </header>
+
+        @* --- TOAST BİLDİRİM ALANI --- *@
+        <div id="alert-container" class="alert-container" aria-live="polite"></div>
+
+        @* --- TEMPDATA MESAJLARI --- *@
+        @Html.Partial("_MesajPartial")
+
+        @* --- SAYFA İÇERİĞİ --- *@
+        <main class="page-content">
+            @RenderBody()
+        </main>
+
+        @* --- FOOTER --- *@
+        <footer class="ydcu-footer">
+            <p>&copy; @DateTime.Now.Year - <strong>Yıldız Demir Çelik Üniversitesi</strong> — Öğrenci Bilgi Sistemi (OBSbbs)</p>
+        </footer>
+    </div>
+
+    @* --- ORTAK ONAY MODALI --- *@
+    @Html.Partial("_OnayModal")
+
+    @* --- GLOBAL CSRF TOKEN --- *@
     <div id="global-csrf-token" style="display:none;">
         @Html.AntiForgeryToken()
     </div>
 
-    <!-- 7.1.5: Bootstrap Alert Bildirim Konteyneri -->
-    <div id="alert-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
-
-    <!-- Ana İçerik Alanı -->
-    <main class="container body-content" style="min-height: 75vh; margin-top:15px;">
-        <!-- Bildirim Mesajları (TempData) -->
-        @Html.Partial("_MesajPartial")
-
-        <!-- Silme / Onay Modalı -->
-        @Html.Partial("_OnayModal")
-
-        <!-- Sayfa İçeriği (Sadece 1 Kez Çağrılır) -->
-        @RenderBody()
-    </main>
-
-    <!-- Footer -->
-    <footer class="container text-center py-3 border-top mt-5 text-muted">
-        <p class="mb-0">&copy; @DateTime.Now.Year - KOU Bilişim Sistemleri | Berk'in Staj Projesi</p>
-    </footer>
-
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
+    @* --- SCRIPT DOSYALARI --- *@
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/Scripts/site.js"></script>
 
-    @RenderSection("Scripts", required: false)
+    @RenderSection("scripts", required: false)
 </body>
 </html>

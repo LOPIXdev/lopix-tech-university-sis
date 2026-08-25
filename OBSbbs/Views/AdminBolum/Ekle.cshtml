@@ -3,47 +3,112 @@
     ViewBag.Title = "Yeni Bölüm Ekle";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Yeni Bölüm Tanımla</h4>
+<div class="ydcu-form-sayfa">
+    <div class="ydcu-form-karti">
+        <div class="ydcu-form-karti-header mavi">Yeni Bölüm Tanımla</div>
+
+        @using (Html.BeginForm("Ekle", "AdminBolum", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
+
+            <div class="ydcu-form-govde">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BolumKodu)
+                    @Html.TextBoxFor(m => m.BolumKodu, new { @class = "form-control ydcu-buyuk-harf", placeholder = "Örn: BSM, BM, EEM", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.BolumKodu, "", new { @class = "text-danger small" })
                 </div>
-                <div class="card-body">
-                    @if (TempData["Hata"] != null)
-                    {
-                        <div class="alert alert-danger">@TempData["Hata"]</div>
-                    }
 
-                    @using (Html.BeginForm("Ekle", "AdminBolum", FormMethod.Post))
-                    {
-                        @Html.AntiForgeryToken()
-                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
-
-                        <div class="form-group mb-3">
-                            @Html.LabelFor(m => m.BolumKodu, new { @class = "form-label font-weight-bold" })
-                            @Html.TextBoxFor(m => m.BolumKodu, new { @class = "form-control", placeholder = "Örn: BSM, BM, EEM", maxlength = "10" })
-                            @Html.ValidationMessageFor(m => m.BolumKodu, "", new { @class = "text-danger" })
-                        </div>
-
-                        <div class="form-group mb-4">
-                            @Html.LabelFor(m => m.BolumAd, new { @class = "form-label font-weight-bold" })
-                            @Html.TextBoxFor(m => m.BolumAd, new { @class = "form-control", placeholder = "Örn: Bilişim Sistemleri Mühendisliği", maxlength = "150" })
-                            @Html.ValidationMessageFor(m => m.BolumAd, "", new { @class = "text-danger" })
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="@Url.Action("Index", "AdminBolum")" class="btn btn-secondary">
-                                İptal / Listeye Dön
-                            </a>
-                            <button type="submit" class="btn btn-success">
-                                Kaydet
-                            </button>
-                        </div>
-                    }
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BolumAd)
+                    @Html.TextBoxFor(m => m.BolumAd, new { @class = "form-control", placeholder = "Örn: Bilişim Sistemleri Mühendisliği" })
+                    @Html.ValidationMessageFor(m => m.BolumAd, "", new { @class = "text-danger small" })
                 </div>
             </div>
-        </div>
+
+            <div class="ydcu-form-alt-cubuk">
+                <a href="@Url.Action("Index", "AdminBolum")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
+                <button type="submit" class="btn btn-success">Kaydet</button>
+            </div>
+        }
     </div>
 </div>
+
+<style>
+    .ydcu-form-sayfa {
+        display: flex;
+        justify-content: center;
+        padding: .5rem 0 2rem;
+    }
+
+    .ydcu-form-karti {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        max-width: 560px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .06);
+        border: 1px solid var(--ydcu-gumus);
+    }
+
+    .ydcu-form-karti-header {
+        padding: 1.15rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+        .ydcu-form-karti-header.mavi {
+            background: var(--ydcu-bilgi-yazi, #1D4ED8);
+        }
+
+        .ydcu-form-karti-header.amber {
+            background: var(--ydcu-uyari-yazi, #D97706);
+            color: #241300;
+        }
+
+    .ydcu-form-govde {
+        padding: 1.5rem;
+    }
+
+    .ydcu-form-hata-ozeti {
+        margin: 0 1.5rem 1rem;
+    }
+
+        .ydcu-form-hata-ozeti ul {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+            border-radius: 8px;
+            padding: .75rem 1rem .75rem 2rem;
+            font-size: .82rem;
+            margin: 0;
+        }
+
+    .ydcu-buyuk-harf {
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        font-weight: 700;
+    }
+
+    .ydcu-form-alt-cubuk {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.1rem 1.5rem;
+        border-top: 1px solid var(--ydcu-gumus);
+        background: #FAFBFC;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.ydcu-buyuk-harf').on('input', function () {
+                var imlecKonumu = this.selectionStart;
+                this.value = this.value.toLocaleUpperCase('tr-TR');
+                this.setSelectionRange(imlecKonumu, imlecKonumu);
+            });
+        });
+    </script>
+}

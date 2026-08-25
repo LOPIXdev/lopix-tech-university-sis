@@ -3,6 +3,7 @@ using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
 using System;
+using System.Collections.Generic;
 using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
@@ -19,9 +20,9 @@ namespace OBSbbs.Controllers
 
         // 4.6.5: Liste ve Filtreleme
         [HttpGet]
-        public ActionResult Index(string dersKodu, string dersAd, int? bolumId, int? donemId, int? ogretmenId, bool? sadeceAktifler)
+        public ActionResult Index()
         {
-            var sonuc = _dersServisi.Listele(dersKodu, dersAd, bolumId, donemId, ogretmenId, sadeceAktifler);
+            var sonuc = _dersServisi.Listele(null, null, null, null, null, null);
 
             var filtreModel = new DersViewModel();
             _dersServisi.DoldurDropdownlar(filtreModel);
@@ -30,19 +31,12 @@ namespace OBSbbs.Controllers
             ViewBag.Donemler = filtreModel.DonemlerListesi;
             ViewBag.Ogretmenler = filtreModel.OgretmenlerListesi;
 
-            ViewBag.SeciliDersKodu = dersKodu;
-            ViewBag.SeciliDersAd = dersAd;
-            ViewBag.SeciliBolumId = bolumId;
-            ViewBag.SeciliDonemId = donemId;
-            ViewBag.SeciliOgretmenId = ogretmenId;
-            ViewBag.SeciliSadeceAktifler = sadeceAktifler;
-
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
             }
 
-            return View(sonuc.Veri);
+            return View(sonuc.Veri ?? new List<DersViewModel>());
         }
 
         // 4.6.1 & 4.6.2: Ders Ekle (GET)

@@ -1,141 +1,297 @@
 ﻿@model OBSbbs.Models.ViewModels.OgrenciViewModel
-
 @{
-    ViewBag.Title = "Yeni Öğrenci Tanımla";
+    ViewBag.Title = "Yeni Öğrenci Ekle";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Yeni Öğrenci Tanımla</h4>
+<div class="ydcu-form-sayfa">
+    <div class="ydcu-form-karti">
+        <div class="ydcu-form-karti-header mavi">Yeni Öğrenci Tanımla</div>
+
+        @using (Html.BeginForm("Ekle", "AdminOgrenci", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
+
+            <div class="ydcu-form-govde">
+                <div class="ydcu-form-grid ydcu-grid-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.OgrenciNo)
+                        @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", placeholder = "Örn: 2026101001", id = "OgrenciNo", autocomplete = "off" })
+                        @Html.ValidationMessageFor(m => m.OgrenciNo, "", new { @class = "text-danger small" })
+                        <div class="ydcu-inline-durum" id="ogrenciNoDurum"></div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Ad)
+                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Örn: Ali" })
+                        @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Soyad)
+                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Örn: Kaya" })
+                        @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger small" })
+                    </div>
                 </div>
-                <div class="card-body">
-                    @using (Html.BeginForm("Ekle", "AdminOgrenci", FormMethod.Post))
-                    {
-                        @Html.AntiForgeryToken()
-                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
 
-                        <div class="row">
-                            <div class="col-md-4 form-group mb-3">
-                                @Html.LabelFor(m => m.OgrenciNo, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", placeholder = "Örn: 2026101001" })
-                                @Html.ValidationMessageFor(m => m.OgrenciNo, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-4 form-group mb-3">
-                                @Html.LabelFor(m => m.Ad, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Örn: Ali" })
-                                @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-4 form-group mb-3">
-                                @Html.LabelFor(m => m.Soyad, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Örn: Kaya" })
-                                @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger" })
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.BolumID)
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, new { @class = "form-control", id = "BolumID" })
+                        @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.DanismanID)
+                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "--- Danışman Seçiniz ---", new { @class = "form-control", id = "DanismanID" })
+                        @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="ydcu-form-grid ydcu-grid-3">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Sinif)
+                        @Html.DropDownListFor(m => m.Sinif, new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "1. Sınıf", Value = "1" },
+                            new SelectListItem { Text = "2. Sınıf", Value = "2" },
+                            new SelectListItem { Text = "3. Sınıf", Value = "3" },
+                            new SelectListItem { Text = "4. Sınıf", Value = "4" }
+                        }, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.KayitYili)
+                        @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number" })
+                        @Html.ValidationMessageFor(m => m.KayitYili, "", new { @class = "text-danger small" })
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Eposta)
+                        <div class="input-group">
+                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = "Örn: ali.kaya" })
+                            <div class="input-group-append">
+                                <span class="input-group-text ydcu-eposta-uzanti">@@ogr.ydcu.edu.tr</span>
                             </div>
                         </div>
-
-                        <!-- Bölüm ve Danışman Dropdown Alanı -->
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.BolumID, new { @class = "form-label font-weight-bold" })
-                                @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "--- Bölüm Seçiniz ---", new { @class = "form-control", id = "ddlBolum" })
-                                @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-6 form-group mb-3">
-                                <label for="DanismanID" class="form-label font-weight-bold">Danışman</label>
-                                @Html.DropDownList("DanismanID", (SelectList)ViewBag.Danismanlar, "--- Danışman Seçiniz ---", new { @class = "form-control", id = "DanismanID" })
-                                @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.Sinif, new { @class = "form-label font-weight-bold" })
-                                @Html.DropDownListFor(m => m.Sinif, new List<SelectListItem>
-                                {
-                                    new SelectListItem { Text = "1. Sınıf", Value = "1" },
-                                    new SelectListItem { Text = "2. Sınıf", Value = "2" },
-                                    new SelectListItem { Text = "3. Sınıf", Value = "3" },
-                                    new SelectListItem { Text = "4. Sınıf", Value = "4" }
-                                }, new { @class = "form-control" })
-                                @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-6 form-group mb-3">
-                                @Html.LabelFor(m => m.KayitYili, new { @class = "form-label font-weight-bold" })
-                                @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number" })
-                                @Html.ValidationMessageFor(m => m.KayitYili, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 form-group mb-4">
-                                @Html.LabelFor(m => m.Eposta, "E-posta Kullanıcı Adı", new { @class = "form-label font-weight-bold" })
-                                <div class="input-group">
-                                    @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = "Örn: ahmet.yilmaz" })
-                                    <div class="input-group-append">
-                                        <span class="input-group-text font-weight-bold text-dark bg-light border-left-0">@@ogr.ydcu.edu.tr</span>
-                                    </div>
-                                </div>
-                                @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger" })
-                            </div>
-                            <div class="col-md-6 form-group mb-4">
-                                @Html.LabelFor(m => m.Parola, new { @class = "form-label font-weight-bold" })
-                                @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = "En az 6 karakter" })
-                                @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger" })
-                            </div>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-secondary">İptal / Listeye Dön</a>
-                            <button type="submit" class="btn btn-success">Öğrenciyi Kaydet</button>
-                        </div>
-                    }
+                        @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Parola)
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password" })
+                        @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <div class="ydcu-form-alt-cubuk">
+                <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
+                <button type="submit" class="btn btn-success">Öğrenciyi Kaydet</button>
+            </div>
+        }
     </div>
 </div>
 
-@section scripts {
+<style>
+    .ydcu-form-sayfa {
+        display: flex;
+        justify-content: center;
+        padding: .5rem 0 2rem;
+    }
+
+    .ydcu-form-karti {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        max-width: 820px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .06);
+        border: 1px solid var(--ydcu-gumus);
+    }
+
+    .ydcu-form-karti-header {
+        padding: 1.15rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+        .ydcu-form-karti-header.mavi {
+            background: var(--ydcu-bilgi-yazi, #1D4ED8);
+        }
+
+        .ydcu-form-karti-header.amber {
+            background: var(--ydcu-uyari-yazi, #D97706);
+            color: #241300;
+        }
+
+    .ydcu-form-govde {
+        padding: 1.5rem;
+    }
+
+    .validation-summary-valid {
+        display: none !important;
+    }
+
+    .ydcu-form-hata-ozeti {
+        margin: 0 1.5rem 1rem;
+    }
+
+        .ydcu-form-hata-ozeti.validation-summary-errors ul {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+            border-radius: 8px;
+            padding: .75rem 1rem .75rem 2rem;
+            font-size: .82rem;
+            margin: 0;
+        }
+
+            /* Model hatası olmayıp sadece alan hatası olduğunda çıkan boş li'yi gizle */
+            .ydcu-form-hata-ozeti.validation-summary-errors ul:has(li[style*="display:none"]:only-child) {
+                display: none !important;
+            }
+
+        .ydcu-form-hata-ozeti ul {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+            border-radius: 8px;
+            padding: .75rem 1rem .75rem 2rem;
+            font-size: .82rem;
+            margin: 0;
+        }
+
+    .ydcu-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+        .ydcu-form-grid.ydcu-grid-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+    .ydcu-eposta-uzanti {
+        background: #F8FAFC;
+        color: var(--ydcu-celik);
+        font-weight: 600;
+        font-size: .82rem;
+    }
+
+    .ydcu-inline-durum {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-top: .3rem;
+        min-height: 1rem;
+    }
+
+        .ydcu-inline-durum.uygun {
+            color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-inline-durum.dolu {
+            color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-form-alt-cubuk {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.1rem 1.5rem;
+        border-top: 1px solid var(--ydcu-gumus);
+        background: #FAFBFC;
+    }
+
+    @@media (max-width: 700px) {
+        .ydcu-form-grid, .ydcu-form-grid.ydcu-grid-3 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
     <script>
-        $(document).ready(function () {
-            var kontrolZamanlayici;
-
-            // Öğrenci No alanına her yazıldığında veya alandan çıkıldığında çalışır
-            $('#OgrenciNo').on('input blur', function () {
-                clearTimeout(kontrolZamanlayici);
-                var val = $(this).val().trim();
-                var $input = $(this);
-
-                var $feedback = $('#no-feedback');
-                if ($feedback.length === 0) {
-                    $input.after('<small id="no-feedback" class="form-text mt-1 font-weight-bold"></small>');
-                    $feedback = $('#no-feedback');
+        $(function () {
+            // 1. Kullanıcı herhangi bir inputa yazdığında eski hata yazısını temizle
+            $('input, select').on('input change', function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    $('span[data-valmsg-for="' + name + '"]').text('').removeClass('field-validation-error').addClass('field-validation-valid');
+                    $(this).removeClass('input-validation-error');
                 }
+            });
 
-                if (val.length < 3) {
-                    $feedback.text('');
-                    $input.removeClass('is-invalid is-valid');
+            // 2. Bölüm seçilince Danışman dropdown'ını AJAX ile güncelle
+            $('#BolumID').on('change', function () {
+                var bolumId = $(this).val();
+                var $danisman = $('#DanismanID');
+
+                if (!bolumId) {
+                    $danisman.empty().append('<option value="">--- Danışman Seçiniz ---</option>');
                     return;
                 }
 
-                // Yazarken sunucuya gereksiz yük binmemesi için 350ms bekletir (Debounce)
-                kontrolZamanlayici = setTimeout(function () {
-                    $feedback.text('Kontrol ediliyor...').removeClass('text-danger text-success').addClass('text-info');
-                    $input.removeClass('is-invalid is-valid');
+                $danisman.prop('disabled', true).empty().append('<option value="">Yükleniyor...</option>');
 
-                    App.ajaxGonder('/AdminOgrenci/OgrenciNoBenzersizMi', { ogrenciNo: val }, null, function (res) {
-                        if (res.Musait) {
-                            $feedback.text('✓ Bu öğrenci numarası kullanılabilir.').removeClass('text-info text-danger').addClass('text-success');
-                            $input.removeClass('is-invalid').addClass('is-valid');
-                        } else {
-                            $feedback.text('✗ Uyarı: Bu öğrenci numarası sistemde zaten kayıtlı!').removeClass('text-info text-success').addClass('text-danger');
-                            $input.removeClass('is-valid').addClass('is-invalid');
+                $.ajax({
+                    url: '/AdminOgrenci/DanismanlariGetir',
+                    type: 'GET',
+                    data: { bolumId: bolumId },
+                    success: function (data) {
+                        $danisman.empty().append('<option value="">--- Danışman Seçiniz ---</option>');
+                        $.each(data, function (i, item) {
+                            $danisman.append('<option value="' + item.Value + '">' + item.Text + '</option>');
+                        });
+                        $danisman.prop('disabled', false);
+                    },
+                    error: function () {
+                        $danisman.empty().append('<option value="">Danışmanlar yüklenemedi</option>');
+                        $danisman.prop('disabled', false);
+                        App.bildirimGoster('Danışman listesi yüklenirken bir hata oluştu.', 'danger');
+                    }
+                });
+            });
+
+            // 3. Sayfa ilk açıldığında Danışman listesi boş kalmışsa otomatik tetikle
+            if ($('#DanismanID option').length <= 1 && $('#BolumID').val()) {
+                $('#BolumID').trigger('change');
+            }
+
+            // 4. Öğrenci No canlı benzersizlik kontrolü
+            var noZamanlayici = null;
+            $('#OgrenciNo').on('input', function () {
+                var $input = $(this);
+                var $durum = $('#ogrenciNoDurum');
+                var deger = $input.val().trim();
+
+                clearTimeout(noZamanlayici);
+                $durum.removeClass('uygun dolu').text('');
+
+                // Eski sunucu hatasını da temizle
+                $('span[data-valmsg-for="OgrenciNo"]').text('');
+
+                if (deger.length === 0) { return; }
+
+                noZamanlayici = setTimeout(function () {
+                    var token = $('#global-csrf-token input[name="__RequestVerificationToken"]').val();
+                    $.ajax({
+                        url: '/AdminOgrenci/OgrenciNoBenzersizMi',
+                        type: 'POST',
+                        data: { ogrenciNo: deger },
+                        headers: { "__RequestVerificationToken": token },
+                        success: function (res) {
+                            if (res.Musait) {
+                                $durum.addClass('uygun').text('✓ Bu numara kullanılabilir.');
+                            } else {
+                                $durum.addClass('dolu').text('✕ Bu numara zaten kullanımda.');
+                            }
                         }
                     });
-                }, 350);
+                }, 400);
             });
         });
     </script>
+}
 }

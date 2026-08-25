@@ -1,110 +1,412 @@
 ﻿@model OBSbbs.Models.ViewModels.OgrenciDashboardViewModel
 @{
     ViewBag.Title = "Öğrenci Paneli";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container-fluid mt-4">
+<div class="container-fluid">
 
-    <!-- 5.1.5 Aktif Dönem ve Pencere Uyarı Bantları -->
+    <!-- ============ AKTİF DÖNEM YOK UYARISI ============ -->
     @if (!Model.AktifDonemVarMi)
     {
-        <div class="alert alert-danger shadow-sm mb-4" role="alert">
-            <h5 class="alert-heading mb-1"><i class="glyphicon glyphicon-warning-sign"></i> Dikkat: Aktif Dönem Yok!</h5>
-            <p class="mb-0">@Model.KalanSureMesaji</p>
-        </div>
-    }
-    else if (!Model.SecimPenceresiAcikMi)
-    {
-        <div class="alert alert-warning shadow-sm mb-4" role="alert">
-            <strong>Bilgi:</strong> @Model.KalanSureMesaji
+        <div class="ydcu-uyari-panel danger mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+            <div>
+                <strong>Dikkat: Aktif Dönem Yok!</strong>
+                <div>@Model.KalanSureMesaji</div>
+            </div>
         </div>
     }
 
-    <!-- 5.1.1 Karşılama ve 5.1.3 Aktif Dönem Başlığı -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- ============ ÜST BİLGİ ŞERİDİ ============ -->
+    <div class="ydcu-ogrenci-ust-serit">
         <div>
-            <h2 class="mb-0">Hoş Geldin, @Model.AdSoyad</h2>
-            <small class="text-muted">
-                <strong>@Model.OgrenciNo</strong> | @Model.BolumAd - @Model.Sinif. Sınıf
-            </small>
+            <h1>Hoş Geldin, @Model.AdSoyad</h1>
+            <p><strong>@Model.OgrenciNo</strong> &nbsp;&bull;&nbsp; @Model.BolumAd — @Model.Sinif. Sınıf</p>
         </div>
+
         @if (Model.AktifDonemVarMi)
         {
-            <div class="text-right">
-                <span class="badge badge-primary" style="font-size: 1.1rem; padding: 10px;">
+            <div class="ydcu-ust-serit-donem">
+                <span class="ydcu-donem-rozet">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
                     Aktif Dönem: @Model.AktifDonemAd
                 </span>
                 @if (Model.SecimPenceresiAcikMi)
                 {
-                    <div class="mt-2 small text-success font-weight-bold">
-                        <i class="glyphicon glyphicon-time"></i> @Model.KalanSureMesaji
+                    <div class="ydcu-kalan-sure">
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
+                        <span>@Model.KalanSureMesaji</span>
                     </div>
                 }
             </div>
         }
     </div>
 
-    <div class="row">
-        <!-- 5.1.2 Danışman Bilgi Kartı -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm h-100 border-left-info">
-                <div class="card-header bg-white font-weight-bold text-info">
-                    Akademik Danışmanınız
+    <div class="ydcu-ogrenci-grid">
+
+        <!-- ============ SOL KOLON: PROFİL & DANIŞMAN ============ -->
+        <div class="ydcu-sol-kolon">
+
+            <div class="ydcu-profil-karti">
+                <div class="ydcu-avatar">
+                    <svg viewBox="0 0 24 24" class="svg-ikon-avatar"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
                 </div>
-                <div class="card-body">
-                    <h5 class="card-title">@Model.DanismanUnvanAdSoyad</h5>
-                    <p class="card-text text-muted mb-0">
-                        <i class="glyphicon glyphicon-envelope"></i> @Model.DanismanEposta
-                    </p>
+                <h2>@Model.AdSoyad</h2>
+                <p>@Model.OgrenciNo</p>
+                <span class="ydcu-pencere-rozet @(Model.SecimPenceresiAcikMi ? "acik" : "kapali")">
+                    @if (Model.SecimPenceresiAcikMi)
+                    {
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v1" /></svg>
+                        <span>Ders Seçim Penceresi: Açık</span>
+                    }
+                    else
+                    {
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+                        <span>Ders Seçim Penceresi: Kapalı</span>
+                    }
+                </span>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Akademik Danışmanınız</div>
+                <div class="card-body ydcu-danisman-body">
+                    <div class="ydcu-danisman-ikon">
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></svg>
+                    </div>
+                    <div>
+                        <h3>@Model.DanismanUnvanAdSoyad</h3>
+                        <a href="mailto:@Model.DanismanEposta">@Model.DanismanEposta</a>
+                    </div>
                 </div>
             </div>
+
         </div>
 
-        <!-- 5.1.4 Kredi Özet Kartı (Progress Bar ile) -->
-        <div class="col-md-8 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white font-weight-bold">
-                    Ders Seçim İstatistikleri
-                </div>
-                <div class="card-body">
-                    <div class="row text-center mb-3">
-                        <div class="col-3">
-                            <h3 class="text-primary mb-0">@Model.SecilenDersSayisi</h3>
-                            <small class="text-muted">Seçilen Ders</small>
-                        </div>
-                        <div class="col-3">
-                            <h3 class="text-warning mb-0">@Model.OnayBekleyenSayisi</h3>
-                            <small class="text-muted">Bekleyen</small>
-                        </div>
-                        <div class="col-3">
-                            <h3 class="text-success mb-0">@Model.OnaylananSayisi</h3>
-                            <small class="text-muted">Onaylanan</small>
-                        </div>
-                        <div class="col-3">
-                            <h3 class="text-danger mb-0">@Model.ReddedilenSayisi</h3>
-                            <small class="text-muted">Reddedilen</small>
-                        </div>
-                    </div>
+        <!-- ============ SAĞ KOLON: İSTATİSTİK & KREDİ ============ -->
+        <div class="ydcu-sag-kolon">
 
-                    <!-- Kredi Progress Bar (Maksimum 30) -->
-                    @{
-                        int yuzde = (Model.ToplamKredi * 100) / 30;
-                        if (yuzde > 100) { yuzde = 100; }
-                        string barRenk = yuzde >= 90 ? "bg-danger" : (yuzde >= 70 ? "bg-warning" : "bg-success");
-                    }
-                    <div class="mt-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="small font-weight-bold">Toplam Kredi Kullanımı</span>
-                            <span class="small font-weight-bold">@Model.ToplamKredi / 30 Kredi</span>
-                        </div>
-                        <div class="progress" style="height: 15px;">
-                            <div class="progress-bar @barRenk" role="progressbar" style="width: @yuzde%;" aria-valuenow="@Model.ToplamKredi" aria-valuemin="0" aria-valuemax="30"></div>
-                        </div>
-                        <small class="text-muted"><em>Not: Yalnızca onaylanan ve onay bekleyen dersler krediye sayılır.</em></small>
-                    </div>
+            <div class="ydcu-sayac-grid">
+                <div class="ydcu-sayac-karti">
+                    <div class="ydcu-sayac-deger bordo">@Model.SecilenDersSayisi</div>
+                    <div class="ydcu-sayac-etiket">Seçilen Ders</div>
+                </div>
+                <div class="ydcu-sayac-karti">
+                    <div class="ydcu-sayac-deger amber">@Model.OnayBekleyenSayisi</div>
+                    <div class="ydcu-sayac-etiket">Bekleyen</div>
+                </div>
+                <div class="ydcu-sayac-karti">
+                    <div class="ydcu-sayac-deger yesil">@Model.OnaylananSayisi</div>
+                    <div class="ydcu-sayac-etiket">Onaylanan</div>
+                </div>
+                <div class="ydcu-sayac-karti">
+                    <div class="ydcu-sayac-deger kirmizi">@Model.ReddedilenSayisi</div>
+                    <div class="ydcu-sayac-etiket">Reddedilen</div>
                 </div>
             </div>
+
+            @{
+                int kredi = Model.ToplamKredi;
+                string barRenk = kredi <= 20 ? "bg-success" : (kredi <= 28 ? "bg-info" : "bg-warning");
+                int yuzde = (kredi * 100) / 30;
+                if (yuzde > 100) { yuzde = 100; }
+            }
+            <div class="card">
+                <div class="card-header">Dönemlik Kredi Durumu</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="ydcu-kredi-etiket">Toplam Kredi Kullanımı</span>
+                        <span class="ydcu-kredi-deger">@Model.ToplamKredi / 30 Kredi</span>
+                    </div>
+                    <div class="ydcu-kredi-bar-disi">
+                        <div class="ydcu-kredi-bar-ici @barRenk" style="width: @(yuzde)%;"></div>
+                    </div>
+                    <small class="text-muted d-block mt-2"><em>Not: Yalnızca onaylanan ve onay bekleyen dersler krediye sayılır.</em></small>
+                </div>
+            </div>
+
+            <div class="ydcu-hizli-butonlar">
+                <a href="@Url.Action("Sec", "OgrenciDers")" class="btn btn-primary">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                    <span>Ders Seçimi Yap</span>
+                </a>
+                <a href="@Url.Action("Secilenler", "OgrenciDers")" class="btn btn-outline-primary">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" /></svg>
+                    <span>Seçtiğim Dersleri Gör / Sepet</span>
+                </a>
+            </div>
+
         </div>
     </div>
 </div>
+
+<style>
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.danger {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-ogrenci-ust-serit {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+        .ydcu-ogrenci-ust-serit h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin-bottom: .25rem;
+        }
+
+        .ydcu-ogrenci-ust-serit p {
+            font-size: .84rem;
+            color: var(--ydcu-celik);
+            margin: 0;
+        }
+
+    .ydcu-ust-serit-donem {
+        text-align: right;
+    }
+
+    .ydcu-donem-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        font-weight: 700;
+        font-size: .82rem;
+        padding: .45rem .85rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-kalan-sure {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .35rem;
+        margin-top: .4rem;
+        font-size: .78rem;
+        font-weight: 700;
+        color: #059669;
+    }
+
+    .ydcu-ogrenci-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .ydcu-sol-kolon, .ydcu-sag-kolon {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .ydcu-profil-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.5rem 1.25rem;
+        text-align: center;
+    }
+
+    .ydcu-avatar {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: rgba(var(--ydcu-bordo-rgb), .1);
+        color: var(--ydcu-bordo);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto .85rem;
+    }
+
+    .svg-ikon-avatar {
+        width: 38px;
+        height: 38px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ydcu-profil-karti h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .15rem;
+    }
+
+    .ydcu-profil-karti p {
+        font-size: .8rem;
+        color: var(--ydcu-celik);
+        margin-bottom: .9rem;
+    }
+
+    .ydcu-pencere-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .74rem;
+        font-weight: 700;
+        padding: .4rem .7rem;
+        border-radius: 999px;
+    }
+
+        .ydcu-pencere-rozet.acik {
+            color: var(--ydcu-basari-yazi);
+            background: var(--ydcu-basari-zemin);
+            border: 1px solid var(--ydcu-basari-border);
+        }
+
+        .ydcu-pencere-rozet.kapali {
+            color: var(--ydcu-hata-yazi);
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+        }
+
+    .ydcu-danisman-body {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+    }
+
+    .ydcu-danisman-ikon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #F1F5F9;
+        color: var(--ydcu-celik);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ydcu-danisman-body h3 {
+        font-size: .88rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+        margin-bottom: .15rem;
+    }
+
+    .ydcu-danisman-body a {
+        font-size: .8rem;
+        color: var(--ydcu-bordo);
+        font-weight: 600;
+    }
+
+        .ydcu-danisman-body a:hover {
+            text-decoration: underline;
+        }
+
+    .ydcu-sayac-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .85rem;
+    }
+
+    .ydcu-sayac-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1rem .5rem;
+        text-align: center;
+    }
+
+    .ydcu-sayac-deger {
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: .35rem;
+    }
+
+        .ydcu-sayac-deger.bordo {
+            color: var(--ydcu-bordo);
+        }
+
+        .ydcu-sayac-deger.amber {
+            color: var(--ydcu-uyari-yazi);
+        }
+
+        .ydcu-sayac-deger.yesil {
+            color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-sayac-deger.kirmizi {
+            color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-sayac-etiket {
+        font-size: .72rem;
+        color: var(--ydcu-celik);
+        font-weight: 600;
+    }
+
+    .ydcu-kredi-etiket {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-kredi-deger {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-kredi-bar-disi {
+        width: 100%;
+        height: 14px;
+        background: #F1F5F9;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .ydcu-kredi-bar-ici {
+        height: 100%;
+        border-radius: 999px;
+        transition: width .6s ease;
+    }
+
+    .ydcu-hizli-butonlar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+        .ydcu-hizli-butonlar .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            flex: 1 1 220px;
+            justify-content: center;
+        }
+
+    @@media (max-width: 900px) {
+        .ydcu-ogrenci-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ydcu-sayac-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>

@@ -10,7 +10,6 @@ using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
 {
-    // RolTipi enum'ı kullanıldı ve namespace sadeleştirildi
     [RolYetki(RolTipi.OgretimGorevlisi)]
     public class OgretmenController : BaseController
     {
@@ -33,7 +32,6 @@ namespace OBSbbs.Controllers
             }
 
             ViewBag.ListeA = listeASonuc.Veri;
-
             return View(dashboardSonuc.Veri);
         }
 
@@ -53,6 +51,7 @@ namespace OBSbbs.Controllers
             return View(sonuc.Veri);
         }
 
+        // 6.3: Ders Onay Paneli
         [HttpGet]
         public ActionResult OnayPaneli(int ogrenciId)
         {
@@ -82,7 +81,7 @@ namespace OBSbbs.Controllers
             return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
 
-        // 7.3.2 & 7.3.3: Ders Reddetme ve Anlık Kredi Hesaplaması (AJAX)
+        // 7.3.2 & 7.3.3: Ders Reddetme (AJAX)
         [HttpPost]
         [AjaxValidateAntiForgeryToken]
         public JsonResult DersReddet(int secimId, int ogrenciId, string redNedeni)
@@ -91,20 +90,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersReddet(secimId, redNedeni, kullaniciId, rolId);
-
-            // Red işlemi onaylı krediyi düşüreceği için güncel krediyi hesaplayıp arayüze iletiyoruz
-            int guncelKredi = 0;
-            if (sonuc.Basarili)
-            {
-                using (var db = new Models.Entity.DersSecimDBEntities())
-                {
-                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
-                    if (aktifDonem != null)
-                        guncelKredi = new Services.DersSecimServisi().KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
-                }
-            }
-
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, GuncelKredi = guncelKredi });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
 
         // 7.3.1: Toplu Onay İşlemi (AJAX)

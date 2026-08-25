@@ -1,175 +1,270 @@
 ﻿@model OBSbbs.Models.ViewModels.OgretmenViewModel
 @{
-    ViewBag.Title = Model.UnvanAdSoyad + " - Detay";
+    ViewBag.Title = "Öğretmen Detayı";
 }
 
-<div class="container-fluid mt-4">
-    <!-- Üst Başlık ve Navigasyon -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
         <div>
-            <h2 class="mb-0">@Model.UnvanAdSoyad</h2>
-            <small class="text-muted">Akademik Profil, Danışan Öğrenciler ve Ders Yükü Detayı</small>
+            <h1>@Model.UnvanAdSoyad</h1>
+            <p class="ydcu-sayfa-alt-baslik">Akademik Profil, Danışan Öğrenciler ve Ders Yükü Detayı</p>
         </div>
-        <div>
-            <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = Model.OgretmenID })" class="btn btn-warning mr-1">
-                Düzenle
-            </a>
-            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-secondary">
-                ← Listeye Dön
-            </a>
+        <div class="ydcu-baslik-butonlar">
+            <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = Model.OgretmenID })" class="btn btn-warning">Düzenle</a>
+            <a href="@Url.Action("Index", "AdminOgretmen")" class="btn btn-outline-secondary">Listeye Dön</a>
         </div>
     </div>
 
-    <!-- Özet Bilgi Kartı -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-dark text-white font-weight-bold">
-            Öğretim Görevlisi Genel Bilgileri
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-3">
-                    <p class="mb-1 text-muted">Sicil Numarası</p>
-                    <h5><strong>@Model.SicilNo</strong></h5>
-                </div>
-                <div class="col-md-3">
-                    <p class="mb-1 text-muted">Bağlı Olduğu Bölüm</p>
-                    <h5>@Model.BolumAd</h5>
-                </div>
-                <div class="col-md-3">
-                    <p class="mb-1 text-muted">Kurumsal E-posta</p>
-                    <h5>@Model.Eposta</h5>
-                </div>
-                <div class="col-md-3">
-                    <p class="mb-1 text-muted">Durum</p>
-                    <h5>
-                        @if (Model.AktifMi)
-                        {
-                            <span class="badge badge-success">Aktif Görevde</span>
-                        }
-                        else
-                        {
-                            <span class="badge badge-secondary">Pasif</span>
-                        }
-                    </h5>
-                </div>
+    <!-- ============ GENEL BİLGİLER ŞERİDİ ============ -->
+    <div class="ydcu-genel-bilgi-serit">
+        <div class="ydcu-genel-bilgi-header">Öğretim Görevlisi Genel Bilgileri</div>
+        <div class="ydcu-genel-bilgi-body">
+            <div>
+                <span class="ydcu-mini-etiket">Sicil Numarası</span>
+                <strong>@Model.SicilNo</strong>
+            </div>
+            <div>
+                <span class="ydcu-mini-etiket">Bağlı Olduğu Bölüm</span>
+                <strong>@Model.BolumAd</strong>
+            </div>
+            <div>
+                <span class="ydcu-mini-etiket">Kurumsal E-posta</span>
+                <strong>@Model.Eposta</strong>
+            </div>
+            <div>
+                <span class="ydcu-mini-etiket">Durum</span>
+                @if (Model.AktifMi)
+                {
+                    <span class="badge badge-success">Aktif Görevde</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">Pasif</span>
+                }
             </div>
         </div>
     </div>
 
-    <!-- Alt Sekmeler: Danışanlar ve Dersler -->
-    <div class="row">
-        <!-- 1. Danışmanlık Yaptığı Öğrenciler -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Danışan Öğrenciler</h5>
-                    <span class="badge badge-light text-primary font-weight-bold">@Model.DanisanOgrenciler.Count Öğrenci</span>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped mb-0 align-middle">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>Öğrenci No</th>
-                                    <th>Ad Soyad</th>
-                                    <th>Sınıf</th>
-                                    <th>E-posta</th>
-                                    <th>Durum</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model.DanisanOgrenciler == null || !Model.DanisanOgrenciler.Any())
+    <!-- ============ 2 KOLONLU DETAY ============ -->
+    <div class="ydcu-detay-grid">
+
+        <div class="card mb-0">
+            <div class="card-header ydcu-kart-header-mavi">
+                <span>Danışan Öğrenciler</span>
+                <span class="ydcu-mini-sayac">@Model.AktifDanisanSayisi Öğrenci</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover ydcu-veri-tablosu mb-0">
+                        <thead>
+                            <tr>
+                                <th>Öğrenci No</th>
+                                <th>Ad Soyad</th>
+                                <th class="text-center">Sınıf</th>
+                                <th>E-posta</th>
+                                <th class="text-center">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.DanisanOgrenciler != null && Model.DanisanOgrenciler.Count > 0)
+                            {
+                                foreach (var d in Model.DanisanOgrenciler)
                                 {
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted py-3">Kayıtlı danışan öğrenci bulunmamaktadır.</td>
+                                        <td><strong>@d.OgrenciNo</strong></td>
+                                        <td>@d.AdSoyad</td>
+                                        <td class="text-center">@d.Sinif</td>
+                                        <td class="text-muted">@d.Eposta</td>
+                                        <td class="text-center">
+                                            @if (d.AktifMi)
+                                            {
+                                                <span class="badge badge-success">Aktif</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-danger">Pasif</span>
+                                            }
+                                        </td>
                                     </tr>
                                 }
-                                else
-                                {
-                                    foreach (var ogr in Model.DanisanOgrenciler)
-                                    {
-                                        <tr>
-                                            <td><strong>@ogr.OgrenciNo</strong></td>
-                                            <td>@ogr.AdSoyad</td>
-                                            <td>@ogr.Sinif. Sınıf</td>
-                                            <td><small>@ogr.Eposta</small></td>
-                                            <td>
-                                                @if (ogr.AktifMi)
-                                                {
-                                                    <span class="badge badge-success">Aktif</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge badge-secondary">Pasif</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">Danışanlığında öğrenci bulunmamaktadır.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-        <!-- 2. Verdiği Dersler -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Verdiği Dersler</h5>
-                    <span class="badge badge-light text-info font-weight-bold">@Model.VerdigiDersler.Count Ders</span>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped mb-0 align-middle">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>Ders Kodu</th>
-                                    <th>Ders Adı</th>
-                                    <th class="text-center">Kredi</th>
-                                    <th class="text-center">Doluluk</th>
-                                    <th>Durum</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model.VerdigiDersler == null || !Model.VerdigiDersler.Any())
+        <div class="card mb-0">
+            <div class="card-header ydcu-kart-header-teal">
+                <span>Verdiği Dersler</span>
+                <span class="ydcu-mini-sayac">@Model.AktifDersSayisi Ders</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover ydcu-veri-tablosu mb-0">
+                        <thead>
+                            <tr>
+                                <th>Ders Kodu</th>
+                                <th>Ders Adı</th>
+                                <th class="text-center">Kredi</th>
+                                <th class="text-center">Doluluk</th>
+                                <th class="text-center">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.VerdigiDersler != null && Model.VerdigiDersler.Count > 0)
+                            {
+                                foreach (var d in Model.VerdigiDersler)
                                 {
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted py-3">Üzerine tanımlı ders bulunmamaktadır.</td>
+                                        <td><strong>@d.DersKodu</strong></td>
+                                        <td>@d.DersAd</td>
+                                        <td class="text-center">@d.Kredi</td>
+                                        <td class="text-center text-muted">@d.DoluKontenjan / @d.Kontenjan</td>
+                                        <td class="text-center">
+                                            @if (d.AktifMi)
+                                            {
+                                                <span class="badge badge-success">Aktif</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-danger">Pasif</span>
+                                            }
+                                        </td>
                                     </tr>
                                 }
-                                else
-                                {
-                                    foreach (var ders in Model.VerdigiDersler)
-                                    {
-                                        <tr>
-                                            <td><strong>@ders.DersKodu</strong></td>
-                                            <td>@ders.DersAd</td>
-                                            <td class="text-center">@ders.Kredi</td>
-                                            <td class="text-center">
-                                                <span class="badge @(ders.DoluKontenjan >= ders.Kontenjan ? "badge-danger" : "badge-secondary")">
-                                                    @ders.DoluKontenjan / @ders.Kontenjan
-                                                </span>
-                                            </td>
-                                            <td>
-                                                @if (ders.AktifMi)
-                                                {
-                                                    <span class="badge badge-success">Aktif</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge badge-secondary">Pasif</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">Üzerine tanımlı ders bulunmamaktadır.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
+
     </div>
 </div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1.1rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0 0 .2rem;
+        }
+
+    .ydcu-sayfa-alt-baslik {
+        font-size: .84rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+    }
+
+    .ydcu-baslik-butonlar {
+        display: flex;
+        gap: .6rem;
+        flex-shrink: 0;
+    }
+
+    .ydcu-genel-bilgi-serit {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+
+    .ydcu-genel-bilgi-header {
+        background: var(--ydcu-antrasit);
+        color: #fff;
+        font-weight: 700;
+        font-size: .88rem;
+        padding: .8rem 1.25rem;
+    }
+
+    .ydcu-genel-bilgi-body {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.25rem;
+        padding: 1.25rem;
+    }
+
+    .ydcu-mini-etiket {
+        display: block;
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        margin-bottom: .3rem;
+    }
+
+    .ydcu-genel-bilgi-body strong {
+        font-size: .92rem;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-detay-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .ydcu-kart-header-mavi, .ydcu-kart-header-teal {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .ydcu-kart-header-mavi {
+        background: var(--ydcu-bilgi-yazi, #1D4ED8);
+    }
+
+    .ydcu-kart-header-teal {
+        background: #0E7490;
+    }
+
+    .ydcu-mini-sayac {
+        background: rgba(255, 255, 255, .18);
+        font-size: .7rem;
+        font-weight: 700;
+        padding: .2rem .55rem;
+        border-radius: 999px;
+    }
+
+    .ydcu-veri-tablosu {
+        background: #fff;
+    }
+
+    @@media (max-width: 950px) {
+        .ydcu-detay-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ydcu-genel-bilgi-body {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>

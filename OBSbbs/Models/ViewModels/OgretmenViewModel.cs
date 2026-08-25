@@ -37,8 +37,7 @@ namespace OBSbbs.Models.ViewModels
         public string BolumAd { get; set; }
 
         [Display(Name = "E-posta")]
-        [Required(ErrorMessage = "E-posta adresi zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+        [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
         [StringLength(100, ErrorMessage = "E-posta en fazla 100 karakter olabilir.")]
         public string Eposta { get; set; }
 
