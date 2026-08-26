@@ -1,0 +1,137 @@
+﻿@{
+    Layout = null;
+    var loglar = Model as System.Collections.Generic.List<object>;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>LOXI Labs // Dev Sandbox & AI Shadow Console</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+        }
+
+        .table {
+            color: #c9d1d9;
+        }
+
+        .table-dark {
+            background-color: #161b22;
+        }
+
+        pre {
+            color: #58a6ff;
+            background: #010409;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .btn-ai {
+            background-color: #238636;
+            color: #fff;
+            border: none;
+        }
+
+            .btn-ai:hover {
+                background-color: #2ea043;
+                color: #fff;
+            }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 border-secondary">
+            <div>
+                <h3 class="text-success m-0">⚡ DEV SANDBOX // SHADOW CONSOLE</h3>
+                <small class="text-muted">İzole Geliştirici ve AI Analiz Ekranı (Asıl sisteme etki etmez)</small>
+            </div>
+            <div>
+                <button id="btnAiAnaliz" class="btn btn-ai btn-sm px-3 py-2 fw-bold">🤖 AI ile Son Olayları Analiz Et</button>
+            </div>
+        </div>
+
+        <!-- AI Rapor Çıktı Alanı -->
+        <div id="aiSonucKutusu" class="card mb-4 d-none">
+            <div class="card-body">
+                <h5 class="text-info">Yapay Zeka Analiz Sonucu (Dry-Run):</h5>
+                <pre id="aiRaporMetni" class="m-0"></pre>
+            </div>
+        </div>
+
+        <!-- Bellek İçi Kuyruk (In-Memory Buffer) Tablosu -->
+        <div class="card">
+            <div class="card-header bg-dark border-secondary text-white fw-bold">
+                Aktif RAM Kuyruğundaki Son Olaylar (In-Memory Buffer - Max 10)
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-dark table-striped table-hover m-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Kullanıcı ID</th>
+                            <th>İşlem Tipi</th>
+                            <th>Açıklama</th>
+                            <th>AI JSON Context</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (loglar != null && loglar.Count > 0)
+                        {
+                            foreach (var item in loglar)
+                            {
+                                // Dinamik obje alanlarını yansıtma (Reflection)
+                                var type = item.GetType();
+                                string tarih = type.GetProperty("Tarih")?.GetValue(item)?.ToString();
+                                string kulId = type.GetProperty("KullaniciID")?.GetValue(item)?.ToString() ?? "Anonim";
+                                string islem = type.GetProperty("IslemTipi")?.GetValue(item)?.ToString();
+                                string aciklama = type.GetProperty("Aciklama")?.GetValue(item)?.ToString();
+                                string context = type.GetProperty("Context")?.GetValue(item)?.ToString();
+
+                                <tr>
+                                    <td><small>@tarih</small></td>
+                                    <td><span class="badge bg-secondary">@kulId</span></td>
+                                    <td><span class="badge bg-warning text-dark">@islem</span></td>
+                                    <td>@aciklama</td>
+                                    <td><code>@context</code></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Kuyrukta henüz olay bulunmuyor. Sisteme giriş yapmayı veya hatalı işlem yapmayı deneyin.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $('#btnAiAnaliz').click(function () {
+            $(this).prop('disabled', true).text('AI Analiz Ediyor...');
+            $.post('/DevSandbox/AiAnalizCalistir', function (res) {
+                if (res.basarili) {
+                    $('#aiRaporMetni').text(res.rapor);
+                    $('#aiSonucKutusu').removeClass('d-none');
+                } else {
+                    alert(res.rapor);
+                }
+                $('#btnAiAnaliz').prop('disabled', false).text('🤖 AI ile Son Olayları Analiz Et');
+            });
+        });
+    </script>
+</body>
+</html>

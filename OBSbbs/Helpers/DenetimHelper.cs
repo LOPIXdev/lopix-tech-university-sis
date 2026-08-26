@@ -1,58 +1,128 @@
 ﻿using System;
+using System.Data.Entity;
 using System.Web;
-using OBSbbs.Models.Entity;
 using OBSbbs.Ortak;
+using OBSbbs.Services;
 
 namespace OBSbbs.Helpers
 {
-    /// <summary>
-    /// ADR 2.8 — Denetim (Audit) Loglama Merkezi.
-    /// Faz 5 ve 6 boyunca tüm işlem kayıtları bu sınıf üzerinden geçecektir.
-    /// Şimdilik LogHelper.Islem'e yönlendirir; Faz 8'de IslemLoglari tablosuna bağlanacaktır.
-    /// </summary>
     public static class DenetimHelper
     {
-        /// <summary>
-        /// Context parametreli sürüm (Aynı transaction içinde commit edilmek üzere).
-        /// </summary>
-        public static void Yaz(
-            DersSecimDBEntities db,
-            int kullaniciId,
-            IslemTipi tip,
-            string tabloAdi = null,
-            int? kayitId = null,
-            string aciklama = null,
-            string eski = null,
-            string yeni = null)
+        // -------------------------------------------------------------
+        // 1. DÜZ YAZ METOTLARI (DbContext İle)
+        // -------------------------------------------------------------
+
+        public static void Yaz(DbContext db, int? kullaniciId, IslemTipi islemTipi, string tabloAdi, int? kayitId, string aciklama, string eskiDeger = null, string yeniDeger = null)
         {
             try
             {
-                // Faz 8'de buraya db.IslemLoglari.Add(...) eklenecek.
-                LogHelper.Islem($"[DENETİM] Tip={tip} | Kullanıcı={kullaniciId} | Tablo={tabloAdi} | KayıtID={kayitId} | IP={IpAdresi()} — {aciklama}");
+                string ipAdresi = HttpContext.Current?.Request?.UserHostAddress ?? "127.0.0.1";
+
+                byte? rolId = null;
+                if (byte.TryParse(HttpContext.Current?.Session?["Rol"]?.ToString(), out byte r))
+                    rolId = r;
+
+                string cleanAciklama = aciklama != null ? aciklama.Replace("\"", "'") : "";
+                string aiJsonContext = $@"{{ ""actor"": ""{kullaniciId}"", ""role"": ""{rolId}"", ""action"": ""{islemTipi}"", ""detail"": ""{cleanAciklama}"" }}";
+
+                string sql = @"INSERT INTO dbo.IslemLoglari 
+                               (KullaniciID, RolID, IslemTipi, TabloAdi, KayitID, Aciklama, EskiDeger, YeniDeger, IP, Tarih, AiAnalizDurumu, AiJsonContext) 
+                               VALUES 
+                               (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, GETDATE(), 0, @p9)";
+
+                if (db != null)
+                {
+                    // C# null değerlerini SQL DBNull.Value formatına dönüştürüyoruz
+                    db.Database.ExecuteSqlCommand(sql,
+                        kullaniciId ?? (object)DBNull.Value,
+                        rolId ?? (object)DBNull.Value,
+                        islemTipi.ToString(),
+                        tabloAdi ?? (object)DBNull.Value,
+                        kayitId ?? (object)DBNull.Value,
+                        aciklama ?? (object)DBNull.Value,
+                        eskiDeger ?? (object)DBNull.Value,
+                        yeniDeger ?? (object)DBNull.Value,
+                        ipAdresi ?? (object)DBNull.Value,
+                        aiJsonContext ?? (object)DBNull.Value);
+                }
+                else
+                {
+                    YazBagimsiz(kullaniciId, islemTipi, tabloAdi, kayitId, aciklama, eskiDeger, yeniDeger);
+                    return;
+                }
+
+                AiLogDispatcher.EnqueueLog(kullaniciId, islemTipi.ToString(), aciklama, aiJsonContext);
             }
             catch (Exception ex)
             {
-                // Denetim kaydı hatası ana akışı kesmez, loglanır.
-                LogHelper.Hata($"Denetim kaydı oluşturulamadı. Tip: {tip}, Kullanıcı: {kullaniciId}", ex);
+                LogHelper.Hata("Denetim logu yazılırken HATA oluştu: " + aciklama, ex);
             }
         }
 
-        /// <summary>
-        /// Bağımsız işlemler (Giriş/Çıkış gibi transaction dışı durumlar) için çağrı.
-        /// </summary>
-        public static void YazBagimsiz(int kullaniciId, IslemTipi tip, string aciklama)
+        public static void Yaz(DbContext db, int? kullaniciId, IslemTipi islemTipi, string tabloAdi, string aciklama)
+        {
+            Yaz(db, kullaniciId, islemTipi, tabloAdi, null, aciklama);
+        }
+
+        public static void Yaz(DbContext db, int? kullaniciId, IslemTipi islemTipi, string aciklama)
+        {
+            Yaz(db, kullaniciId, islemTipi, null, null, aciklama);
+        }
+
+        // -------------------------------------------------------------
+        // 2. YAZ BAGİMSİZ METOTLARI (DbContext Olmadan)
+        // -------------------------------------------------------------
+
+        public static void YazBagimsiz(int? kullaniciId, IslemTipi islemTipi, string tabloAdi, int? kayitId, string aciklama, string eskiDeger = null, string yeniDeger = null)
         {
             try
             {
-                LogHelper.Islem($"[DENETİM-BAĞIMSIZ] Tip={tip} | Kullanıcı={kullaniciId} | IP={IpAdresi()} — {aciklama}");
+                using (var db = new Models.Entity.DersSecimDBEntities())
+                {
+                    string ipAdresi = HttpContext.Current?.Request?.UserHostAddress ?? "127.0.0.1";
+
+                    byte? rolId = null;
+                    if (byte.TryParse(HttpContext.Current?.Session?["Rol"]?.ToString(), out byte r))
+                        rolId = r;
+
+                    string cleanAciklama = aciklama != null ? aciklama.Replace("\"", "'") : "";
+                    string aiJsonContext = $@"{{ ""actor"": ""{kullaniciId}"", ""role"": ""{rolId}"", ""action"": ""{islemTipi}"", ""detail"": ""{cleanAciklama}"" }}";
+
+                    string sql = @"INSERT INTO dbo.IslemLoglari 
+                                   (KullaniciID, RolID, IslemTipi, TabloAdi, KayitID, Aciklama, EskiDeger, YeniDeger, IP, Tarih, AiAnalizDurumu, AiJsonContext) 
+                                   VALUES 
+                                   (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, GETDATE(), 0, @p9)";
+
+                    // C# null değerlerini SQL DBNull.Value formatına dönüştürüyoruz
+                    db.Database.ExecuteSqlCommand(sql,
+                        kullaniciId ?? (object)DBNull.Value,
+                        rolId ?? (object)DBNull.Value,
+                        islemTipi.ToString(),
+                        tabloAdi ?? (object)DBNull.Value,
+                        kayitId ?? (object)DBNull.Value,
+                        aciklama ?? (object)DBNull.Value,
+                        eskiDeger ?? (object)DBNull.Value,
+                        yeniDeger ?? (object)DBNull.Value,
+                        ipAdresi ?? (object)DBNull.Value,
+                        aiJsonContext ?? (object)DBNull.Value);
+
+                    AiLogDispatcher.EnqueueLog(kullaniciId, islemTipi.ToString(), aciklama, aiJsonContext);
+                }
             }
             catch (Exception ex)
             {
-                LogHelper.Hata($"Bağımsız denetim kaydı oluşturulamadı. Tip: {tip}", ex);
+                LogHelper.Hata("Bağımsız denetim logu yazılırken HATA oluştu: " + aciklama, ex);
             }
         }
 
-        private static string IpAdresi() =>
-            HttpContext.Current?.Request?.UserHostAddress ?? "127.0.0.1";
+        public static void YazBagimsiz(int? kullaniciId, IslemTipi islemTipi, string tabloAdi, string aciklama, string eskiDeger = null, string yeniDeger = null)
+        {
+            YazBagimsiz(kullaniciId, islemTipi, tabloAdi, null, aciklama, eskiDeger, yeniDeger);
+        }
+
+        public static void YazBagimsiz(int? kullaniciId, IslemTipi islemTipi, string aciklama)
+        {
+            YazBagimsiz(kullaniciId, islemTipi, null, null, aciklama, null, null);
+        }
     }
 }

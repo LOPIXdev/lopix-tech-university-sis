@@ -30,6 +30,8 @@
     public enum IslemTipi
     {
         Giris,
+        GirisBasarili,     // 8.3 AI için Eklendi
+        GirisBasarisiz,    // 8.3 AI için Eklendi
         Cikis,
         DersSecimi,
         SecimBirakma,

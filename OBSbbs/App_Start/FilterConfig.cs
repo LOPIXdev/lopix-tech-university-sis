@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿using OBSbbs.Filters;
+using System.Web;
 using System.Web.Mvc;
 
 namespace OBSbbs
@@ -7,7 +8,9 @@ namespace OBSbbs
     {
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
-            filters.Add(new HandleErrorAttribute());
+            //filters.Add(new HandleErrorAttribute()); silebilirsin 
+            filters.Add(new HataYakalaAttribute());
+
         }
     }
 }

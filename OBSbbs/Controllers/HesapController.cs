@@ -17,23 +17,20 @@ namespace OBSbbs.Controllers
         [HttpGet]
         public ActionResult Giris()
         {
-            // Kullanıcının aktif bir oturumu (Session) var mı kontrol ediyoruz
             if (Session[Sabitler.SESSION_KULLANICI_ID] != null && Session[Sabitler.SESSION_ROL_ID] != null)
             {
                 int rolId = (int)Session[Sabitler.SESSION_ROL_ID];
                 return RoleGoreYonlendir(rolId);
             }
 
-            // Oturum yoksa temiz model ile giriş sayfasını aç
             return View(new GirisViewModel());
         }
 
         // POST: /Hesap/Giris
         [HttpPost]
-        [ValidateAntiForgeryToken] // 3.1.5: CSRF Saldırılarını Önler
+        [ValidateAntiForgeryToken]
         public ActionResult Giris(GirisViewModel model)
         {
-            // 3.1.4.1: Model validasyonu (E-posta/Şifre boş mu?)
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -43,29 +40,28 @@ namespace OBSbbs.Controllers
             {
                 using (var db = new DersSecimDBEntities())
                 {
-                    // 3.1.4.2: E-postaya göre aktif kullanıcıyı çek
                     var eposta = model.TamEposta;
                     var kullanici = db.Kullanicilar.FirstOrDefault(k => k.Eposta == eposta && k.AktifMi == true);
 
-                    // 3.1.4.3: Kullanıcı Bulunamadı (Enumeration Açığını Önleme)
                     if (kullanici == null)
                     {
+                        // 8.3: Bilinmeyen kullanıcı ile hatalı giriş denemesi (KullaniciID = null)
+                        DenetimHelper.YazBagimsiz(null, IslemTipi.GirisBasarisiz, $"Bilinmeyen e-posta ({eposta}) ile başarısız giriş denemesi.");
                         TempData["Hata"] = "E-posta veya parola hatalı.";
                         return View(model);
                     }
 
-                    // 3.1.4.4: Hesap Kilitli mi Kontrolü
                     if (kullanici.KilitBitisTarihi.HasValue && kullanici.KilitBitisTarihi.Value > DateTime.Now)
                     {
                         var kalanDakika = (kullanici.KilitBitisTarihi.Value - DateTime.Now).Minutes;
+                        // 8.3: Kilitli hesaba giriş denemesi
+                        DenetimHelper.YazBagimsiz(kullanici.KullaniciID, IslemTipi.YetkisizErisim, $"Kilitli hesaba giriş deneniyor. Kalan süre: {kalanDakika} dk.");
                         TempData["Hata"] = $"Hesabınız kilitlenmiştir. Lütfen {kalanDakika} dakika sonra tekrar deneyiniz.";
                         return View(model);
                     }
 
-                    // 3.1.4.5: Parola Doğrulama (Salt parametresi eklendi)
                     bool parolaDogruMu = SifreHelper.Dogrula(model.Parola, kullanici.ParolaHash, kullanici.ParolaSalt);
 
-                    // 3.1.4.6: Başarısız Giriş Senaryosu
                     if (!parolaDogruMu)
                     {
                         kullanici.BasarisizGirisSayisi += 1;
@@ -73,11 +69,14 @@ namespace OBSbbs.Controllers
                         if (kullanici.BasarisizGirisSayisi >= 5)
                         {
                             kullanici.KilitBitisTarihi = DateTime.Now.AddMinutes(15);
-                            LogHelper.IslemYaz(db, kullanici.KullaniciID, "Güvenlik", "5 hatalı giriş, hesap kilitlendi.", Request.UserHostAddress);
+                            // 8.3: Hesap kilitlenme olayı
+                            DenetimHelper.YazBagimsiz(kullanici.KullaniciID, IslemTipi.GirisBasarisiz, "5 hatalı giriş, hesap kilitlendi.");
                             TempData["Hata"] = "Peş peşe 5 hatalı giriş yaptığınız için hesabınız 15 dakika süreyle kilitlenmiştir.";
                         }
                         else
                         {
+                            // 8.3: Hatalı şifre girişi
+                            DenetimHelper.YazBagimsiz(kullanici.KullaniciID, IslemTipi.GirisBasarisiz, $"Hatalı şifre girişi. Deneme: {kullanici.BasarisizGirisSayisi}/5");
                             TempData["Hata"] = "E-posta veya parola hatalı.";
                         }
 
@@ -85,12 +84,10 @@ namespace OBSbbs.Controllers
                         return View(model);
                     }
 
-                    // 3.1.4.7: Başarılı Giriş -> Sıfırlamalar
                     kullanici.BasarisizGirisSayisi = 0;
                     kullanici.KilitBitisTarihi = null;
                     kullanici.SonGirisTarihi = DateTime.Now;
 
-                    // 3.1.4.8: Role Göre Profil (Bağlantılı) Kaydını Çekme
                     int rolId = kullanici.RolID;
                     int? ogrenciId = null, bolumId = null, danismanId = null, ogretmenId = null;
 
@@ -113,7 +110,6 @@ namespace OBSbbs.Controllers
                         }
                     }
 
-                    // 3.1.4.9: Session ve Auth Ticket Doldurulması
                     Session[Sabitler.SESSION_KULLANICI_ID] = kullanici.KullaniciID;
                     Session[Sabitler.SESSION_ROL_ID] = (int)kullanici.RolID;
                     Session[Sabitler.SESSION_AD_SOYAD] = $"{kullanici.Ad} {kullanici.Soyad}";
@@ -123,11 +119,8 @@ namespace OBSbbs.Controllers
                     if (danismanId.HasValue) Session["DanismanID"] = danismanId;
                     if (ogretmenId.HasValue) Session["OgretmenID"] = ogretmenId;
 
-                    // 3.3.1: Kalıcı (Persistent) veya Oturumluk Cookie Üretimi
                     DateTime biletOlusturma = DateTime.Now;
                     DateTime biletBitis = model.BeniHatirla ? biletOlusturma.AddDays(14) : biletOlusturma.AddMinutes(30);
-
-                    // Çerezin içine kullanıcı ID ve Rol bilgisini gömüyoruz (3.3.3 için veri saklama)
                     string kullaniciVerisi = $"{kullanici.KullaniciID}|{kullanici.RolID}";
 
                     var authTicket = new FormsAuthenticationTicket(
@@ -135,12 +128,11 @@ namespace OBSbbs.Controllers
                         name: kullanici.Eposta,
                         issueDate: biletOlusturma,
                         expiration: biletBitis,
-                        isPersistent: model.BeniHatirla, // Beni Hatırla işaretliyse true
-                        userData: kullaniciVerisi,       // Session kopsa bile okunabilecek veri
+                        isPersistent: model.BeniHatirla,
+                        userData: kullaniciVerisi,
                         cookiePath: FormsAuthentication.FormsCookiePath
                     );
 
-                    // Bileti şifrele ve Cookie olarak yanıt başlığına ekle
                     string sifreliBilet = FormsAuthentication.Encrypt(authTicket);
                     var authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, sifreliBilet)
                     {
@@ -150,28 +142,22 @@ namespace OBSbbs.Controllers
 
                     if (model.BeniHatirla)
                     {
-                        authCookie.Expires = biletBitis; // Kalıcı çerez için diske yazma tarihi
+                        authCookie.Expires = biletBitis;
                     }
 
                     Response.Cookies.Add(authCookie);
-
-                    // Forms Auth Cookie Üretimi (Beni Hatırla mantığıyla)
                     FormsAuthentication.SetAuthCookie(kullanici.Eposta, model.BeniHatirla);
 
-                    // 3.1.4.10: Aktif Dönem Sorgusu
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem != null)
                     {
                         Session["AktifDonemID"] = aktifDonem.DonemID;
                     }
 
-                    // 3.1.4.12: Başarılı Giriş Logu
-                    LogHelper.IslemYaz(db, kullanici.KullaniciID, "Giriş", "Sisteme başarılı giriş yapıldı.", Request.UserHostAddress);
+                    // 8.3: Başarılı Giriş Logu
+                    DenetimHelper.YazBagimsiz(kullanici.KullaniciID, IslemTipi.GirisBasarili, "Sisteme başarılı giriş yapıldı.");
 
-                    // Değişiklikleri Veritabanına Yansıt
                     db.SaveChanges();
-
-                    // 3.1.4.11: Role Göre Panel Yönlendirmesi
                     return RoleGoreYonlendir(kullanici.RolID);
                 }
             }
@@ -186,25 +172,17 @@ namespace OBSbbs.Controllers
         [HttpGet]
         public ActionResult Cikis()
         {
-            // 3.2.2: Çıkış Yapan Kullanıcıyı ve IP'yi Tespit Edip Loglama (Session silinmeden önce!)
             if (Session[Sabitler.SESSION_KULLANICI_ID] != null)
             {
                 int kullaniciId = (int)Session[Sabitler.SESSION_KULLANICI_ID];
-                string ipAdresi = Request.UserHostAddress;
-
-                LogHelper.IslemYaz(null, kullaniciId, "Çıkış", "Kullanıcı güvenli oturum kapatma gerçekleştirdi.", ipAdresi);
+                // 8.3: Güvenli Çıkış Logu
+                DenetimHelper.YazBagimsiz(kullaniciId, IslemTipi.Ekle, "Kullanıcı güvenli oturum kapatma gerçekleştirdi.");
             }
 
-            // 3.2.1 - Katman 1: Session içerisindeki tüm nesneleri temizle
             Session.Clear();
-
-            // 3.2.1 - Katman 2: Sunucu oturumunu tamamen sonlandır
             Session.Abandon();
-
-            // 3.2.1 - Katman 3: Forms Authentication oturumunu kapat
             FormsAuthentication.SignOut();
 
-            // 3.2.1 - Katman 4: Tarayıcıdaki kimlik doğrulama çerezini (Cookie) fiziksel olarak sil
             if (Request.Cookies[FormsAuthentication.FormsCookieName] != null)
             {
                 var authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, "")
@@ -215,7 +193,6 @@ namespace OBSbbs.Controllers
                 Response.Cookies.Add(authCookie);
             }
 
-            // ASP.NET varsayılan Session ID çerezini sıfırla
             if (Request.Cookies["ASP.NET_SessionId"] != null)
             {
                 var sessionCookie = new HttpCookie("ASP.NET_SessionId", "")
@@ -226,28 +203,21 @@ namespace OBSbbs.Controllers
                 Response.Cookies.Add(sessionCookie);
             }
 
-            // 3.2.3: Giriş sayfasına yönlendir
             return RedirectToAction("Giris", "Hesap");
         }
 
-        #region Yardımcı Metotlar (Private Helpers)
+        #region Yardımcı Metotlar 
 
-        /// <summary>
-        /// Kullanıcının rolüne göre ilgili yönetim paneline yönlendirme yapar.
-        /// </summary>
         private ActionResult RoleGoreYonlendir(int rolId)
         {
             switch ((RolTipi)rolId)
             {
                 case RolTipi.Admin:
                     return RedirectToAction("Index", "Admin");
-
                 case RolTipi.OgretimGorevlisi:
                     return RedirectToAction("Index", "Ogretmen");
-
                 case RolTipi.Ogrenci:
                     return RedirectToAction("Index", "Ogrenci");
-
                 default:
                     return View(new GirisViewModel());
             }
