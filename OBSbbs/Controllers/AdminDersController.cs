@@ -1,4 +1,4 @@
-﻿using OBSbbs.Filtreler;
+﻿using OBSbbs.Filters;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;

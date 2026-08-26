@@ -53,7 +53,7 @@ namespace OBSbbs.Controllers
 
                     if (kullanici.KilitBitisTarihi.HasValue && kullanici.KilitBitisTarihi.Value > DateTime.Now)
                     {
-                        var kalanDakika = (kullanici.KilitBitisTarihi.Value - DateTime.Now).Minutes;
+                        var kalanDakika = (int)Math.Ceiling((kullanici.KilitBitisTarihi.Value - DateTime.Now).TotalMinutes);
                         // 8.3: Kilitli hesaba giriş denemesi
                         DenetimHelper.YazBagimsiz(kullanici.KullaniciID, IslemTipi.YetkisizErisim, $"Kilitli hesaba giriş deneniyor. Kalan süre: {kalanDakika} dk.");
                         TempData["Hata"] = $"Hesabınız kilitlenmiştir. Lütfen {kalanDakika} dakika sonra tekrar deneyiniz.";
@@ -84,13 +84,25 @@ namespace OBSbbs.Controllers
                         return View(model);
                     }
 
+                    // =========================================================================
+                    // 9.4 & Session Fixation Koruması (Session ID Yenileme):
+                    // Başarılı kimlik doğrulama anında eski anonim oturum kimliğini tamamen
+                    // sonlandırır, tarayıcıdaki cookie'yi düşürür ve yeni oturum başlatır.
+                    // =========================================================================
+                    Session.Clear();
+                    Session.Abandon();
+                    Response.Cookies.Add(new HttpCookie("ASP.NET_SessionId", "")
+                    {
+                        Expires = DateTime.Now.AddDays(-1),
+                        HttpOnly = true
+                    });
+
                     kullanici.BasarisizGirisSayisi = 0;
                     kullanici.KilitBitisTarihi = null;
                     kullanici.SonGirisTarihi = DateTime.Now;
 
                     int rolId = kullanici.RolID;
                     int? ogrenciId = null, bolumId = null, danismanId = null, ogretmenId = null;
-
                     if (rolId == (int)RolTipi.Ogrenci)
                     {
                         var ogrenci = db.Ogrenciler.FirstOrDefault(o => o.KullaniciID == kullanici.KullaniciID);
@@ -110,9 +122,11 @@ namespace OBSbbs.Controllers
                         }
                     }
 
+                    // Yeni oturum alanlarının atanması
                     Session[Sabitler.SESSION_KULLANICI_ID] = kullanici.KullaniciID;
                     Session[Sabitler.SESSION_ROL_ID] = (int)kullanici.RolID;
                     Session[Sabitler.SESSION_AD_SOYAD] = $"{kullanici.Ad} {kullanici.Soyad}";
+                    Session["Eposta"] = kullanici.Eposta;
 
                     if (ogrenciId.HasValue) Session["OgrenciID"] = ogrenciId;
                     if (bolumId.HasValue) Session["BolumID"] = bolumId;
@@ -146,7 +160,6 @@ namespace OBSbbs.Controllers
                     }
 
                     Response.Cookies.Add(authCookie);
-                    FormsAuthentication.SetAuthCookie(kullanici.Eposta, model.BeniHatirla);
 
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem != null)

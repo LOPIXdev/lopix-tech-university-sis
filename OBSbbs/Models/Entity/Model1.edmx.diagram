@@ -12,7 +12,7 @@
         <EntityTypeShape EntityType="DersSecimDBModel.Donemler" Width="1.5" PointX="0.75" PointY="12.875" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.IslemLoglari" Width="1.5" PointX="8.75" PointY="2.25" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.Kullanicilar" Width="1.5" PointX="0.75" PointY="3.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="DersSecimDBModel.Loglar" Width="1.5" PointX="5.75" PointY="2.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Loglar" PointX="5.375" PointY="0.75" Width="1.5" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.Ogrenciler" Width="1.5" PointX="6" PointY="8.75" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.Ogretmenler" Width="1.5" PointX="3" PointY="4.125" IsExpanded="true" />
         <EntityTypeShape EntityType="DersSecimDBModel.Roller" Width="1.5" PointX="1.5" PointY="0.75" IsExpanded="true" />

@@ -2,7 +2,7 @@
 using System.Web;
 using System.Web.Mvc;
 
-namespace OBSbbs.Filtreler
+namespace OBSbbs.Filters
 {
     /// <summary>
     /// Panel sayfalarının tarayıcı önbelleğinde saklanmasını engeller.

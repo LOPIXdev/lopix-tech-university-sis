@@ -10,6 +10,9 @@ namespace OBSbbs
         {
             //filters.Add(new HandleErrorAttribute()); silebilirsin 
             filters.Add(new HataYakalaAttribute());
+            filters.Add(new HandleErrorAttribute());
+            // Tüm sayfalara önbellek kapatma başlıklarını uygular
+            filters.Add(new NoCacheAttribute());
 
         }
     }

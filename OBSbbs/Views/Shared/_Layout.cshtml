@@ -105,7 +105,7 @@
                                 <svg viewBox="0 0 24 24" class="gh-item-icon"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>
                                 <span>Şifre Değiştir</span>
                             </a>
-                            
+
                         </div>
                     </div>
                 }
@@ -149,5 +149,17 @@
     <script src="~/Scripts/site.js"></script>
 
     @RenderSection("scripts", required: false)
+
+    <script>
+        // Tarayıcının Geri (Back) tuşuna basıldığında RAM önbelleğini yok sayıp sayfayı yeniletir
+        window.addEventListener("pageshow", function (event) {
+            var perfEntries = performance.getEntriesByType("navigation");
+            var isBack = (perfEntries.length > 0 && perfEntries[0].type === "back_forward") || event.persisted;
+            if (isBack) {
+                window.location.reload();
+            }
+        });
+    </script>
+
 </body>
 </html>

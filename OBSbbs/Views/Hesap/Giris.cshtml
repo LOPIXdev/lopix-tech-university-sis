@@ -431,7 +431,7 @@
                     <span>Lütfen robot olmadığınızı doğrulayınız.</span>
                 </div>
 
-                <!-- 1. Kullanıcı Adı + E-posta Uzantısı -->
+                <!-- 1. E-posta Giriş Alanı -->
                 <div class="form-group mb-3">
                     <div class="input-group">
                         <div class="input-group-prepend">
@@ -439,17 +439,18 @@
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                             </span>
                         </div>
-                        @Html.TextBoxFor(m => m.KullaniciAdi, new { @class = "form-control", placeholder = "Kullanıcı Adı", autocomplete = "username", required = "required" })
-
-                        @Html.DropDownListFor(m => m.EpostaUzantisi, new List<SelectListItem>
-                                                        {
-                            new SelectListItem { Text = "@ogr.ydcu.edu.tr", Value = "@ogr.ydcu.edu.tr", Selected = true },
-                            new SelectListItem { Text = "@ydcu.edu.tr", Value = "@ydcu.edu.tr" },
-                        }, new { @class = "form-control suffix-select" })
+                        @Html.TextBoxFor(m => m.Eposta, new
+                        {
+                            @class = "form-control",
+                            placeholder = "E-posta Adresi (örn: ad.soyad@ydcu.edu.tr)",
+                            autocomplete = "email",
+                            type = "email",
+                            required = "required"
+                        })
                     </div>
-                    @Html.ValidationMessageFor(m => m.KullaniciAdi, "", new { @class = "text-danger small" })
+                    @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger small" })
                 </div>
-
+                
                 <!-- 2. Parola (göster/gizle ikonlu) -->
                 <div class="form-group mb-3">
                     <div class="input-group">

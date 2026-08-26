@@ -6,7 +6,7 @@ using System.Web.Routing;
 using OBSbbs.Helpers;
 using OBSbbs.Ortak;
 
-namespace OBSbbs.Filtreler
+namespace OBSbbs.Filters
 {
     /// <summary>
     /// Controller veya Action seviyesinde Rol Tabanlı Erişim Denetimi (RBAC) sağlar.

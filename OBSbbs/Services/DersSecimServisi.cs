@@ -27,14 +27,14 @@ namespace OBSbbs.Services
             return toplamKredi;
         }
 
-        // 5.2.1: TOCTOU Korumalı, Satır Kilitli (UPDLOCK) ve Atomik Ders Seçim Motoru (K-1)
+        // 5.2.1 & Faz 9.2: TOCTOU Korumalı, Atomik Kontenjan Kilitlemeli ve Transaction Güvenli Ders Seçim Motoru
         public SonucModel DersSec(int ogrenciId, int dersId, int oturumdakiKullaniciId)
         {
             try
             {
                 return IslemCalistirici.TransactionIle(db =>
                 {
-                    // K-1 ÇÖZÜMÜ: Eşzamanlı Kredi/Çakışma atlatmasını önlemek için Öğrenci satırına UPDLOCK atıyoruz.
+                    // 9.2.1 & K-1: Eşzamanlı Kredi/Çakışma atlatmasını önlemek için Öğrenci satırına UPDLOCK atılır.
                     db.Database.ExecuteSqlCommand(
                         "SELECT OgrenciID FROM dbo.Ogrenciler WITH (UPDLOCK, HOLDLOCK) WHERE OgrenciID = @p0",
                         ogrenciId);
@@ -123,15 +123,18 @@ namespace OBSbbs.Services
                         }
                     }
 
-                    // Adım 9: Kontenjan Kontrolü ve Atomik Artış (BR-08)
+                    // 9.2.2 & 9.2.3: ATOMİK KONTENJAN ARTIŞI (Row-Level Lock)
+                    // DoluKontenjan < Kontenjan şartı sağlandığı anda 1 artırılır; yer yoksa 0 satır etkilenir.
                     int etkilenen = db.Database.ExecuteSqlCommand(
                         "UPDATE dbo.Dersler SET DoluKontenjan = DoluKontenjan + 1 WHERE DersID = @p0 AND DoluKontenjan < Kontenjan",
                         dersId);
 
                     if (etkilenen == 0)
-                        return SonucModel.HataSonuc("[BR-08] Bu dersin kontenjanı az önce doldu, lütfen sayfayı yenileyin.");
+                    {
+                        return SonucModel.HataSonuc("[BR-08] Bu dersin kontenjanı az önce doldu. Lütfen başka bir ders seçin.");
+                    }
 
-                    // 1. Öğrencinin bu dönem bu ders için var olan aktif kaydını bul
+                    // 9.2.4: Seçim Kaydını Oluşturma veya Reddedilmiş Kaydı Sıfırlama
                     var mevcutSecim = db.DersSecimleri.FirstOrDefault(ds =>
                         ds.OgrenciID == ogrenciId &&
                         ds.DersID == dersId &&
@@ -140,13 +143,12 @@ namespace OBSbbs.Services
 
                     if (mevcutSecim != null)
                     {
-                        // Zaten bekliyor veya onaylandıysa tekrar ekletme
                         if (mevcutSecim.DurumID == (byte)SecimDurumu.Bekliyor || mevcutSecim.DurumID == (byte)SecimDurumu.Onaylandi)
                         {
                             return SonucModel.HataSonuc("[BR-06] Bu ders zaten seçim listenizde bulunmaktadır.");
                         }
 
-                        // Eğer daha önce REDDEDİLMİŞ ise, yeni satır eklemek yerine mevcut satırı tekrar 'Bekliyor'a çek
+                        // Eğer daha önce REDDEDİLMİŞ ise kaydı tekrar 'Bekliyor' durumuna al
                         if (mevcutSecim.DurumID == (byte)SecimDurumu.Reddedildi)
                         {
                             mevcutSecim.DurumID = (byte)SecimDurumu.Bekliyor;
@@ -162,7 +164,7 @@ namespace OBSbbs.Services
                         }
                     }
 
-                    // 2. Hiç kaydı yoksa yeni kayıt oluştur (INSERT)
+                    // Hiç kaydı yoksa yeni seçim satırı ekle
                     var yeniSecim = new DersSecimleri
                     {
                         OgrenciID = ogrenciId,
@@ -182,14 +184,15 @@ namespace OBSbbs.Services
             }
             catch (DbUpdateException ex)
             {
+                // 9.2.6: SQL Server Çift Kayıt (Unique Index) İhlali (2601 / 2627)
                 var sqlEx = ex.GetBaseException() as SqlException;
                 if (sqlEx != null && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
                 {
-                    return SonucModel.HataSonuc("Bu ders için zaten aktif bir seçiminiz bulunmaktadır.");
+                    return SonucModel.HataSonuc("Bu dersi zaten seçtiniz!");
                 }
 
-                LogHelper.Hata($"DersSecimServisi.DersSec(OgrenciID={ogrenciId}, DersID={dersId}) DB hatası.", ex);
-                return SonucModel.HataSonuc("Ders seçimi sırasında veritabanı hatası oluştu.");
+                LogHelper.Hata($"DersSecimServisi.DersSec(OgrenciID={ogrenciId}, DersID={dersId}) DB kural ihlali.", ex);
+                return SonucModel.HataSonuc("İşlem sırasında bir veritabanı kuralı ihlal edildi.");
             }
             catch (Exception ex)
             {
@@ -358,7 +361,7 @@ namespace OBSbbs.Services
             }
         }
 
-        // 5.4.5: Ders Bırakma (Silme) İşlemi Motoru - BR-09 & Atomik Kontenjan İadesi (K-2)
+        // 5.4.5 & Faz 9.2.7: Ders Bırakma İşlemi - BR-09 & Atomik Kontenjan İadesi
         public SonucModel DersBirak(int secimId, int ogrenciId, int kullaniciId)
         {
             try
@@ -390,34 +393,37 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("[BR-09] Ders seçim işlemleri kapalı olduğu için ders bırakamazsınız.");
                     }
 
-                    // Soft Delete
+                    int birakilanDersId = secim.DersID;
+                    string birakilanDersKodu = secim.Dersler.DersKodu;
+
+                    // 1. Soft Delete
                     secim.AktifMi = false;
                     secim.BirakmaTarihi = DateTime.Now;
                     secim.BirakanKullaniciID = kullaniciId;
 
                     db.SaveChanges();
 
-                    // K-2: Atomik Kontenjan İadesi
+                    // 2. Faz 9.2.7: Atomik Kontenjan İadesi (DoluKontenjan > 0 kuralı ile eksiye düşme engellenir)
                     db.Database.ExecuteSqlCommand(
                         "UPDATE dbo.Dersler SET DoluKontenjan = DoluKontenjan - 1 WHERE DersID = @p0 AND DoluKontenjan > 0",
-                        secim.DersID);
+                        birakilanDersId);
 
-                    // Denetim Logu
+                    // 3. Denetim Logu
                     DenetimHelper.Yaz(
                         db,
                         kullaniciId,
                         IslemTipi.DersSecimi,
                         "DersSecimleri",
                         secim.SecimID,
-                        $"Öğrenci '{secim.Dersler.DersKodu}' kodlu ders seçimini iptal etti. Kontenjan iade edildi.");
+                        $"Öğrenci '{birakilanDersKodu}' kodlu ders seçimini iptal etti. Kontenjan iade edildi.");
 
-                    return SonucModel.BasariliSonuc($"'{secim.Dersler.DersKodu}' kodlu ders başarıyla bırakıldı.");
+                    return SonucModel.BasariliSonuc($"'{birakilanDersKodu}' kodlu ders başarıyla bırakıldı.");
                 });
             }
             catch (Exception ex)
             {
                 LogHelper.Hata($"DersSecimServisi.DersBirak(SecimID={secimId}) hatası.", ex);
-                return SonucModel.HataSonuc("Ders bırakma işlemi sırasında sistem hatası oluştu.");
+                return SonucModel.HataSonuc("Ders iptali sırasında sistemsel bir hata oluştu.");
             }
         }
     }

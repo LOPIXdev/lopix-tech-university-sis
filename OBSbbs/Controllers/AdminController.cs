@@ -1,5 +1,5 @@
 ﻿using System.Web.Mvc;
-using OBSbbs.Filtreler;
+using OBSbbs.Filters;
 using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
