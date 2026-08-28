@@ -302,6 +302,42 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc($"Yeni kontenjan ({model.Kontenjan}), mevcut kayıtlı öğrenci sayısından ({ders.DoluKontenjan}) küçük olamaz.");
                     }
 
+                    // =========================================================================
+                    // BR-05 & BR-06: Aktif Seçim Varken Dönem/Bölüm Kilidi ve Kredi Aşım Kontrolü
+                    // =========================================================================
+                    byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+
+                    bool aktifSecimVar = db.DersSecimleri.Any(ds => ds.DersID == ders.DersID && ds.AktifMi == true && (ds.DurumID == bekliyor || ds.DurumID == onaylandi));
+
+                    if (aktifSecimVar)
+                    {
+                        if (ders.DonemID != model.DonemID)
+                            return SonucModel.HataSonuc("[BR-05] Bu derse ait aktif ders seçimleri bulunduğu için dersin dönemi değiştirilemez.");
+
+                        if (ders.BolumID != model.BolumID)
+                            return SonucModel.HataSonuc("[BR-05] Bu derse ait aktif ders seçimleri bulunduğu için dersin bölümü değiştirilemez.");
+
+                        if (ders.Kredi != model.Kredi)
+                        {
+                            int fark = model.Kredi - ders.Kredi;
+                            if (fark > 0)
+                            {
+                                var etkilenenOgrenciler = db.DersSecimleri
+                                    .Where(ds => ds.DersID == ders.DersID && ds.AktifMi == true && (ds.DurumID == bekliyor || ds.DurumID == onaylandi))
+                                    .Select(ds => ds.OgrenciID).Distinct().ToList();
+
+                                var secimServisi = new DersSecimServisi();
+                                foreach (var ogrId in etkilenenOgrenciler)
+                                {
+                                    int mevcut = secimServisi.KrediHesapla(ogrId, ders.DonemID, db);
+                                    if (mevcut + fark > Sabitler.MAKSIMUM_KREDI)
+                                        return SonucModel.HataSonuc($"[BR-06] Kredi artırılamaz: Bu dersi seçmiş en az bir öğrencinin toplam kredisi {Sabitler.MAKSIMUM_KREDI} sınırını aşacaktır.");
+                                }
+                            }
+                        }
+                    }
+
                     string temizKod = model.DersKodu.Trim().ToUpper();
                     if (db.Dersler.Any(d => d.DersKodu == temizKod && d.DonemID == model.DonemID && d.DersID != model.DersID))
                     {
@@ -378,16 +414,13 @@ namespace OBSbbs.Services
 
                     // BR-11: Onaylanmış seçimi varsa pasife alınamaz
                     byte onayliDurum = (byte)SecimDurumu.Onaylandi;
-                    bool onayliSecimVar = db.DersSecimleri.Any(ds =>
-                        ds.DersID == dersId &&
-                        ds.DonemID == ders.DonemID &&
-                        ds.DurumID == onayliDurum &&
-                        ds.AktifMi == true);
+                    // --- YENİ (EKLENECEK KISIM) ---
+                    bool onayliSecimVar = db.DersSecimleri.Any(ds => ds.DersID == dersId && ds.DurumID == onayliDurum && ds.AktifMi == true);
+                    if (onayliSecimVar) return SonucModel.HataSonuc("Ders pasife alınamaz! Bu dersi onaylanmış olarak alan öğrenciler var. (BR-11)");
 
-                    if (onayliSecimVar)
-                    {
-                        return SonucModel.HataSonuc("Bu dersi seçmiş ve danışmanı tarafından onaylanmış öğrenciler bulunmaktadır. Ders pasife alınamaz! (BR-11)");
-                    }
+                    int bekleyenSayisi = db.DersSecimleri.Count(ds => ds.DersID == dersId && ds.AktifMi == true && ds.DurumID == (byte)Ortak.SecimDurumu.Bekliyor);
+                    if (bekleyenSayisi > 0)
+                        return SonucModel.HataSonuc($"[BR-11] Bu derse ait {bekleyenSayisi} adet onay bekleyen seçim var. Ders pasife alınamaz; önce bu seçimler sonuçlandırılmalıdır.");
 
                     ders.AktifMi = false;
                     db.SaveChanges();

@@ -35,12 +35,12 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, new { @class = "form-control", id = "BolumID" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "-- Bölüm Seçiniz --", new { @class = "form-control", id = "BolumID" })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.DanismanID)
-                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "--- Danışman Seçiniz ---", new { @class = "form-control", id = "DanismanID" })
+                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "-- Önce Bölüm Seçiniz --", new { @class = "form-control", id = "DanismanID" })
                         @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -54,7 +54,7 @@
                             new SelectListItem { Text = "2. Sınıf", Value = "2" },
                             new SelectListItem { Text = "3. Sınıf", Value = "3" },
                             new SelectListItem { Text = "4. Sınıf", Value = "4" }
-                        }, new { @class = "form-control" })
+                        }, new { @class = "form-control", id = "Sinif" })
                         @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
@@ -147,7 +147,6 @@
             margin: 0;
         }
 
-            /* Model hatası olmayıp sadece alan hatası olduğunda çıkan boş li'yi gizle */
             .ydcu-form-hata-ozeti.validation-summary-errors ul:has(li[style*="display:none"]:only-child) {
                 display: none !important;
             }
@@ -223,75 +222,75 @@
                 }
             });
 
-            // 2. Bölüm seçilince Danışman dropdown'ını AJAX ile güncelle
-            $('#BolumID').on('change', function () {
-                var bolumId = $(this).val();
-                var $danisman = $('#DanismanID');
+            // 2. Bölüm ve Sınıf parametrelerine göre Danışman listesini güncelle
+            function danismanlariGuncelle() {
+                var bolumId = $('#BolumID').val();
+                var sinif = $('#Sinif').val();
+                var $danismanSelect = $('#DanismanID');
 
-                if (!bolumId) {
-                    $danisman.empty().append('<option value="">--- Danışman Seçiniz ---</option>');
+                if (bolumId && bolumId !== '') {
+                    $.getJSON('@Url.Action("DanismanlariGetir", "AdminOgrenci")', { bolumId: bolumId, sinif: sinif }, function (data) {
+                        $danismanSelect.empty();
+                        if (data && data.length > 0) {
+                            $.each(data, function (index, item) {
+                                var $opt = $('<option/>', {
+                                    value: item.Value,
+                                    text: item.Text
+                                });
+                                if (item.Selected) {
+                                    $opt.prop('selected', true);
+                                }
+                                $danismanSelect.append($opt);
+                            });
+                        } else {
+                            $danismanSelect.append($('<option/>', { value: '', text: '-- Bu Bölümde Aktif Danışman Yok --' }));
+                        }
+                    }).fail(function () {
+                        $danismanSelect.empty().append($('<option/>', { value: '', text: 'Danışman listesi yüklenemedi' }));
+                    });
+                } else {
+                    $danismanSelect.empty().append($('<option/>', { value: '', text: '-- Önce Bölüm Seçiniz --' }));
+                }
+            }
+
+            $('#BolumID, #Sinif').on('change', danismanlariGuncelle);
+
+            // Sayfa ilk açıldığında eğer Bölüm seçili gelmişse doğrudan çalıştır
+            if ($('#BolumID').val()) {
+                danismanlariGuncelle();
+            }
+
+            // 3. Öğrenci No sadece rakam filtreleme ve canlı benzersizlik kontrolü
+            $('#OgrenciNo').on('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+
+                if (this.value.length > 9) {
+                    this.value = this.value.slice(0, 9);
+                }
+
+                var ogrenciNo = $(this).val().trim();
+                var $durum = $('#ogrenciNoDurum');
+
+                $('span[data-valmsg-for="OgrenciNo"]').text('');
+
+                if (ogrenciNo.length === 0) {
+                    $durum.empty();
                     return;
                 }
 
-                $danisman.prop('disabled', true).empty().append('<option value="">Yükleniyor...</option>');
+                if (ogrenciNo.length < 4) {
+                    $durum.html('<span class="text-muted" style="font-size: 0.8rem;">En az 4 rakam giriniz...</span>');
+                    return;
+                }
 
-                $.ajax({
-                    url: '/AdminOgrenci/DanismanlariGetir',
-                    type: 'GET',
-                    data: { bolumId: bolumId },
-                    success: function (data) {
-                        $danisman.empty().append('<option value="">--- Danışman Seçiniz ---</option>');
-                        $.each(data, function (i, item) {
-                            $danisman.append('<option value="' + item.Value + '">' + item.Text + '</option>');
-                        });
-                        $danisman.prop('disabled', false);
-                    },
-                    error: function () {
-                        $danisman.empty().append('<option value="">Danışmanlar yüklenemedi</option>');
-                        $danisman.prop('disabled', false);
-                        App.bildirimGoster('Danışman listesi yüklenirken bir hata oluştu.', 'danger');
+                App.ajaxGonder('@Url.Action("OgrenciNoBenzersizMi", "AdminOgrenci")', { ogrenciNo: ogrenciNo }, null, function (res) {
+                    if (res.Musait) {
+                        $durum.html('<span class="text-success font-weight-bold" style="font-size: 0.82rem;">✓ ' + (res.Mesaj || 'Bu numara kullanılabilir.') + '</span>');
+                    } else {
+                        $durum.html('<span class="text-danger font-weight-bold" style="font-size: 0.82rem;">✗ ' + (res.Mesaj || 'Bu numara kullanılamaz.') + '</span>');
                     }
                 });
             });
-
-            // 3. Sayfa ilk açıldığında Danışman listesi boş kalmışsa otomatik tetikle
-            if ($('#DanismanID option').length <= 1 && $('#BolumID').val()) {
-                $('#BolumID').trigger('change');
-            }
-
-            // 4. Öğrenci No canlı benzersizlik kontrolü
-            var noZamanlayici = null;
-            $('#OgrenciNo').on('input', function () {
-                var $input = $(this);
-                var $durum = $('#ogrenciNoDurum');
-                var deger = $input.val().trim();
-
-                clearTimeout(noZamanlayici);
-                $durum.removeClass('uygun dolu').text('');
-
-                // Eski sunucu hatasını da temizle
-                $('span[data-valmsg-for="OgrenciNo"]').text('');
-
-                if (deger.length === 0) { return; }
-
-                noZamanlayici = setTimeout(function () {
-                    var token = $('#global-csrf-token input[name="__RequestVerificationToken"]').val();
-                    $.ajax({
-                        url: '/AdminOgrenci/OgrenciNoBenzersizMi',
-                        type: 'POST',
-                        data: { ogrenciNo: deger },
-                        headers: { "__RequestVerificationToken": token },
-                        success: function (res) {
-                            if (res.Musait) {
-                                $durum.addClass('uygun').text('✓ Bu numara kullanılabilir.');
-                            } else {
-                                $durum.addClass('dolu').text('✕ Bu numara zaten kullanımda.');
-                            }
-                        }
-                    });
-                }, 400);
-            });
         });
     </script>
-}
 }

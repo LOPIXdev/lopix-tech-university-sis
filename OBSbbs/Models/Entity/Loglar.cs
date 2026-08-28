@@ -19,9 +19,10 @@ namespace OBSbbs.Models.Entity
         public string Seviye { get; set; }
         public string Logger { get; set; }
         public string Mesaj { get; set; }
-        public string Exception { get; set; }
         public Nullable<int> KullaniciID { get; set; }
         public string Url { get; set; }
-        public string IP { get; set; }
+        public string Thread { get; set; }
+        public string HataDetayi { get; set; }
+        public string IPAdresi { get; set; }
     }
 }

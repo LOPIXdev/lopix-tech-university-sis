@@ -15,8 +15,8 @@ namespace OBSbbs.Models.Entity
     public partial class IslemLoglari
     {
         public int IslemID { get; set; }
-        public int KullaniciID { get; set; }
-        public byte RolID { get; set; }
+        public Nullable<int> KullaniciID { get; set; }
+        public Nullable<byte> RolID { get; set; }
         public string IslemTipi { get; set; }
         public string TabloAdi { get; set; }
         public Nullable<int> KayitID { get; set; }
@@ -25,5 +25,7 @@ namespace OBSbbs.Models.Entity
         public string YeniDeger { get; set; }
         public string IP { get; set; }
         public System.DateTime Tarih { get; set; }
+        public bool AiAnalizDurumu { get; set; }
+        public string AiJsonContext { get; set; }
     }
 }

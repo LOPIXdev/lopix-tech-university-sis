@@ -1,8 +1,9 @@
-﻿using OBSbbs.Filters;
-using OBSbbs.Helpers;
-using OBSbbs.Models.ViewModels;
-using OBSbbs.Ortak;
-using OBSbbs.Services;
+﻿using global::OBSbbs.Filters;
+using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.Entity;
+using global::OBSbbs.Models.ViewModels;
+using global::OBSbbs.Ortak;
+using global::OBSbbs.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,20 +15,19 @@ namespace OBSbbs.Controllers
     public class AdminOgrenciController : BaseController
     {
         private readonly OgrenciServisi _ogrenciServisi = new OgrenciServisi();
-        private readonly OBSbbs.Services.OnayServisi _onayServisi = new OBSbbs.Services.OnayServisi();
+        private readonly OnayServisi _onayServisi = new OnayServisi();
 
-        // 4.5.3: AJAX ile Bölüme Göre Danışman Getiren JSON Uç Noktası
         [HttpGet]
-        public JsonResult DanismanlariGetir(int bolumId)
+        public JsonResult DanismanlariGetir(int bolumId, byte? sinif)
         {
             try
             {
-                var liste = _ogrenciServisi.DanismanlariGetirByBolumId(bolumId);
+                var liste = _ogrenciServisi.DanismanlariGetirByBolumId(bolumId, sinif);
                 return Json(liste, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                LogHelper.Hata($"AdminOgrenci.DanismanlariGetir(BolumID={bolumId}) sırasında hata oluştu.", ex);
+                LogHelper.Hata($"AdminOgrenci.DanismanlariGetir(BolumID={bolumId}, Sinif={sinif}) sırasında hata oluştu.", ex);
                 return Json(new List<SelectListItem>(), JsonRequestBehavior.AllowGet);
             }
         }
@@ -40,7 +40,7 @@ namespace OBSbbs.Controllers
             _ogrenciServisi.DoldurDropdownlar(formModel);
             ViewBag.BolumlerListesi = formModel.BolumlerListesi;
 
-            using (var db = new OBSbbs.Models.Entity.DersSecimDBEntities())
+            using (var db = new DersSecimDBEntities())
             {
                 ViewBag.DanismanlarListesi = db.Ogretmenler
                     .Where(o => o.AktifMi == true)
@@ -70,16 +70,12 @@ namespace OBSbbs.Controllers
             // Dropdownları doldur (Bölümler listesi yüklenir)
             _ogrenciServisi.DoldurDropdownlar(model, null);
 
-            // İlk bölüm varsa, onun danışmanlarını peşin yükle
-            if (model.BolumlerListesi != null && model.BolumlerListesi.Any())
-            {
-                int ilkBolumId = Convert.ToInt32(model.BolumlerListesi.First().Value);
-                model.BolumID = ilkBolumId;
-                model.DanismanlarListesi = _ogrenciServisi.DanismanlariGetirByBolumId(ilkBolumId);
-            }
+            // Bölüm seçilmeden önce danışman listesi boş başlatılır
+            model.DanismanlarListesi = new List<SelectListItem>();
 
             return View(model);
         }
+
         // 4.5.8: Düzenleme Ekranı (GET)
         [HttpGet]
         public ActionResult Duzenle(int id)
@@ -264,11 +260,11 @@ namespace OBSbbs.Controllers
             int guncelKredi = 0;
             if (sonuc.Basarili)
             {
-                using (var db = new Models.Entity.DersSecimDBEntities())
+                using (var db = new DersSecimDBEntities())
                 {
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem != null)
-                        guncelKredi = new Services.DersSecimServisi().KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
+                        guncelKredi = new DersSecimServisi().KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
                 }
             }
 
@@ -292,13 +288,25 @@ namespace OBSbbs.Controllers
         [AjaxValidateAntiForgeryToken]
         public JsonResult OgrenciNoBenzersizMi(string ogrenciNo, int? haricTutulacakOgrenciId)
         {
-            if (string.IsNullOrWhiteSpace(ogrenciNo)) return Json(new { Musait = false });
+            if (string.IsNullOrWhiteSpace(ogrenciNo))
+                return Json(new { Musait = false, Mesaj = "Öğrenci numarası boş bırakılamaz." });
 
-            using (var db = new Models.Entity.DersSecimDBEntities())
+            string temizNo = ogrenciNo.Trim();
+
+            // Sadece rakam ve 4-9 hane kontrolü
+            if (!System.Text.RegularExpressions.Regex.IsMatch(temizNo, @"^[0-9]{4,9}$"))
             {
-                // Verilen numara veritabanında var mı? (Kendi ID'si hariç - Düzenleme ekranı için)
-                bool kullaniliyor = db.Ogrenciler.Any(o => o.OgrenciNo == ogrenciNo && o.OgrenciID != (haricTutulacakOgrenciId ?? 0));
-                return Json(new { Musait = !kullaniliyor });
+                return Json(new { Musait = false, Mesaj = "Numara 4-9 basamaklı sadece rakamlardan oluşmalıdır." });
+            }
+
+            using (var db = new DersSecimDBEntities())
+            {
+                bool kullaniliyor = db.Ogrenciler.Any(o => o.OgrenciNo == temizNo && o.OgrenciID != (haricTutulacakOgrenciId ?? 0));
+                return Json(new
+                {
+                    Musait = !kullaniliyor,
+                    Mesaj = kullaniliyor ? "Bu öğrenci numarası zaten kullanımda." : "Bu numara kullanılabilir."
+                });
             }
         }
 
@@ -307,22 +315,10 @@ namespace OBSbbs.Controllers
         [AjaxValidateAntiForgeryToken]
         public JsonResult PasiflestirAjax(int ogrenciId)
         {
-            using (var db = new Models.Entity.DersSecimDBEntities())
-            {
-                var ogr = db.Ogrenciler.Include("Kullanicilar").FirstOrDefault(o => o.OgrenciID == ogrenciId);
-                if (ogr == null) return Json(new { Basarili = false, Mesaj = "Öğrenci bulunamadı." });
-
-                if (ogr.AktifMi == false) return Json(new { Basarili = false, Mesaj = "Öğrenci zaten pasif durumda." });
-
-                ogr.AktifMi = false;
-                if (ogr.Kullanicilar != null) ogr.Kullanicilar.AktifMi = false;
-
-                db.SaveChanges();
-
-                Helpers.DenetimHelper.YazBagimsiz(Helpers.SessionHelper.KullaniciID, Ortak.IslemTipi.Pasiflestir, $"Öğrenci (ID:{ogrenciId}, No:{ogr.OgrenciNo}) pasifleştirildi.");
-
-                return Json(new { Basarili = true, Mesaj = "Öğrenci başarıyla pasifleştirildi." });
-            }
+            // Artık controller içinde db açmıyoruz; tüm atomik iade ve iptal mantığını yürüten servisi çağırıyoruz.
+            int kullaniciId = Helpers.SessionHelper.KullaniciID;
+            var sonuc = _ogrenciServisi.Pasiflestir(ogrenciId, kullaniciId);
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
     }
 }

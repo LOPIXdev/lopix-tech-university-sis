@@ -8,12 +8,8 @@ namespace OBSbbs
     {
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
-            //filters.Add(new HandleErrorAttribute()); silebilirsin 
-            filters.Add(new HataYakalaAttribute());
-            filters.Add(new HandleErrorAttribute());
-            // Tüm sayfalara önbellek kapatma başlıklarını uygular
-            filters.Add(new NoCacheAttribute());
-
+            filters.Add(new HataYakalaAttribute());   // Referans kodlu, AJAX-farkında hata yakalayıcı
+            filters.Add(new NoCacheAttribute());      // Tarayıcı önbellek zırhı
         }
     }
 }

@@ -1,8 +1,9 @@
-﻿using OBSbbs.Filters;
-using OBSbbs.Helpers;
-using OBSbbs.Models.ViewModels;
-using OBSbbs.Ortak;
-using OBSbbs.Services;
+﻿using global::OBSbbs.Filters;
+using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.ViewModels;
+using global::OBSbbs.Ortak;
+using global::OBSbbs.Services;
+using global::OBSbbs.Models.Entity;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
@@ -72,7 +73,7 @@ namespace OBSbbs.Controllers
             }
             else if (basariliSayisi == 0 && hatalar.Count > 0)
             {
-                TempData["Hata"] = "<strong>Hiçbir ders eklenemedi:</strong><br/>" + string.Join("<br/>", hatalar);
+                TempData["Hata"] = "Hiçbir ders eklenemedi. " + string.Join(" • ", hatalar);
             }
 
             return RedirectToAction("Sec");
@@ -130,7 +131,7 @@ namespace OBSbbs.Controllers
             int guncelKredi = 0;
             int guncelKontenjan = 0;
 
-            using (var db = new Models.Entity.DersSecimDBEntities())
+            using (var db = new DersSecimDBEntities())
             {
                 var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                 if (aktifDonem != null)
@@ -162,7 +163,7 @@ namespace OBSbbs.Controllers
                 var islem = _dersSecimServisi.DersSec(ogrenciId, dersId, kullaniciId);
 
                 int guncelKontenjan = 0;
-                using (var db = new Models.Entity.DersSecimDBEntities())
+                using (var db = new DersSecimDBEntities())
                 {
                     var d = db.Dersler.FirstOrDefault(x => x.DersID == dersId);
                     if (d != null) guncelKontenjan = d.DoluKontenjan;
@@ -172,13 +173,14 @@ namespace OBSbbs.Controllers
             }
 
             int guncelKredi = 0;
-            using (var db = new Models.Entity.DersSecimDBEntities())
+            using (var db = new DersSecimDBEntities())
             {
                 var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                 if (aktifDonem != null) guncelKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
             }
 
-            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = OBSbbs.Ortak.Sabitler.MAKSIMUM_KREDI });
+            // Hata fırlatan OBSbbs.Ortak... kullanımı temizlendi! Sadece Sabitler yazıyoruz.
+            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = Sabitler.MAKSIMUM_KREDI });
         }
 
         // 7.4.5: Canlı Kontenjan Güncelleme (Stale Data Polling)
@@ -189,7 +191,7 @@ namespace OBSbbs.Controllers
             if (dersIdListesi == null || !dersIdListesi.Any()) return Json(new { Basarili = false });
 
             var kontenjanlar = new List<object>();
-            using (var db = new Models.Entity.DersSecimDBEntities())
+            using (var db = new DersSecimDBEntities())
             {
                 var dersler = db.Dersler.Where(d => dersIdListesi.Contains(d.DersID)).Select(d => new { d.DersID, d.DoluKontenjan }).ToList();
                 foreach (var d in dersler)

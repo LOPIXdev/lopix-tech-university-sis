@@ -1,7 +1,7 @@
-﻿using OBSbbs.Helpers;
-using OBSbbs.Models.Entity;
-using OBSbbs.Models.ViewModels;
-using OBSbbs.Ortak;
+﻿using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.Entity;
+using global::OBSbbs.Models.ViewModels;
+using global::OBSbbs.Ortak;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -37,7 +37,8 @@ namespace OBSbbs.Services
                         var islemYapanOgretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == islemYapanKullaniciId);
                         if (islemYapanOgretmen == null || ogr.DanismanID != islemYapanOgretmen.OgretmenID)
                         {
-                            DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim, $"[BR-13] OgrenciID={ogrenciId} onay paneline yetkisiz erişim denemesi reddedildi."); return SonucModel<OnayPaneliViewModel>.HataSonuc("[BR-13] Yetkisiz işlem: Yalnızca kendi danışanlarınızın derslerini onaylayabilirsiniz.");
+                            DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim, $"[BR-13] OgrenciID={ogrenciId} onay paneline yetkisiz erişim denemesi reddedildi.");
+                            return SonucModel<OnayPaneliViewModel>.HataSonuc("[BR-13] Yetkisiz işlem: Yalnızca kendi danışanlarınızın derslerini onaylayabilirsiniz.");
                         }
                     }
 
@@ -120,6 +121,10 @@ namespace OBSbbs.Services
                 if (secim.DurumID != (byte)SecimDurumu.Bekliyor)
                     return SonucModel.HataSonuc("Bu ders zaten onaylanmış veya reddedilmiş.");
 
+                // Dönem Aktiflik ve Mühür Kontrolü
+                var donemKontrol = DonemIslemeAcikMi(db, secim.DonemID);
+                if (!donemKontrol.Basarili) return donemKontrol;
+
                 // 6.3.4.2: Durum Güncelleme
                 secim.DurumID = (byte)SecimDurumu.Onaylandi;
                 secim.OnaylayanKullaniciID = islemYapanKullaniciId;
@@ -156,6 +161,10 @@ namespace OBSbbs.Services
                 if (secim.DurumID != (byte)SecimDurumu.Bekliyor)
                     return SonucModel.HataSonuc("Bu ders zaten onaylanmış veya reddedilmiş.");
 
+                // Dönem Aktiflik ve Mühür Kontrolü
+                var donemKontrol = DonemIslemeAcikMi(db, secim.DonemID);
+                if (!donemKontrol.Basarili) return donemKontrol;
+
                 // 6.3.5.2: Durum Güncelleme
                 secim.DurumID = (byte)SecimDurumu.Reddedildi;
                 secim.RedNedeni = redNedeni;
@@ -191,6 +200,11 @@ namespace OBSbbs.Services
                 }
 
                 var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                if (aktifDonem == null) return SonucModel.HataSonuc("Aktif dönem bulunmuyor.");
+
+                var donemKontrol = DonemIslemeAcikMi(db, aktifDonem.DonemID);
+                if (!donemKontrol.Basarili) return donemKontrol;
+
                 byte bekliyor = (byte)SecimDurumu.Bekliyor;
 
                 var bekleyenSecimler = db.DersSecimleri
@@ -213,6 +227,16 @@ namespace OBSbbs.Services
 
                 return SonucModel.BasariliSonuc($"{basarili} adet bekleyen ders başarıyla onaylandı.");
             });
+        }
+
+        private SonucModel DonemIslemeAcikMi(DersSecimDBEntities db, int donemId)
+        {
+            var donem = db.Donemler.FirstOrDefault(d => d.DonemID == donemId);
+            if (donem == null) return SonucModel.HataSonuc("[BR-01] İşlem yapılacak dönem bulunamadı.");
+            if (donem.KapatildiMi == true) return SonucModel.HataSonuc("[BR-20] Bu dönem mühürlenmiştir; üzerinde değişiklik yapılamaz.");
+            if (donem.AktifMi != true) return SonucModel.HataSonuc("[BR-01] Bu dönem artık aktif değildir; onay/red işlemi yapılamaz.");
+
+            return SonucModel.BasariliSonuc();
         }
     }
 }

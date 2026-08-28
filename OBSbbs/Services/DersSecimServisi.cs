@@ -34,6 +34,9 @@ namespace OBSbbs.Services
             {
                 return IslemCalistirici.TransactionIle(db =>
                 {
+                    db.Database.ExecuteSqlCommand(
+    "SELECT OgrenciID FROM dbo.Ogrenciler WITH (UPDLOCK, HOLDLOCK) WHERE OgrenciID = @p0",
+    ogrenciId);
                     // 9.2.1 & K-1: Eşzamanlı Kredi/Çakışma atlatmasını önlemek için Öğrenci satırına UPDLOCK atılır.
                     db.Database.ExecuteSqlCommand(
                         "SELECT OgrenciID FROM dbo.Ogrenciler WITH (UPDLOCK, HOLDLOCK) WHERE OgrenciID = @p0",
@@ -42,7 +45,11 @@ namespace OBSbbs.Services
                     // Adım 1: Oturum ve Kimlik Doğrulaması (IDOR - BR-13)
                     var ogr = db.Ogrenciler.Include(o => o.Kullanicilar).FirstOrDefault(o => o.OgrenciID == ogrenciId);
                     if (ogr == null || ogr.KullaniciID != oturumdakiKullaniciId)
+                    {
+                        DenetimHelper.YazBagimsiz(oturumdakiKullaniciId, IslemTipi.YetkisizErisim, "DersSecimleri",
+                            $"[BR-13] IDOR denemesi: OgrenciID={ogrenciId} adına ders seçimi girişimi reddedildi (DersID={dersId}).");
                         return SonucModel.HataSonuc("[BR-13] Yetkisiz işlem: Yalnızca kendi adınıza ders seçimi yapabilirsiniz.");
+                    }
 
                     // Adım 2: Aktif Dönem Kontrolü (BR-01)
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
@@ -375,7 +382,11 @@ namespace OBSbbs.Services
                     if (secim == null)
                         return SonucModel.HataSonuc("Ders seçimi bulunamadı veya daha önce iptal edilmiş.");
                     if (secim.OgrenciID != ogrenciId)
+                    {
+                        DenetimHelper.YazBagimsiz(kullaniciId, IslemTipi.YetkisizErisim, "DersSecimleri", secimId,
+                            $"[BR-13] IDOR denemesi: Başkasına ait SecimID={secimId} bırakılmaya çalışıldı.");
                         return SonucModel.HataSonuc("[BR-13] Yetkisiz işlem: Sadece kendi seçtiğiniz dersleri bırakabilirsiniz.");
+                    }
 
                     // BR-09 Kuralı: Sadece "Bekliyor" durumundaki dersler bırakılabilir.
                     if (secim.DurumID != (byte)SecimDurumu.Bekliyor)
@@ -412,7 +423,7 @@ namespace OBSbbs.Services
                     DenetimHelper.Yaz(
                         db,
                         kullaniciId,
-                        IslemTipi.DersSecimi,
+                        IslemTipi.SecimBirakma,  // <-- Doğu işlem tipi ile güncellendi
                         "DersSecimleri",
                         secim.SecimID,
                         $"Öğrenci '{birakilanDersKodu}' kodlu ders seçimini iptal etti. Kontenjan iade edildi.");

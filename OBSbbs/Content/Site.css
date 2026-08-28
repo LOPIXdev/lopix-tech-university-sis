@@ -140,30 +140,19 @@ a {
     width: 100%;
 }
 
-/* [AYAR ALANI 1]: BÜYÜK MODDA LOGO VE ŞEFFAF YUVARLAK BOYUTU */
-.sidebar-logo-sarici {
-    width: 83px; /* <-- YUVARLAK VE LOGO BOYUTU (Genişlik) */
-    height: 83px; /* <-- YUVARLAK VE LOGO BOYUTU (Yükseklik) */
-    border-radius: 50%;
-    background: rgba(244, 244, 246, 1.0);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    transition: all 0.25s ease;
-    flex-shrink: 0;
-}
-
 /* Logo artık dış yuvarlağa göre otomatik %100 büyür, buraya dokunmanıza gerek kalmaz */
 .sidebar-logo-img {
-    width: 130% !important;
-    height: 130% !important;
-    max-width: 150%;
-    max-height: 150%;
+    width: 100px !important;
+    height: auto !important;
+    max-width: 100%;
     object-fit: contain !important;
     background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block;
+    margin: 0 auto 0.75rem auto;
+    /* Akıcı küçülme ve büyüme animasyonu */
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 /* Büyük modda logonun altındaki ek üst metin (XXXX) */
@@ -315,16 +304,10 @@ body.sidebar-mini .sidebar-marka {
     padding: 0.75rem 0.4rem 0.65rem;
 }
 
-/* [AYAR ALANI 2]: MİNİ MODDA LOGO VE ŞEFFAF YUVARLAK BOYUTU */
-body.sidebar-mini .sidebar-logo-sarici {
-    width: 44px; /* <--- Mini mod yuvarlak genişlik */
-    height: 44px; /* <--- Mini mod yuvarlak yükseklik */
-    padding: 4px;
-}
-
 body.sidebar-mini .sidebar-logo-img {
-    width: 34px; /* <--- Mini mod logo genişlik */
-    height: 34px; /* <--- Mini mod logo yükseklik */
+    width: 40px !important;
+    margin-bottom: 0 !important;
+    transform: scale(0.95);
 }
 
 /* Büyük başlığı gizle, sadece "OBS" göster */
@@ -1505,3 +1488,645 @@ body.sidebar-mini .sidebar-link {
         width: 20px;
         height: 20px;
     }
+
+/* =====================================================================
+   AŞAMA 1: RESPONSIVE SIDEBAR & ÇEKMECE SİSTEMİ (< 992px)
+   ===================================================================== */
+@media (max-width: 991.98px) {
+    /* Ana içerik alanını tam genişlik yap */
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Sol Menü: Mobilde ekranın sol dışına gizle */
+    #ydcuSidebar,
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 264px !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        background-color: #18181B !important;
+        z-index: 1060 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Menü AÇILDIĞINDA ekrana kaydır */
+    body.sidebar-mobil-ac #ydcuSidebar,
+    body.sidebar-mobil-ac .sidebar {
+        transform: translateX(0) !important;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* Karartma Katmanı (Overlay) */
+    #sidebarOverlay,
+    .sidebar-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background-color: rgba(15, 23, 42, 0.65) !important;
+        backdrop-filter: blur(2px);
+        z-index: 1050 !important;
+        display: none !important;
+    }
+
+    body.sidebar-mobil-ac #sidebarOverlay,
+    body.sidebar-mobil-ac .sidebar-overlay {
+        display: block !important;
+    }
+
+    /* Menü açıkken arka plan kaymasını kilitle */
+    body.sidebar-mobil-ac {
+        overflow: hidden !important;
+    }
+
+    /* Üç Çizgili Buton Görünümü */
+    .topbar-mobil-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 6px;
+        color: #1E293B;
+        cursor: pointer;
+        margin-right: 0.6rem;
+    }
+}
+
+/* =====================================================================
+   AŞAMA 2: TOPBAR & BAŞLIK MOBİL OPTİMİZASYONU (< 768px)
+   ===================================================================== */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--topbar-yukseklik, 56px);
+    padding: 0 1rem;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--ydcu-border, #E2E8F0);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.topbar-sol {
+    display: flex;
+    align-items: center;
+    min-width: 0; /* Flexbox text-overflow kesilmesini sağlar */
+    flex: 1 1 auto;
+    margin-right: 0.75rem;
+}
+
+.topbar-sayfa-baslik {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ydcu-baslik, #0F172A);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbar-sag {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.5rem;
+}
+
+/* --- Mobilde Topbar Elemanlarının Dönüşümü --- */
+@media (max-width: 767.98px) {
+    .topbar {
+        padding: 0 0.65rem !important;
+    }
+
+    .topbar-sayfa-baslik {
+        font-size: 0.88rem !important;
+        max-width: 140px;
+    }
+
+    /* 1. Çıkış Yap Butonu: Mobilde sadece şık bir ikon olur */
+    .topbar-cikis-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0 !important;
+        border-radius: 6px;
+        background: #FEF2F2;
+        color: #DC2626 !important;
+        border: 1px solid #FECACA;
+        transition: all 0.15s ease;
+    }
+
+        .topbar-cikis-btn span {
+            display: none !important; /* "Çıkış Yap" metnini mobilde gizle */
+        }
+
+        .topbar-cikis-btn .cikis-ikon {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2;
+        }
+
+    /* 2. Dil Seçici Kutusu */
+    .topbar-dil-kutu {
+        padding: 0.35rem 0.5rem !important;
+        font-size: 0.78rem !important;
+    }
+
+    .topbar-dikey-ayrac {
+        height: 18px !important;
+        margin: 0 0.15rem !important;
+    }
+
+    /* 3. GitHub Stili Profil Avatar & Menüsü */
+    .github-profil-btn {
+        padding: 2px !important;
+    }
+
+    .github-avatar {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 0.78rem !important;
+    }
+
+    .github-dropdown-menu {
+        position: absolute !important;
+        top: 100% !important;
+        right: 0 !important;
+        left: auto !important;
+        min-width: 240px !important;
+        max-width: calc(100vw - 20px) !important;
+        margin-top: 8px !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2) !important;
+        border-radius: 8px !important;
+    }
+}
+
+/* Çok Küçük Ekranlar (<= 380px) */
+@media (max-width: 380px) {
+    .topbar-dil-kutu {
+        display: none !important; /* 380px altında gereksiz sıkışmayı önlemek için dili gizle */
+    }
+
+    .topbar-sayfa-baslik {
+        max-width: 110px;
+    }
+}
+
+/* =====================================================================
+   AŞAMA 3: TABLO VE VERİ LİSTELERİ MOBİL UYUMU (< 768px)
+   ===================================================================== */
+@media (max-width: 767.98px) {
+    /* 1. Tablo Kapsayıcısına Dokunmatik Yatay Kaydırma */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+        border: 1px solid var(--ydcu-border, #E2E8F0);
+        margin-bottom: 1rem;
+    }
+
+        /* 2. Tablonun Sıkışmasını Önleyen Minimum Genişlik */
+        .table-responsive > table,
+        .table-responsive > .table {
+            min-width: 620px !important; /* Hücrelerin birbirine girmesini engeller */
+            margin-bottom: 0;
+        }
+
+        /* 3. Hücre ve Başlık Hizalamaları */
+        .table-responsive th,
+        .table-responsive td {
+            padding: 0.65rem 0.75rem !important;
+            white-space: nowrap; /* Metinlerin gereksiz alt satıra kırılmasını önler */
+            font-size: 0.82rem !important;
+        }
+
+            /* Ders/Dönem Adı gibi uzun metinlerin genişliğini koruma */
+            .table-responsive td strong {
+                font-size: 0.84rem;
+            }
+}
+
+/* =====================================================================
+   AŞAMA 4: FİLTRELER, ARAMA ÇUBUKLARI VE MODALLAR (< 768px)
+   ===================================================================== */
+@media (max-width: 767.98px) {
+    /* 1. Sayfa Başlığı ve Aksiyon Butonu */
+    .ydcu-sayfa-baslik-satir {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+    }
+
+        .ydcu-sayfa-baslik-satir .btn,
+        .ydcu-sayfa-baslik-satir a.btn {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+
+    /* 2. Filtre Sekmeleri (Tümü / Aktif / Pasif - Yatay Kaydırma) */
+    .ydcu-filtre-bar,
+    .nav-pills,
+    [class*="filtre"] {
+        max-width: 100%;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px !important;
+    }
+
+    /* 3. Tablo Üst Arama ve Uzunluk Araç Çubuğu */
+    .ydcu-tablo-arac-cubugu {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.6rem !important;
+    }
+
+    .ydcu-arama-kutusu,
+    .ydcu-sayfa-uzunluk {
+        width: 100% !important;
+    }
+
+        .ydcu-arama-kutusu input,
+        .ydcu-tablo-arac-cubugu input,
+        .ydcu-tablo-arac-cubugu select {
+            width: 100% !important;
+            height: 42px !important; /* Dokunmatik rahat basma boyutu */
+            font-size: 0.88rem !important;
+        }
+
+    /* 4. Tablo Alt Sayfalama (Pagination) */
+    .ydcu-tablo-alt-cubuk {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        text-align: center;
+    }
+
+    .ydcu-sayfalama {
+        width: 100%;
+        justify-content: center !important;
+    }
+
+    /* 5. Modallar (Açılır Pencereler) */
+    .modal-dialog {
+        margin: 0.75rem !important;
+        max-width: calc(100% - 1.5rem) !important;
+    }
+
+    .modal-content {
+        border-radius: 12px !important;
+    }
+
+    .modal-footer {
+        flex-direction: column-reverse !important;
+        gap: 0.5rem !important;
+    }
+
+        .modal-footer .btn {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+}
+
+/* =====================================================================
+   AŞAMA 5: DASHBOARD SAYAÇLARI, DANIŞMAN ŞERİDİ VE ÖZEL EKRANLAR (< 768px)
+   ===================================================================== */
+@media (max-width: 767.98px) {
+    /* 1. Dashboard İstatistik Sayaçları (2x2 Grid) */
+    .ydcu-istatistik-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.65rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .ydcu-istatistik-karti {
+        padding: 0.85rem 0.75rem !important;
+        border-radius: 8px !important;
+    }
+
+    .ydcu-istatistik-etiket {
+        font-size: 0.72rem !important;
+        margin-bottom: 0.25rem !important;
+        line-height: 1.2;
+    }
+
+    .ydcu-istatistik-deger {
+        font-size: 1.35rem !important;
+        font-weight: 800 !important;
+    }
+
+    /* 2. Danışman Onay Paneli: Öğrenci Bilgi Şeridi */
+    .ydcu-ogrenci-serit-body {
+        grid-template-columns: 1fr !important;
+        gap: 0.85rem !important;
+        padding: 1rem !important;
+    }
+
+    .ydcu-serit-sol p {
+        font-size: 0.82rem !important;
+    }
+
+    .ydcu-serit-orta {
+        text-align: left !important;
+    }
+
+    .ydcu-kredi-kutu {
+        width: 100% !important;
+        padding: 0.75rem 0.9rem !important;
+    }
+
+        .ydcu-kredi-kutu h2 {
+            font-size: 1.35rem !important;
+        }
+
+    /* 3. Rol & Bilgilendirme Banner'ı */
+    .ydcu-info-banner {
+        padding: 0.85rem 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+        .ydcu-info-banner p {
+            font-size: 0.82rem !important;
+        }
+
+        .ydcu-info-banner .btn {
+            width: 100% !important;
+            justify-content: center !important;
+            margin-top: 0.5rem;
+        }
+
+    /* 4. Hızlı Tanımlama & Aksiyon Butonları */
+    .card-body .btn-group,
+    .ydcu-hizli-butonlar {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.5rem !important;
+        width: 100% !important;
+    }
+
+        .card-body .btn-group .btn,
+        .ydcu-hizli-butonlar .btn {
+            width: 100% !important;
+            border-radius: 6px !important;
+        }
+}
+
+/* Çok Küçük Telefon Ekranları (<= 400px) */
+@media (max-width: 400px) {
+    .ydcu-istatistik-grid {
+        grid-template-columns: 1fr !important; /* Sayaçları tek sütuna indir */
+    }
+}
+
+/* =====================================================================
+   HIZLI RÖTUŞLAR: PROFİL MENÜSÜ, BUTONLAR VE FİLTRE KAYDIRMA ÇUBUĞU
+   ===================================================================== */
+
+/* 1. Profil Menüsünün Tam Butonun Altına Hizalanması */
+.topbar-sag .dropdown {
+    position: relative !important;
+}
+
+.github-dropdown-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    left: auto !important;
+    transform: none !important; /* Popper sapmasını engeller */
+}
+
+/* 2. Butonların Şekil ve Yükseklik Standardı (Düzenle / Listeye Dön vb.) */
+.ydcu-sayfa-baslik-satir .btn,
+.card-header .btn,
+.btn-group .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 38px !important;
+    padding: 0.45rem 1rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    line-height: 1.2 !important;
+}
+
+/* 3. Filtre Kutusundaki İstenmeyen Gri Scrollbar'ın Kaldırılması */
+.ydcu-filtre-bar,
+.nav-pills {
+    overflow-x: auto !important;
+    scrollbar-width: none !important; /* Firefox kaydırma çubuğunu gizler */
+    -ms-overflow-style: none !important; /* IE/Edge */
+}
+
+    .ydcu-filtre-bar::-webkit-scrollbar,
+    .nav-pills::-webkit-scrollbar {
+        display: none !important; /* Chrome/Safari/Mobil kaydırma çubuğunu gizler */
+    }
+
+.ydcu-filtre-kapsayici,
+.card,
+.card-body {
+    overflow: visible !important; /* Kart çerçevesinde scrollbar oluşmasını engeller */
+}
+
+.sidebar-header,
+.sidebar-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 1.25rem 0.75rem 1rem 0.75rem !important;
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+/* =====================================================================
+   SİDEBAR LOGO, BAŞLIK VE TİPOGRAFİ (PREMIUM & SMOOTH)
+   ===================================================================== */
+
+/* Logo ve Başlık Kapsayıcısı: Ortalanmış Dikey Düzen */
+.sidebar-header,
+.sidebar-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 1.25rem 0.75rem 1rem 0.75rem !important;
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Logo Boyutu ve Akıcı Küçülme Animasyonu */
+.sidebar-logo-img {
+    width: 90px !important;
+    height: auto !important;
+    max-width: 100%;
+    object-fit: contain !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block;
+    margin: 0 auto 0.75rem auto;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Sidebar mini moda geçtiğinde logo akıcı küçülür */
+body.sidebar-mini .sidebar-logo-img {
+    width: 40px !important;
+    margin-bottom: 0 !important;
+    transform: scale(0.95);
+}
+
+/* Mini modda yazılar kaybolur */
+body.sidebar-mini .sidebar-baslik-alani,
+body.sidebar-mini .sidebar-brand-text {
+    opacity: 0;
+    visibility: hidden;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    transition: opacity 0.2s ease, height 0.2s ease;
+}
+
+/* Başlık Alanı Düzeni */
+.sidebar-baslik-alani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    transition: opacity 0.3s ease;
+}
+
+    /* "YILDIZ DEMİR ÇELİK" -> Metalik Çelik */
+    .sidebar-uni-ad,
+    .sidebar-baslik-alani span:first-child {
+        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 1.8px !important;
+        text-transform: uppercase !important;
+        color: #E2E8F0 !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px rgba(226, 232, 240, 0.25) !important;
+        line-height: 1.2;
+    }
+
+    /* "ÜNİVERSİTESİ" -> Canlı Bordo */
+    .sidebar-uni-tur,
+    .sidebar-baslik-alani span:nth-child(2) {
+        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
+        font-size: 0.92rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 2.5px !important;
+        text-transform: uppercase !important;
+        color: #E63946 !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(230, 57, 70, 0.5) !important;
+        line-height: 1.2;
+    }
+
+    /* "Öğrenci Bilgi Sistemi" */
+    .sidebar-sistem-ad,
+    .sidebar-baslik-alani span:last-child {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.5px !important;
+        color: #94A3B8 !important;
+        margin-top: 5px;
+    }
+
+/* =====================================================================
+   SİDEBAR LOGO VE METİN HİZALAMA (SİZİN HTML CLASSLARINIZA ÖZEL)
+   ===================================================================== */
+
+/* 1. Marka Gövdesi Dikey Hizalama */
+.sidebar-marka-govde {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+/* 2. Logo ve Akıcı Geçiş */
+.sidebar-logo-img {
+    width: 96px !important;
+    height: auto !important;
+    margin: 0 auto 0.65rem auto !important;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+body.sidebar-mini .sidebar-logo-img {
+    width: 38px !important;
+    margin-bottom: 0 !important;
+}
+
+/* 3. Üniversite Adı Alanı (Serif & Metalik/Bordo) */
+.sidebar-ek-yazi {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 1px !important;
+    margin-bottom: 0.2rem !important;
+}
+
+    /* "YILDIZ DEMİR ÇELİK" -> Parlak Çelik / Gümüş */
+    .sidebar-ek-yazi .uni-satir-1 {
+        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
+        font-size: 0.96rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 1.82px !important;
+        text-transform: uppercase !important;
+        color: #e7e0da !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(241, 245, 249, 0.25) !important;
+        line-height: 1.4 !important;
+    }
+
+    /* "ÜNİVERSİTESİ" -> Canlı Bordo / Yakut */
+    .sidebar-ek-yazi .uni-satir-2 {
+        font-family: 'Cinzel', 'Playfair Display', 'Merriweather', 'Times New Roman', serif !important;
+        font-size: 1.08rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 2.2px !important;
+        text-transform: uppercase !important;
+        color: #E63946 !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(230, 57, 70, 0.5) !important;
+        line-height: 1.2 !important;
+    }
+
+/* 4. "Öğrenci Bilgi Sistemi" Metni */
+.sidebar-obs-baslik-buyuk {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.4px !important;
+    color: #94A3B8 !important;
+    text-align: center !important;
+}
+
+/* 5. Mini Modda Yazıları Gizleme */
+body.sidebar-mini .sidebar-ek-yazi,
+body.sidebar-mini .sidebar-obs-baslik-buyuk {
+    display: none !important;
+}

@@ -12,7 +12,7 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Öğrenci No")]
         [Required(ErrorMessage = "Öğrenci numarası zorunludur.")]
-        [StringLength(20, ErrorMessage = "Öğrenci numarası en fazla 20 karakter olabilir.")]
+        [RegularExpression(@"^[0-9]{4,9}$", ErrorMessage = "Öğrenci numarası sadece rakamlardan oluşmalı ve 4-9 basamak arasında olmalıdır.")]
         public string OgrenciNo { get; set; }
 
         [Display(Name = "Ad")]

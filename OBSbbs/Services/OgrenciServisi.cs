@@ -1,12 +1,12 @@
-﻿using System;
+﻿using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.Entity;
+using global::OBSbbs.Models.ViewModels;
+using global::OBSbbs.Ortak;
+using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
-using OBSbbs.Helpers;
-using OBSbbs.Models.Entity;
-using OBSbbs.Models.ViewModels;
-using OBSbbs.Ortak;
-using System.Data.Entity;
 
 namespace OBSbbs.Services
 {
@@ -112,6 +112,13 @@ namespace OBSbbs.Services
             if (string.IsNullOrWhiteSpace(model.Parola))
                 return SonucModel.HataSonuc("Yeni öğrenci kaydında parola zorunludur.");
 
+            // Danışman Bölüm ve Aktiflik Uyumu Doğrulaması
+            using (var dogrulamaDb = new DersSecimDBEntities())
+            {
+                var danismanKontrol = DanismanGecerliMi(dogrulamaDb, model.DanismanID, model.BolumID);
+                if (!danismanKontrol.Basarili) return danismanKontrol;
+            }
+
             try
             {
                 using (var db = new DersSecimDBEntities())
@@ -190,6 +197,13 @@ namespace OBSbbs.Services
         // 4. Güncelleme
         public SonucModel Guncelle(OgrenciViewModel model, int islemYapanId)
         {
+            // Danışman Bölüm ve Aktiflik Uyumu Doğrulaması
+            using (var dogrulamaDb = new DersSecimDBEntities())
+            {
+                var danismanKontrol = DanismanGecerliMi(dogrulamaDb, model.DanismanID, model.BolumID);
+                if (!danismanKontrol.Basarili) return danismanKontrol;
+            }
+
             try
             {
                 using (var db = new DersSecimDBEntities())
@@ -261,10 +275,32 @@ namespace OBSbbs.Services
                     {
                         try
                         {
+                            byte bekliyor = (byte)SecimDurumu.Bekliyor;
+
+                            // 1. Yalnızca ONAY BEKLEYEN seçimler iptal edilir (Akademik kayıtlar korunur)
+                            var bekleyenSecimler = db.DersSecimleri
+                                .Where(ds => ds.OgrenciID == ogrenciId && ds.AktifMi == true && ds.DurumID == bekliyor)
+                                .ToList();
+
+                            foreach (var secim in bekleyenSecimler)
+                            {
+                                secim.AktifMi = false;
+                                secim.BirakmaTarihi = DateTime.Now;
+                                secim.BirakanKullaniciID = islemYapanKullaniciId;
+                            }
+
                             ogr.AktifMi = false;
                             if (ogr.Kullanicilar != null) ogr.Kullanicilar.AktifMi = false;
 
                             db.SaveChanges();
+
+                            // 2. Kontenjan iadesi - Atomik
+                            foreach (var secim in bekleyenSecimler)
+                            {
+                                db.Database.ExecuteSqlCommand(
+                                    "UPDATE dbo.Dersler SET DoluKontenjan = DoluKontenjan - 1 WHERE DersID = @p0 AND DoluKontenjan > 0",
+                                    secim.DersID);
+                            }
                             tx.Commit();
 
                             LogHelper.Islem($"[4.5.4] Öğrenci pasife alındı (Ders geçmişi korundu): OgrenciID={ogrenciId} (İşlem Yapan: {islemYapanKullaniciId})");
@@ -322,8 +358,7 @@ namespace OBSbbs.Services
             }
         }
 
-        // 7. 4.5.3: AJAX İçin Bölüme Göre Danışman Getirme (JSON formatına uygun)
-        public List<SelectListItem> DanismanlariGetirByBolumId(int bolumId)
+        public List<SelectListItem> DanismanlariGetirByBolumId(int bolumId, byte? sinif = null)
         {
             using (var db = new DersSecimDBEntities())
             {
@@ -336,14 +371,29 @@ namespace OBSbbs.Services
                         Ad = o.Kullanicilar.Ad,
                         Soyad = o.Kullanicilar.Soyad
                     })
+                    .OrderBy(o => o.OgretmenID)
                     .ToList();
 
+                if (!ogretmenler.Any())
+                    return new List<SelectListItem>();
+
+                // Sınıf seviyesine göre ilgili bölümdeki koordinatör hocayı belirleme mantığı (1-4 Sınıf)
+                int seciliIndex = 0;
+                if (sinif.HasValue && sinif.Value >= 1 && sinif.Value <= 4)
+                {
+                    seciliIndex = (sinif.Value - 1) % ogretmenler.Count;
+                }
+
+                int varsayilanOgretmenId = ogretmenler[seciliIndex].OgretmenID;
+
                 return ogretmenler
-                    .OrderBy(o => o.Ad)
                     .Select(o => new SelectListItem
                     {
                         Value = o.OgretmenID.ToString(),
-                        Text = o.Unvan + " " + o.Ad + " " + o.Soyad
+                        Text = (o.OgretmenID == varsayilanOgretmenId && sinif.HasValue
+                                ? $"★ {o.Unvan} {o.Ad} {o.Soyad} ({sinif}. Sınıf Danışmanı)"
+                                : $"{o.Unvan} {o.Ad} {o.Soyad}"),
+                        Selected = (o.OgretmenID == varsayilanOgretmenId)
                     }).ToList();
             }
         }
@@ -367,7 +417,8 @@ namespace OBSbbs.Services
 
                 if (seciliBolumId.HasValue)
                 {
-                    model.DanismanlarListesi = DanismanlariGetirByBolumId(seciliBolumId.Value);
+                    byte? sinifSeviyesi = model.Sinif > 0 ? (byte?)model.Sinif : (byte?)1;
+                    model.DanismanlarListesi = DanismanlariGetirByBolumId(seciliBolumId.Value, sinifSeviyesi);
                 }
             }
             finally
@@ -569,6 +620,19 @@ namespace OBSbbs.Services
                 LogHelper.Hata($"OgrenciServisi.GetirDashboardOzet(OgrenciID={ogrenciId}) sırasında hata.", ex);
                 return SonucModel<OgrenciDashboardViewModel>.HataSonuc("Dashboard verileri yüklenirken bir hata oluştu.");
             }
+        }
+
+        // [Veri Bütünlüğü] Danışman Bölüm ve Aktiflik Uyumu Kontrolü
+        private SonucModel DanismanGecerliMi(DersSecimDBEntities db, int? danismanId, int bolumId)
+        {
+            if (!danismanId.HasValue || danismanId <= 0) return SonucModel.BasariliSonuc();
+
+            var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.OgretmenID == danismanId.Value);
+            if (ogretmen == null) return SonucModel.HataSonuc("Seçilen danışman sistemde bulunamadı.");
+            if (!ogretmen.AktifMi) return SonucModel.HataSonuc("Pasif durumdaki bir öğretim görevlisi danışman olarak atanamaz.");
+            if (ogretmen.BolumID != bolumId) return SonucModel.HataSonuc("[Veri Bütünlüğü] Danışman, öğrencinin bölümüyle aynı bölüme ait olmalıdır.");
+
+            return SonucModel.BasariliSonuc();
         }
     }
 }

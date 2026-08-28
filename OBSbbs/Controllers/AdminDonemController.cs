@@ -160,5 +160,19 @@ namespace OBSbbs.Controllers
 
             return RedirectToAction("Index");
         }
+
+        // --- YENİ (EKLENECEK KISIM) ---
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Kapat(int id)
+        {
+            int kullaniciId = Convert.ToInt32(Session[Ortak.Sabitler.SESSION_KULLANICI_ID]);
+            var sonuc = _donemServisi.Kapat(id, kullaniciId);
+
+            if (sonuc.Basarili) TempData["Bilgi"] = sonuc.Mesaj;
+            else TempData["Hata"] = sonuc.Mesaj;
+
+            return RedirectToAction("Index");
+        }
     }
 }

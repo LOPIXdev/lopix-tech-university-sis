@@ -83,9 +83,10 @@ namespace OBSbbs.Services
                 using (var db = new DersSecimDBEntities())
                 {
                     // Kural 4.2.2: Aynı kod veya ada sahip aktif bölüm kontrolü
-                    bool varMi = db.Bolumler.Any(b => b.AktifMi &&
-                        (b.BolumKodu.Equals(model.BolumKodu.Trim(), StringComparison.OrdinalIgnoreCase) ||
-                         b.BolumAd.Equals(model.BolumAd.Trim(), StringComparison.OrdinalIgnoreCase)));
+                    string temizKod = (model.BolumKodu ?? "").Trim();
+                    string temizAd = (model.BolumAd ?? "").Trim();
+
+                    bool varMi = db.Bolumler.Any(b => b.AktifMi && (b.BolumKodu == temizKod || b.BolumAd == temizAd));
 
                     if (varMi)
                         return SonucModel.HataSonuc("Bu bölüm kodu veya bölüm adı ile kayıtlı aktif bir bölüm zaten var.");
@@ -125,9 +126,11 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("Güncellenecek bölüm bulunamadı.");
 
                     // Kendisi hariç aynı kod/isim kontrolü
-                    bool cakismaVarMi = db.Bolumler.Any(b => b.BolumID != model.BolumID && b.AktifMi &&
-                        (b.BolumKodu.Equals(model.BolumKodu.Trim(), StringComparison.OrdinalIgnoreCase) ||
-                         b.BolumAd.Equals(model.BolumAd.Trim(), StringComparison.OrdinalIgnoreCase)));
+                    string temizKod = (model.BolumKodu ?? "").Trim();
+                    string temizAd = (model.BolumAd ?? "").Trim();
+                    int hedefId = model.BolumID;
+
+                    bool cakismaVarMi = db.Bolumler.Any(b => b.BolumID != hedefId && b.AktifMi && (b.BolumKodu == temizKod || b.BolumAd == temizAd));
 
                     if (cakismaVarMi)
                         return SonucModel.HataSonuc("Girilen bölüm kodu veya adı başka bir aktif bölüm tarafından kullanılıyor.");

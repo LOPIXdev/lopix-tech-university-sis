@@ -1,9 +1,10 @@
-﻿using System;
+﻿using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.Entity;
+using global::OBSbbs.Models.ViewModels;
+using global::OBSbbs.Ortak;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using OBSbbs.Helpers;
-using OBSbbs.Models.Entity;
-using OBSbbs.Models.ViewModels;
 
 namespace OBSbbs.Services
 {
@@ -63,9 +64,9 @@ namespace OBSbbs.Services
                         AkademikYil = donem.AkademikYil,
                         DonemTipi = ByteToTip(donem.DonemTipi),
                         BaslangicTarihi = Convert.ToDateTime(donem.BaslangicTarihi),
-                        BitisTarihi = Convert.ToDateTime(donem.BitisTarihi),
-                        SecimBaslangicTarihi = Convert.ToDateTime(donem.SecimBaslangicTarihi),
-                        SecimBitisTarihi = Convert.ToDateTime(donem.SecimBitisTarihi),
+                        BitisTarihi = donem.BitisTarihi ?? donem.BaslangicTarihi.AddMonths(4),
+                        SecimBaslangicTarihi = donem.SecimBaslangicTarihi ?? donem.BaslangicTarihi.AddDays(-14),
+                        SecimBitisTarihi = donem.SecimBitisTarihi ?? donem.BaslangicTarihi.AddDays(-1),
                         AktifMi = donem.AktifMi == true,
                         SecimManuelKapali = donem.SecimManuelKapali == true
                     });
@@ -120,12 +121,11 @@ namespace OBSbbs.Services
                     };
 
                     db.Donemler.Add(yeniDonem);
-                    db.SaveChanges(); // <-- GERÇEK SQL HATASI BURADA PATLAYACAK
+                    db.SaveChanges();
 
                     return SonucModel.BasariliSonuc("Dönem başarıyla eklendi.");
                 }
             }
-            // SQL VEYA ENTITY HATASINI YAKALAYIP EKRANA BASAN BLOK
             catch (System.Data.Entity.Validation.DbEntityValidationException valEx)
             {
                 var hataMesaji = string.Join(" | ", valEx.EntityValidationErrors.SelectMany(v => v.ValidationErrors).Select(e => e.PropertyName + ": " + e.ErrorMessage));
@@ -133,8 +133,8 @@ namespace OBSbbs.Services
             }
             catch (Exception ex)
             {
-                var detay = ex.InnerException?.InnerException?.Message ?? ex.InnerException?.Message ?? ex.Message;
-                return SonucModel.HataSonuc("Veritabanı Kayıt Hatası: " + detay);
+                Helpers.LogHelper.Hata("DonemServisi veritabanı hatası", ex);
+                return SonucModel.HataSonuc(Ortak.Sabitler.HATA_BEKLENMEYEN);
             }
         }
 
@@ -247,6 +247,36 @@ namespace OBSbbs.Services
                 db.SaveChanges();
                 return SonucModel.BasariliSonuc($"Seçim penceresi {(manuelKapali ? "kapatıldı" : "açıldı")}.");
             }
+        }
+
+        // [BR-20] Dönem Mühürleme / Kapatma İşlemi
+        public SonucModel Kapat(int donemId, int kullaniciId)
+        {
+            return IslemCalistirici.TransactionIle(db =>
+            {
+                var donem = db.Donemler.FirstOrDefault(d => d.DonemID == donemId);
+                if (donem == null) return SonucModel.HataSonuc("Dönem bulunamadı.");
+                if (donem.KapatildiMi == true) return SonucModel.HataSonuc("Bu dönem zaten mühürlenmiş.");
+
+                byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                int bekleyen = db.DersSecimleri.Count(s => s.DonemID == donemId && s.AktifMi == true && s.DurumID == bekliyor);
+
+                if (bekleyen > 0)
+                    return SonucModel.HataSonuc($"[BR-20] Dönem mühürlenemez: {bekleyen} adet onay bekleyen ders seçimi var. Önce hepsi sonuçlandırılmalı.");
+
+                donem.KapatildiMi = true;
+                donem.KapatilmaTarihi = DateTime.Now;
+                donem.KapatanKullaniciID = kullaniciId;
+                donem.AktifMi = false;
+                donem.SecimManuelKapali = true;
+
+                db.SaveChanges();
+
+                DenetimHelper.Yaz(db, kullaniciId, IslemTipi.Guncelle, "Donemler", donemId,
+                    $"[BR-20] '{donem.DonemAd}' dönemi mühürlendi (kapatıldı).");
+
+                return SonucModel.BasariliSonuc($"'{donem.DonemAd}' dönemi mühürlendi. Bu dönem üzerinde artık değişiklik yapılamaz.");
+            });
         }
     }
 }

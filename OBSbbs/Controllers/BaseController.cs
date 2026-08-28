@@ -1,6 +1,6 @@
-﻿using OBSbbs.Helpers;
-using OBSbbs.Models.Entity;
-using OBSbbs.Ortak;
+﻿using global::OBSbbs.Helpers;
+using global::OBSbbs.Models.Entity;
+using global::OBSbbs.Ortak;
 using System;
 using System.Linq;
 using System.Web;
@@ -17,8 +17,6 @@ namespace OBSbbs.Controllers
     {
         protected override void OnActionExecuting(ActionExecutingContext filterContext)
         {
-            base.OnActionExecuting(filterContext);
-
             // 1. ADIM: Çerez varsa Session'ı DB'den onarmayı dene (3.3.3)
             if (Request.IsAuthenticated && Session[Sabitler.SESSION_KULLANICI_ID] == null)
             {
@@ -57,7 +55,35 @@ namespace OBSbbs.Controllers
                             { "action", "Giris" }
                         });
                 }
+
+                return; // Oturum yoksa aşağıdaki kodların çalışmasını engelle
             }
+
+            // Pasife alınan kullanıcıyı anında düşürme (60 Saniye Kontrolü)
+            const int KontrolAraligiSaniye = 60;
+            var sonKontrol = Session["SonAktiflikKontrolu"] as DateTime?;
+
+            if (sonKontrol == null || (DateTime.Now - sonKontrol.Value).TotalSeconds > KontrolAraligiSaniye)
+            {
+                int kid = SessionHelper.KullaniciID;
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool halaAktif = db.Kullanicilar.Any(k => k.KullaniciID == kid && k.AktifMi == true);
+                    if (!halaAktif)
+                    {
+                        SessionHelper.OturumuKapat();
+                        System.Web.Security.FormsAuthentication.SignOut();
+                        DenetimHelper.YazBagimsiz(kid, IslemTipi.Guvenlik, "Pasifleştirilmiş kullanıcının aktif oturumu sonlandırıldı.");
+
+                        filterContext.Result = new RedirectToRouteResult(
+                            new System.Web.Routing.RouteValueDictionary { { "controller", "Hesap" }, { "action", "Giris" } });
+                        return;
+                    }
+                }
+                Session["SonAktiflikKontrolu"] = DateTime.Now;
+            }
+
+            base.OnActionExecuting(filterContext);
         }
 
         /// <summary>
@@ -75,12 +101,21 @@ namespace OBSbbs.Controllers
             {
                 using (var db = new DersSecimDBEntities())
                 {
-                    var kullanici = db.Kullanicilar.FirstOrDefault(k => k.KullaniciID == kullaniciId && k.AktifMi == true);
+                    // Kilitli hesapların Beni Hatırla çereziyle canlanmasını engelliyoruz
+                    var kullanici = db.Kullanicilar.FirstOrDefault(k => k.KullaniciID == kullaniciId && k.AktifMi == true && (k.KilitBitisTarihi == null || k.KilitBitisTarihi < DateTime.Now));
+
+                    if (kullanici == null)
+                    {
+                        System.Web.Security.FormsAuthentication.SignOut();
+                        return;
+                    }
+
                     if (kullanici != null)
                     {
                         // Çerezden ayrıştırılan userData verisi içindeki rolID'yi Session'a aktar:
                         Session[Sabitler.SESSION_KULLANICI_ID] = kullanici.KullaniciID;
                         Session[Sabitler.SESSION_ROL_ID] = (int)kullanici.RolID;
+                        Session[Sabitler.SESSION_ROL] = (byte)kullanici.RolID;
                         Session[Sabitler.SESSION_AD_SOYAD] = $"{kullanici.Ad} {kullanici.Soyad}";
 
                         int rolId = kullanici.RolID;

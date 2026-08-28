@@ -123,35 +123,53 @@ var App = {
     },
 
     // -------------------------------------------------------------
-    // Mini Sidebar Aç / Kapa Motoru
+    // Mini Sidebar & Mobil Çekmece Motoru
     // -------------------------------------------------------------
     _sidebarBaslat: function () {
-        var isMobile = function () { return window.innerWidth < 992; };
-
-        // 1. Masaüstünde hafızadaki mini durumu uygula
-        if (!isMobile()) {
-            if (localStorage.getItem('ydcu_sidebar_mini') === 'true') {
-                $('body').addClass('sidebar-mini');
-            }
+        // 1. Masaüstünde kayıtlı mini durumunu uygula
+        if (window.innerWidth >= 992 && localStorage.getItem('ydcu_sidebar_mini') === 'true') {
+            $('body').addClass('sidebar-mini');
         }
 
-        // 2. Toggle Butonu Tıklaması
+        // 2. Masaüstü Mini Buton (<) Tıklaması
         $(document).on('click', '#sidebarToggleBtn, .sidebar-toggle-mini-btn', function (e) {
             e.preventDefault();
             e.stopPropagation();
 
-            if (isMobile()) {
-                $('body').toggleClass('sidebar-mobil-ac');
-            } else {
-                $('body').toggleClass('sidebar-mini');
-                var miniMi = $('body').hasClass('sidebar-mini');
+            if (window.innerWidth >= 992) {
+                var miniMi = $('body').toggleClass('sidebar-mini').hasClass('sidebar-mini');
                 localStorage.setItem('ydcu_sidebar_mini', miniMi ? 'true' : 'false');
+            } else {
+                $('body').removeClass('sidebar-mobil-ac');
             }
         });
 
-        // 3. Mobil Karartma Overlay & Kapat Butonu
-        $(document).on('click', '#sidebarOverlay, #sidebarKapatBtn', function () {
-            $('body').removeClass('sidebar-mobil-ac');
+        // 3. Topbar Üç Çizgili Mobil Buton (#sidebarMobilToggle) Tıklaması
+        $(document).on('click', '#sidebarMobilToggle, .topbar-mobil-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $('body').toggleClass('sidebar-mobil-ac');
+        });
+
+        // 4. Karartma Katmanı (Overlay) veya Menü Linkine Tıklanınca Kapat
+        $(document).on('click', '#sidebarOverlay, .sidebar-overlay, #sidebarKapatBtn, .sidebar-nav a', function () {
+            if (window.innerWidth < 992) {
+                $('body').removeClass('sidebar-mobil-ac');
+            }
+        });
+
+        // 5. ESC Tuşuna Basılınca Kapat
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape' && $('body').hasClass('sidebar-mobil-ac')) {
+                $('body').removeClass('sidebar-mobil-ac');
+            }
+        });
+
+        // 6. Ekran Masaüstüne Büyütülürse Mobil Kilidi Sıfırla
+        $(window).on('resize', function () {
+            if (window.innerWidth >= 992) {
+                $('body').removeClass('sidebar-mobil-ac');
+            }
         });
     }
 };

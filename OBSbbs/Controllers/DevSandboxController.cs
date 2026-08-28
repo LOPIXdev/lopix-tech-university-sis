@@ -1,12 +1,14 @@
 ﻿using System.Web.Mvc;
 using OBSbbs.Services;
+using OBSbbs.Filters;
+using OBSbbs.Ortak;
 
 namespace OBSbbs.Controllers
 {
     // Gizli Geliştirici Paneli: Menülerde yer almaz, sadece URL ile erişilir (Sandbox / Shadow Mode)
-    public class DevSandboxController : Controller
+    [RolYetki(RolTipi.Admin)]
+    public class DevSandboxController : BaseController
     {
-        // GET: /DevSandbox
         public ActionResult Index()
         {
             // Veritabanını yormadan, doğrudan RAM üzerindeki AI kuyruğunu (Son 10 olay) çekiyoruz
@@ -16,6 +18,7 @@ namespace OBSbbs.Controllers
 
         // POST: /DevSandbox/AiAnalizCalistir
         [HttpPost]
+        [AjaxValidateAntiForgeryToken]
         public JsonResult AiAnalizCalistir()
         {
             var loglar = AiLogDispatcher.GetRecentLogsForAi();

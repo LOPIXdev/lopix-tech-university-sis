@@ -30,11 +30,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewBag.Title != null ? ViewBag.Title + " — YDÇÜ OBS" : "YDÇÜ OBS — Öğrenci Bilgi Sistemi")</title>
 
-    <link rel="icon" href="~/favicon.ico" />
+    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+    <link rel="shortcut icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
 
     @* --- STİL DOSYALARI --- *@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
-    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link href="~/Content/Site.css?v=2" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
 </head>
@@ -146,7 +147,7 @@
     <script src="~/Scripts/bootstrap.bundle.min.js"></script>
     <script src="~/Scripts/jquery.validate.min.js"></script>
     <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
-    <script src="~/Scripts/site.js"></script>
+    <script src="~/Scripts/site.js?v=2"></script>
 
     @RenderSection("scripts", required: false)
 
@@ -160,6 +161,5 @@
             }
         });
     </script>
-
 </body>
 </html>

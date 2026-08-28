@@ -18,17 +18,14 @@ namespace OBSbbs.Helpers
             {
                 string ipAdresi = HttpContext.Current?.Request?.UserHostAddress ?? "127.0.0.1";
 
-                byte? rolId = null;
-                if (byte.TryParse(HttpContext.Current?.Session?["Rol"]?.ToString(), out byte r))
-                    rolId = r;
-
+                int oturumRol = SessionHelper.RolID;
+                byte? rolId = oturumRol > 0 ? (byte?)oturumRol : null;
                 string cleanAciklama = aciklama != null ? aciklama.Replace("\"", "'") : "";
                 string aiJsonContext = $@"{{ ""actor"": ""{kullaniciId}"", ""role"": ""{rolId}"", ""action"": ""{islemTipi}"", ""detail"": ""{cleanAciklama}"" }}";
-
-                string sql = @"INSERT INTO dbo.IslemLoglari 
-                               (KullaniciID, RolID, IslemTipi, TabloAdi, KayitID, Aciklama, EskiDeger, YeniDeger, IP, Tarih, AiAnalizDurumu, AiJsonContext) 
-                               VALUES 
-                               (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, GETDATE(), 0, @p9)";
+                string sql = @"INSERT INTO dbo.IslemLoglari
+                (KullaniciID, RolID, IslemTipi, TabloAdi, KayitID, Aciklama, EskiDeger, YeniDeger, IP, Tarih, AiAnalizDurumu, AiJsonContext)
+                VALUES
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, GETDATE(), 0, @p9)";
 
                 if (db != null)
                 {
@@ -44,14 +41,14 @@ namespace OBSbbs.Helpers
                         yeniDeger ?? (object)DBNull.Value,
                         ipAdresi ?? (object)DBNull.Value,
                         aiJsonContext ?? (object)DBNull.Value);
+
+                    // AiLogDispatcher.EnqueueLog(...) KALDIRILDI: Sadece YazBagimsiz (kesin loglar) AI'a gidecek.
                 }
                 else
                 {
                     YazBagimsiz(kullaniciId, islemTipi, tabloAdi, kayitId, aciklama, eskiDeger, yeniDeger);
                     return;
                 }
-
-                AiLogDispatcher.EnqueueLog(kullaniciId, islemTipi.ToString(), aciklama, aiJsonContext);
             }
             catch (Exception ex)
             {

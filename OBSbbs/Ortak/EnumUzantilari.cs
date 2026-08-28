@@ -17,10 +17,10 @@
         {
             switch (durum)
             {
-                case SecimDurumu.Bekliyor: return "badge badge-warning text-dark";
-                case SecimDurumu.Onaylandi: return "badge badge-success";
-                case SecimDurumu.Reddedildi: return "badge badge-danger";
-                default: return "badge badge-secondary";
+                case SecimDurumu.Bekliyor: return "badge bg-warning text-dark";
+                case SecimDurumu.Onaylandi: return "badge bg-success";
+                case SecimDurumu.Reddedildi: return "badge bg-danger";
+                default: return "badge bg-secondary";
             }
         }
     }
