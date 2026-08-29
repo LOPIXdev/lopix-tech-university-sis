@@ -142,7 +142,10 @@ namespace OBSbbs.Yeda.Services
         /// RAG aramasi. Soru bos ise hic arama yapilmaz.
         /// GEREKCE: Kullanicinin sorusu genelde baglamsizdir ("az once ne yaptim").
         /// Asil ipucu son istegin kendisindedir; bu yuzden son ag kaydinin
-        /// Controller (ve Action) adi sorguya eklenerek arama zenginlestirilir.
+        /// Controller/Action bilgisi iki sekilde kullanilir:
+        ///   1) FazHaritasi.BolumleriGetir -> aramaya ONCELIKLI BOLUM olarak verilir
+        ///      (kelime eslesmesinden daha guvenilir sinyal, +50 puan).
+        ///   2) FazHaritasi.AnahtarKelimeler -> sorgu metnine alan terimleri eklenir.
         /// </summary>
         private static List<RagChunk> BilgiParcalariniAl(string soru, List<TelemetryEntry> ag, int ragAdet)
         {
@@ -153,20 +156,52 @@ namespace OBSbbs.Yeda.Services
                     return new List<RagChunk>();
                 }
 
-                string sorgu = soru.Trim();
+                string controller = null;
+                string action = null;
 
                 if (ag != null && ag.Count > 0)
                 {
-                    TelemetryEntry son = ag[0];
-                    string ipucu = ((son.Controller ?? string.Empty) + " " + (son.Action ?? string.Empty)).Trim();
+                    controller = ag[0].Controller;
+                    action = ag[0].Action;
+                }
 
-                    if (ipucu.Length > 0)
+                string[] oncelikliBolumler = FazHaritasi.BolumleriGetir(controller);
+
+                // Harita terimleri YALNIZCA soru baglamsizken sorguya eklenir.
+                // GEREKCE: harita sinyali zaten oncelikliBolumler ile geciyor.
+                // Terimleri bir de sorgu metnine eklemek ayni sinyali baslik/icerik
+                // puani olarak IKINCI KEZ saydiriyor ve kullanicinin kendi terimlerini
+                // gomuyordu ("kredi limiti" sorusu, AdminDonem ekranindayken hep
+                // 4.3 Donem Tanimlamalari donduruyordu). Soru zaten spesifikse
+                // kullanicinin kelimeleri belirleyici olmalidir.
+                string[] anahtarKelimeler = RagIndexService.SoruSpesifikMi(soru)
+                    ? new string[0]
+                    : FazHaritasi.AnahtarKelimeler(controller, action);
+
+                var sorgu = new StringBuilder(soru.Trim());
+
+                if (!string.IsNullOrWhiteSpace(controller))
+                {
+                    sorgu.Append(' ').Append(controller.Trim());
+                }
+
+                if (!string.IsNullOrWhiteSpace(action))
+                {
+                    sorgu.Append(' ').Append(action.Trim());
+                }
+
+                for (int i = 0; i < anahtarKelimeler.Length; i++)
+                {
+                    if (!string.IsNullOrWhiteSpace(anahtarKelimeler[i]))
                     {
-                        sorgu = sorgu + " " + ipucu;
+                        sorgu.Append(' ').Append(anahtarKelimeler[i]);
                     }
                 }
 
-                List<RagChunk> bulunan = RagIndexService.Ara(sorgu, ragAdet);
+                // Kullanicinin HAM sorusu ayrica gecilir: kapsama bonusu, bizim
+                // ekledigimiz controller/harita terimleri yuzunden sulanmasin.
+                List<RagChunk> bulunan = RagIndexService.Ara(
+                    sorgu.ToString(), ragAdet, oncelikliBolumler, soru.Trim());
                 if (bulunan == null)
                 {
                     return new List<RagChunk>();

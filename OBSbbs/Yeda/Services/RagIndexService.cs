@@ -80,26 +80,107 @@ namespace OBSbbs.Yeda.Services
         }
 
         /// <summary>
-        /// Basit kelime tabanli arama. Baslikta gecen kelime 5, icerikte gecen 1 puan.
-        /// Skoru 0'dan buyuk olanlari puana gore sirali dondurur.
+        /// Aramada elenecek Turkce dolgu kelimeleri (NORMALIZE edilmis hallerde).
+        /// GEREKCE: "nasil", "nedir" gibi kelimeler her chunk'ta gectigi icin
+        /// sinyal degil gurultu uretir.
         /// </summary>
-        public static List<RagChunk> Ara(string sorgu, int adet = 3)
+        private static readonly HashSet<string> _durakKelimeler =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "nedir", "nasil", "neden", "hangi", "icin", "olan", "bir",
+                "daha", "gibi", "kadar", "sonra", "once", "yapt", "ettim", "oldu"
+            };
+
+        // Sorgudaki "faz 4" / "faz4" kaliplarindan faz numarasini yakalar.
+        private static readonly Regex _sorguFazDeseni =
+            new Regex(@"faz\s*(\d+)", RegexOptions.Compiled);
+
+        /// <summary>Baslik metnini kelimelere bolerken kirpilan noktalama.</summary>
+        private static readonly char[] _noktalama =
+            { ':', ';', ',', '.', '(', ')', '[', ']', '"', '\'', '—', '–', '-', '*', '`', '/', '?', '!' };
+
+        /// <summary>
+        /// Kelime tabanli arama + faz haritasi onceligi.
+        /// Puanlama:
+        ///   +15 chunk.BolumNo oncelikliBolumler listesindeyse
+        ///        (GEREKCE: faz haritasi guvenilir ama TEK BASINA belirleyici degildir.
+        ///         Onceki +50 agirligi kelime eslesmesini tamamen bastiriyor, soru ne
+        ///         olursa olsun hep controller'in haritalandigi bolum donuyordu.
+        ///         +15 artik yalnizca "esit sartlarda oncelik" saglar: sorguda spesifik
+        ///         bir terim gecen chunk (2 tam baslik eslesmesi = +20) haritayi gecebilir.)
+        ///   +10 baslikta TAM KELIME olarak gecen her sorgu kelimesi
+        ///        (GEREKCE: "kredi limiti" gibi spesifik terimler, sadece harita
+        ///         uzerinden degil kelime uzerinden de one cikabilsin)
+        ///   +5  baslikta yalnizca PARCA olarak gecen kelime ("ders" -&gt; "dersler")
+        ///   +1  icerikte gecen her kelime, ayni kelime icin EN FAZLA +3
+        ///        (tek bir kelimenin tekrari chunk'i one cikarmasin)
+        ///   +20 KAPSAMA: 2+ kelimelik KULLANICI SORUSUNUN tum kelimeleri chunk'ta geciyorsa
+        ///        (GEREKCE: "kredi limiti" gibi terimler hicbir BASLIKTA gecmiyor,
+        ///         yalnizca govdede geciyor. Kelime basina +3 tavani yuzunden
+        ///         2 kelimelik sorgu gövdeden en fazla +6 toplayabiliyor ve +15
+        ///         harita bonusunu gecemiyordu. Bonus +20 secildi: olculdu ki +10
+        ///         ile skorlar harita ile BERABERE kaliyor, siralama kararsizlasiyor.
+        ///         DIKKAT: kapsama, ZENGINLESTIRILMIS sorgu uzerinden degil
+        ///         <paramref name="kullaniciSorusu"/> uzerinden hesaplanir; aksi halde
+        ///         cagiran taraf sorguya controller/harita terimleri ekledigi anda
+        ///         hicbir chunk "tum kelimeleri" saglayamaz ve bonus hic tetiklenmez.)
+        ///   +20 chunk'in FazNo'su varsa ve sorguda "faz &lt;numara&gt;" geciyorsa
+        ///   -10 icerigi 200 karakterden kisa chunk'lara (baslik kalintisi gurultusu)
+        /// Skoru 0'dan buyuk olanlar puana gore siralanir; esitlikte BolumNo'su
+        /// olan chunk one alinir.
+        /// </summary>
+        /// <param name="sorgu">Arama metni (zenginlestirilmis olabilir).</param>
+        /// <param name="adet">Dondurulecek en fazla chunk sayisi.</param>
+        /// <param name="oncelikliBolumler">FazHaritasi'ndan gelen bolum numaralari (orn "4.3").</param>
+        /// <param name="kullaniciSorusu">
+        /// Kullanicinin HAM sorusu. Yalnizca kapsama bonusu icin kullanilir.
+        /// Verilmezse kapsama, <paramref name="sorgu"/> kelimeleri uzerinden hesaplanir.
+        /// </param>
+        public static List<RagChunk> Ara(
+            string sorgu,
+            int adet = 3,
+            string[] oncelikliBolumler = null,
+            string kullaniciSorusu = null)
         {
             var bos = new List<RagChunk>();
-            if (string.IsNullOrWhiteSpace(sorgu))
+
+            var oncelikli = new HashSet<string>(StringComparer.Ordinal);
+            if (oncelikliBolumler != null)
+            {
+                foreach (string b in oncelikliBolumler)
+                {
+                    if (!string.IsNullOrWhiteSpace(b))
+                    {
+                        oncelikli.Add(b.Trim());
+                    }
+                }
+            }
+
+            // Sorgu bos olsa bile oncelikli bolum verilmisse arama anlamlidir.
+            if (string.IsNullOrWhiteSpace(sorgu) && oncelikli.Count == 0)
             {
                 return bos;
             }
 
-            List<string> kelimeler = Normalize(sorgu)
-                .Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Where(k => k.Length >= 3)
-                .Distinct()
-                .ToList();
+            string normalSorgu = Normalize(sorgu ?? string.Empty);
+            List<string> kelimeler = AnlamliKelimeler(normalSorgu);
 
-            if (kelimeler.Count == 0)
+            if (kelimeler.Count == 0 && oncelikli.Count == 0)
             {
                 return bos;
+            }
+
+            // Kapsama bonusu YALNIZCA kullanicinin kendi sorusu uzerinden hesaplanir.
+            // Verilmemisse tum sorguya duser (dogrudan cagrilarda eski davranis).
+            List<string> kapsamaKelimeleri = string.IsNullOrWhiteSpace(kullaniciSorusu)
+                ? kelimeler
+                : AnlamliKelimeler(Normalize(kullaniciSorusu));
+
+            // Sorguda gecen faz numaralari ("faz 4" -> "4").
+            var sorguFazlari = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Match m in _sorguFazDeseni.Matches(normalSorgu))
+            {
+                sorguFazlari.Add(m.Groups[1].Value);
             }
 
             var puanlilar = new List<KeyValuePair<int, RagChunk>>();
@@ -113,19 +194,51 @@ namespace OBSbbs.Yeda.Services
                     chunk.Referans);
 
                 string icerikMetni = Normalize(chunk.Icerik ?? string.Empty);
+                HashSet<string> baslikKelimeleri = KelimelereBol(baslikMetni);
 
                 int puan = 0;
+
+                if (oncelikli.Count > 0 &&
+                    !string.IsNullOrEmpty(chunk.BolumNo) &&
+                    oncelikli.Contains(chunk.BolumNo))
+                {
+                    puan += 15;
+                }
+
                 foreach (string kelime in kelimeler)
                 {
-                    if (baslikMetni.IndexOf(kelime, StringComparison.Ordinal) >= 0)
+                    if (baslikKelimeleri.Contains(kelime))
                     {
+                        // Tam kelime eslesmesi: spesifik terim sinyali.
+                        puan += 10;
+                    }
+                    else if (baslikMetni.IndexOf(kelime, StringComparison.Ordinal) >= 0)
+                    {
+                        // Yalnizca parca eslesmesi ("ders" -> "dersler"): zayif sinyal.
                         puan += 5;
                     }
 
-                    if (icerikMetni.IndexOf(kelime, StringComparison.Ordinal) >= 0)
-                    {
-                        puan += 1;
-                    }
+                    puan += GecisSayisi(icerikMetni, kelime, 3);
+                }
+
+                // KAPSAMA BONUSU: cok kelimeli sorgunun TUM kelimeleri bu chunk'ta
+                // geciyorsa +20. "kredi limiti" gibi coklu terimler tek tek kelime
+                // puaniyla haritayi gecemiyordu (icerik puani kelime basina +3 ile
+                // sinirli; 2 kelime = en fazla +6 < +15 harita bonusu).
+                if (kapsamaKelimeleri.Count >= 2 &&
+                    TumKelimelerVar(baslikMetni, icerikMetni, kapsamaKelimeleri))
+                {
+                    puan += 20;
+                }
+
+                if (!string.IsNullOrEmpty(chunk.FazNo) && sorguFazlari.Contains(chunk.FazNo))
+                {
+                    puan += 20;
+                }
+
+                if ((chunk.Icerik ?? string.Empty).Length < 200)
+                {
+                    puan -= 10;
                 }
 
                 if (puan > 0)
@@ -136,9 +249,109 @@ namespace OBSbbs.Yeda.Services
 
             return puanlilar
                 .OrderByDescending(p => p.Key)
+                .ThenByDescending(p => string.IsNullOrEmpty(p.Value.BolumNo) ? 0 : 1)
                 .Take(adet < 0 ? 0 : adet)
                 .Select(p => p.Value)
                 .ToList();
+        }
+
+        /// <summary>
+        /// Soru kendi basina "spesifik" mi? En az 2 anlamli (durak olmayan, 3+ harfli)
+        /// kelime iceriyorsa evet.
+        /// Cagiran taraf (DataFusionService) sorguyu harita terimleriyle
+        /// zenginlestirip zenginlestirmeyecegine buna gore karar verir; boylece
+        /// durak kelime listesi ve tokenizasyon TEK YERDE kalir.
+        /// </summary>
+        public static bool SoruSpesifikMi(string soru)
+        {
+            if (string.IsNullOrWhiteSpace(soru))
+            {
+                return false;
+            }
+
+            return AnlamliKelimeler(Normalize(soru)).Count >= 2;
+        }
+
+        /// <summary>
+        /// NORMALIZE edilmis metinden anlamli arama kelimelerini ayiklar:
+        /// 3 harften kisa olanlar ve durak kelimeler elenir, tekrarlar tekillestirilir.
+        /// </summary>
+        private static List<string> AnlamliKelimeler(string normalMetin)
+        {
+            return normalMetin
+                .Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(k => k.Length >= 3 && !_durakKelimeler.Contains(k))
+                .Distinct()
+                .ToList();
+        }
+
+        /// <summary>
+        /// Verilen kelimelerin TAMAMI bu chunk'ta (baslik veya icerik) geciyor mu?
+        /// </summary>
+        private static bool TumKelimelerVar(string baslikMetni, string icerikMetni, List<string> kelimeler)
+        {
+            foreach (string kelime in kelimeler)
+            {
+                if (icerikMetni.IndexOf(kelime, StringComparison.Ordinal) < 0 &&
+                    baslikMetni.IndexOf(kelime, StringComparison.Ordinal) < 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// NORMALIZE edilmis basligi tam kelimelere boler. Bosluga gore ayirir,
+        /// bas/son noktalamayi kirpar. Bolum numaralari ("4.3") tek parca kalir:
+        /// nokta yalnizca kenarlardan kirpilir, ortadan bolunmez.
+        /// </summary>
+        private static HashSet<string> KelimelereBol(string metin)
+        {
+            var kume = new HashSet<string>(StringComparer.Ordinal);
+
+            if (string.IsNullOrEmpty(metin))
+            {
+                return kume;
+            }
+
+            string[] parcalar = metin.Split(
+                new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string parca in parcalar)
+            {
+                string temiz = parca.Trim(_noktalama);
+                if (temiz.Length > 0)
+                {
+                    kume.Add(temiz);
+                }
+            }
+
+            return kume;
+        }
+
+        /// <summary>
+        /// Kelimenin metinde kac kez gectigini sayar, <paramref name="ustSinir"/>
+        /// degerinde durur. Boylece tek bir kelimenin tekrari skoru sismez.
+        /// </summary>
+        private static int GecisSayisi(string metin, string kelime, int ustSinir)
+        {
+            if (string.IsNullOrEmpty(metin) || string.IsNullOrEmpty(kelime))
+            {
+                return 0;
+            }
+
+            int sayac = 0;
+            int idx = metin.IndexOf(kelime, StringComparison.Ordinal);
+
+            while (idx >= 0 && sayac < ustSinir)
+            {
+                sayac++;
+                idx = metin.IndexOf(kelime, idx + kelime.Length, StringComparison.Ordinal);
+            }
+
+            return sayac;
         }
 
         // ------------------------------------------------------------------

@@ -57,6 +57,7 @@ namespace OBSbbs.Yeda.Controllers
         }
 
 
+
         /// <summary>
         /// Mevcut seansin tamponunda verilen Id'ye sahip kaydin tam halini dondurur.
         /// Bulunamazsa { bulundu = false } doner.

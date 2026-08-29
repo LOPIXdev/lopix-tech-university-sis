@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Diagnostics;
 
 namespace OBSbbs.Yeda.Core
 {
@@ -30,10 +31,13 @@ namespace OBSbbs.Yeda.Core
             new Lazy<bool>(() => BoolOku("Yeda.Notion.Enabled", false));
 
         private static readonly Lazy<string> _apiKey =
-            new Lazy<string>(() => StringOku("Yeda.Ai.ApiKey", ""));
+            new Lazy<string>(() => ApiKeyOku());
 
         private static readonly Lazy<string> _apiModel =
             new Lazy<string>(() => StringOku("Yeda.Ai.Model", "claude-sonnet-4-6"));
+
+        private static readonly Lazy<string> _aiSaglayici =
+            new Lazy<string>(() => SaglayiciOku());
 
         private static readonly Lazy<string> _ragKlasoru =
             new Lazy<string>(() => StringOku("Yeda.Rag.Path", "~/Yeda/App_Data/Rag"));
@@ -89,7 +93,12 @@ namespace OBSbbs.Yeda.Core
 
         // --- Deger ayarlari ---
 
-        /// <summary>AI API anahtari ("Yeda.Ai.ApiKey"). Varsayilan bos.</summary>
+        /// <summary>
+        /// AI API anahtari. ONCE "YEDA_AI_KEY" ORTAM DEGISKENI okunur,
+        /// bos ise Web.config "Yeda.Ai.ApiKey" anahtarina duser.
+        /// GEREKCE: anahtar repoya sizmasin; gelistirici makinesinde ve
+        /// sunucuda ortam degiskeni kullanilir, Web.config bos kalir.
+        /// </summary>
         public static string ApiKey
         {
             get { return _apiKey.Value; }
@@ -99,6 +108,16 @@ namespace OBSbbs.Yeda.Core
         public static string ApiModel
         {
             get { return _apiModel.Value; }
+        }
+
+        /// <summary>
+        /// Kullanilacak AI saglayicisi ("Yeda.Ai.Provider").
+        /// Gecerli degerler: "gemini", "anthropic". Taninmayan bir deger
+        /// yazilirsa sessizce "gemini"ye duser (Trace'e uyari yazilir).
+        /// </summary>
+        public static string AiSaglayici
+        {
+            get { return _aiSaglayici.Value; }
         }
 
         /// <summary>RAG verilerinin bulundugu klasor ("Yeda.Rag.Path").</summary>
@@ -129,6 +148,65 @@ namespace OBSbbs.Yeda.Core
         public static int KapiMaxDeneme
         {
             get { return _kapiMaxDeneme.Value; }
+        }
+
+        // --- Ozel okuyucular ---
+
+        /// <summary>Taninan saglayici adlari. Baska bir deger varsayilana duser.</summary>
+        private static readonly string[] GecerliSaglayicilar = { "gemini", "anthropic" };
+
+        private const string VarsayilanSaglayici = "gemini";
+
+        /// <summary>
+        /// API anahtarini once ortam degiskeninden, sonra Web.config'ten okur.
+        /// Ortam degiskeni okumasi kisitli guven ortamlarinda exception atabilir;
+        /// bu durumda sessizce Web.config'e dusulur.
+        /// DIKKAT: anahtarin kendisi ASLA loglanmaz.
+        /// </summary>
+        private static string ApiKeyOku()
+        {
+            try
+            {
+                string ortam = Environment.GetEnvironmentVariable("YEDA_AI_KEY");
+                if (!string.IsNullOrWhiteSpace(ortam))
+                {
+                    return ortam.Trim();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Anahtarin DEGERI degil, yalnizca okunamadigi bilgisi loglanir.
+                Trace.TraceWarning("[YEDA] YEDA_AI_KEY ortam degiskeni okunamadi, Web.config'e dusuluyor: " + ex.Message);
+            }
+
+            return (StringOku("Yeda.Ai.ApiKey", string.Empty) ?? string.Empty).Trim();
+        }
+
+        /// <summary>
+        /// Saglayici adini okur ve dogrular. Taninmayan deger -> "gemini".
+        /// </summary>
+        private static string SaglayiciOku()
+        {
+            string ham = StringOku("Yeda.Ai.Provider", VarsayilanSaglayici);
+
+            if (string.IsNullOrWhiteSpace(ham))
+            {
+                return VarsayilanSaglayici;
+            }
+
+            string temiz = ham.Trim().ToLowerInvariant();
+
+            for (int i = 0; i < GecerliSaglayicilar.Length; i++)
+            {
+                if (string.Equals(temiz, GecerliSaglayicilar[i], StringComparison.Ordinal))
+                {
+                    return temiz;
+                }
+            }
+
+            Trace.TraceWarning("[YEDA] Taninmayan Yeda.Ai.Provider degeri '" + temiz +
+                "', varsayilana dusuluyor: " + VarsayilanSaglayici);
+            return VarsayilanSaglayici;
         }
 
         // --- Guvenli okuyucular: hicbiri exception firlatmaz ---

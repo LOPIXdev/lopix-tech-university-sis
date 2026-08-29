@@ -244,20 +244,28 @@
     <Compile Include="Services\OnayServisi.cs" />
     <Compile Include="Yeda\Controllers\YedaController.cs" />
     <Compile Include="Yeda\Controllers\YedaGatewayController.cs" />
+    <Compile Include="Yeda\Core\FazHaritasi.cs" />
     <Compile Include="Yeda\Core\TelemetryBuffer.cs" />
     <Compile Include="Yeda\Core\YedaGorunum.cs" />
     <Compile Include="Yeda\Core\YedaAyar.cs" />
+    <Compile Include="Yeda\Core\YedaPersona.cs" />
     <Compile Include="Yeda\Core\YedaSabitler.cs" />
     <Compile Include="Yeda\Core\YedaSeans.cs" />
     <Compile Include="Yeda\Filters\TelemetriDisiAttribute.cs" />
     <Compile Include="Yeda\Filters\TelemetryAttribute.cs" />
     <Compile Include="Yeda\Filters\YedaKapiAttribute.cs" />
+    <Compile Include="Yeda\Models\AiCevap.cs" />
     <Compile Include="Yeda\Models\DenetimKaydi.cs" />
     <Compile Include="Yeda\Models\GozlemPaketi.cs" />
     <Compile Include="Yeda\Models\RagChunk.cs" />
     <Compile Include="Yeda\Models\TelemetryEntry.cs" />
+    <Compile Include="Yeda\Services\AnthropicSaglayici.cs" />
     <Compile Include="Yeda\Services\DataFusionService.cs" />
+    <Compile Include="Yeda\Services\GeminiSaglayici.cs" />
+    <Compile Include="Yeda\Services\IYedaAiSaglayici.cs" />
     <Compile Include="Yeda\Services\RagIndexService.cs" />
+    <Compile Include="Yeda\Services\YedaAiService.cs" />
+    <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-grid.css" />
@@ -482,6 +490,7 @@
     <Content Include="Yeda\Views\Gateway\Index.cshtml" />
     <Content Include="Yeda\Views\Gateway\.gitkeep" />
     <Content Include="Yeda\Views\Shared\.gitkeep" />
+    <Content Include="Yeda\App_Data\yeda-persona.md" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
