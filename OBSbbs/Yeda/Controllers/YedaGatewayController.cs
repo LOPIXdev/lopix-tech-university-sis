@@ -101,8 +101,13 @@ namespace OBSbbs.Yeda.Controllers
         }
 
         /// <summary>
-        /// Kapi gecildikten sonraki rol secim ekrani.
-        /// Rol kartlari view'da sabittir; ekstra veri gerekmez.
+        /// Kapi gecildikten sonraki ekran.
+        /// <para>
+        /// Rol SECIMI sunulmaz: YEDA kimlik dogrulamayi simule etmez. Ekran,
+        /// kullanicinin ana OBS'deki GERCEK rolunu (varsa) tek bir "Devam et"
+        /// karti olarak gosterir. Giris yapilmamissa kart hic gosterilmez,
+        /// yerine giris uyarisi cikar.
+        /// </para>
         /// </summary>
         [YedaKapi]
         [HttpGet]
@@ -110,7 +115,56 @@ namespace OBSbbs.Yeda.Controllers
         {
             ViewBag.AktifSeans = YedaSeans.MevcutId();
             ViewBag.AktifRol = YedaSeans.MevcutRol();
+            DoldurGercekRol();
             return View("~/Yeda/Views/Gateway/Index.cshtml");
+        }
+
+        /// <summary>
+        /// ViewBag'e kullanicinin ana OBS'deki gercek rolunu tasir. Cekirdek
+        /// yalnizca SessionHelper uzerinden SALT-OKUNUR sorgulanir; hicbir
+        /// cekirdek Session anahtari yazilmaz.
+        /// <list type="bullet">
+        /// <item>GercekRolVar : bool — kart gosterilsin mi?</item>
+        /// <item>GercekRol    : RolSec'e gonderilecek beyaz-liste degeri
+        ///       ("Ogrenci" | "OgretimGorevlisi" | "Admin")</item>
+        /// <item>GercekRolAdi : ekranda gosterilecek okunur ad</item>
+        /// </list>
+        /// Giris yoksa ya da rol taninmiyorsa GercekRolVar=false kalir.
+        /// </summary>
+        private void DoldurGercekRol()
+        {
+            ViewBag.GercekRolVar = false;
+
+            if (!SessionHelper.OturumAcikMi)
+            {
+                return;
+            }
+
+            string rolAnahtari;
+            string rolAdi;
+
+            switch (SessionHelper.Rol)
+            {
+                case RolTipi.Ogrenci:
+                    rolAnahtari = "Ogrenci";
+                    rolAdi = "Öğrenci";
+                    break;
+                case RolTipi.OgretimGorevlisi:
+                    rolAnahtari = "OgretimGorevlisi";
+                    rolAdi = "Öğretim Görevlisi";
+                    break;
+                case RolTipi.Admin:
+                    rolAnahtari = "Admin";
+                    rolAdi = "Yönetici / Admin";
+                    break;
+                default:
+                    // Oturum var ama rol taninmiyor: kart gosterme.
+                    return;
+            }
+
+            ViewBag.GercekRolVar = true;
+            ViewBag.GercekRol = rolAnahtari;
+            ViewBag.GercekRolAdi = rolAdi;
         }
 
         /// <summary>
@@ -145,14 +199,15 @@ namespace OBSbbs.Yeda.Controllers
                 return RedirectToAction("Index");
             }
 
-            if (!User.Identity.IsAuthenticated)
+            if (!SessionHelper.OturumAcikMi)
             {
                 // YEDA kimlik dogrulamayi simule etmez. Giris yapilmamissa
-                // kullaniciyi rol ekraninda tutuyoruz; hata mesaji view
-                // tarafinda ViewBag.GirisGerekli ile gosterilebilir.
+                // kullaniciyi bu ekranda tutuyoruz; view giris uyarisini
+                // ViewBag.GirisGerekli / GercekRolVar=false ile gosterir.
                 ViewBag.GirisGerekli = true;
                 ViewBag.AktifSeans = YedaSeans.MevcutId();
                 ViewBag.AktifRol = YedaSeans.MevcutRol();
+                DoldurGercekRol();
                 return View("~/Yeda/Views/Gateway/Index.cshtml");
             }
 

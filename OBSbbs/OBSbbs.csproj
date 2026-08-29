@@ -468,6 +468,7 @@
     <Content Include="Yeda\Models\.gitkeep" />
     <Content Include="Yeda\README-PORTING.md" />
     <Content Include="Yeda\Scripts\.gitkeep" />
+    <Content Include="Yeda\Scripts\yeda-json-view.js" />
     <Content Include="Yeda\Services\.gitkeep" />
     <Content Include="Yeda\Content\yeda-gateway.css" />
     <Content Include="Yeda\Scripts\yeda-telemetry.js" />

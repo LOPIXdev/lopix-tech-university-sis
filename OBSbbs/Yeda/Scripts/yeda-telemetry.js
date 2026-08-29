@@ -19,6 +19,7 @@
     var HATA_ESIGI = 3;               // backoff'a gecmek icin gereken ardisik hata sayisi
     var MAKS_SATIR = 20;              // istemcide tutulan/gosterilen ust sinir
     var DEPO_ANAHTARI = "YEDA_PANEL_ACIK";
+    var DURAKLAT_ANAHTARI = "yeda_telemetri_duraklatildi";
 
     // --- Durum (kapali degisken; disariya API objesi disinda hicbir sey sizmaz) ---
     var kokEl = null;
@@ -104,12 +105,29 @@
         }
     }
 
+    function duraklatDepoyaYaz() {
+        try {
+            window.sessionStorage.setItem(DURAKLAT_ANAHTARI, state.duraklatildi ? "1" : "0");
+        } catch (hata) {
+            // Ozel gezinme / depolama kapali: sessizce yoksay.
+        }
+    }
+
+    function duraklatDepodanOku() {
+        try {
+            return window.sessionStorage.getItem(DURAKLAT_ANAHTARI) === "1";
+        } catch (hata) {
+            return false;
+        }
+    }
+
     // ---------------------------------------------------------------
     // Panel ac/kapa
     // ---------------------------------------------------------------
     function panelAc() {
         if (!panelEl) { return; }
         panelEl.classList.add("yeda-panel-acik");
+        if (document.body) { document.body.classList.toggle("yeda-panel-acik", true); }
         if (tutamakEl) { tutamakEl.setAttribute("aria-expanded", "true"); }
         state.panelAcik = true;
         depoyaYaz();
@@ -118,6 +136,7 @@
     function panelKapat() {
         if (!panelEl) { return; }
         panelEl.classList.remove("yeda-panel-acik");
+        if (document.body) { document.body.classList.toggle("yeda-panel-acik", false); }
         if (tutamakEl) { tutamakEl.setAttribute("aria-expanded", "false"); }
         state.panelAcik = false;
         depoyaYaz();
@@ -136,13 +155,17 @@
     // GEREKCE: sunum sirasinda bir satir incelenirken liste kaymasin diye
     // DOM guncellemesi dondurulur; polling'in kendisi devam eder.
     // ---------------------------------------------------------------
+    // Duraklat butonunun gorsel durumunu state.duraklatildi ile eslestirir.
+    function duraklatBtnGuncelle() {
+        if (!duraklatBtn) { return; }
+        duraklatBtn.setAttribute("aria-pressed", state.duraklatildi ? "true" : "false");
+        duraklatBtn.title = state.duraklatildi ? "Akışı devam ettir" : "Akışı duraklat";
+    }
+
     function duraklatToggle() {
         state.duraklatildi = !state.duraklatildi;
-
-        if (duraklatBtn) {
-            duraklatBtn.setAttribute("aria-pressed", state.duraklatildi ? "true" : "false");
-            duraklatBtn.title = state.duraklatildi ? "Akışı devam ettir" : "Akışı duraklat";
-        }
+        duraklatBtnGuncelle();
+        duraklatDepoyaYaz();
 
         if (!state.duraklatildi) {
             // Devam: birikmis fark simdi DOM'a akitilir.
@@ -435,8 +458,12 @@
     }
 
     function satirSecildi(id) {
-        // STUB: Faz 3.4'te data-detay-url uzerinden JSON detay modalini acacak.
-        // Su asamada kasitli olarak bos birakildi.
+        // Detay modali AYRI bir dosyada (yeda-json-view.js) yasar ve bu dosyadan
+        // SONRA yuklenir. yedaJsonView henuz hazir degilse (dosya yok / yuklenmedi)
+        // sessizce hicbir sey yapma — telemetri paneli tek basina calismaya devam eder.
+        if (window.yedaJsonView && typeof window.yedaJsonView.ac === "function") {
+            window.yedaJsonView.ac(id);
+        }
     }
 
     // ---------------------------------------------------------------
@@ -473,6 +500,11 @@
         } else {
             panelKapat();
         }
+
+        // Duraklatma tercihini geri yukle: kullanici bir satiri incelerken
+        // sayfa degistirse bile akis dondurulmus kalir.
+        state.duraklatildi = duraklatDepodanOku();
+        duraklatBtnGuncelle();
 
         bosDurumuGuncelle();
         baslat();

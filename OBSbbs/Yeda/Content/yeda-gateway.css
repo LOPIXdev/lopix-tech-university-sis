@@ -470,3 +470,53 @@ body.yeda-body {
     line-height: 1.6;
     color: var(--yeda-muted);
 }
+
+/* --- Tek "Devam et" karti: izgara kolonlarina yayilmasin, dar kalsin --- */
+.yeda-izgara--tek {
+    grid-template-columns: minmax(0, 420px);
+}
+
+@media (max-width: 575px) {
+    .yeda-izgara--tek {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* --- Giris yapilmamis kullaniciya gosterilen uyari kutusu --- */
+.yeda-giris-uyari {
+    max-width: 520px;
+    padding: 18px 18px 20px;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-accent);
+    border-radius: var(--yeda-radius);
+}
+
+.yeda-giris-uyari-baslik {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--yeda-text);
+}
+
+.yeda-giris-uyari-metin {
+    margin: 0 0 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--yeda-muted);
+}
+
+.yeda-giris-link {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: var(--yeda-accent);
+    border-radius: 6px;
+    color: #0d1117;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.yeda-giris-link:hover {
+    filter: brightness(1.08);
+}

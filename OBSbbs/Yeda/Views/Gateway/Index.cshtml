@@ -3,6 +3,11 @@
     string aktifRol = ViewBag.AktifRol as string;
     string aktifSeans = ViewBag.AktifSeans as string;
     string cikisUrl = Url.Action("Cikis", "YedaGateway");
+
+    bool gercekRolVar = ViewBag.GercekRolVar == true;
+    string gercekRol = ViewBag.GercekRol as string;
+    string gercekRolAdi = ViewBag.GercekRolAdi as string;
+    string girisUrl = Url.Content("~/Hesap/Giris");
 }
 <!DOCTYPE html>
 <html lang="tr" class="yeda-html">
@@ -45,77 +50,49 @@
                 }
             </div>
 
-            @* ---------------- ROL KARTLARI ---------------- *@
-            <p class="yeda-bolum-baslik">Rol Seçimi</p>
+            @* ---------------- DEVAM / GIRIS UYARISI ---------------- *@
+            @* YEDA rol SECIMI sunmaz. Kullanicinin ana OBS'deki gercek rolu
+               varsa tek bir "Devam et" karti; yoksa giris uyarisi gosterilir. *@
 
-            <div class="yeda-izgara">
+            @if (gercekRolVar)
+            {
+                <p class="yeda-bolum-baslik">Devam</p>
 
-                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="rol" value="Ogrenci" />
-                    <button type="submit" class="yeda-rol-kart">
-                        <span class="yeda-rol-ikon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M12 3 1.5 8.5 12 14l10.5-5.5L12 3z"></path>
-                                <path d="M5.5 10.8V16c0 1.7 2.9 3.2 6.5 3.2s6.5-1.5 6.5-3.2v-5.2"></path>
-                            </svg>
-                        </span>
-                        <span class="yeda-rol-ad">Öğrenci</span>
-                        <span class="yeda-rol-aciklama">Ders seçimi ve dashboard akışını izle</span>
-                    </button>
-                }
+                <div class="yeda-izgara yeda-izgara--tek">
+                    @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="rol" value="@gercekRol" />
+                        <button type="submit" class="yeda-rol-kart">
+                            <span class="yeda-rol-ikon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M5 12h14"></path>
+                                    <path d="M13 6l6 6-6 6"></path>
+                                </svg>
+                            </span>
+                            <span class="yeda-rol-ad">Devam et: @gercekRolAdi</span>
+                            <span class="yeda-rol-aciklama">
+                                YEDA panelini oturumundaki gerçek rolünle aç. Rol seçimi
+                                yapılmaz; ana OBS'deki rolün kullanılır.
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="yeda-bolum-baslik">Giriş Gerekli</p>
 
-                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="rol" value="Danisman" />
-                    <button type="submit" class="yeda-rol-kart">
-                        <span class="yeda-rol-ikon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M20 6 9.5 16.5 4 11"></path>
-                                <path d="M3 20h18"></path>
-                            </svg>
-                        </span>
-                        <span class="yeda-rol-ad">Danışman</span>
-                        <span class="yeda-rol-aciklama">Onay mekanizması ve danışan listesi</span>
-                    </button>
-                }
-
-                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="rol" value="OgretimGorevlisi" />
-                    <button type="submit" class="yeda-rol-kart">
-                        <span class="yeda-rol-ikon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24">
-                                <rect x="2.5" y="4" width="19" height="13" rx="2"></rect>
-                                <path d="M8 21h8"></path>
-                                <path d="M12 17v4"></path>
-                            </svg>
-                        </span>
-                        <span class="yeda-rol-ad">Öğretim Görevlisi</span>
-                        <span class="yeda-rol-aciklama">Ders yönetimi ve panel görünümü</span>
-                    </button>
-                }
-
-                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="rol" value="Admin" />
-                    <button type="submit" class="yeda-rol-kart">
-                        <span class="yeda-rol-ikon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M12 2.5 4 6v6c0 4.5 3.4 8.3 8 9.5 4.6-1.2 8-5 8-9.5V6l-8-3.5z"></path>
-                                <path d="M9.5 12.2l1.9 1.9 3.4-3.9"></path>
-                            </svg>
-                        </span>
-                        <span class="yeda-rol-ad">Yönetici / Admin</span>
-                        <span class="yeda-rol-aciklama">Tam sistem erişimi ve tanımlama modülleri</span>
-                    </button>
-                }
-
-            </div>
+                <div class="yeda-giris-uyari">
+                    <p class="yeda-giris-uyari-baslik">Önce giriş yapmalısın</p>
+                    <p class="yeda-giris-uyari-metin">
+                        YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez.
+                        Panele geçmeden önce ana OBS'ye kendi hesabınla giriş yap;
+                        YEDA yalnızca oturumundaki gerçek rolü kullanır.
+                    </p>
+                    <a class="yeda-giris-link" href="@girisUrl">Giriş sayfasına git</a>
+                </div>
+            }
 
             @* ---------------- DEKORATIF BILGI KUTULARI ---------------- *@
             <p class="yeda-bolum-baslik">Modül Yetenekleri</p>
