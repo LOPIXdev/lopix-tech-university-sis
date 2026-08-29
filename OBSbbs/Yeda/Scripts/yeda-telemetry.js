@@ -124,6 +124,20 @@
     // ---------------------------------------------------------------
     // Panel ac/kapa
     // ---------------------------------------------------------------
+
+    // Asistan yuzeyi (yeda-assistant.js) telemetri paneli acilinca kendini
+    // sola kaydirir. Modüller birbirine dogrudan referans vermez; haberlesme
+    // document uzerindeki custom event ile yapilir (gevsek baglama).
+    function telemetriToggleYayinla(acik) {
+        try {
+            document.dispatchEvent(new CustomEvent("yeda:telemetri-toggle", {
+                detail: { acik: !!acik }
+            }));
+        } catch (hata) {
+            // CustomEvent kurucusu yoksa (cok eski tarayici) sessizce yoksay.
+        }
+    }
+
     function panelAc() {
         if (!panelEl) { return; }
         panelEl.classList.add("yeda-panel-acik");
@@ -131,6 +145,7 @@
         if (tutamakEl) { tutamakEl.setAttribute("aria-expanded", "true"); }
         state.panelAcik = true;
         depoyaYaz();
+        telemetriToggleYayinla(true);
     }
 
     function panelKapat() {
@@ -140,6 +155,7 @@
         if (tutamakEl) { tutamakEl.setAttribute("aria-expanded", "false"); }
         state.panelAcik = false;
         depoyaYaz();
+        telemetriToggleYayinla(false);
     }
 
     function panelToggle() {

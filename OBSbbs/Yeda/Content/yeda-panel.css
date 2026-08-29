@@ -648,3 +648,322 @@
         max-height: calc(100vh - 32px);
     }
 }
+
+/* ========================================================================
+   8. ASISTAN YUZEYI — BALON + SOHBET PANELI (yeda-assistant.js)
+   ------------------------------------------------------------------------
+   z-index: balon/panel = telemetri panelinden (2147483000) 5 FAZLA,
+   detay modalindan (2147483010) 5 AZ -> 2147483005.
+   ===================================================================== */
+
+/* Surukleme sirasinda metin secilmesin, imlec grabbing olsun. */
+#yeda-root.yeda-suruklaniyor,
+#yeda-root.yeda-suruklaniyor * {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grabbing !important;
+}
+
+/* display:flex, [hidden]'i ezdigi icin acik override sart. */
+#yeda-root .yeda-balon[hidden],
+#yeda-root .yeda-asistan-panel[hidden] {
+    display: none;
+}
+
+/* --- Balon --- */
+#yeda-root .yeda-balon {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    z-index: 2147483005;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--yeda-accent);
+    border-radius: 50%;
+    color: #0d1117;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+    cursor: pointer;
+    touch-action: none;
+}
+
+#yeda-root .yeda-balon:hover {
+    filter: brightness(1.06);
+}
+
+#yeda-root .yeda-balon svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+}
+
+#yeda-root .yeda-balon-rozet {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    background-color: var(--yeda-error);
+    border-radius: 9px;
+    color: #fff;
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* --- Sohbet paneli kabugu --- */
+#yeda-root .yeda-asistan-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 380px;
+    height: 520px;
+    max-height: calc(100vh - 32px);
+    z-index: 2147483005;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius);
+    box-shadow: -12px 12px 40px rgba(0, 0, 0, .5);
+    transition: right .2s ease;
+}
+
+/* Telemetri paneli acikken sola kay (380 + 20 pay). */
+#yeda-root .yeda-asistan-panel--telemetri-acik {
+    right: 400px;
+}
+
+/* --- Baslik --- */
+#yeda-root .yeda-asistan-baslik {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--yeda-border);
+}
+
+#yeda-root .yeda-asistan-ad {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yeda-text);
+}
+
+#yeda-root .yeda-asistan-rol-rozet {
+    padding: 1px 7px;
+    background-color: rgba(88, 166, 255, .16);
+    border-radius: 9px;
+    color: var(--yeda-accent);
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+#yeda-root .yeda-asistan-baslik-esnek {
+    flex: 1 1 auto;
+}
+
+/* --- Hizli komut cipleri --- */
+#yeda-root .yeda-asistan-cipler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--yeda-border);
+}
+
+#yeda-root .yeda-cip {
+    padding: 4px 10px;
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-radius: 999px;
+    color: var(--yeda-muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: color .12s ease, border-color .12s ease;
+}
+
+#yeda-root .yeda-cip:hover {
+    color: var(--yeda-text);
+    border-color: var(--yeda-accent);
+}
+
+/* --- Mesaj alani --- */
+#yeda-root .yeda-asistan-mesajlar {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#yeda-root .yeda-asistan-yeni-mesaj {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    background-color: var(--yeda-accent);
+    border-radius: 999px;
+    color: #0d1117;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+
+/* --- Mesaj baloncuklari --- */
+#yeda-root .yeda-msj {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 85%;
+}
+
+#yeda-root .yeda-msj-govde {
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#yeda-root .yeda-msj-zaman {
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-msj-kaynak {
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    color: var(--yeda-accent);
+}
+
+/* kullanici: saga hizali, vurgu arka plan */
+#yeda-root .yeda-msj--kullanici {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+#yeda-root .yeda-msj--kullanici .yeda-msj-govde {
+    background-color: var(--yeda-accent);
+    color: #0d1117;
+}
+
+/* yeda: sola hizali, panel rengi, sol kenarlik vurgu */
+#yeda-root .yeda-msj--yeda {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+#yeda-root .yeda-msj--yeda .yeda-msj-govde {
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-accent);
+    color: var(--yeda-text);
+}
+
+/* sistem: ortali, kucuk, italik, muted */
+#yeda-root .yeda-msj--sistem {
+    align-self: center;
+    align-items: center;
+    max-width: 100%;
+}
+
+#yeda-root .yeda-msj--sistem .yeda-msj-govde {
+    padding: 2px 0;
+    background: none;
+    color: var(--yeda-muted);
+    font-size: 11px;
+    font-style: italic;
+    text-align: center;
+}
+
+/* --- Yaziyor gostergesi --- */
+#yeda-root .yeda-asistan-yaziyor {
+    flex: 0 0 auto;
+    padding: 2px 12px 6px;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--yeda-muted);
+}
+
+/* --- Girdi alani --- */
+#yeda-root .yeda-asistan-girdi {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border-top: 1px solid var(--yeda-border);
+}
+
+#yeda-root .yeda-asistan-textarea {
+    flex: 1 1 auto;
+    min-height: 34px;
+    max-height: 120px;
+    padding: 7px 10px;
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-radius: 8px;
+    color: var(--yeda-text);
+    font-family: var(--yeda-font);
+    font-size: 12.5px;
+    line-height: 1.4;
+    resize: none;
+    overflow-y: hidden;
+}
+
+#yeda-root .yeda-asistan-textarea:focus {
+    border-color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-asistan-gonder {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: var(--yeda-accent);
+    border-radius: 8px;
+    color: #0d1117;
+    cursor: pointer;
+}
+
+#yeda-root .yeda-asistan-gonder svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #yeda-root .yeda-asistan-panel,
+    #yeda-root .yeda-cip {
+        transition: none;
+    }
+}
+
+/* Dar ekran: panel neredeyse tam genislik, telemetri kaymasi devre disi. */
+@media (max-width: 480px) {
+    #yeda-root .yeda-asistan-panel,
+    #yeda-root .yeda-asistan-panel--telemetri-acik {
+        right: 8px;
+        left: 8px;
+        bottom: 8px;
+        width: auto;
+    }
+}
