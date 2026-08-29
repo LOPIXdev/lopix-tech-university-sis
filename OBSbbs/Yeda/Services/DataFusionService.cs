@@ -356,6 +356,15 @@ namespace OBSbbs.Yeda.Services
                     sb.AppendLine("    Parametreler: " + parametreler);
                 }
 
+                // AJAX action'larinin is kurali sonucu (orn BR-07 saat cakismasi).
+                // HTTP 200 donen ama is kurali acisindan basarisiz olan istekleri
+                // modele acikca bildirir.
+                string isSonucu = TekSatir(k.IsSonucu);
+                if (isSonucu.Length > 0)
+                {
+                    sb.AppendLine("    Sonuç: " + isSonucu);
+                }
+
                 if (!string.IsNullOrWhiteSpace(k.HataMesaji))
                 {
                     sb.AppendLine("    Hata: " + TekSatir(k.HataMesaji));

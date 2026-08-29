@@ -39,6 +39,9 @@ namespace OBSbbs.Yeda.Filters
         /// </summary>
         private const int MaskeDerinlikSiniri = 24;
 
+        /// <summary>Is sonucu mesajinin telemetriye yazilan en fazla uzunlugu.</summary>
+        private const int IsSonucuMesajSiniri = 500;
+
         /// <summary>
         /// Action parametreleri icin serilestirme ayarlari.
         /// GEREKCE: EF entity'leri navigation property'ler yuzunden birbirine
@@ -150,7 +153,8 @@ namespace OBSbbs.Yeda.Filters
                     AjaxMi = filterContext.HttpContext.Request.IsAjaxRequest(),
                     ParametrelerJson = parametreler,
                     SimuleRol = YedaSeans.MevcutRol(),
-                    HataMesaji = filterContext.Exception == null ? null : filterContext.Exception.Message
+                    HataMesaji = filterContext.Exception == null ? null : filterContext.Exception.Message,
+                    IsSonucu = IsSonucuCoz(filterContext.Result)
                 };
 
                 TelemetryBuffer.Ekle(kayit);
@@ -164,6 +168,92 @@ namespace OBSbbs.Yeda.Filters
         // ---------------------------------------------------------------------
         // Yardimcilar
         // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// Sonuc bir <see cref="JsonResult"/> ise ve Data nesnesinde hem
+        /// "Basarili" (bool) hem "Mesaj" (string) ozellikleri varsa, bu ikisini
+        /// tek satirlik bir ozete cevirir. Aksi halde null doner.
+        /// <para>
+        /// GEREKCE: DersSecAjax gibi AJAX action'lari ortak bir SonucModel
+        /// desenini (Basarili + Mesaj) anonim tip icine kopyalar. Bu ikili
+        /// yakalandiginda telemetri, HTTP 200 donen ama IS KURALI acisindan
+        /// basarisiz olan istekleri (orn BR-07 saat cakismasi) ayirt edebilir.
+        /// </para>
+        /// <para>
+        /// DersID / GuncelKredi / DoluKontenjan gibi ek alanlara DOKUNULMAZ;
+        /// yalnizca Basarili+Mesaj ikilisi hedeflenir. Ikisinden biri yoksa
+        /// veya tipi uymuyorsa null donulur.
+        /// </para>
+        /// Hicbir kosulda exception firlatmaz — bu bir GLOBAL filtredir.
+        /// </summary>
+        private static string IsSonucuCoz(ActionResult sonuc)
+        {
+            try
+            {
+                JsonResult json = sonuc as JsonResult;
+                if (json == null || json.Data == null)
+                {
+                    return null;
+                }
+
+                object veri = json.Data;
+                Type tip = veri.GetType();
+
+                // Buyuk/kucuk harf duyarsiz arama: "Basarili" de "basarili" da yakalanir.
+                const System.Reflection.BindingFlags bayraklar =
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.IgnoreCase;
+
+                System.Reflection.PropertyInfo basariliOzellik = tip.GetProperty("Basarili", bayraklar);
+                System.Reflection.PropertyInfo mesajOzellik = tip.GetProperty("Mesaj", bayraklar);
+
+                if (basariliOzellik == null || mesajOzellik == null)
+                {
+                    return null;
+                }
+
+                // Indeksli ozellikler okunamaz; okunabilirlik de sart.
+                if (!basariliOzellik.CanRead || !mesajOzellik.CanRead ||
+                    basariliOzellik.GetIndexParameters().Length > 0 ||
+                    mesajOzellik.GetIndexParameters().Length > 0)
+                {
+                    return null;
+                }
+
+                object basariliDeger = basariliOzellik.GetValue(veri, null);
+                object mesajDeger = mesajOzellik.GetValue(veri, null);
+
+                // Tip sozlesmesi: Basarili bool, Mesaj string olmali.
+                if (!(basariliDeger is bool))
+                {
+                    return null;
+                }
+
+                if (mesajDeger != null && !(mesajDeger is string))
+                {
+                    return null;
+                }
+
+                string mesaj = (string)mesajDeger ?? string.Empty;
+
+                // MASKELEME YAPILMAZ: bu, kullaniciya zaten gosterilen bir is
+                // kurali mesajidir (orn "[BR-07] Saat Cakismasi: ..."), hassas
+                // veri degildir. Parametre maskelemesi ayri bir yoldan islenir.
+                if (mesaj.Length > IsSonucuMesajSiniri)
+                {
+                    mesaj = mesaj.Substring(0, IsSonucuMesajSiniri) + "…";
+                }
+
+                return "Basarili: " + ((bool)basariliDeger ? "true" : "false") + " | Mesaj: " + mesaj;
+            }
+            catch (Exception ex)
+            {
+                // Reflection/erisim hatasi: telemetri alani bos kalir, istek etkilenmez.
+                Trace.WriteLine("[YEDA] IsSonucuCoz hatasi (yok sayildi): " + ex.Message);
+                return null;
+            }
+        }
 
         /// <summary>
         /// Action veya onun controller'i [TelemetriDisi] ile isaretlenmis mi?

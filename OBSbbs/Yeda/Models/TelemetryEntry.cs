@@ -49,6 +49,15 @@ namespace OBSbbs.Yeda.Models
         public string HataMesaji { get; set; }
 
         /// <summary>
+        /// AJAX action'larinin dondurdugu is kurali sonucu.
+        /// Yalnizca sonuc bir <c>JsonResult</c> ise ve Data nesnesinde
+        /// hem "Basarili" (bool) hem "Mesaj" (string) ozellikleri varsa
+        /// (SonucModel deseni) doldurulur; aksi halde null.
+        /// Bicim: <c>"Basarili: false | Mesaj: [BR-07] Saat Çakışması: ..."</c>
+        /// </summary>
+        public string IsSonucu { get; set; }
+
+        /// <summary>
         /// Durum kodu sinifi: 2xx-&gt;"basarili", 3xx-&gt;"yonlendirme",
         /// 4xx-&gt;"istemciHatasi", 5xx-&gt;"sunucuHatasi", diger-&gt;"bilinmiyor".
         /// </summary>
