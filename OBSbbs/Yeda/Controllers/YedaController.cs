@@ -50,13 +50,6 @@ namespace OBSbbs.Yeda.Controllers
             });
         }
 
-        [HttpGet]
-        public ContentResult FusionTest(string q)
-        {
-            var paket = DataFusionService.Topla(q ?? "ders seçimi nasıl çalışıyor");
-            return Content(DataFusionService.PaketiMetneCevir(paket), "text/plain");
-        }
-
         /// <summary>Kullanicinin sorusunu kabul etmeden once uygulanan sinirlar.</summary>
         private const int SoruMaksimumUzunluk = 1000;
 
@@ -360,40 +353,18 @@ namespace OBSbbs.Yeda.Controllers
         }
 
         /// <summary>
-        /// Notion entegrasyonunun ucdan uca teshis uc noktasi: ornek bir seans
-        /// notunu <see cref="MarkdownNotionCevirici"/> ile kurup Notion'a yazar.
-        /// Blok yapisi artik elle degil cevirici uzerinden uretilir; boylece
-        /// gercek seans ozetiyle AYNI kod yolu test edilir.
-        /// </summary>
-        [HttpGet]
-        public async Task<ContentResult> NotionTest()
-        {
-            var islemler = new List<IslemMaddesi> {
-                new IslemMaddesi(
-                    "Sisteme giriş yapıldıktan sonra dönem ve öğrenci sayfaları gezildi.",
-                    "GET /AdminDonem/Index, GET /AdminOgrenci/Index — 200 OK",
-                    null),
-                new IslemMaddesi(
-                    "1 ID'li öğrenci aktifleştirme işlemi POST isteğiyle gerçekleştirildi.",
-                    "POST /AdminOgrenci/Aktiflestir (id=1) — 302 Redirect",
-                    "(Geçmiş eğitim notlarından Faz 4: Başlık 4.5 bölümünde bahsetmiştin, göz atabilirsin)"),
-                new IslemMaddesi(
-                    "Güncellenen öğrenci listesi başarıyla yeniden yüklendi.",
-                    "GET /AdminOgrenci/Index — 200 OK",
-                    null)
-            };
-            var blok = MarkdownNotionCevirici.NotBlokuOlustur(
-                "Test Notu — Öğrenci Yönetimi", islemler);
-
-            var s = await NotionClient.BloklariEkleAsync(new List<object> { blok });
-            return Content($"Basarili: {s.Basarili}\n...", "text/plain");
-        }
-
-
-
-        /// <summary>
         /// Teshis uc noktasi: modulun anahtarlari, mevcut seans ve tampon durumu.
-        /// API anahtarinin kendisi ASLA dondurulmez; yalnizca ayarli olup olmadigi bildirilir.
+        /// <para>
+        /// GUVENLIK: bu action zaten sinif seviyesindeki <see cref="YedaKapiAttribute"/>
+        /// ile korunur — modul kapaliyken (<see cref="YedaAyar.Aktif"/> false) 404,
+        /// kapi kapaliyken 401/yonlendirme doner; buraya asla dogrudan ulasilamaz.
+        /// </para>
+        /// <para>
+        /// DONMEYENLER: API anahtarinin, Notion token'inin ve Notion sayfa
+        /// ID'sinin KENDISI hicbir kosulda dondurulmez; yalnizca "ayarlandi"
+        /// bilgisi (true/false) verilir. Sunucu yolu, makine adi, .NET surumu
+        /// gibi ortam bilgisi de KASITLI OLARAK yoktur.
+        /// </para>
         /// </summary>
         [HttpGet]
         public JsonResult Durum()
@@ -409,7 +380,12 @@ namespace OBSbbs.Yeda.Controllers
                 bufferAdet = TelemetryBuffer.MevcutSeansiGetir().Count,
                 ragChunkAdet = RagChunkAdediniAl(),
                 seansSayisi = TelemetryBuffer.SeansSayisi(),
-                apiKey = new { ayarlandi = !string.IsNullOrWhiteSpace(YedaAyar.ApiKey) }
+                apiKey = new { ayarlandi = !string.IsNullOrWhiteSpace(YedaAyar.ApiKey) },
+                notion = new
+                {
+                    tokenAyarlandi = !string.IsNullOrWhiteSpace(YedaAyar.NotionToken),
+                    sayfaAyarlandi = !string.IsNullOrWhiteSpace(YedaAyar.NotionSayfaId)
+                }
             });
         }
 
