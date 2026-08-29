@@ -252,8 +252,11 @@
     <Compile Include="Yeda\Filters\TelemetriDisiAttribute.cs" />
     <Compile Include="Yeda\Filters\TelemetryAttribute.cs" />
     <Compile Include="Yeda\Filters\YedaKapiAttribute.cs" />
+    <Compile Include="Yeda\Models\DenetimKaydi.cs" />
+    <Compile Include="Yeda\Models\GozlemPaketi.cs" />
     <Compile Include="Yeda\Models\RagChunk.cs" />
     <Compile Include="Yeda\Models\TelemetryEntry.cs" />
+    <Compile Include="Yeda\Services\DataFusionService.cs" />
     <Compile Include="Yeda\Services\RagIndexService.cs" />
   </ItemGroup>
   <ItemGroup>

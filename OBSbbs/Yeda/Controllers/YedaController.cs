@@ -1,4 +1,4 @@
-using OBSbbs.Yeda.Core;
+﻿using OBSbbs.Yeda.Core;
 using OBSbbs.Yeda.Filters;
 using OBSbbs.Yeda.Models;
 using OBSbbs.Yeda.Services;
@@ -48,6 +48,14 @@ namespace OBSbbs.Yeda.Controllers
                 kayitlar = kayitlar
             });
         }
+
+        [HttpGet]
+        public ContentResult FusionTest(string q)
+        {
+            var paket = DataFusionService.Topla(q ?? "ders seçimi nasıl çalışıyor");
+            return Content(DataFusionService.PaketiMetneCevir(paket), "text/plain");
+        }
+
 
         /// <summary>
         /// Mevcut seansin tamponunda verilen Id'ye sahip kaydin tam halini dondurur.
