@@ -135,6 +135,203 @@ namespace OBSbbs.Yeda.Controllers
 
 
 
+        // ---------------------------------------------------------------------
+        // Seans notu akisi
+        // ---------------------------------------------------------------------
+
+        /// <summary>Istemciden kabul edilen en uzun sohbet gecmisi.</summary>
+        private const int GecmisMaksimumUzunluk = 50000;
+
+        /// <summary>Iki not istegi arasindaki en az bosluk.</summary>
+        private static readonly TimeSpan NotHizSinirAraligi = TimeSpan.FromSeconds(30);
+
+        /// <summary>Son kabul edilen not istegi zamanini tutan Session anahtari.</summary>
+        private const string SonNotZamaniAnahtari = "YEDA_NOT_SON_ISTEK";
+
+        /// <summary>
+        /// Seans notu uc noktasi. Modelden notu uretir, Notion yazimini ARKA
+        /// PLANDA baslatir ve Notion'u BEKLEMEDEN hemen doner.
+        /// <para>
+        /// Sohbet panelinde yalnizca <c>Aciklama</c> satirlari gosterilir;
+        /// teknik detay ve kaynak referansi sadece Notion'a gider — bu yuzden
+        /// yanitta da sadece aciklamalar tasinir.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<JsonResult> Ozetle(string gecmis)
+        {
+            if (NotHizSinirindaMi())
+            {
+                return Json(new { basarili = false, mesaj = "Az önce not aldın." });
+            }
+
+            SonNotZamaniniGuncelle();
+
+            NotVerisi not = await SeansOzetServisi.NotUretAsync(GecmisiSatirlaraBol(gecmis));
+
+            if (not == null)
+            {
+                return Json(new { basarili = false, mesaj = "Not üretilemedi." });
+            }
+
+            // Notion yazimi baslamadan ONCE onceki sonucu sil; aksi halde
+            // istemci ilk yoklamada eski sonucu gorup bitti sanar.
+            string anahtar = NotionDurumAnahtari();
+            NotionDurumDeposu.Temizle(anahtar);
+
+            bool kuyrukta = false;
+
+            if (YedaAyar.NotionAktif)
+            {
+                // DIKKAT: geri bildirim ARKA PLANDA calisir; icinde Session'a
+                // veya HttpContext'e dokunulmaz (bkz. NotionDurumDeposu).
+                SeansOzetServisi.NotionaYazFireAndForget(
+                    not,
+                    sonuc => NotionDurumDeposu.Yaz(anahtar, sonuc));
+
+                kuyrukta = true;
+            }
+
+            return Json(new
+            {
+                basarili = true,
+                baslik = not.Baslik,
+                islemler = AciklamalariAl(not),
+                notionKuyrukta = kuyrukta,
+                mesaj = kuyrukta ? "Not hazır. Notion'a yazılıyor..." : "Not hazır."
+            });
+        }
+
+        /// <summary>
+        /// Arka plandaki Notion yaziminin son durumu.
+        /// Henuz sonuc yoksa <c>tamamlandi = false</c> doner (yazim suruyor).
+        /// </summary>
+        [HttpGet]
+        public JsonResult NotionDurum()
+        {
+            NotionSonuc sonuc = NotionDurumDeposu.Oku(NotionDurumAnahtari());
+
+            if (sonuc == null)
+            {
+                return JsonOku(new { tamamlandi = false, basarili = false, mesaj = (string)null });
+            }
+
+            return JsonOku(new
+            {
+                tamamlandi = true,
+                basarili = sonuc.Basarili,
+                mesaj = sonuc.Basarili
+                    ? "Notion'a kaydedildi."
+                    : (sonuc.HataMesaji ?? "Notion'a yazılamadı.")
+            });
+        }
+
+        /// <summary>
+        /// Notion durum deposunun seans anahtari. Once YEDA seans kimligi,
+        /// yoksa ASP.NET oturum kimligi kullanilir.
+        /// </summary>
+        private string NotionDurumAnahtari()
+        {
+            string id = YedaSeans.MevcutId();
+
+            if (!string.IsNullOrEmpty(id))
+            {
+                return id;
+            }
+
+            return Session != null ? Session.SessionID : null;
+        }
+
+        /// <summary>
+        /// Istemciden gelen \n ayrilmis gecmisi satirlara boler.
+        /// <see cref="GecmisMaksimumUzunluk"/> asilirsa BASTAN kirpilir:
+        /// sohbetin SON kismi en guncel ve en degerli olandir.
+        /// </summary>
+        private static List<string> GecmisiSatirlaraBol(string gecmis)
+        {
+            var satirlar = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(gecmis))
+            {
+                return satirlar;
+            }
+
+            string metin = gecmis;
+
+            if (metin.Length > GecmisMaksimumUzunluk)
+            {
+                metin = metin.Substring(metin.Length - GecmisMaksimumUzunluk);
+            }
+
+            string[] parcalar = metin.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+
+            for (int i = 0; i < parcalar.Length; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(parcalar[i]))
+                {
+                    satirlar.Add(parcalar[i].Trim());
+                }
+            }
+
+            return satirlar;
+        }
+
+        /// <summary>
+        /// Nottaki islemleri sohbet panelinde gosterilecek sade aciklama
+        /// listesine indirger. Teknik detay ve kaynak DISARI VERILMEZ.
+        /// </summary>
+        private static List<string> AciklamalariAl(NotVerisi not)
+        {
+            var liste = new List<string>();
+
+            if (not == null || not.Islemler == null)
+            {
+                return liste;
+            }
+
+            for (int i = 0; i < not.Islemler.Count; i++)
+            {
+                IslemMaddesi islem = not.Islemler[i];
+
+                if (islem != null && !string.IsNullOrWhiteSpace(islem.Aciklama))
+                {
+                    liste.Add(islem.Aciklama);
+                }
+            }
+
+            return liste;
+        }
+
+        /// <summary>
+        /// Not istekleri icin hiz siniri. Session yoksa sinir UYGULANMAZ.
+        /// GEREKCE: her not bir AI cagrisi + bir Notion yazimidir; ust uste
+        /// tetiklenmesi hem kotayi hem Notion sayfasini kirletir.
+        /// </summary>
+        private bool NotHizSinirindaMi()
+        {
+            if (Session == null)
+            {
+                return false;
+            }
+
+            object ham = Session[SonNotZamaniAnahtari];
+            if (!(ham is DateTime))
+            {
+                return false;
+            }
+
+            return (DateTime.UtcNow - (DateTime)ham) < NotHizSinirAraligi;
+        }
+
+        private void SonNotZamaniniGuncelle()
+        {
+            if (Session != null)
+            {
+                Session[SonNotZamaniAnahtari] = DateTime.UtcNow;
+            }
+        }
+
         /// <summary>
         /// Mevcut seansin tamponunda verilen Id'ye sahip kaydin tam halini dondurur.
         /// Bulunamazsa { bulundu = false } doner.
@@ -161,6 +358,38 @@ namespace OBSbbs.Yeda.Controllers
 
             return JsonOku(new { bulundu = false });
         }
+
+        /// <summary>
+        /// Notion entegrasyonunun ucdan uca teshis uc noktasi: ornek bir seans
+        /// notunu <see cref="MarkdownNotionCevirici"/> ile kurup Notion'a yazar.
+        /// Blok yapisi artik elle degil cevirici uzerinden uretilir; boylece
+        /// gercek seans ozetiyle AYNI kod yolu test edilir.
+        /// </summary>
+        [HttpGet]
+        public async Task<ContentResult> NotionTest()
+        {
+            var islemler = new List<IslemMaddesi> {
+                new IslemMaddesi(
+                    "Sisteme giriş yapıldıktan sonra dönem ve öğrenci sayfaları gezildi.",
+                    "GET /AdminDonem/Index, GET /AdminOgrenci/Index — 200 OK",
+                    null),
+                new IslemMaddesi(
+                    "1 ID'li öğrenci aktifleştirme işlemi POST isteğiyle gerçekleştirildi.",
+                    "POST /AdminOgrenci/Aktiflestir (id=1) — 302 Redirect",
+                    "(Geçmiş eğitim notlarından Faz 4: Başlık 4.5 bölümünde bahsetmiştin, göz atabilirsin)"),
+                new IslemMaddesi(
+                    "Güncellenen öğrenci listesi başarıyla yeniden yüklendi.",
+                    "GET /AdminOgrenci/Index — 200 OK",
+                    null)
+            };
+            var blok = MarkdownNotionCevirici.NotBlokuOlustur(
+                "Test Notu — Öğrenci Yönetimi", islemler);
+
+            var s = await NotionClient.BloklariEkleAsync(new List<object> { blok });
+            return Content($"Basarili: {s.Basarili}\n...", "text/plain");
+        }
+
+
 
         /// <summary>
         /// Teshis uc noktasi: modulun anahtarlari, mevcut seans ve tampon durumu.

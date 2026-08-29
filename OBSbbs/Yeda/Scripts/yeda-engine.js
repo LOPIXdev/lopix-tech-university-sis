@@ -40,15 +40,16 @@
     }
 
     /// <summary>
-    /// Sunucuya soruyu gonderir ve yaniti { durum, veri } olarak dondurur.
-    /// veri ayristirilamazsa null olur (durum yine de dolu doner).
+    /// Sunucuya form-encoded POST atar ve yaniti { durum, veri } olarak
+    /// dondurur. veri ayristirilamazsa null olur (durum yine de dolu doner).
+    /// Antiforgery token'i her cagrida kendisi ekler.
     /// </summary>
-    function soruyuGonder(sorUrl, soru) {
+    function postGonder(url, alanAdi, deger) {
         var govde =
-            "soru=" + encodeURIComponent(soru) +
+            alanAdi + "=" + encodeURIComponent(deger) +
             "&__RequestVerificationToken=" + encodeURIComponent(antiForgeryTokenOku());
 
-        return fetch(sorUrl, {
+        return fetch(url, {
             method: "POST",
             credentials: "same-origin", // GEREKCE: session cookie gitmezse sunucu kapiyi kapali gorur.
             headers: {
@@ -65,6 +66,208 @@
         });
     }
 
+    function soruyuGonder(sorUrl, soru) {
+        return postGonder(sorUrl, "soru", soru);
+    }
+
+    // =================================================================
+    // Seans notu akisi
+    // =================================================================
+
+    /// <summary>Notion durumu icin yoklama araligi ve en fazla deneme.</summary>
+    var NOTION_YOKLAMA_MS = 3000;
+    var NOTION_MAKS_YOKLAMA = 5;
+
+    /// <summary>
+    /// Kullanici mesajini not talebi olarak tanimlayan ifadeler.
+    /// "Seansı özetle" cipi de textarea'yi doldurup normal gonderim
+    /// yaptigi icin ayri bir yola gerek yoktur — cip metni de bu
+    /// listeye takilir.
+    /// </summary>
+    var NOT_IFADELERI = [
+        "ozetle", "özetle", "ozet cikar", "özet çıkar",
+        "not al", "not cikar", "not çıkar", "not uret", "not üret",
+        "seans ozeti", "seans özeti", "seansi ozetle", "seansı özetle"
+    ];
+
+    /// <summary>
+    /// Turkce buyuk/kucuk harf tuzagina takilmadan kucuk harfe cevirir.
+    /// ("I" -> "ı" donusumu icin locale verilir; desteklenmezse duz
+    /// toLowerCase'e duser.)
+    /// </summary>
+    function kucukHarf(metin) {
+        var s = String(metin == null ? "" : metin);
+        try {
+            return s.toLocaleLowerCase("tr");
+        } catch (e) {
+            return s.toLowerCase();
+        }
+    }
+
+    function notTalebiMi(soru) {
+        try {
+            var kucuk = kucukHarf(soru);
+            for (var i = 0; i < NOT_IFADELERI.length; i++) {
+                if (kucuk.indexOf(NOT_IFADELERI[i]) !== -1) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (e) {
+            hataLog(e);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// yedaAsistan.gecmis() ciktisini sunucuya gidecek duz metne cevirir:
+    /// her satir "kimden: metin" bicimindedir.
+    /// </summary>
+    function gecmisMetniKur() {
+        try {
+            if (!window.yedaAsistan || typeof window.yedaAsistan.gecmis !== "function") {
+                return "";
+            }
+
+            var kayitlar = window.yedaAsistan.gecmis() || [];
+            var satirlar = [];
+
+            for (var i = 0; i < kayitlar.length; i++) {
+                var k = kayitlar[i];
+                if (k && k.metin) {
+                    satirlar.push((k.kimden || "?") + ": " + k.metin);
+                }
+            }
+
+            return satirlar.join("\n");
+        } catch (e) {
+            hataLog(e);
+            return "";
+        }
+    }
+
+    /// <summary>
+    /// Notu sohbet paneline basar: baslik + "•" ile madde madde aciklamalar.
+    /// Teknik detay ve kaynak BURAYA YAZILMAZ; onlar sadece Notion'a gider.
+    /// </summary>
+    function notuBas(veri) {
+        var satirlar = [];
+
+        if (veri.baslik) {
+            satirlar.push(veri.baslik);
+        }
+
+        var islemler = veri.islemler || [];
+        for (var i = 0; i < islemler.length; i++) {
+            if (islemler[i]) {
+                satirlar.push("• " + islemler[i]);
+            }
+        }
+
+        // .yeda-msj-govde'de white-space: pre-wrap oldugu icin \n satir sonu olur.
+        window.yedaAsistan.mesajEkle("yeda", satirlar.join("\n"));
+    }
+
+    /// <summary>
+    /// Notion yazim durumunu 3 sn araliklarla en fazla 5 kez yoklar.
+    /// Sonuc gelirse yoklama DURUR. 5 denemede sonuc yoksa kullaniciya
+    /// yazimin surdugu soylenir ve yoklama yine DURUR (sonsuz dongu yok).
+    /// </summary>
+    function notionDurumYokla(durumUrl, kalanDeneme) {
+        if (!durumUrl) {
+            return;
+        }
+
+        if (kalanDeneme <= 0) {
+            window.yedaAsistan.mesajEkle("sistem", "Notion yazımı sürüyor, sayfayı kontrol et.");
+            return;
+        }
+
+        window.setTimeout(function () {
+            fetch(durumUrl, {
+                credentials: "same-origin",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+                .then(function (yanit) {
+                    return yanit.json().catch(function () { return null; });
+                })
+                .then(function (veri) {
+                    if (veri && veri.tamamlandi) {
+                        if (veri.basarili) {
+                            window.yedaAsistan.mesajEkle("sistem", "Notion'a kaydedildi.");
+                        } else {
+                            window.yedaAsistan.mesajEkle(
+                                "sistem",
+                                "Notion'a yazılamadı: " + (veri.mesaj || "bilinmeyen hata")
+                            );
+                        }
+                        return;
+                    }
+
+                    notionDurumYokla(durumUrl, kalanDeneme - 1);
+                })
+                .catch(function (hata) {
+                    hataLog(hata);
+                    notionDurumYokla(durumUrl, kalanDeneme - 1);
+                });
+        }, NOTION_YOKLAMA_MS);
+    }
+
+    /// <summary>
+    /// Not talebi yolu: /Yeda/Ozetle'ye POST atar, notu basar ve gerekiyorsa
+    /// Notion durumunu yoklamaya baslar. Notion sonucu BEKLENMEZ.
+    /// </summary>
+    function ozetiIste(kokEl, soru) {
+        var ozetleUrl = kokEl ? (kokEl.getAttribute("data-ozetle-url") || "") : "";
+        var durumUrl = kokEl ? (kokEl.getAttribute("data-notion-durum-url") || "") : "";
+
+        if (!ozetleUrl) {
+            window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+            return;
+        }
+
+        window.yedaAsistan.yaziyorGoster();
+
+        // DIKKAT: gecmis, kullanici mesaji EKLENDIKTEN sonra okunur; boylece
+        // "seansı özetle" talebi de gecmisin bir parcasi olarak modele gider.
+        postGonder(ozetleUrl, "gecmis", gecmisMetniKur())
+            .then(function (sonuc) {
+                if (kapiKapaliMi(sonuc.durum, sonuc.veri)) {
+                    window.yedaAsistan.mesajEkle("sistem", "Oturum sona erdi, sayfayı yenile.");
+                    if (window.yedaTelemetry && typeof window.yedaTelemetry.durdur === "function") {
+                        window.yedaTelemetry.durdur();
+                    }
+                    return;
+                }
+
+                var veri = sonuc.veri;
+
+                if (!veri) {
+                    window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                    return;
+                }
+
+                if (!veri.basarili) {
+                    window.yedaAsistan.mesajEkle("sistem", veri.mesaj || "Not üretilemedi.");
+                    return;
+                }
+
+                notuBas(veri);
+
+                if (veri.notionKuyrukta) {
+                    window.yedaAsistan.mesajEkle("sistem", "Notion'a yazılıyor...");
+                    notionDurumYokla(durumUrl, NOTION_MAKS_YOKLAMA);
+                }
+            })
+            .catch(function (hata) {
+                hataLog(hata);
+                window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+            })
+            .then(function () {
+                window.yedaAsistan.yaziyorGizle();
+            });
+    }
+
     /// <summary>
     /// yedaAsistan.gonderHandler'a kaydedilen ana islev.
     /// </summary>
@@ -76,6 +279,13 @@
             // Motor bagliyken kullanici mesajini da BIZ basariz — yedaAsistan.gonder()
             // handler kayitliyken kendi kullanici baloncugunu basmaz (bkz. gonder() yorumu).
             window.yedaAsistan.mesajEkle("kullanici", soru);
+
+            // Not talebi ("özetle", "not al", "Seansı özetle" cipi...) farkli
+            // bir uc noktaya gider: /Yeda/Sor degil /Yeda/Ozetle.
+            if (notTalebiMi(soru)) {
+                ozetiIste(kokEl, soru);
+                return;
+            }
 
             if (!sorUrl) {
                 window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");

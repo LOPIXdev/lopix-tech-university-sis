@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Diagnostics;
 
@@ -44,6 +44,15 @@ namespace OBSbbs.Yeda.Core
 
         private static readonly Lazy<int> _maxBaglamKarakter =
             new Lazy<int>(() => IntOku("Yeda.Ai.MaxContextChars", 30000));
+
+        private static readonly Lazy<string> _notionToken =
+            new Lazy<string>(() => NotionTokenOku());
+
+        private static readonly Lazy<string> _notionSayfaId =
+            new Lazy<string>(() => StringOku("Yeda.Notion.PageId", string.Empty).Trim());
+
+        private static readonly Lazy<string> _notionBaslik =
+            new Lazy<string>(() => NotionBaslikOku());
 
         private static readonly Lazy<string> _kapiSifresi =
             new Lazy<string>(() => StringOku("Yeda.Gate.Password", "***REDACTED-K06***"));
@@ -133,6 +142,36 @@ namespace OBSbbs.Yeda.Core
         }
 
         /// <summary>
+        /// Notion entegrasyon token'i. ONCE "YEDA_NOTION_TOKEN" ORTAM DEGISKENI
+        /// okunur, bos ise Web.config "Yeda.Notion.Token" anahtarina duser.
+        /// GEREKCE: token repoya sizmasin; AI anahtari ile ayni desen kullanilir.
+        /// DIKKAT: bu deger ASLA loglanmaz.
+        /// </summary>
+        public static string NotionToken
+        {
+            get { return _notionToken.Value; }
+        }
+
+        /// <summary>
+        /// Bloklarin yazilacagi Notion sayfasinin ID'si ("Yeda.Notion.PageId").
+        /// Varsayilan bos; bos ise Notion cagrilari "yapilandirma" hatasi doner.
+        /// </summary>
+        public static string NotionSayfaId
+        {
+            get { return _notionSayfaId.Value; }
+        }
+
+        /// <summary>
+        /// Notion sayfasinda aranacak hedef baslik metni
+        /// ("Yeda.Notion.HeadingText"). Varsayilan "YEDA NOTLARI".
+        /// Bu baslik bulunamazsa sayfanin sonunda yeniden olusturulur.
+        /// </summary>
+        public static string NotionBaslik
+        {
+            get { return _notionBaslik.Value; }
+        }
+
+        /// <summary>
         /// Okuyucu panelinin demo kapi sifresi ("Yeda.Gate.Password").
         /// Varsayilan "***REDACTED-K06***". GERCEK BIR YETKI SINIRI DEGILDIR.
         /// </summary>
@@ -180,6 +219,43 @@ namespace OBSbbs.Yeda.Core
             }
 
             return (StringOku("Yeda.Ai.ApiKey", string.Empty) ?? string.Empty).Trim();
+        }
+
+        /// <summary>Notion baslik ayari bos birakilirsa kullanilacak deger.</summary>
+        private const string VarsayilanNotionBaslik = "YEDA NOTLARI";
+
+        /// <summary>
+        /// Notion token'ini once ortam degiskeninden, sonra Web.config'ten okur.
+        /// <see cref="ApiKeyOku"/> ile ayni sozlesme: exception firlatmaz ve
+        /// token'in DEGERI hicbir kosulda loglanmaz.
+        /// </summary>
+        private static string NotionTokenOku()
+        {
+            try
+            {
+                string ortam = Environment.GetEnvironmentVariable("YEDA_NOTION_TOKEN");
+                if (!string.IsNullOrWhiteSpace(ortam))
+                {
+                    return ortam.Trim();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Token'in DEGERI degil, yalnizca okunamadigi bilgisi loglanir.
+                Trace.TraceWarning("[YEDA] YEDA_NOTION_TOKEN ortam degiskeni okunamadi, Web.config'e dusuluyor: " + ex.Message);
+            }
+
+            return (StringOku("Yeda.Notion.Token", string.Empty) ?? string.Empty).Trim();
+        }
+
+        /// <summary>
+        /// Hedef baslik metnini okur. Anahtar yoksa VEYA bos/bosluk ise
+        /// varsayilana duser; bos baslik ile arama yapmak anlamsizdir.
+        /// </summary>
+        private static string NotionBaslikOku()
+        {
+            string ham = StringOku("Yeda.Notion.HeadingText", VarsayilanNotionBaslik);
+            return string.IsNullOrWhiteSpace(ham) ? VarsayilanNotionBaslik : ham.Trim();
         }
 
         /// <summary>

@@ -247,6 +247,7 @@
     <Compile Include="Yeda\Core\FazHaritasi.cs" />
     <Compile Include="Yeda\Core\TelemetryBuffer.cs" />
     <Compile Include="Yeda\Core\YedaGorunum.cs" />
+    <Compile Include="Yeda\Core\NotionDurumDeposu.cs" />
     <Compile Include="Yeda\Core\YedaAyar.cs" />
     <Compile Include="Yeda\Core\YedaPersona.cs" />
     <Compile Include="Yeda\Core\YedaSabitler.cs" />
@@ -257,12 +258,18 @@
     <Compile Include="Yeda\Models\AiCevap.cs" />
     <Compile Include="Yeda\Models\DenetimKaydi.cs" />
     <Compile Include="Yeda\Models\GozlemPaketi.cs" />
+    <Compile Include="Yeda\Models\IslemMaddesi.cs" />
+    <Compile Include="Yeda\Models\NotVerisi.cs" />
+    <Compile Include="Yeda\Models\NotionSonuc.cs" />
     <Compile Include="Yeda\Models\RagChunk.cs" />
     <Compile Include="Yeda\Models\TelemetryEntry.cs" />
     <Compile Include="Yeda\Services\AnthropicSaglayici.cs" />
     <Compile Include="Yeda\Services\DataFusionService.cs" />
     <Compile Include="Yeda\Services\GeminiSaglayici.cs" />
     <Compile Include="Yeda\Services\IYedaAiSaglayici.cs" />
+    <Compile Include="Yeda\Services\MarkdownNotionCevirici.cs" />
+    <Compile Include="Yeda\Services\NotionClient.cs" />
+    <Compile Include="Yeda\Services\SeansOzetServisi.cs" />
     <Compile Include="Yeda\Services\RagIndexService.cs" />
     <Compile Include="Yeda\Services\YedaAiService.cs" />
     <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />

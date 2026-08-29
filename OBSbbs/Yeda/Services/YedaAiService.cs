@@ -115,6 +115,72 @@ namespace OBSbbs.Yeda.Services
         }
 
         /// <summary>
+        /// Baglam metnini KENDISI kuran cagiranlar icin giris noktasi.
+        /// <see cref="SorAsync"/>'ten tek farki: gozlem paketini toplamaz ve
+        /// "## KULLANICI SORUSU" basligi eklemez; verilen metni oldugu gibi
+        /// personayla birlikte saglayiciya gonderir.
+        /// <para>
+        /// GEREKCE: Seans ozeti akisi paketi kendi topluyor (RAG eslesmesi
+        /// "seans özeti" sorgusuyla yapiliyor) ve uzerine sohbet gecmisini
+        /// ekliyor. <see cref="SorAsync"/> kullanilsaydi paket metni istege
+        /// IKI KEZ girer, hem token israfi olur hem de RAG eslesmesi devasa
+        /// bir metinle yapilirdi.
+        /// </para>
+        /// Kaynak listesi doldurulmaz: bu akista referanslar modelin kendi
+        /// KAYNAK satirlarindan gelir.
+        /// SOZLESME: <see cref="SorAsync"/> ile ayni — ASLA exception firlatmaz.
+        /// </summary>
+        public static async Task<AiCevap> HazirMetinleSorAsync(string kullaniciMetni)
+        {
+            var kronometre = Stopwatch.StartNew();
+
+            try
+            {
+                if (!YedaAyar.AiAktif)
+                {
+                    return Hata(AiCevap.HataYapilandirma,
+                        "YEDA AI özelliği kapalı (Web.config: Yeda.Ai.Enabled / Yeda.Enabled).",
+                        kronometre);
+                }
+
+                if (string.IsNullOrWhiteSpace(YedaAyar.ApiKey))
+                {
+                    return Hata(AiCevap.HataYapilandirma,
+                        "API anahtarı tanımlı değil (YEDA_AI_KEY ortam değişkeni veya Web.config: Yeda.Ai.ApiKey).",
+                        kronometre);
+                }
+
+                if (string.IsNullOrWhiteSpace(kullaniciMetni))
+                {
+                    return Hata(AiCevap.HataYapilandirma, "Gönderilecek metin boş.", kronometre);
+                }
+
+                IYedaAiSaglayici saglayici = Saglayici();
+                AiCevap cevap = await saglayici
+                    .SorAsync(YedaPersona.Metin, kullaniciMetni)
+                    .ConfigureAwait(false);
+
+                if (cevap == null)
+                {
+                    return Hata(AiCevap.HataBilinmeyen,
+                        "AI sağlayıcısı boş sonuç döndürdü.", kronometre);
+                }
+
+                kronometre.Stop();
+                cevap.SureMs = kronometre.ElapsedMilliseconds;
+
+                return cevap;
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("[YEDA][AI] YedaAiService.HazirMetinleSorAsync beklenmeyen hata: " +
+                    YedaHttpIstemci.Maskele(ex.Message));
+
+                return Hata(AiCevap.HataBilinmeyen, "Beklenmeyen bir hata oluştu.", kronometre);
+            }
+        }
+
+        /// <summary>
         /// Model cevabinda gercekten "Faz N" bicimli bir referans geciyorsa,
         /// paketteki RAG parcalarinin referanslarini tekrarsiz olarak dondurur.
         /// GEREKCE: persona modele referansi YALNIZCA belirli durumlarda
