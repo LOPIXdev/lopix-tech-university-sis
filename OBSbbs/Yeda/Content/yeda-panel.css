@@ -1,0 +1,428 @@
+/* ============================================================================
+   YEDA Sidecar — Canli Telemetri Paneli
+   ----------------------------------------------------------------------------
+   Bu dosya ana OBS sayfalarinin UZERINE enjekte edilen overlay'i stiller
+   (Views/Shared/_Layout.cshtml -> _YedaHost.cshtml). Sidecar ilkesi geregi
+   yeda-gateway.css OLMADAN da tek basina calisabilmelidir; bu yuzden
+   :root degiskenleri burada da TEKRAR TANIMLANIR.
+
+   KURAL: Tum secicileri #yeda-root altinda kapsanir. Ana OBS'nin
+   Content/Site.css / bootstrap.min.css dosyalariyla CAKISMAMASI icin
+   global etiket secicisi (body, a, div ...) KULLANILMAZ ve hicbir
+   Bootstrap sinif adi (.btn, .card, .badge, .modal ...) tanimlanmaz.
+   ========================================================================= */
+
+/* --- 1. Tasarim belirtecleri (Faz 3.1 ile birebir ayni degerler) --- */
+:root {
+    --yeda-bg: #0d1117;
+    --yeda-panel: #161b22;
+    --yeda-border: #30363d;
+    --yeda-text: #e6edf3;
+    --yeda-muted: #7d8590;
+    --yeda-accent: #58a6ff;
+    --yeda-success: #3fb950;
+    --yeda-error: #f85149;
+    --yeda-warn: #d29922;
+
+    --yeda-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --yeda-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    --yeda-radius: 8px;
+}
+
+/* --- 2. Izolasyon kabugu ------------------------------------------------
+   Bu overlay gercek OBS sayfalarinin (agir Bootstrap kullanimi olan)
+   UZERINE binecegi icin izolasyon Gateway sayfalarindan bile daha
+   kritiktir. Kalitsal ozellikler ACIKCA sabitlenir; box-sizing kokten
+   kalitilmadigi icin alt elemanlara ayrica verilir. */
+#yeda-root {
+    font-family: var(--yeda-font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--yeda-text);
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    text-indent: 0;
+    white-space: normal;
+    direction: ltr;
+    cursor: auto;
+    visibility: visible;
+}
+
+#yeda-root,
+#yeda-root *,
+#yeda-root *::before,
+#yeda-root *::after {
+    box-sizing: border-box;
+}
+
+/* Kullanilan her eleman tipinde tarayici/Bootstrap varsayilanlarini sifirla. */
+#yeda-root h1,
+#yeda-root h2,
+#yeda-root h3,
+#yeda-root h4,
+#yeda-root h5,
+#yeda-root h6,
+#yeda-root p,
+#yeda-root ul,
+#yeda-root ol,
+#yeda-root li,
+#yeda-root pre,
+#yeda-root form {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    list-style: none;
+}
+
+#yeda-root pre,
+#yeda-root code {
+    font-family: var(--yeda-font-mono);
+}
+
+#yeda-root a {
+    color: var(--yeda-accent);
+    text-decoration: none;
+}
+
+/* Form elemanlari font'u KALITMAZ; tarayici varsayilanina duserler. */
+#yeda-root button,
+#yeda-root input,
+#yeda-root textarea,
+#yeda-root select {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    text-align: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#yeda-root svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ========================================================================
+   3. TELEMETRI PANELI — kabuk
+   ===================================================================== */
+
+/*
+   z-index: 2147483000
+   GEREKCE: Views/Shared/_OnayModal.cshtml Bootstrap'in kendi .modal
+   sinifini kullanir ve ozel bir z-index override'i tanimlamaz; bu yuzden
+   Bootstrap 5'in varsayilan modal katmanindadir (Content/Site.css
+   icindeki en yuksek ozel deger de 1080'de kaliyor). Panel, olasi her
+   modal/backdrop/dropdown'in KESINLIKLE ustunde kalsin diye pratik
+   maksimum z-index'e yakin bir deger secildi.
+*/
+#yeda-root #yeda-telemetri-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 380px;
+    height: 100vh;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--yeda-panel);
+    border-left: 1px solid var(--yeda-border);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, .45);
+    transform: translateX(100%);
+    transition: transform .22s ease;
+}
+
+#yeda-root #yeda-telemetri-panel.yeda-panel-acik {
+    transform: translateX(0);
+}
+
+/* --- Kapali durumda gorunen dikey tutamak ---
+   Panele gore position: absolute; left: -36px ile konumlanir, boylece
+   panel translateX(100%) ile ekran disina cikinca tutamak panelle
+   birlikte hareket edip ekranin sag kenarinda 36px genisliginde
+   gorunur kalir. */
+#yeda-root .yeda-tutamak {
+    position: absolute;
+    top: 50%;
+    left: -36px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 36px;
+    padding: 14px 0;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+    cursor: pointer;
+}
+
+#yeda-root .yeda-tutamak:hover {
+    background-color: #1c2330;
+}
+
+#yeda-root .yeda-tutamak-metin {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-tutamak-rozet {
+    min-width: 18px;
+    padding: 1px 4px;
+    background-color: var(--yeda-accent);
+    border-radius: 9px;
+    color: #0d1117;
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* ========================================================================
+   4. TELEMETRI PANELI — baslik
+   ===================================================================== */
+#yeda-root .yeda-panel-baslik {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--yeda-border);
+}
+
+#yeda-root .yeda-panel-ad {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--yeda-text);
+}
+
+#yeda-root .yeda-panel-meta {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--yeda-font-mono);
+    font-size: 11px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-mono {
+    font-family: var(--yeda-font-mono);
+}
+
+#yeda-root .yeda-panel-eylemler {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#yeda-root .yeda-icon-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--yeda-muted);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+}
+
+#yeda-root .yeda-icon-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+#yeda-root .yeda-icon-btn:hover {
+    background-color: rgba(255, 255, 255, .06);
+    border-color: var(--yeda-border);
+    color: var(--yeda-text);
+}
+
+#yeda-root .yeda-icon-btn[aria-pressed="true"] {
+    background-color: rgba(210, 153, 34, .15);
+    border-color: var(--yeda-warn);
+    color: var(--yeda-warn);
+}
+
+#yeda-root .yeda-bekleyen-rozet {
+    min-width: 16px;
+    padding: 0 4px;
+    background-color: var(--yeda-warn);
+    border-radius: 8px;
+    color: #21170a;
+    font-family: var(--yeda-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* ========================================================================
+   5. TELEMETRI PANELI — kaydirilabilir liste (DevTools Network gorunumu)
+   ===================================================================== */
+#yeda-root .yeda-panel-liste {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#yeda-root .yeda-panel-bos {
+    padding: 24px 14px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-oturum-bitti {
+    margin: 10px 14px;
+    padding: 10px 12px;
+    background-color: rgba(248, 81, 73, .12);
+    border: 1px solid var(--yeda-error);
+    border-radius: 6px;
+    color: var(--yeda-error);
+    font-size: 12px;
+    text-align: center;
+}
+
+#yeda-root .yeda-satir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--yeda-border);
+    border-left: 3px solid transparent;
+    font-family: var(--yeda-font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+#yeda-root .yeda-satir:hover,
+#yeda-root .yeda-satir:focus-visible {
+    background-color: rgba(255, 255, 255, .05);
+}
+
+#yeda-root .yeda-satir:focus-visible {
+    outline: 1px solid var(--yeda-accent);
+    outline-offset: -1px;
+}
+
+/* Durum sinifina gore sol kenarlik */
+#yeda-root .yeda-satir--basarili { border-left-color: var(--yeda-success); }
+#yeda-root .yeda-satir--yonlendirme { border-left-color: var(--yeda-muted); }
+#yeda-root .yeda-satir--istemciHatasi { border-left-color: var(--yeda-warn); }
+#yeda-root .yeda-satir--sunucuHatasi { border-left-color: var(--yeda-error); }
+
+/* Yeni gelen satir icin kisa bir "flash" arka plan animasyonu */
+#yeda-root .yeda-satir--yeni {
+    animation: yeda-satir-flash 600ms ease-out;
+}
+
+@keyframes yeda-satir-flash {
+    0% { background-color: rgba(88, 166, 255, .28); }
+    100% { background-color: transparent; }
+}
+
+/* HTTP metodu rozeti */
+#yeda-root .yeda-metod {
+    flex: 0 0 auto;
+    min-width: 34px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: .3px;
+}
+
+#yeda-root .yeda-metod--get {
+    background-color: rgba(63, 185, 80, .16);
+    color: var(--yeda-success);
+}
+
+#yeda-root .yeda-metod--post {
+    background-color: rgba(88, 166, 255, .16);
+    color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-metod--diger {
+    background-color: rgba(125, 133, 144, .18);
+    color: var(--yeda-muted);
+}
+
+/* Route: uzunsa kirpilir */
+#yeda-root .yeda-route {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--yeda-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Durum kodu rozeti */
+#yeda-root .yeda-durum {
+    flex: 0 0 auto;
+    color: var(--yeda-muted);
+}
+
+/* Sure: hiz sinifina gore renk */
+#yeda-root .yeda-sure {
+    flex: 0 0 auto;
+    min-width: 46px;
+    text-align: right;
+}
+
+#yeda-root .yeda-sure--hizli { color: var(--yeda-success); }
+#yeda-root .yeda-sure--normal { color: var(--yeda-text); }
+#yeda-root .yeda-sure--yavas { color: var(--yeda-warn); }
+#yeda-root .yeda-sure--kritik { color: var(--yeda-error); }
+
+/* --- Erisilebilirlik: hareket azaltma tercihi tum animasyonlari kapatir --- */
+@media (prefers-reduced-motion: reduce) {
+    #yeda-root #yeda-telemetri-panel {
+        transition: none;
+    }
+
+    #yeda-root .yeda-satir,
+    #yeda-root .yeda-icon-btn,
+    #yeda-root .yeda-tutamak {
+        transition: none;
+    }
+
+    #yeda-root .yeda-satir--yeni {
+        animation: none;
+    }
+}
+
+/* --- Kucuk ekranlarda panel tam genislik olsun --- */
+@media (max-width: 480px) {
+    #yeda-root #yeda-telemetri-panel {
+        width: 100vw;
+    }
+}

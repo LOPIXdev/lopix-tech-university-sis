@@ -242,9 +242,18 @@
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
+    <Compile Include="Yeda\Controllers\YedaController.cs" />
+    <Compile Include="Yeda\Controllers\YedaGatewayController.cs" />
+    <Compile Include="Yeda\Core\TelemetryBuffer.cs" />
+    <Compile Include="Yeda\Core\YedaGorunum.cs" />
     <Compile Include="Yeda\Core\YedaAyar.cs" />
     <Compile Include="Yeda\Core\YedaSabitler.cs" />
+    <Compile Include="Yeda\Core\YedaSeans.cs" />
+    <Compile Include="Yeda\Filters\TelemetriDisiAttribute.cs" />
+    <Compile Include="Yeda\Filters\TelemetryAttribute.cs" />
+    <Compile Include="Yeda\Filters\YedaKapiAttribute.cs" />
     <Compile Include="Yeda\Models\RagChunk.cs" />
+    <Compile Include="Yeda\Models\TelemetryEntry.cs" />
     <Compile Include="Yeda\Services\RagIndexService.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -448,10 +457,11 @@
     <Content Include="Yeda\App_Data\Rag\Staj_Egitim_Seti.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Yeda\App_Data\Rag\Staj_proje_progress.md.md">
+    <Content Include="Yeda\App_Data\Rag\Staj_proje_progress.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Yeda\Content\.gitkeep" />
+    <Content Include="Yeda\Content\yeda-panel.css" />
     <Content Include="Yeda\Controllers\.gitkeep" />
     <Content Include="Yeda\Core\.gitkeep" />
     <Content Include="Yeda\Filters\.gitkeep" />
@@ -459,6 +469,13 @@
     <Content Include="Yeda\README-PORTING.md" />
     <Content Include="Yeda\Scripts\.gitkeep" />
     <Content Include="Yeda\Services\.gitkeep" />
+    <Content Include="Yeda\Content\yeda-gateway.css" />
+    <Content Include="Yeda\Scripts\yeda-telemetry.js" />
+    <Content Include="Yeda\Scripts\yeda-assistant.js" />
+    <Content Include="Yeda\Views\Shared\_YedaHost.cshtml" />
+    <Content Include="Yeda\Views\Web.config" />
+    <Content Include="Yeda\Views\Gateway\Kapi.cshtml" />
+    <Content Include="Yeda\Views\Gateway\Index.cshtml" />
     <Content Include="Yeda\Views\Gateway\.gitkeep" />
     <Content Include="Yeda\Views\Shared\.gitkeep" />
   </ItemGroup>

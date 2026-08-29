@@ -1,0 +1,76 @@
+﻿@{
+    Layout = null;
+    string donus = ViewBag.Donus as string;
+    string hata = ViewBag.Hata as string;
+}
+<!DOCTYPE html>
+<html lang="tr" class="yeda-html">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YEDA — Okuyucu Paneli</title>
+    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+
+    @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Yeda/Content/yeda-gateway.css" rel="stylesheet" />
+</head>
+<body class="yeda-body">
+    @* Tum YEDA yuzeyi tek bir izolasyon kabugunun altindadir. *@
+    <div id="yeda-root">
+        <div class="yeda-kapi-sayfa">
+            <div class="yeda-kapi-kutu">
+                <div class="yeda-kart">
+
+                    <div class="yeda-kapi-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            <circle cx="12" cy="16.5" r="1.2"></circle>
+                        </svg>
+                    </div>
+
+                    <h1 class="yeda-kapi-baslik">YEDA — Okuyucu Paneli</h1>
+                    <p class="yeda-kapi-altbaslik">
+                        Yıldız Demir Çelik Üniversitesi OBS · Faz 12 Telemetri Konsolu
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(hata))
+                    {
+                        <div class="yeda-uyari" role="alert" style="margin-top:18px;">@hata</div>
+                    }
+
+                    @* Standart POST (AJAX degil) — Kapi action'ina gider. *@
+                    @using (Html.BeginForm("Kapi", "YedaGateway", FormMethod.Post, new { @class = "yeda-kapi-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        if (!string.IsNullOrEmpty(donus))
+                        {
+                            <input type="hidden" name="donus" value="@donus" />
+                        }
+
+                        <label class="yeda-etiket" for="yeda-sifre">Erişim şifresi</label>
+                        <input type="password"
+                               id="yeda-sifre"
+                               name="sifre"
+                               class="yeda-girdi"
+                               placeholder="Erişim şifresi"
+                               autocomplete="current-password"
+                               autofocus />
+
+                        <button type="submit" class="yeda-btn">Panele Gir</button>
+                    }
+                </div>
+
+                <p class="yeda-dipnot">
+                    Bu panel bir demo/sunum arayüzüdür. Gerçek öğrenci verisi içermez.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+</body>
+</html>

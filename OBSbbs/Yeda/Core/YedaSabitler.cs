@@ -15,6 +15,21 @@ namespace OBSbbs.Yeda.Core
         /// <summary>Simule edilen rolun tutuldugu session anahtari.</summary>
         public const string SessionRolAnahtari = "YEDA_SIMULE_ROL";
 
+        /// <summary>Okuyucu paneli kapisinin acik olup olmadigini tutan session anahtari.</summary>
+        public const string SessionKapiAnahtari = "YEDA_KAPI_ACIK";
+
+        /// <summary>Kapida yapilan hatali deneme sayisini tutan session anahtari.</summary>
+        public const string SessionKapiDenemeAnahtari = "YEDA_KAPI_DENEME";
+
+        /// <summary>
+        /// RolSec sirasinda kullanici henuz giris yapmamissa secilen rolun
+        /// gecici olarak tutuldugu anahtar. DIKKAT: bu bir SESSION degil,
+        /// bir COOKIE anahtaridir. GEREKCE: HesapController.Giris basarili
+        /// girişte Session.Clear() cagirir (OturumKimliginiYenile); Session'a
+        /// yazilan her sey login sirasinda silinir, cookie bundan etkilenmez.
+        /// </summary>
+        public const string CerezBekleyenRolAnahtari = "YEDA_BEKLEYEN_ROL";
+
         /// <summary>Istek suresi olcumu icin HttpContext.Items anahtari.</summary>
         public const string HttpContextStopwatchAnahtari = "YEDA_SW";
 

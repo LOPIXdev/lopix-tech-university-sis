@@ -1,0 +1,472 @@
+/* ============================================================================
+   YEDA Sidecar - Gateway Gorsel Katmani
+   ----------------------------------------------------------------------------
+   Kapsam: yalnizca #yeda-root altindaki elemanlar.
+   Ana OBS'nin Site.css / bootstrap.min.css dosyalarina DOKUNMAZ ve
+   onlardan etkilenmemek icin kalitsal ozellikleri acikca sabitler.
+
+   KURAL: Bu dosyada hicbir Bootstrap sinif adi (.btn, .card, .row, .col-*,
+   .d-flex ...) tanimlanmaz ve view'larda kullanilmaz. Tum YEDA elemanlari
+   .yeda- onekiyle adlandirilir.
+   ========================================================================= */
+
+/* --- 1. Tasarim belirtecleri (sonraki adimlarda da yeniden kullanilacak) --- */
+:root {
+    --yeda-bg: #0d1117;
+    --yeda-panel: #161b22;
+    --yeda-border: #30363d;
+    --yeda-text: #e6edf3;
+    --yeda-muted: #7d8590;
+    --yeda-accent: #58a6ff;
+    --yeda-success: #3fb950;
+    --yeda-error: #f85149;
+    --yeda-warn: #d29922;
+
+    --yeda-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --yeda-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    --yeda-radius: 8px;
+}
+
+/* --- 2. Sayfa zemini ---------------------------------------------------- */
+html.yeda-html,
+body.yeda-body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--yeda-bg);
+    min-height: 100%;
+}
+
+/* --- 3. Izolasyon kabugu ------------------------------------------------
+   Kalitsal ozellikler ACIKCA sabitlenir; Bootstrap'in body/html tanimlari
+   #yeda-root icine sizamaz. box-sizing kokten kalitilmadigi icin alt
+   elemanlara ayrica verilir. */
+#yeda-root {
+    font-family: var(--yeda-font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--yeda-text);
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    text-indent: 0;
+    white-space: normal;
+    direction: ltr;
+    cursor: auto;
+    visibility: visible;
+    list-style: none;
+    background-color: var(--yeda-bg);
+    min-height: 100vh;
+}
+
+#yeda-root,
+#yeda-root *,
+#yeda-root *::before,
+#yeda-root *::after {
+    box-sizing: border-box;
+}
+
+/* Kullanilan her eleman tipinde tarayici/Bootstrap varsayilanlarini sifirla. */
+#yeda-root h1,
+#yeda-root h2,
+#yeda-root h3,
+#yeda-root h4,
+#yeda-root h5,
+#yeda-root h6,
+#yeda-root p,
+#yeda-root ul,
+#yeda-root ol,
+#yeda-root li,
+#yeda-root pre,
+#yeda-root form,
+#yeda-root figure,
+#yeda-root blockquote {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    list-style: none;
+}
+
+#yeda-root pre,
+#yeda-root code {
+    font-family: var(--yeda-font-mono);
+}
+
+#yeda-root a {
+    color: var(--yeda-accent);
+    text-decoration: none;
+}
+
+#yeda-root a:hover,
+#yeda-root a:focus {
+    color: var(--yeda-accent);
+    text-decoration: underline;
+}
+
+/* Form elemanlari font'u KALITMAZ; tarayici varsayilanina duserler. */
+#yeda-root button,
+#yeda-root input,
+#yeda-root textarea,
+#yeda-root select {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    text-align: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#yeda-root svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ========================================================================
+   4. KAPI EKRANI
+   ===================================================================== */
+.yeda-kapi-sayfa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.yeda-kapi-kutu {
+    width: 100%;
+    max-width: 400px;
+}
+
+.yeda-kart {
+    padding: 28px 24px;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius);
+}
+
+.yeda-kapi-ikon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 16px auto;
+    color: var(--yeda-accent);
+}
+
+.yeda-kapi-ikon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.yeda-kapi-baslik {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--yeda-text);
+}
+
+.yeda-kapi-altbaslik {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--yeda-muted);
+}
+
+.yeda-kapi-form {
+    margin-top: 22px;
+}
+
+.yeda-etiket {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--yeda-muted);
+}
+
+.yeda-girdi {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-radius: 6px;
+    color: var(--yeda-text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.yeda-girdi::placeholder {
+    color: var(--yeda-muted);
+    opacity: 1;
+}
+
+.yeda-girdi:focus {
+    border-color: var(--yeda-accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, .25);
+}
+
+.yeda-btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px 14px;
+    background-color: var(--yeda-accent);
+    border: 1px solid var(--yeda-accent);
+    border-radius: 6px;
+    color: #0d1117;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: filter .15s ease;
+}
+
+.yeda-btn:hover {
+    filter: brightness(1.12);
+}
+
+.yeda-btn:active {
+    filter: brightness(.94);
+}
+
+.yeda-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, .35);
+}
+
+.yeda-uyari {
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    background-color: rgba(248, 81, 73, .12);
+    border: 1px solid var(--yeda-error);
+    border-radius: 6px;
+    color: var(--yeda-error);
+    font-size: 13px;
+    animation: yeda-shake .32s ease;
+}
+
+@keyframes yeda-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+}
+
+.yeda-dipnot {
+    margin-top: 14px;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--yeda-muted);
+}
+
+/* ========================================================================
+   5. PANEL (Index) EKRANI
+   ===================================================================== */
+.yeda-sayfa {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 56px 24px;
+}
+
+.yeda-hero {
+    position: relative;
+    padding-right: 90px;
+}
+
+.yeda-hero-baslik {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yeda-text);
+}
+
+.yeda-hero-metin {
+    max-width: 640px;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--yeda-muted);
+}
+
+.yeda-cikis-link {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    padding: 5px 10px;
+    border: 1px solid var(--yeda-border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--yeda-muted);
+}
+
+.yeda-cikis-link:hover {
+    border-color: var(--yeda-error);
+    color: var(--yeda-error);
+    text-decoration: none;
+}
+
+.yeda-serit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 8px 12px;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-success);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--yeda-muted);
+}
+
+.yeda-serit-rol {
+    font-weight: 600;
+    color: var(--yeda-success);
+}
+
+.yeda-mono {
+    font-family: var(--yeda-font-mono);
+    font-size: 12px;
+    color: var(--yeda-text);
+}
+
+.yeda-bolum-baslik {
+    margin-top: 34px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yeda-muted);
+}
+
+/* --- Rol karti izgarasi: masaustu 4 / tablet 2 / mobil 1 --- */
+.yeda-izgara {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 991px) {
+    .yeda-izgara {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .yeda-izgara {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yeda-hero-baslik {
+        font-size: 30px;
+    }
+}
+
+.yeda-rol-form {
+    display: block;
+    height: 100%;
+}
+
+.yeda-rol-kart {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 18px 16px;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius);
+    text-align: left;
+    cursor: pointer;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.yeda-rol-kart:hover {
+    transform: translateY(-3px);
+    border-color: var(--yeda-accent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .38);
+}
+
+.yeda-rol-kart:focus-visible {
+    border-color: var(--yeda-accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, .3);
+}
+
+.yeda-rol-ikon {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 12px;
+    color: var(--yeda-accent);
+}
+
+.yeda-rol-ikon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.yeda-rol-ad {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--yeda-text);
+}
+
+.yeda-rol-aciklama {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--yeda-muted);
+}
+
+/* --- Dekoratif ozellik kutulari (tiklanabilir degil) --- */
+.yeda-bilgi-izgara {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 767px) {
+    .yeda-bilgi-izgara {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.yeda-bilgi-kutu {
+    padding: 14px 16px;
+    background-color: var(--yeda-panel);
+    border: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius);
+}
+
+.yeda-bilgi-baslik {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--yeda-text);
+}
+
+.yeda-bilgi-metin {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--yeda-muted);
+}
+
+.yeda-alt-not {
+    margin-top: 30px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--yeda-muted);
+}

@@ -41,6 +41,12 @@ namespace OBSbbs.Yeda.Core
         private static readonly Lazy<int> _maxBaglamKarakter =
             new Lazy<int>(() => IntOku("Yeda.Ai.MaxContextChars", 30000));
 
+        private static readonly Lazy<string> _kapiSifresi =
+            new Lazy<string>(() => StringOku("Yeda.Gate.Password", "***REDACTED-K06***"));
+
+        private static readonly Lazy<int> _kapiMaxDeneme =
+            new Lazy<int>(() => IntOku("Yeda.Gate.MaxAttempts", 5));
+
         // --- Genel ana anahtar (master kill switch) ---
 
         /// <summary>
@@ -105,6 +111,24 @@ namespace OBSbbs.Yeda.Core
         public static int MaxBaglamKarakter
         {
             get { return _maxBaglamKarakter.Value; }
+        }
+
+        /// <summary>
+        /// Okuyucu panelinin demo kapi sifresi ("Yeda.Gate.Password").
+        /// Varsayilan "***REDACTED-K06***". GERCEK BIR YETKI SINIRI DEGILDIR.
+        /// </summary>
+        public static string KapiSifresi
+        {
+            get { return _kapiSifresi.Value; }
+        }
+
+        /// <summary>
+        /// Kapida izin verilen maksimum hatali deneme sayisi ("Yeda.Gate.MaxAttempts").
+        /// Varsayilan 5.
+        /// </summary>
+        public static int KapiMaxDeneme
+        {
+            get { return _kapiMaxDeneme.Value; }
         }
 
         // --- Guvenli okuyucular: hicbiri exception firlatmaz ---

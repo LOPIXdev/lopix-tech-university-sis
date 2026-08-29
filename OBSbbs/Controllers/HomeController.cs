@@ -12,6 +12,7 @@ namespace OBSbbs.Controllers
     {
         public ActionResult Index()
         {
+            
             return View();
         }
 

@@ -1,0 +1,158 @@
+﻿@{
+    Layout = null;
+    string aktifRol = ViewBag.AktifRol as string;
+    string aktifSeans = ViewBag.AktifSeans as string;
+    string cikisUrl = Url.Action("Cikis", "YedaGateway");
+}
+<!DOCTYPE html>
+<html lang="tr" class="yeda-html">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YEDA — Rol Seçimi</title>
+    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+
+    @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Yeda/Content/yeda-gateway.css" rel="stylesheet" />
+</head>
+<body class="yeda-body">
+    <div id="yeda-root">
+        <div class="yeda-sayfa">
+
+            @* ---------------- HERO ---------------- *@
+            <div class="yeda-hero">
+                <a href="@cikisUrl" class="yeda-cikis-link">Çıkış</a>
+
+                <h1 class="yeda-hero-baslik">YEDA</h1>
+                <p class="yeda-hero-metin">
+                    YEDA, OBS'nin yanında çalışan bağımsız bir gözlem katmanıdır.
+                    Seçtiğiniz rolle gezdiğiniz sayfaların HTTP trafiğini canlı olarak
+                    yakalar ve çift kanallı AI gözlemciliğiyle yorumlar.
+                    Ana sisteme dokunmaz; kapatıldığında OBS aynen çalışmaya devam eder.
+                </p>
+
+                @if (!string.IsNullOrEmpty(aktifRol))
+                {
+                    <div class="yeda-serit">
+                        <span>
+                            Aktif simülasyon:
+                            <span class="yeda-serit-rol">@aktifRol</span>
+                            · Seans: <span class="yeda-mono">@aktifSeans</span>
+                        </span>
+                        <a href="@cikisUrl">Seansı sonlandır</a>
+                    </div>
+                }
+            </div>
+
+            @* ---------------- ROL KARTLARI ---------------- *@
+            <p class="yeda-bolum-baslik">Rol Seçimi</p>
+
+            <div class="yeda-izgara">
+
+                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rol" value="Ogrenci" />
+                    <button type="submit" class="yeda-rol-kart">
+                        <span class="yeda-rol-ikon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3 1.5 8.5 12 14l10.5-5.5L12 3z"></path>
+                                <path d="M5.5 10.8V16c0 1.7 2.9 3.2 6.5 3.2s6.5-1.5 6.5-3.2v-5.2"></path>
+                            </svg>
+                        </span>
+                        <span class="yeda-rol-ad">Öğrenci</span>
+                        <span class="yeda-rol-aciklama">Ders seçimi ve dashboard akışını izle</span>
+                    </button>
+                }
+
+                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rol" value="Danisman" />
+                    <button type="submit" class="yeda-rol-kart">
+                        <span class="yeda-rol-ikon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20 6 9.5 16.5 4 11"></path>
+                                <path d="M3 20h18"></path>
+                            </svg>
+                        </span>
+                        <span class="yeda-rol-ad">Danışman</span>
+                        <span class="yeda-rol-aciklama">Onay mekanizması ve danışan listesi</span>
+                    </button>
+                }
+
+                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rol" value="OgretimGorevlisi" />
+                    <button type="submit" class="yeda-rol-kart">
+                        <span class="yeda-rol-ikon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="2.5" y="4" width="19" height="13" rx="2"></rect>
+                                <path d="M8 21h8"></path>
+                                <path d="M12 17v4"></path>
+                            </svg>
+                        </span>
+                        <span class="yeda-rol-ad">Öğretim Görevlisi</span>
+                        <span class="yeda-rol-aciklama">Ders yönetimi ve panel görünümü</span>
+                    </button>
+                }
+
+                @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rol" value="Admin" />
+                    <button type="submit" class="yeda-rol-kart">
+                        <span class="yeda-rol-ikon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2.5 4 6v6c0 4.5 3.4 8.3 8 9.5 4.6-1.2 8-5 8-9.5V6l-8-3.5z"></path>
+                                <path d="M9.5 12.2l1.9 1.9 3.4-3.9"></path>
+                            </svg>
+                        </span>
+                        <span class="yeda-rol-ad">Yönetici / Admin</span>
+                        <span class="yeda-rol-aciklama">Tam sistem erişimi ve tanımlama modülleri</span>
+                    </button>
+                }
+
+            </div>
+
+            @* ---------------- DEKORATIF BILGI KUTULARI ---------------- *@
+            <p class="yeda-bolum-baslik">Modül Yetenekleri</p>
+
+            <div class="yeda-bilgi-izgara">
+                <div class="yeda-bilgi-kutu">
+                    <div class="yeda-bilgi-baslik">Canlı Ağ Telemetrisi</div>
+                    <div class="yeda-bilgi-metin">
+                        Her isteğin rotası, süresi ve maskelenmiş parametreleri RAM'deki
+                        halka tampona yazılır.
+                    </div>
+                </div>
+
+                <div class="yeda-bilgi-kutu">
+                    <div class="yeda-bilgi-baslik">Çift Kanallı AI Analizi</div>
+                    <div class="yeda-bilgi-metin">
+                        Aynı istek hem teknik hem de kullanıcı diliyle ayrı ayrı yorumlanır.
+                    </div>
+                </div>
+
+                <div class="yeda-bilgi-kutu">
+                    <div class="yeda-bilgi-baslik">RAG Destekli Kaynak Referansı</div>
+                    <div class="yeda-bilgi-metin">
+                        Yorumlar, proje dokümanlarından alınan ilgili bölümlerle
+                        gerekçelendirilir.
+                    </div>
+                </div>
+            </div>
+
+            <p class="yeda-alt-not">
+                Bu panel bir demo/sunum arayüzüdür. Gerçek öğrenci verisi içermez.
+            </p>
+
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+</body>
+</html>

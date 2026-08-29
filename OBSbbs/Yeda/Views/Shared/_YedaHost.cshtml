@@ -1,0 +1,75 @@
+@using OBSbbs.Yeda.Core
+@{
+    Layout = null;
+
+    @* Gelistirme sirasinda tarayici onbellegi eskimis dosya servis etmesin. *@
+    string yedaSurum = DateTime.Now.Ticks.ToString();
+}
+@*
+    YEDA Sidecar yuzey barinagi (host).
+    Ana _Layout'tan TEK SATIRLIK Html.Partial cagrisiyla basilir.
+
+    Kosul saglanmazsa bu dosya TEK KARAKTER bile ciktilamaz; boylece YEDA
+    kapaliyken ana OBS'nin HTML'i birebir eskisi gibi kalir.
+
+    Icerideki kapsayicilar simdilik BOSTUR; Faz 3.3-3.5'te doldurulacaktir.
+*@
+@if (YedaGorunum.YuzeyGosterilsinMi())
+{
+    <link rel="stylesheet" href="@Url.Content("~/Yeda/Content/yeda-panel.css")?v=@yedaSurum" />
+
+    @*
+        Rota adresleri sunucu tarafinda Url.Action ile uretilip data-* olarak
+        tasinir. GEREKCE: JS icinde URL hardcode edilirse yeni projede route
+        yapisi degistiginde her dosya tek tek duzeltilmek zorunda kalir.
+    *@
+    <div id="yeda-root"
+         data-seans="@YedaSeans.MevcutId()"
+         data-rol="@YedaSeans.MevcutRol()"
+         data-akis-url="@Url.Action("Akis", "Yeda")"
+         data-detay-url="@Url.Action("Detay", "Yeda")">
+
+        <aside id="yeda-telemetri-panel">
+            <button type="button" class="yeda-tutamak" id="yeda-tutamak"
+                    aria-label="Telemetri panelini ac/kapat" aria-expanded="false">
+                <span class="yeda-tutamak-metin">TELEMETRİ</span>
+                <span class="yeda-tutamak-rozet" id="yeda-tutamak-rozet">0</span>
+            </button>
+
+            <header class="yeda-panel-baslik">
+                <div>
+                    <span class="yeda-panel-ad">YEDA Telemetri</span>
+                    <span class="yeda-panel-meta">
+                        <span class="yeda-mono" id="yeda-panel-seans">@YedaSeans.MevcutId()</span>
+                        · <span id="yeda-panel-sayac">0</span> kayıt
+                    </span>
+                </div>
+                <div class="yeda-panel-eylemler">
+                    <button type="button" class="yeda-icon-btn" id="yeda-btn-duraklat"
+                            aria-pressed="false" title="Akışı duraklat">
+                        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                        <span class="yeda-bekleyen-rozet" id="yeda-bekleyen-rozet" hidden>0</span>
+                    </button>
+                    <button type="button" class="yeda-icon-btn" id="yeda-btn-temizle" title="Listeyi temizle">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                    </button>
+                    <button type="button" class="yeda-icon-btn" id="yeda-btn-kapat" title="Paneli kapat">
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="yeda-oturum-bitti" id="yeda-oturum-bitti" hidden>
+                Oturum sona erdi. Sayfayı yenileyip tekrar giriş yapın.
+            </div>
+
+            <ul class="yeda-panel-liste" id="yeda-panel-liste"></ul>
+        </aside>
+        <div id="yeda-balon"></div>
+        <div id="yeda-sohbet-panel"></div>
+        <div id="yeda-json-modal"></div>
+    </div>
+
+    <script src="@Url.Content("~/Yeda/Scripts/yeda-telemetry.js")?v=@yedaSurum" defer></script>
+    <script src="@Url.Content("~/Yeda/Scripts/yeda-assistant.js")?v=@yedaSurum" defer></script>
+}
