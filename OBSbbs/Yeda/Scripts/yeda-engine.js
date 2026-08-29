@@ -130,9 +130,35 @@
         }
     }
 
-    /// <summary>Sayfa yuklendiginde tek satirlik karsilama mesaji basar.</summary>
+    /// <summary>
+    /// Sayfa yuklendiginde tek satirlik karsilama mesaji basar — AMA SADECE
+    /// sessionStorage'dan geri yuklenmis bir sohbet gecmisi YOKSA. Gecmis
+    /// varsa (kullanici onceki sayfalarda zaten sohbet etmisse) karsilama
+    /// tekrar basilmaz, yalnizca geri yuklenen mesajlar gorunur kalir.
+    ///
+    /// SIRALAMA: yeda-assistant.js script etiketi bu dosyadan ONCE gelir
+    /// (bkz. _YedaHost.cshtml) ve "defer" ile yuklenir; tarayici defer'li
+    /// scriptleri DOKUMAN SIRASINA gore, DOMContentLoaded'dan once calistirir.
+    /// yeda-assistant.js kendi IIFE'sinin EN USTUNDE (init() beklemeden)
+    /// gecmisi sessionStorage'dan okuyup 'mesajlar' dizisine yukler; bu yuzden
+    /// bu script calismaya basladiginda gecmis SORGULANABILIR durumdadir.
+    ///
+    /// sessionStorage anahtarini ("yeda_sohbet_gecmisi") BURADA DOGRUDAN
+    /// OKUMAYIZ: anahtar adi ve JSON formati yeda-assistant.js'in ic detayidir,
+    /// iki dosyada tekrarlanirsa biri degisince digeri sessizce bozulur.
+    /// Bunun yerine yedaAsistan.gecmis() ile ZATEN GERI YUKLENMIS veriyi
+    /// SORUYORUZ — tek doğruluk kaynagi (single source of truth) budur.
+    /// </summary>
     function karsilamaBas() {
         try {
+            var mevcutGecmis = (window.yedaAsistan && typeof window.yedaAsistan.gecmis === "function")
+                ? window.yedaAsistan.gecmis()
+                : [];
+
+            if (mevcutGecmis && mevcutGecmis.length > 0) {
+                return;
+            }
+
             var adet = 0;
             if (window.yedaTelemetry && typeof window.yedaTelemetry.kayitlar === "function") {
                 adet = window.yedaTelemetry.kayitlar().length;

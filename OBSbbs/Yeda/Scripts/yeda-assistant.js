@@ -19,6 +19,8 @@
     var TEXTAREA_MAKS = 120;              // px
     var DIP_TOLERANS = 24;               // px — "dipte sayilir" esigi
     var KONUM_ANAHTARI = "yeda_asistan_balon_konum";
+    var GECMIS_ANAHTARI = "yeda_sohbet_gecmisi";
+    var GECMIS_MAKS_MESAJ = 50;   // sessionStorage'a yazilan gecmis bu adedi asmaz (5MB sinirina karsi)
 
     var HIZLI_KOMUTLAR = [
         "Az önce ne yaptım?",
@@ -42,7 +44,11 @@
     var textareaEl = null;
     var gonderBtnEl = null;
 
-    var mesajlar = [];               // { kimden, metin, meta, zaman }
+    // Sayfa yenilenirse sohbet gecmisi sessionStorage'dan geri yuklenir.
+    // gecmisYukleHam bir "function" bildirimidir (hoisting sayesinde asagida
+    // tanimlanmis olsa da burada guvenle cagrilabilir); okunamazsa (ozel
+    // gezinme, depolama kapali, bozuk JSON) bos dizi doner — bellek-ici mod.
+    var mesajlar = gecmisYukleHam();  // { kimden, metin, meta, zaman }
     var gonderHandlerFn = null;
     var panelAcik = false;
     var telemetriAcik = false;
@@ -120,6 +126,96 @@
             // yoksay
         }
         return null;
+    }
+
+    // ---------------------------------------------------------------
+    // sessionStorage — sohbet gecmisi
+    // Tum okuma/yazma try/catch korumalidir: sessionStorage kullanilamiyorsa
+    // (ozel gezinme, tarayici ayari) hicbir yerde exception firlamaz,
+    // sessizce bellek-ici moda dusulur (mesajlar dizisi yine calisir,
+    // yalnizca sayfa yenilendiginde gecmis geri gelmez).
+    // ---------------------------------------------------------------
+    function gecmisYukleHam() {
+        try {
+            var ham = window.sessionStorage.getItem(GECMIS_ANAHTARI);
+            if (!ham) { return []; }
+
+            var liste = JSON.parse(ham);
+            if (!Array.isArray(liste)) { return []; }
+
+            var sonuc = [];
+            for (var i = 0; i < liste.length; i++) {
+                var m = liste[i];
+                if (!m || typeof m !== "object") { continue; }
+
+                var tur = (m.kimden === "kullanici" || m.kimden === "yeda" || m.kimden === "sistem")
+                    ? m.kimden
+                    : "sistem";
+
+                // zaman JSON'da ISO string olarak durur (Date.toJSON); geri Date'e cevrilir.
+                var zamanDeger = new Date(m.zaman);
+                if (isNaN(zamanDeger.getTime())) {
+                    zamanDeger = new Date();
+                }
+
+                sonuc.push({
+                    kimden: tur,
+                    metin: String(m.metin == null ? "" : m.metin),
+                    meta: m.meta || null,
+                    zaman: zamanDeger
+                });
+            }
+
+            return sonuc;
+        } catch (e) {
+            // ozel gezinme / depolama kapali / bozuk JSON: bellek-ici moda sessizce dus.
+            return [];
+        }
+    }
+
+    function gecmisKaydet() {
+        try {
+            // Yalnizca YAZILAN kopya kirpilir; canli 'mesajlar' dizisi ve
+            // ekrandaki baloncuklar etkilenmez — sinir sadece sessionStorage
+            // boyutu icindir (5MB limitine yaklasmayi onlemek).
+            var kayitlanacak = mesajlar.length > GECMIS_MAKS_MESAJ
+                ? mesajlar.slice(mesajlar.length - GECMIS_MAKS_MESAJ)
+                : mesajlar;
+
+            window.sessionStorage.setItem(GECMIS_ANAHTARI, JSON.stringify(kayitlanacak));
+        } catch (e) {
+            // ozel gezinme / depolama kapali / kota asimi: sessizce yoksay.
+        }
+    }
+
+    function gecmisSil() {
+        try {
+            window.sessionStorage.removeItem(GECMIS_ANAHTARI);
+        } catch (e) {
+            // yoksay
+        }
+    }
+
+    /// <summary>
+    /// Geri yuklenen gecmisi DOM'a ciz. init() icinde, paneliKur()'dan SONRA
+    /// cagrilir (mesajlarEl o ana kadar mevcut degildir). Eski mesajlar icin
+    /// okunmamis sayaci ARTIRILMAZ — bunlar yeni gelen degil, sayfa
+    /// yenilenmeden once zaten gorulmus mesajlardir.
+    /// </summary>
+    function gecmisiRenderEt() {
+        try {
+            if (mesajlar.length === 0) {
+                return;
+            }
+
+            for (var i = 0; i < mesajlar.length; i++) {
+                baloncukCiz(mesajlar[i]);
+            }
+
+            dibeKay();
+        } catch (e) {
+            hataLog(e);
+        }
     }
 
     // ---------------------------------------------------------------
@@ -367,6 +463,7 @@
 
             mesajlar.push(kayit);
             baloncukCiz(kayit);
+            gecmisKaydet();
 
             if (tur === "yeda" && !panelAcik) {
                 okunmamis += 1;
@@ -390,6 +487,7 @@
             kullaniciYukariKaydirdi = false;
             yeniMesajOkGoster(false);
             yaziyorGizle();
+            gecmisSil();
         } catch (e) {
             hataLog(e);
         }
@@ -699,6 +797,9 @@
 
             balonuKur(balonKapEl);
             paneliKur(panelKapEl);
+
+            // Sayfa yenilenmeden once birikmis sohbet gecmisini DOM'a ciz.
+            gecmisiRenderEt();
 
             // Ilk konum: kayitliysa oradan, degilse sag-alt.
             var kayitli = konumYukle();

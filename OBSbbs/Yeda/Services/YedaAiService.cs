@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using OBSbbs.Yeda.Core;
 using OBSbbs.Yeda.Models;
@@ -20,6 +21,12 @@ namespace OBSbbs.Yeda.Services
     /// </summary>
     public static class YedaAiService
     {
+        /// <summary>
+        /// Model cevabinda faz/baslik referansi geçip geçmediğini tespit eder
+        /// (orn "Faz 4: Başlık 4.3"). RegexOptions.IgnoreCase KULLANILMAZ.
+        /// </summary>
+        private static readonly Regex _fazReferansDeseni = new Regex(@"Faz\s+\d+");
+
         /// <summary>
         /// Ayardaki saglayiciya gore ornek uretir.
         /// <see cref="YedaAyar.AiSaglayici"/> zaten dogrulanmis bir deger dondurur
@@ -85,10 +92,11 @@ namespace OBSbbs.Yeda.Services
                         "AI sağlayıcısı boş sonuç döndürdü.", kronometre);
                 }
 
-                // (f) RAG referanslarini kaynak olarak ekle.
-                //     Hata durumunda da eklenir: kullanici hangi bilgi parcalarinin
-                //     baglama girdigini yine gorebilmelidir.
-                cevap.Kaynaklar = KaynaklariCikar(paket);
+                // (f) RAG referanslarini kaynak olarak ekle — YALNIZCA model
+                //     cevabinda gercekten bir "Faz N" referansi geciyorsa.
+                //     Hata yanitlarinda cevap.Metin null oldugu icin kaynaklar
+                //     dogal olarak bos doner (gosterilecek bir metin yok).
+                cevap.Kaynaklar = KaynaklariCikar(paket, cevap.Metin);
 
                 // Saglayici yalnizca HTTP suresini olcer; kullaniciyi ilgilendiren
                 // sure toplam suredir (paket toplama + persona + istek).
@@ -107,14 +115,28 @@ namespace OBSbbs.Yeda.Services
         }
 
         /// <summary>
-        /// Pakete giren RAG parcalarinin referanslarini tekrarsiz olarak dondurur.
+        /// Model cevabinda gercekten "Faz N" bicimli bir referans geciyorsa,
+        /// paketteki RAG parcalarinin referanslarini tekrarsiz olarak dondurur.
+        /// GEREKCE: persona modele referansi YALNIZCA belirli durumlarda
+        /// (dogrudan kaynak sorusu veya kavramsal aciklama) verme talimati
+        /// veriyor; UI'daki kaynak satiri da bu karari yansitmali — model
+        /// referans vermediyse kullaniciya kaynak satiri gosterilmemeli.
         /// </summary>
-        private static List<string> KaynaklariCikar(GozlemPaketi paket)
+        private static List<string> KaynaklariCikar(GozlemPaketi paket, string cevapMetni)
         {
             var kaynaklar = new List<string>();
 
             try
             {
+                // "Faz " tam olarak buyuk F ile aranir (RegexOptions.IgnoreCase
+                // KULLANILMAZ): kelime sabit "Faz"tir, Turkce buyuk/kucuk harf
+                // donusumundeki I/i tuhafligina (IgnoreCase kulturel karsilastirma
+                // kullanabilir) hic bulasilmasin.
+                if (string.IsNullOrEmpty(cevapMetni) || !_fazReferansDeseni.IsMatch(cevapMetni))
+                {
+                    return kaynaklar;
+                }
+
                 if (paket == null || paket.BilgiParcalari == null)
                 {
                     return kaynaklar;
