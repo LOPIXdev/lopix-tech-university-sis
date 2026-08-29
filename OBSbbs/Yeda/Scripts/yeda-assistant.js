@@ -267,15 +267,36 @@
     // ---------------------------------------------------------------
     // Mesaj baloncugu cizimi
     // ---------------------------------------------------------------
+    // Gercek meta sekli (yeda-engine.js -> YedaController.Sor JSON'undan):
+    // { kaynaklar: string[], sure: number }. Eski meta.metin/baslik/kaynak
+    // (tekil) sozlesmesi hicbir cagiran tarafindan kullanilmiyor; JSON.stringify
+    // fallback'i ise ham JSON'u ekrana basardi (bkz. eski surum) — kaldirildi.
     function metaMetni(meta) {
         try {
             if (typeof meta === "string") { return meta; }
+
             if (meta && typeof meta === "object") {
-                return meta.metin || meta.baslik || meta.kaynak || JSON.stringify(meta);
+                var parcalar = [];
+
+                if (Array.isArray(meta.kaynaklar) && meta.kaynaklar.length > 0) {
+                    parcalar.push("Kaynaklar: " + meta.kaynaklar.join(", "));
+                }
+
+                if (typeof meta.sure === "number") {
+                    parcalar.push(meta.sure + " ms");
+                }
+
+                if (parcalar.length > 0) {
+                    return parcalar.join(" · ");
+                }
+
+                // Taninmayan bir meta sekli: ham JSON basmak yerine sessizce atla.
+                return "";
             }
+
             return String(meta);
         } catch (e) {
-            return "kaynak";
+            return "";
         }
     }
 
@@ -291,10 +312,13 @@
         sar.appendChild(govde);
 
         if (kayit.meta) {
-            var kaynak = document.createElement("div");
-            kaynak.className = "yeda-msj-kaynak";
-            kaynak.textContent = metaMetni(kayit.meta);
-            sar.appendChild(kaynak);
+            var kaynakMetni = metaMetni(kayit.meta);
+            if (kaynakMetni) {
+                var kaynak = document.createElement("div");
+                kaynak.className = "yeda-msj-kaynak";
+                kaynak.textContent = kaynakMetni;
+                sar.appendChild(kaynak);
+            }
         }
 
         var zmn = document.createElement("div");

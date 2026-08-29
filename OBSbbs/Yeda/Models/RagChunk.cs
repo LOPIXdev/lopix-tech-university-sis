@@ -29,8 +29,17 @@ namespace OBSbbs.Yeda.Models
         public int SatirNo { get; set; }
 
         /// <summary>
+        /// Bolumun icerigindeki toggle/alt-liste satirlarindan tespit edilen,
+        /// egitim setinde bu bolumu bulmaya yarayan somut arama ifadesi
+        /// (orn "Services/OgrenciServisi.cs" veya "Services/OgrenciServisi.cs
+        /// oluşturuldu"). Boyle bir satir yoksa null.
+        /// </summary>
+        public string AramaIpucu { get; set; }
+
+        /// <summary>
         /// Insan tarafindan okunabilir referans etiketi.
         /// Orn: "Faz 4: Baslik 4.3 — Donem Tanimlamalari".
+        /// AramaIpucu doluysa sonuna "(arama ipucu: '...')" eklenir.
         /// </summary>
         public string Referans
         {
@@ -38,7 +47,14 @@ namespace OBSbbs.Yeda.Models
             {
                 if (!string.IsNullOrEmpty(FazNo) && !string.IsNullOrEmpty(BolumNo))
                 {
-                    return "Faz " + FazNo + ": Başlık " + BolumNo + " — " + (BolumBaslik ?? string.Empty);
+                    string temel = "Faz " + FazNo + ": Başlık " + BolumNo + " — " + (BolumBaslik ?? string.Empty);
+
+                    if (!string.IsNullOrEmpty(AramaIpucu))
+                    {
+                        return temel + " (arama ipucu: '" + AramaIpucu + "')";
+                    }
+
+                    return temel;
                 }
 
                 if (!string.IsNullOrEmpty(FazNo))

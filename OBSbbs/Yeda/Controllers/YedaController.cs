@@ -5,6 +5,7 @@ using OBSbbs.Yeda.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using System.Web.Mvc;
 
 namespace OBSbbs.Yeda.Controllers
@@ -54,6 +55,82 @@ namespace OBSbbs.Yeda.Controllers
         {
             var paket = DataFusionService.Topla(q ?? "ders seçimi nasıl çalışıyor");
             return Content(DataFusionService.PaketiMetneCevir(paket), "text/plain");
+        }
+
+        /// <summary>Kullanicinin sorusunu kabul etmeden once uygulanan sinirlar.</summary>
+        private const int SoruMaksimumUzunluk = 1000;
+
+        /// <summary>Ardisik AI cagrilari arasindaki en az bosluk.</summary>
+        private static readonly TimeSpan HizSinirAraligi = TimeSpan.FromSeconds(2);
+
+        /// <summary>Son kabul edilen AI cagrisinin zamanini tutan Session anahtari.</summary>
+        private const string SonIstekZamaniAnahtari = "YEDA_SOR_SON_ISTEK";
+
+        /// <summary>
+        /// Sohbet motoru uc noktasi. Kullanicinin sorusunu cift kanalli gozlem
+        /// baglamiyla birlikte AI saglayicisina iletir.
+        /// <para>
+        /// SALT OKUMA: burada uretilen AiCevap, AiLogDispatcher'a YAZILMAZ.
+        /// AiLogDispatcher yalnizca ana cekirdegin backend olaylarini tutar;
+        /// YEDA'nin kendi AI cevaplari onun bir parcasi degildir.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<JsonResult> Sor(string soru)
+        {
+            if (string.IsNullOrWhiteSpace(soru) || soru.Length > SoruMaksimumUzunluk)
+            {
+                return Json(new { basarili = false, mesaj = "Soru boş veya çok uzun." });
+            }
+
+            if (HizSinirindaMi())
+            {
+                return Json(new { basarili = false, mesaj = "Biraz yavaş, YEDA hâlâ düşünüyor." });
+            }
+
+            SonIstekZamaniniGuncelle();
+
+            AiCevap cevap = await YedaAiService.SorAsync(soru);
+
+            return Json(new
+            {
+                basarili = cevap.Basarili,
+                mesaj = cevap.Basarili ? cevap.Metin : cevap.HataMesaji,
+                hataTipi = cevap.HataTipi,
+                sureMs = cevap.SureMs,
+                kaynaklar = cevap.Kaynaklar
+            });
+        }
+
+        /// <summary>
+        /// Basit hiz siniri: Session'daki son kabul edilen istek zamanindan bu yana
+        /// <see cref="HizSinirAraligi"/>'ndan az sure gecmisse true doner.
+        /// Session yoksa (arka plan/beklenmedik baglam) sinir UYGULANMAZ.
+        /// GEREKCE: kullanici Enter'a ust uste basarsa API kotasi bosa gitmesin.
+        /// </summary>
+        private bool HizSinirindaMi()
+        {
+            if (Session == null)
+            {
+                return false;
+            }
+
+            object ham = Session[SonIstekZamaniAnahtari];
+            if (!(ham is DateTime))
+            {
+                return false;
+            }
+
+            return (DateTime.UtcNow - (DateTime)ham) < HizSinirAraligi;
+        }
+
+        private void SonIstekZamaniniGuncelle()
+        {
+            if (Session != null)
+            {
+                Session[SonIstekZamaniAnahtari] = DateTime.UtcNow;
+            }
         }
 
 

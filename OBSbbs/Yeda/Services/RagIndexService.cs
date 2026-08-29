@@ -43,6 +43,19 @@ namespace OBSbbs.Yeda.Services
         private static readonly Regex _anlamliKarakter =
             new Regex(@"[0-9A-Za-zÇĞİÖŞÜçğıöşü]", RegexOptions.Compiled);
 
+        // Backtick icinde dosya yolu (arama ipucu tespiti).
+        // Orn: `Services/OgrenciServisi.cs`, `Views/AdminBolum/Index.cshtml`
+        private static readonly Regex _dosyaYoluIpucuDeseni =
+            new Regex(@"`([^`\r\n]+/[^`\r\n]+\.[A-Za-z0-9]+)`", RegexOptions.Compiled);
+
+        // "olusturuldu / guncellendi / eklendi" ile biten satirlar (arama ipucu tespiti).
+        private static readonly string[] _ipucuEylemKelimeleri =
+            { "oluşturuldu", "güncellendi", "eklendi" };
+
+        // "Kisa satir" siniri: bu uzunlugu asan eslesmeler ipucu olarak alinmaz
+        // (uzun aciklama cumleleri gurultu, kisa checklist satirlari sinyaldir).
+        private const int MaksimumIpucuUzunlugu = 100;
+
         /// <summary>
         /// RAM'deki RAG indeksi. Ilk erisimde thread-safe (double-checked) olarak kurulur.
         /// </summary>
@@ -457,14 +470,17 @@ namespace OBSbbs.Yeda.Services
                     }
                     else
                     {
-                        // Diger # / ## basliklari: FazNo/BolumNo null kalir.
-                        if (seviye == "#")
-                        {
-                            // Yeni ust-seviye bolum: faz baglamini sifirla.
-                            fazNo = null;
-                            fazBaslik = null;
-                        }
-
+                        // Diger # / ## basliklari (orn "# OPUS Checkpoint 1 (F4.2+)"):
+                        // bu basligin KENDI chunk'i icin FazNo/BolumNo null kalir —
+                        // numarali gercek bir "FAZ N" koku veya "## X.Y" bolumu degildir.
+                        //
+                        // AMA suren fazNo/fazBaslik (DEGISKENLER) BURADA SIFIRLANMAZ.
+                        // GEREKCE: yalnizca gercek "# FAZ N" kokleri fazNo'yu gunceller;
+                        // "Checkpoint" gibi ara H1 basliklari faz baglamina SEFFAFTIR.
+                        // Eski davranista bu tur bir H1, bir sonraki gercek FAZ kokune
+                        // kadar TUM alt "## X.Y" bolumlerinin FazNo'sunu null'a dusurup
+                        // Referans ciktisindan "Faz N:" onekini tamamen dusuruyordu
+                        // (orn "## 4.5 Ogrenci Tanimlamalari" boyle FazNo'yu kaybediyordu).
                         cFazNo = null;
                         cFazBaslik = null;
                         cBolumNo = null;
@@ -511,6 +527,12 @@ namespace OBSbbs.Yeda.Services
             List<string> parcalar = KarakterSiniriBol(icerik, MaxChunkKarakter);
             int toplam = parcalar.Count;
 
+            // Arama ipucu BOLUM duzeyinde bir kez tespit edilir; FazNo/BolumNo gibi
+            // TUM parcalara (1/19, 2/19, ...) AYNEN kopyalanir. GEREKCE: ipucu
+            // bolumun tamamina ait bir ozelliktir, tek bir 8000 karakterlik dilime
+            // degil — FazNo/BolumNo ile ayni tutarlilik kuralini izler.
+            string aramaIpucu = IpucuBul(hamSatirlar);
+
             for (int p = 0; p < toplam; p++)
             {
                 string parcaBolumBaslik = bolumBaslik;
@@ -528,9 +550,97 @@ namespace OBSbbs.Yeda.Services
                     BolumNo = bolumNo,
                     BolumBaslik = parcaBolumBaslik,
                     Icerik = parcalar[p],
-                    SatirNo = satirNo
+                    SatirNo = satirNo,
+                    AramaIpucu = aramaIpucu
                 });
             }
+        }
+
+        /// <summary>
+        /// Bolumun ham satirlari icinde arama ipucu olabilecek ILK satiri bulur.
+        /// Satir sirasina gore once dosya yolu paterni, sonra eylem-kelimesi paterni
+        /// denenir; hangi satirda ONCE eslesme bulunursa o kazanir. Bulunamazsa null
+        /// doner — GEREKCE: chunk bu durumda ELENMEZ, sadece AramaIpucu bos kalir.
+        /// </summary>
+        private static string IpucuBul(List<string> satirlar)
+        {
+            if (satirlar == null)
+            {
+                return null;
+            }
+
+            foreach (string ham in satirlar)
+            {
+                if (string.IsNullOrWhiteSpace(ham))
+                {
+                    continue;
+                }
+
+                Match yolEslesme = _dosyaYoluIpucuDeseni.Match(ham);
+                if (yolEslesme.Success)
+                {
+                    string yol = yolEslesme.Groups[1].Value.Trim();
+                    if (yol.Length > 0 && yol.Length <= MaksimumIpucuUzunlugu)
+                    {
+                        return yol;
+                    }
+                }
+
+                // Kod yorum satirlari ("//") eylem-kelimesi paterninde GURULTU
+                // uretir (orn "using X; // ... eklendi" veya "{ //... eklendi").
+                // Bu tarz satirlar aranabilir bir "degisiklik" ifadesi degildir;
+                // pattern-2 icin elenir (pattern-1/dosya yolu icin elenmez).
+                if (ham.IndexOf("//", StringComparison.Ordinal) >= 0)
+                {
+                    continue;
+                }
+
+                string temiz = TemizSatir(ham);
+                if (EylemSatiriMi(temiz))
+                {
+                    return temiz;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Temizlenmis satir "olusturuldu/guncellendi/eklendi" kelimelerinden
+        /// biriyle bitiyor mu ve "kisa" siniri iciinde mi?
+        /// </summary>
+        private static bool EylemSatiriMi(string temizSatir)
+        {
+            if (string.IsNullOrEmpty(temizSatir) || temizSatir.Length > MaksimumIpucuUzunlugu)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _ipucuEylemKelimeleri.Length; i++)
+            {
+                if (temizSatir.EndsWith(_ipucuEylemKelimeleri[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Bir satiri arama ipucu olarak kullanilabilir hale getirir: vurgu
+        /// isaretlerini (backtick, **), bastaki liste isaretcisini/numarasini ve
+        /// sondaki noktalamayi kaldirir, ic bosluklari teklestirir.
+        /// </summary>
+        private static string TemizSatir(string ham)
+        {
+            string s = ham.Replace("`", string.Empty).Replace("**", string.Empty);
+            s = s.Trim();
+            s = Regex.Replace(s, @"^[\-\*•]+\s*", string.Empty);
+            s = Regex.Replace(s, @"^\d+[\.\)]\s*", string.Empty);
+            s = s.TrimEnd('.', ':', ';', ',', '!', '?', ' ', '\t', '-');
+            s = Regex.Replace(s, @"\s+", " ");
+            return s.Trim();
         }
 
         // ------------------------------------------------------------------

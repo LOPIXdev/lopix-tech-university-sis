@@ -22,7 +22,11 @@ namespace OBSbbs.Yeda.Services
         /// <summary>Anthropic API surum basligi. Sabittir, tarih formatindadir.</summary>
         private const string ApiSurumu = "2023-06-01";
 
-        private const int MaksimumCiktiToken = 1024;
+        // GEREKCE: 500 karakter kurali persona seviyesinde uygulaniyor,
+        // ancak modelin uzun cevap uretmesi (ozellikle Turkce kelimelerin
+        // token/karakter oraninin degisken olmasi) yine de kesilmeye
+        // yol acabiliyordu. 1024 -> 1536: kesilmeye karsi ek guvenlik payi.
+        private const int MaksimumCiktiToken = 1536;
 
         /// <summary>Bkz. GeminiSaglayici: global DefaultSettings'ten korunma.</summary>
         private static readonly JsonSerializerSettings _serilestirmeAyari = new JsonSerializerSettings();

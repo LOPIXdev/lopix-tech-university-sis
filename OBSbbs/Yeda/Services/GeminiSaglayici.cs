@@ -21,7 +21,14 @@ namespace OBSbbs.Yeda.Services
         private const string UrlSablonu =
             "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent";
 
-        private const int MaksimumCiktiToken = 1024;
+        // GEREKCE: 500 karakter kurali persona seviyesinde uygulaniyor,
+        // ancak modelin uzun cevap uretmesi (ozellikle Turkce kelimelerin
+        // token/karakter oraninin degisken olmasi) yine de kesilmeye
+        // yol acabiliyordu. 1024 -> 1536 -> 2048: kesilmeye karsi ek
+        // guvenlik payi. Asil cozum persona'daki 500 karakter kurali;
+        // bu deger yalniz bir tavan, cevaplarin normalde buraya
+        // yaklasmasi BEKLENMEZ.
+        private const int MaksimumCiktiToken = 2048;
 
         /// <summary>
         /// Teshis araci oldugu icin TUTARLILIK yaraticiliktan onemli:

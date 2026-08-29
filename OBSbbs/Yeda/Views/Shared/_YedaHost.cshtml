@@ -23,11 +23,18 @@
         tasinir. GEREKCE: JS icinde URL hardcode edilirse yeni projede route
         yapisi degistiginde her dosya tek tek duzeltilmek zorunda kalir.
     *@
+    @*
+        Antiforgery token: gizli, gorunmez bir alanda basilir. YEDA'nin kendi
+        JS'i (yeda-engine.js) formsuz bir fetch POST'u icin buradan okur.
+    *@
+    <div id="yeda-token" style="display:none">@Html.AntiForgeryToken()</div>
+
     <div id="yeda-root"
          data-seans="@YedaSeans.MevcutId()"
          data-rol="@YedaSeans.MevcutRol()"
          data-akis-url="@Url.Action("Akis", "Yeda")"
-         data-detay-url="@Url.Action("Detay", "Yeda")">
+         data-detay-url="@Url.Action("Detay", "Yeda")"
+         data-sor-url="@Url.Action("Sor", "Yeda")">
 
         <aside id="yeda-telemetri-panel">
             <button type="button" class="yeda-tutamak" id="yeda-tutamak"
@@ -73,4 +80,5 @@
     <script src="@Url.Content("~/Yeda/Scripts/yeda-telemetry.js")?v=@yedaSurum" defer></script>
     <script src="@Url.Content("~/Yeda/Scripts/yeda-json-view.js")?v=@yedaSurum" defer></script>
     <script src="@Url.Content("~/Yeda/Scripts/yeda-assistant.js")?v=@yedaSurum" defer></script>
+    <script src="@Url.Content("~/Yeda/Scripts/yeda-engine.js")?v=@yedaSurum" defer></script>
 }
