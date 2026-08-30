@@ -1,72 +1,41 @@
-# OBSbbs — YEDA Sidecar Modülü Kuralları
+# OBSbbs — YEDA & YAZA Kuralları
 
-Bu proje ASP.NET MVC 5 / .NET Framework 4.8 tabanlı bir OBS sistemidir.
-Aşağıdaki kurallar **YEDA** modülü için bağlayıcıdır ve istisnasız uygulanır.
+ASP.NET MVC 5 / .NET Framework 4.8. Kurallar bağlayıcıdır. YEDA ve YAZA birbirine dokunmaz, birbirini referans almaz.
 
-## 1. YEDA bir SIDECAR'dır
-- YEDA modülü ana OBS çekirdeğine **sıkı bağlanamaz** (loose coupling zorunludur).
-- Ana çekirdek YEDA olmadan da sorunsuz çalışabilmelidir; YEDA devre dışı
-  kaldığında ana çekirdekte hiçbir davranış değişmemelidir.
-
-## 2. Dosya yerleşimi
-- YEDA ile ilgili **ÜRETİLEN HER DOSYA** `/Yeda/` klasörü altında olmalıdır.
-- Ana projedeki `Controllers/`, `Services/`, `Models/`, `Views/`, `Filters/`,
-  `Helpers/` klasörlerine **YEDA dosyası YAZILMAZ**.
-
-## 3. Namespace
-- Tüm YEDA sınıfları `OBSbbs.Yeda.*` namespace'ini kullanır.
-- Alt namespace'ler:
-  - `OBSbbs.Yeda.Core`
-  - `OBSbbs.Yeda.Filters`
-  - `OBSbbs.Yeda.Services`
-  - `OBSbbs.Yeda.Controllers`
-  - `OBSbbs.Yeda.Models`
-
-## 4. Ana çekirdeğe izin verilen temas noktaları (TOPLAM 3)
-Ana çekirdeğe dokunmak yalnızca aşağıdaki 3 noktada serbesttir:
-
-- **(a)** `App_Start/FilterConfig.cs` içine **1 satır** filtre kaydı.
-- **(b)** `Views/Shared/_Layout.cshtml` içine **1 satır** koşullu partial çağrısı.
-- **(c)** `Web.config` `<appSettings>` içine `Yeda.*` anahtarları.
-
-Bunların dışında ana çekirdek dosyası **DEĞİŞTİRİLEMEZ**.
-Değiştirmen gerekiyorsa **önce dur ve gerekçesini sor**.
-
-## 5. View çözümleme
-- YEDA view'ları **asla** ViewEngine konfigürasyonuna eklenmez.
-- Controller'dan **her zaman tam sanal yolla** çağrılır:
-
-  ```csharp
-  return View("~/Yeda/Views/Klasor/Dosya.cshtml", model);
-  ```
-
-## 6. Dil / framework seviyesi
-- Hedef framework **.NET Framework 4.8**'dir.
-- **C# 7.3 seviyesini aşan sözdizimi KULLANMA.**
-- Yasak: `record`, `init`, top-level statements, `global using`,
-  file-scoped namespace, nullable reference types (`string?`),
-  raw string literal.
-
-## 7. JSON
-- **`System.Text.Json` KULLANMA.**
-- JSON için **`Newtonsoft.Json`** kullan.
-
-## 8. Proje dosyasına dahil etme (SDK-style DEĞİL)
-- Bu proje SDK-style değildir; dosyalar `.csproj`'a elle eklenir.
-- Yeni oluşturduğun **her `.cs` / `.cshtml` dosyası** için cevabının sonunda
-  **"VS'te Include in Project yapılacak dosyalar"** başlığı altında listesini ver.
-
-## 9. Veritabanı ve şema
-- Veritabanı şemasına, Entity sınıflarına veya mevcut migration'lara
-  **ASLA dokunma**.
-- YEDA **tamamen RAM tabanlıdır**.
-
-## 10. Salt-okunur dosyalar
-- Mevcut `Services/AiLogDispatcher.cs` sınıfını **OKUYABİLİRSİN** ama
-  **DEĞİŞTİREMEZSİN**.
-
-## 11. Yanıt Kapanış Formatı
-- Bir adımdaki tüm işlemler başarıyla tamamlandığında, kod/konfigürasyon hatası kalmadığında ve sistem bir sonraki adıma geçmeye hazır olduğunda cevabının EN SONUNA kesinlikle şu yeşil metni tek satır olarak ekle:
+## ORTAK (her iki modül)
+- C# 7.3 üstü sözdizimi yok (record, init, top-level statements, global using, `string?`, raw string literal).
+- JSON: sadece **Newtonsoft.Json**, `System.Text.Json` yasak.
+- SDK-style değil → yeni `.cs`/`.cshtml`/`.sql` dosyalarını cevap sonunda **"Include in Project"** listesi olarak ver.
+- Kapanış: her başarılı adımın sonuna tek satır ekle:
   `\x1b[32m✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ\x1b[0m`
-- Yanıt Markdown olarak işleniyorsa veya terminal ANSI rengini desteklemiyorsa şunu koy:
-  **<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>**
+  (Markdown/ANSI desteklemiyorsa: `<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>`)
+
+---
+
+## YEDA (RAM tabanlı sidecar)
+- Tüm dosyalar `/Yeda/`, namespace `OBSbbs.Yeda.*` (Core/Filters/Services/Controllers/Models).
+- Ana çekirdeğe **3 temas noktası dışında dokunma**: (a) `FilterConfig.cs` 1 satır, (b) `_Layout.cshtml` 1 satır koşullu partial, (c) `Web.config` → `Yeda.*` appSettings. Başka yer değişecekse **dur, sor**.
+- View'lar ViewEngine'e eklenmez, her zaman tam yol: `View("~/Yeda/Views/.../X.cshtml", model)`.
+- **DB'ye asla dokunma** — tamamen RAM tabanlı, şema/entity/migration yok.
+- `Services/AiLogDispatcher.cs`: okunur, değiştirilmez.
+- Devre dışı bırakılınca ana çekirdek davranışı birebir aynı kalmalı.
+
+---
+
+## YAZA (DB yazan, 3 kapılı onaylı yapılandırma ajanı)
+> YEDA'dan farkı: **gerçek DB'ye yazar.** Whitelist + 3 kademeli onay ile kontrollü.
+
+- Tüm dosyalar `/Yaza/`, namespace `OBSbbs.Yaza.*` (Core/Llm/Controllers/Models). `/Yeda/`'ya dokunma.
+- Ana çekirdeğe **5 temas noktası dışında dokunma**:
+  (a) `Global.asax.cs` → `Application_Start` 1 satır bootstrap
+  (b) `_Layout.cshtml` 1 satır sandbox bandı
+  (c) `Web.config` → `Yaza*` appSettings
+  (d) Whitelist'teki sabitlerin (yalnızca katalogda listelenenler) çalışma-zamanı okumasına dönüştürülmesi — **önce hangi dosya/satır değişecek listele, onay bekle**
+  (e) Bunların dışı yasak, **dur ve sor**.
+- **Whitelist dışına asla çıkma**: yalnızca `YazaAyar` katalog tablosundaki ayarlar değiştirilebilir. Şema/tablo/kolon/şifre/yetki/sunucu işlemi **yetki dışı**, reddeden yanıt tasarla.
+- **LLM'e doğrulama bırakılmaz**: her değer C# katalog doğrulamasından (tip/sınır/whitelist) geçer; yazmadan hemen önce **ikinci kez** doğrulanır.
+- **3 kapı bozulmaz**: Öneri (durum değişmez) → Sandbox (çalışma-zamanı override, DB yazma YOK) → Canlı (gerçek UPDATE, geri alınabilir). Atlayan kod yazılmaz.
+- **SQL**: `YazaAyar`/`YazaIslemGecmisi` `.edmx`'e eklenmez, parametreli ham SQL (`Database.SqlQuery`/`ExecuteSqlCommand`). Dinamik kolon adı **asla** string birleştirme değil, beyaz liste. Gerçek yazma **yalnızca** `Yaza/Core/YazaBridge.cs`'de.
+- **View**: kendi `YazaViewEngine`'i (`~/Yaza/Views/{1}/{0}.cshtml`), ana ViewEngine listesine `Insert` ile eklenir, `Clear` edilmez. `_Layout`'tan çağrılan partial'lar try/catch ile korunur, hatada sessizce boş döner.
+- **Hata dayanıklılığı**: hiçbir public YAZA metodu exception sızdırmaz. LLM timeout/erişilemezse sessizce yerel çözücüye düşer. Ayar tabloları erişilemezse varsayılana düşer.
+- **Denetim**: öneri/sandbox/canlı/onay/geri alma/**red** dahil her işlem `Yaza/Core/YazaDenetim.cs` üzerinden `DenetimHelper`'a loglanır (doğrudan çağrılmaz). `DenetimHelper.cs` salt-okunur. Log öneki `[YAZA]`.

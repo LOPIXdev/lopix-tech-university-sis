@@ -471,6 +471,8 @@
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Home\About.cshtml" />
     <Content Include="Views\Home\Contact.cshtml" />
+    <Content Include="Yaza\Sql\01_YazaSemaKurulum.sql" />
+    <Content Include="Yaza\Sql\99_YazaTemizlik.sql" />
     <Content Include="Yeda\App_Data\Rag\.gitkeep" />
     <Content Include="Yeda\App_Data\Rag\Staj_Egitim_Seti.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
