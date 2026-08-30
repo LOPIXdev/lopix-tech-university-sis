@@ -43,6 +43,12 @@ namespace OBSbbs.Yaza.Core
         private static string _eskiDeger;
         private static string _yeniDeger;
 
+        // Durdur() sonrasi da hayatta kalir: "test verisi temizle" gibi islemlerin,
+        // oturum kapandiktan sonra bile kisa bir sure icin hangi anahtan itibaren
+        // calisildigini bilmesi gerekir (bkz. YazaSandboxTemizlik).
+        private static DateTime? _sonBaslangicZamani;
+        private static DateTime? _sonAktiviteZamani;
+
         // -----------------------------------------------------------------
         // Durum alanlari
         // -----------------------------------------------------------------
@@ -99,6 +105,26 @@ namespace OBSbbs.Yaza.Core
         public static string YeniDeger
         {
             get { lock (_kilit) { return _yeniDeger; } }
+        }
+
+        /// <summary>
+        /// En son baslatilan test oturumunun baslangic zamani. <see cref="Durdur"/>
+        /// sonrasinda da SIFIRLANMAZ; hic oturum baslamadiysa null.
+        /// <see cref="YazaSandboxTemizlik"/> temizlik sinirini buradan alir.
+        /// </summary>
+        public static DateTime? SonBaslangicZamani
+        {
+            get { lock (_kilit) { return _sonBaslangicZamani; } }
+        }
+
+        /// <summary>
+        /// Son sandbox aktivitesinin (baslama ya da durdurma) zamani; hic
+        /// calismadiysa null. "Son 1 saat icinde sandbox calisti mi?" sorusu
+        /// bu alandan yanitlanir.
+        /// </summary>
+        public static DateTime? SonAktiviteZamani
+        {
+            get { lock (_kilit) { return _sonAktiviteZamani; } }
         }
 
         /// <summary>
@@ -168,6 +194,8 @@ namespace OBSbbs.Yaza.Core
                     _yeniDeger = yeniDeger;
                     _baslangicZamani = simdi;
                     _bitisZamani = simdi.AddMinutes(dakika);
+                    _sonBaslangicZamani = simdi;
+                    _sonAktiviteZamani = simdi;
 
                     // En son yazilir: bu andan itibaren Coz() override dondurur.
                     _aktif = true;
@@ -212,6 +240,9 @@ namespace OBSbbs.Yaza.Core
                     _aktifAnahtar = null;
                     _eskiDeger = null;
                     _yeniDeger = null;
+
+                    // _sonBaslangicZamani BILEREK korunur (bkz. alan aciklamasi).
+                    _sonAktiviteZamani = DateTime.Now;
                 }
 
                 if (oncekiAnahtar != null)

@@ -24,7 +24,8 @@
            Sekil: { kod, kalan, timer, $kart, $sayac } */
         sandbox: null,
 
-        /* cfg: { sorUrl, durumUrl, vazgecUrl, sandboxBaslatUrl, sandboxDurdurUrl } */
+        /* cfg: { sorUrl, durumUrl, vazgecUrl, sandboxBaslatUrl, sandboxDurdurUrl,
+                  sandboxVeriTemizleUrl } */
         init: function (cfg) {
             var self = this;
             self.cfg = cfg || {};
@@ -86,6 +87,10 @@
 
         sandboxDurdurUrl: function () {
             return this._url("sandboxDurdurUrl", "SandboxDurdur");
+        },
+
+        sandboxVeriTemizleUrl: function () {
+            return this._url("sandboxVeriTemizleUrl", "SandboxVeriTemizle");
         },
 
         kilitle: function (kilit) {
@@ -578,6 +583,12 @@
                     .on("click", function () { self.sandboxDurdur(kod); })
                     .appendTo($aks);
 
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil yaza-btn-sonek")
+                    .text("Test Verilerini Temizle")
+                    .on("click", function (e) { self.sandboxVeriTemizle($(e.currentTarget)); })
+                    .appendTo($aks);
+
                 self.$akis.append($kart);
                 w.setTimeout(function () { $kart.addClass("yaza-sandbox-kart--gir"); }, 10);
                 self.akisAsagiKaydir();
@@ -767,6 +778,47 @@
             }).fail(function () {
                 // Ag hatasi: sunucu tarafi zaman asimiyla kendiliginden kapanacak.
                 kapat("Test oturumu kapatildi. Sistem eski ayara dondu.");
+            });
+        },
+
+        // "Test Verilerini Temizle" -> /Yaza/Agent/SandboxVeriTemizle.
+        // Yalnizca test amacli "Bekliyor" durumundaki ders secimlerini siler.
+        sandboxVeriTemizle: function ($btn) {
+            var self = this;
+            var url = self.sandboxVeriTemizleUrl();
+
+            if (!url) {
+                self.balonEkle("ajan", "Test verisi temizleme adresi bulunamadi.");
+                return;
+            }
+
+            if ($btn && $btn.length) {
+                $btn.prop("disabled", true);
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (veri && veri.basarili) {
+                    self.balonEkle("ajan",
+                        (veri.mesaj != null && String(veri.mesaj).trim() !== "")
+                            ? veri.mesaj
+                            : "Test kayıtları temizlendi.");
+                } else {
+                    self.balonEkle("ajan",
+                        (veri && veri.mesaj) || "Test verileri su an temizlenemedi.");
+                }
+            }).fail(function () {
+                self.balonEkle("ajan", "Test verileri su an temizlenemedi. Tekrar deneyin.");
+            }).always(function () {
+                if ($btn && $btn.length) {
+                    $btn.prop("disabled", false);
+                }
             });
         },
 

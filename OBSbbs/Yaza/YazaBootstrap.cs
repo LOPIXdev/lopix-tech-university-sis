@@ -107,10 +107,14 @@ namespace OBSbbs.Yaza
         /// <summary>YAZA rotasının adı.</summary>
         private const string RotaAdi = "YazaGateway";
 
+        /// <summary>YAZA sandbox rotasının adı.</summary>
+        private const string SandboxRotaAdi = "YazaSandbox";
+
         /// <summary>
-        /// <c>/yaza-konsol/{action}/{id}</c> rotasını route tablosunun BAŞINA
-        /// (<c>Insert(0, ...)</c>) ekler; böylece mevcut Default rotasından önce
-        /// eşleşir. <c>RouteConfig.cs</c> dosyasına dokunulmaz.
+        /// <c>/yaza-konsol/{action}/{id}</c> ve <c>/yaza-sandbox/{action}/{id}</c>
+        /// rotalarını route tablosunun BAŞINA (<c>Insert(0, ...)</c>) ekler;
+        /// böylece mevcut Default rotasından önce eşleşirler.
+        /// <c>RouteConfig.cs</c> dosyasına dokunulmaz.
         /// </summary>
         private static void RotayiKaydet()
         {
@@ -138,7 +142,24 @@ namespace OBSbbs.Yaza
                 rota.DataTokens["UseNamespaceFallback"] = false;
                 rota.DataTokens["RouteName"] = RotaAdi;
 
-                // Default rotasından ÖNCE eşleşmesi için en başa eklenir.
+                Route sandboxRota = new Route(
+                    "yaza-sandbox/{action}/{id}",
+                    new RouteValueDictionary(new
+                    {
+                        controller = "YazaSandbox",
+                        action = "Index",
+                        id = UrlParameter.Optional
+                    }),
+                    new MvcRouteHandler());
+
+                sandboxRota.DataTokens = new RouteValueDictionary();
+                sandboxRota.DataTokens["Namespaces"] = new[] { "OBSbbs.Yaza.Controllers" };
+                sandboxRota.DataTokens["UseNamespaceFallback"] = false;
+                sandboxRota.DataTokens["RouteName"] = SandboxRotaAdi;
+
+                // Default rotasından ÖNCE eşleşmeleri için en başa eklenir.
+                // Sandbox rotası önce eklenir ki nihai sıralamada yaza-konsol üstte kalsın.
+                rotalar.Insert(0, sandboxRota);
                 rotalar.Insert(0, rota);
                 _rotaEklendi = true;
             }

@@ -1,0 +1,89 @@
+@{
+    // Layout yoktur: bu bir partial. Ana sistemin HER sayfasinda calisir,
+    // bu yuzden HICBIR KOSULDA exception firlatmamasi kritiktir.
+    bool aktif = false;
+    string anahtar = null;
+    string baslik = null;
+    string eskiDeger = null;
+    string yeniDeger = null;
+    int kalanSaniye = 0;
+
+    try
+    {
+        aktif = OBSbbs.Yaza.Core.YazaSandboxDurum.Aktif;
+        if (aktif)
+        {
+            anahtar = OBSbbs.Yaza.Core.YazaSandboxDurum.AktifAnahtar;
+            eskiDeger = OBSbbs.Yaza.Core.YazaSandboxDurum.EskiDeger;
+            yeniDeger = OBSbbs.Yaza.Core.YazaSandboxDurum.YeniDeger;
+            kalanSaniye = OBSbbs.Yaza.Core.YazaSandboxDurum.KalanSaniye;
+
+            var tanim = OBSbbs.Yaza.Core.YazaKatalog.Bul(anahtar);
+            baslik = (tanim != null && !string.IsNullOrWhiteSpace(tanim.Baslik))
+                ? tanim.Baslik
+                : anahtar;
+        }
+    }
+    catch
+    {
+        // YazaSandboxDurum herhangi bir sebeple erisilemezse partial SESSIZCE
+        // bos donmelidir; ana sistemin hicbir sayfasi bundan etkilenmemelidir.
+        aktif = false;
+    }
+}
+@if (aktif)
+{
+    <div id="yaza-sandbox-bandi"
+         style="position:sticky;top:0;left:0;right:0;z-index:99999;height:38px;max-height:38px;
+                display:flex;align-items:center;justify-content:space-between;gap:10px;
+                padding:0 14px;box-sizing:border-box;overflow:hidden;
+                background:#d29922;color:#241a00;
+                font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+                font-size:12px;line-height:38px;white-space:nowrap;">
+        <span style="display:flex;align-items:center;gap:7px;flex:0 0 auto;font-weight:700;letter-spacing:0.5px;">
+            <span aria-hidden="true">⚠</span>
+            <span>TEST ORTAMI AKTİF</span>
+        </span>
+        <span style="flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;text-align:center;">
+            @baslik: @eskiDeger → @yeniDeger (geçici) — veritabanına yazılmadı
+        </span>
+        <span style="flex:0 0 auto;font-weight:700;">
+            Kalan: <span id="yaza-sandbox-bandi-sayac">@FormatSaniye(kalanSaniye)</span>
+        </span>
+    </div>
+    <script>
+        (function () {
+            var kalan = @kalanSaniye;
+            var $el = document.getElementById("yaza-sandbox-bandi-sayac");
+            if (!$el) { return; }
+
+            function bicim(s) {
+                if (s < 0) { s = 0; }
+                var dk = Math.floor(s / 60);
+                var sn = s % 60;
+                return (dk < 10 ? "0" : "") + dk + ":" + (sn < 10 ? "0" : "") + sn;
+            }
+
+            var zamanlayici = setInterval(function () {
+                kalan -= 1;
+                if (kalan <= 0) {
+                    kalan = 0;
+                    $el.textContent = bicim(kalan);
+                    clearInterval(zamanlayici);
+                    return;
+                }
+                $el.textContent = bicim(kalan);
+            }, 1000);
+        })();
+    </script>
+}
+@functions {
+    // int -> "MM:SS". Negatif deger 00:00'a sabitlenir.
+    private string FormatSaniye(int saniye)
+    {
+        if (saniye < 0) { saniye = 0; }
+        int dk = saniye / 60;
+        int sn = saniye % 60;
+        return dk.ToString("D2") + ":" + sn.ToString("D2");
+    }
+}

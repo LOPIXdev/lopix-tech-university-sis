@@ -250,6 +250,8 @@
     <Compile Include="Yaza\Core\YazaGuvenlik.cs" />
     <Compile Include="Yaza\Core\YazaKatalog.cs" />
     <Compile Include="Yaza\Core\YazaSandboxDurum.cs" />
+    <Compile Include="Yaza\Core\YazaSandboxTemizlik.cs" />
+    <Compile Include="Yaza\Controllers\YazaSandboxController.cs" />
     <Compile Include="Yaza\Core\YazaViewEngine.cs" />
     <Compile Include="Yaza\Core\YazaYetkiAttribute.cs" />
     <Compile Include="Yaza\Llm\GeminiCozucu.cs" />
@@ -527,6 +529,9 @@
     <Content Include="Yaza\Views\Web.config" />
     <Content Include="Yaza\Views\YazaGateway\Giris.cshtml" />
     <Content Include="Yaza\Views\YazaGateway\Konsol.cshtml" />
+    <Content Include="Yaza\Views\Shared\_YazaSandboxBandi.cshtml" />
+    <Content Include="Yaza\Views\YazaSandbox\Index.cshtml" />
+    <Content Include="Yaza\Views\YazaSandbox\SandboxYok.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

@@ -465,6 +465,67 @@ namespace OBSbbs.Yaza.Controllers
         }
 
         /// <summary>
+        /// Sandbox oturumu sirasinda ogrencinin test amacli olusturdugu, hala
+        /// "Bekliyor" durumundaki ders secim kayitlarini siler. Onaylanmis/reddedilmis
+        /// hicbir kayda dokunulmaz (bkz. <see cref="YazaSandboxTemizlik"/>).
+        /// <para>
+        /// Yalnizca sandbox su an aktifken YA DA son 1 saat icinde calismissa izin
+        /// verilir; aksi halde nazik red doner.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult SandboxVeriTemizle()
+        {
+            try
+            {
+                DateTime? baslangic = YazaSandboxDurum.Aktif
+                    ? YazaSandboxDurum.BaslangicZamani
+                    : YazaSandboxDurum.SonBaslangicZamani;
+
+                DateTime? sonAktivite = YazaSandboxDurum.SonAktiviteZamani;
+
+                bool izinliMi = YazaSandboxDurum.Aktif ||
+                    (sonAktivite.HasValue &&
+                     (DateTime.Now - sonAktivite.Value) <= TimeSpan.FromHours(1));
+
+                if (!izinliMi || !baslangic.HasValue)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Temizlenecek bir test oturumu bulunamadi. " +
+                                "Yalnizca aktif ya da son 1 saat icinde calismis " +
+                                "bir test oturumunun verileri temizlenebilir."
+                    });
+                }
+
+                int silinen = YazaSandboxTemizlik.Temizle(baslangic.Value);
+
+                YazaDenetim.Yaz(KullaniciId(),
+                    "Sandbox test verisi temizlendi. Baslangic=" +
+                    baslangic.Value.ToString("yyyy-MM-dd HH:mm:ss") +
+                    ", silinen kayit sayisi=" + silinen + ".");
+
+                return J(new
+                {
+                    basarili = true,
+                    silinenSayisi = silinen,
+                    mesaj = silinen + " test kaydı temizlendi."
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.SandboxVeriTemizle sirasinda beklenmeyen hata.", ex);
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
+        /// <summary>
         /// Sag panel icin guncel sistem durumu: katalog degerleri, sandbox ozeti,
         /// aktif islem ozeti. 10 saniyede bir cagrilir.
         /// <para>
