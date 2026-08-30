@@ -3,8 +3,9 @@
     Layout = null;
 
     var ayarlar = Model ?? new System.Collections.Generic.List<OBSbbs.Yaza.Models.YazaAyarTanim>();
-    bool sandboxAktif = Session != null &&
-                        Session[OBSbbs.Yaza.YazaSabitler.SESSION_SANDBOX] is bool sb && sb;
+    // Sandbox durumu SESSION'da degil, uygulama seviyesinde tutulur:
+    // konsol admin olarak acikken baska bir pencerede ogrenci olarak test edilebilsin.
+    bool sandboxAktif = OBSbbs.Yaza.Core.YazaSandboxDurum.Aktif;
     string adminAdi = OBSbbs.Helpers.SessionHelper.AdSoyad;
     if (string.IsNullOrWhiteSpace(adminAdi))
     {
@@ -128,7 +129,9 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
                 window.YazaKonsol.init({
                     sorUrl: '@Url.Action("Sor", "YazaAgent")',
                     durumUrl: '@Url.Action("Durum", "YazaAgent")',
-                    vazgecUrl: '@Url.Action("Vazgec", "YazaAgent")'
+                    vazgecUrl: '@Url.Action("Vazgec", "YazaAgent")',
+                    sandboxBaslatUrl: '@Url.Action("SandboxBaslat", "YazaAgent")',
+                    sandboxDurdurUrl: '@Url.Action("SandboxDurdur", "YazaAgent")'
                 });
             }
         })();

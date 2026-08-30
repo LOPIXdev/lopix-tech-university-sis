@@ -205,22 +205,280 @@ namespace OBSbbs.Yaza.Controllers
             }
         }
 
+        // -----------------------------------------------------------------
+        // Kapi 2: Sandbox (test ortami)
+        // -----------------------------------------------------------------
+
         /// <summary>
-        /// Sag panel icin guncel sistem durumu: katalog degerleri, sandbox aktif mi,
+        /// "Onerildi" durumundaki bir oneriyi TEST ORTAMINDA uygular:
+        /// deger yalnizca <see cref="YazaSandboxDurum"/> uzerinde calisma-zamani
+        /// override olarak tutulur, <b>veritabanina YAZILMAZ</b>. Yalnizca
+        /// <c>YazaIslemGecmisi.Durum</c> alani 'SandboxAktif' yapilir.
+        /// <para>
+        /// Test oturumu uygulama seviyesindedir: konsol admin olarak acikken
+        /// baska bir tarayici penceresinde ogrenci olarak dogrulanabilir.
+        /// <see cref="YazaSabitler.SANDBOX_DAKIKA"/> dakika sonra kendiliginden kapanir.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult SandboxBaslat(Guid islemKodu)
+        {
+            try
+            {
+                if (islemKodu == Guid.Empty)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Hangi oneriyi test ortaminda denemek istediginizi anlayamadim."
+                    });
+                }
+
+                // 1) Islem satirini oku ve durumunu dogrula.
+                IslemOzetSatir satir;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string secSql =
+                        "SELECT TOP 1 Anahtar, EskiDeger, YeniDeger, Durum " +
+                        "FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
+                    satir = db.Database.SqlQuery<IslemOzetSatir>(secSql, islemKodu).FirstOrDefault();
+                }
+
+                if (satir == null)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                    });
+                }
+
+                if (!string.Equals(satir.Durum, YazaSabitler.DURUM_ONERILDI,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Bu oneri zaten islem gormus (" + satir.Durum +
+                                "). Test ortaminda yeniden uygulanamaz."
+                    });
+                }
+
+                // 1b) Whitelist ve sinir denetimi: deger, uygulanmadan hemen once
+                //     ikinci kez katalogdan gecirilir. LLM'e hicbir dogrulama birakilmaz.
+                YazaDogrulamaSonucu dogrulama =
+                    YazaKatalog.Dogrula(satir.Anahtar, satir.YeniDeger);
+
+                bool engelleyiciHata = !dogrulama.Gecerli &&
+                    !string.Equals(dogrulama.HataKodu, "AYNI_DEGER",
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (engelleyiciHata)
+                {
+                    YazaDenetim.Yaz(KullaniciId(),
+                        "Sandbox reddedildi (dogrulama: " + dogrulama.HataKodu + ") [" +
+                        islemKodu + "] " + satir.Anahtar + ".");
+
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = dogrulama.HataMesaji
+                    });
+                }
+
+                YazaAyarTanim tanim = dogrulama.Tanim ?? YazaKatalog.Bul(satir.Anahtar);
+                string uygulanacakDeger = dogrulama.Gecerli && dogrulama.NormalizeDeger != null
+                    ? dogrulama.NormalizeDeger
+                    : satir.YeniDeger;
+                string canliDeger = tanim != null ? tanim.Deger : satir.EskiDeger;
+
+                // 2) Halihazirda baska bir test oturumu var mi?
+                if (YazaSandboxDurum.Aktif)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Su anda baska bir test oturumu aktif. Once onu sonlandirin."
+                    });
+                }
+
+                // 3) Test oturumunu baslat (SADECE RAM; DB'ye yazma YOK).
+                YazaSandboxDurum.Baslat(islemKodu, satir.Anahtar, canliDeger,
+                    uygulanacakDeger, YazaSabitler.SANDBOX_DAKIKA);
+
+                if (!YazaSandboxDurum.Aktif)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Test ortami su an hazirlanamadi. Lutfen birazdan tekrar deneyin."
+                    });
+                }
+
+                // 4) Degisiklik ANINDA gorunsun: ayar cache'i dusurulur.
+                Ortak.Ayarlar.CacheTemizle();
+
+                // 5) Gecmis satirini 'SandboxAktif' yap. Kosullu UPDATE ayni zamanda
+                //    es zamanlilik korumasidir: satir bu arada degistiyse geri alinir.
+                int etkilenen;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string updSql =
+                        "UPDATE dbo.YazaIslemGecmisi SET Durum = @p1 " +
+                        "WHERE IslemKodu = @p0 AND Durum = @p2";
+
+                    etkilenen = db.Database.ExecuteSqlCommand(updSql,
+                        islemKodu, YazaSabitler.DURUM_SANDBOX, YazaSabitler.DURUM_ONERILDI);
+                }
+
+                if (etkilenen <= 0)
+                {
+                    YazaSandboxDurum.Durdur();
+                    Ortak.Ayarlar.CacheTemizle();
+
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Oneri bu sirada baska bir islem tarafindan degistirildi. " +
+                                "Sayfayi yenileyin."
+                    });
+                }
+
+                if (Session != null)
+                {
+                    Session[YazaSabitler.SESSION_AKTIF_ISLEM] = islemKodu.ToString();
+                }
+
+                // 6) Denetim
+                YazaDenetim.Yaz(KullaniciId(),
+                    "Sandbox baslatildi [" + islemKodu + "] " + satir.Anahtar + ": '" +
+                    (canliDeger ?? string.Empty) + "' -> '" + (uygulanacakDeger ?? string.Empty) +
+                    "'. Sure: " + YazaSabitler.SANDBOX_DAKIKA +
+                    " dk. Veritabanina YAZILMADI.");
+
+                // 7) Yanit
+                return J(new
+                {
+                    basarili = true,
+                    sandboxUrl = "/yaza-sandbox",
+                    kalanSaniye = YazaSandboxDurum.KalanSaniye,
+                    anahtar = satir.Anahtar,
+                    eskiDegerGosterim = Gosterim(tanim != null ? tanim.VeriTipi : null, canliDeger),
+                    yeniDegerGosterim = Gosterim(tanim != null ? tanim.VeriTipi : null, uygulanacakDeger),
+                    adimlar = new[]
+                    {
+                        "Test ortami hazirlaniyor...",
+                        "Yeni deger bellek katmanina yukleniyor...",
+                        "Kural motoru yeniden yapilandirildi.",
+                        "Veritabanina yazma YAPILMADI.",
+                        "Test ortami hazir."
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.SandboxBaslat sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+
+                // Yarim kalmis bir override birakma.
+                try
+                {
+                    YazaSandboxDurum.Durdur();
+                    Ortak.Ayarlar.CacheTemizle();
+                }
+                catch
+                {
+                    // yutulur
+                }
+
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
+        /// <summary>
+        /// Aktif test oturumunu sonlandirir: calisma-zamani override kalkar, sistem
+        /// canli degerlere doner ve islem <c>Durum='Onerildi'</c> ile Kapi 1'e geri
+        /// alinir. Veritabanindaki ayar degeri hicbir asamada degismemistir.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult SandboxDurdur(Guid islemKodu)
+        {
+            try
+            {
+                if (islemKodu == Guid.Empty)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Hangi test oturumunu sonlandiracagimi anlayamadim."
+                    });
+                }
+
+                // Baskasinin test oturumunu kapatma: aktif oturum farkli bir isleme
+                // aitse dokunulmaz.
+                if (YazaSandboxDurum.Aktif && YazaSandboxDurum.AktifIslemKodu != islemKodu)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Su anda baska bir test oturumu aktif. Bu oneri icin " +
+                                "sonlandirilacak bir test yok."
+                    });
+                }
+
+                YazaSandboxDurum.Durdur();
+                Ortak.Ayarlar.CacheTemizle();
+
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string updSql =
+                        "UPDATE dbo.YazaIslemGecmisi SET Durum = @p1 " +
+                        "WHERE IslemKodu = @p0 AND Durum = @p2";
+
+                    db.Database.ExecuteSqlCommand(updSql,
+                        islemKodu, YazaSabitler.DURUM_ONERILDI, YazaSabitler.DURUM_SANDBOX);
+                }
+
+                YazaDenetim.Yaz(KullaniciId(),
+                    "Sandbox sonlandirildi [" + islemKodu + "]. Durum -> Onerildi. " +
+                    "Sistem canli degerlere dondu.");
+
+                return J(new { basarili = true });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.SandboxDurdur sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
+        /// <summary>
+        /// Sag panel icin guncel sistem durumu: katalog degerleri, sandbox ozeti,
         /// aktif islem ozeti. 10 saniyede bir cagrilir.
+        /// <para>
+        /// Sandbox bilgisi Session'dan DEGIL, uygulama seviyesindeki
+        /// <see cref="YazaSandboxDurum"/>'dan okunur.
+        /// </para>
         /// </summary>
         [HttpGet]
         public JsonResult Durum()
         {
             try
             {
-                bool sandbox = Session != null &&
-                               Session[YazaSabitler.SESSION_SANDBOX] is bool sb && sb;
-
-                Dictionary<string, string> overrideler =
-                    Session != null
-                        ? Session[YazaSabitler.SESSION_SANDBOX_DEGERLER] as Dictionary<string, string>
-                        : null;
+                object sandboxOzeti = YazaSandboxDurum.DurumOzeti();
+                bool sandbox = YazaSandboxDurum.Aktif;
 
                 var ayarlar = YazaKatalog.Tumu()
                     .Where(t => t != null)
@@ -230,10 +488,7 @@ namespace OBSbbs.Yaza.Controllers
                         baslik = t.Baslik,
                         deger = t.Deger,
                         gosterim = Gosterim(t.VeriTipi, t.Deger),
-                        sandboxGosterim = (sandbox && overrideler != null &&
-                                           overrideler.ContainsKey(t.Anahtar))
-                            ? Gosterim(t.VeriTipi, overrideler[t.Anahtar])
-                            : null,
+                        sandboxGosterim = SandboxGosterim(t),
                         aralik = AralikMetni(t),
                         riskEtiketi = t.RiskEtiketi,
                         riskRengi = t.RiskRengi
@@ -253,6 +508,7 @@ namespace OBSbbs.Yaza.Controllers
                 {
                     tip = "durum",
                     sandboxAktif = sandbox,
+                    sandbox = sandboxOzeti,
                     aktifIslem = aktifIslem,
                     ayarlar = ayarlar
                 });
@@ -480,6 +736,21 @@ namespace OBSbbs.Yaza.Controllers
             }
 
             return v;
+        }
+
+        /// <summary>
+        /// Bir katalog satirinin test ortamindaki gorunen degeri. Aktif bir sandbox
+        /// bu anahtari override etmiyorsa null doner (sag panelde satir gosterilmez).
+        /// </summary>
+        private static string SandboxGosterim(YazaAyarTanim tanim)
+        {
+            if (tanim == null)
+            {
+                return null;
+            }
+
+            string sandboxDeger = YazaSandboxDurum.Coz(tanim.Anahtar);
+            return sandboxDeger == null ? null : Gosterim(tanim.VeriTipi, sandboxDeger);
         }
 
         /// <summary>Izin verilen aralik metni ("15 - 45"); sinir yoksa null.</summary>

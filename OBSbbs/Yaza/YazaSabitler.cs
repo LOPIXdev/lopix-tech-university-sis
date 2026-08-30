@@ -53,6 +53,12 @@ namespace OBSbbs.Yaza
         /// </summary>
         public const int OTOMATIK_GERI_ALMA_DK = 10;
 
+        /// <summary>
+        /// Bir test (sandbox) oturumunun kac dakika sonra kendiliginden kapanacagi.
+        /// Sure dolunca calisma-zamani override kalkar ve sistem canli degere doner.
+        /// </summary>
+        public const int SANDBOX_DAKIKA = 15;
+
         // -----------------------------------------------------------------
         // Durum sabitleri (YazaIslemGecmisi.Durum kolonu ile birebir eslesir)
         // -----------------------------------------------------------------

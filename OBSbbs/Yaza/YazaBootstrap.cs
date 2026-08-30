@@ -77,6 +77,11 @@ namespace OBSbbs.Yaza
                     // 3) YAZA view motoru (mevcut motorlar Clear EDİLMEZ, başa eklenir)
                     GorunumMotoruKaydet();
 
+                    // 4) Sandbox (Kapı 2) kancası. Bu TEK SATIR, çalışma-zamanı
+                    //    override mekanizmasını çekirdeğe bağlar. Ortak/Ayarlar.cs
+                    //    dosyasına dokunulmaz; kanca dışarıdan doldurulur.
+                    OBSbbs.Ortak.Ayarlar.SandboxCozucu = YazaSandboxDurum.Coz;
+
                     Hazir = true;
                     LogHelper.Bilgi("[YAZA] Modül hazır. Katalog kayıt sayısı: " + kayitSayisi + ".");
                 }

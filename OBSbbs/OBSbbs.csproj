@@ -249,6 +249,7 @@
     <Compile Include="Yaza\Core\YazaDenetim.cs" />
     <Compile Include="Yaza\Core\YazaGuvenlik.cs" />
     <Compile Include="Yaza\Core\YazaKatalog.cs" />
+    <Compile Include="Yaza\Core\YazaSandboxDurum.cs" />
     <Compile Include="Yaza\Core\YazaViewEngine.cs" />
     <Compile Include="Yaza\Core\YazaYetkiAttribute.cs" />
     <Compile Include="Yaza\Llm\GeminiCozucu.cs" />

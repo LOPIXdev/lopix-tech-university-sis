@@ -20,7 +20,11 @@
            Sekil: { islemKodu, kapi: 1|2|3, oneri, iptal? } */
         aktifIslem: null,
 
-        /* cfg: { sorUrl, durumUrl, vazgecUrl } */
+        /* Acik test (sandbox) oturumunun istemci durumu.
+           Sekil: { kod, kalan, timer, $kart, $sayac } */
+        sandbox: null,
+
+        /* cfg: { sorUrl, durumUrl, vazgecUrl, sandboxBaslatUrl, sandboxDurdurUrl } */
         init: function (cfg) {
             var self = this;
             self.cfg = cfg || {};
@@ -49,6 +53,7 @@
             });
 
             self.aktifIslem = null;
+            self.sandbox = null;
             self.kapilariGuncelle();
 
             self.durumYenile();
@@ -60,13 +65,27 @@
             return $("#yaza-antiforgery input[name='__RequestVerificationToken']").val() || "";
         },
 
-        vazgecUrl: function () {
-            if (this.cfg && this.cfg.vazgecUrl) {
-                return this.cfg.vazgecUrl;
+        /* cfg'de tanimliysa onu kullanir; degilse sorUrl'den ayni controller
+           altindaki action'i turetir. Turetilemezse "" doner. */
+        _url: function (cfgAnahtar, action) {
+            if (this.cfg && this.cfg[cfgAnahtar]) {
+                return this.cfg[cfgAnahtar];
             }
             var s = String((this.cfg && this.cfg.sorUrl) || "");
-            var u = s.replace(/\/Sor(\?.*)?$/i, "/Vazgec");
+            var u = s.replace(/\/Sor(\?.*)?$/i, "/" + action);
             return (u && u !== s) ? u : "";
+        },
+
+        vazgecUrl: function () {
+            return this._url("vazgecUrl", "Vazgec");
+        },
+
+        sandboxBaslatUrl: function () {
+            return this._url("sandboxBaslatUrl", "SandboxBaslat");
+        },
+
+        sandboxDurdurUrl: function () {
+            return this._url("sandboxDurdurUrl", "SandboxDurdur");
         },
 
         kilitle: function (kilit) {
@@ -262,11 +281,7 @@
                     .text("Vazgec").appendTo($aks);
 
                 $uygula.on("click", function () {
-                    // FAZ 4.1'de gercek sandbox akisina baglanacak. Simdilik AJAX YOK.
-                    if (w.console && w.console.log) {
-                        w.console.log("uygula tiklandi", kod);
-                    }
-                    self.kartKilitle($kart, "Bu adim Faz 4'te aktif olacak.");
+                    self.sandboxBaslat(kod, $kart);
                 });
 
                 $vazgec.on("click", function () {
@@ -397,6 +412,386 @@
             }
         },
 
+        // ================================================ KAPI 2: TEST ORTAMI
+        // "Test Ortaminda Uygula" -> /Yaza/Agent/SandboxBaslat.
+        // Sunucu DB'ye YAZMAZ; yalnizca calisma-zamani override acar.
+        sandboxBaslat: function (kod, $kart) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+
+            var url = self.sandboxBaslatUrl();
+            if (!url) {
+                self.kartKilitle($kart, "Test ortami adresi bulunamadi.");
+                return;
+            }
+
+            if ($kart) {
+                $kart.find("button").prop("disabled", true);
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    islemKodu: kod,
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (!veri || !veri.basarili) {
+                    // Nazik red: kart tekrar denenebilir kalsin.
+                    if ($kart) {
+                        $kart.find("button").prop("disabled", false);
+                    }
+                    self.balonEkle("ajan",
+                        (veri && veri.mesaj)
+                            ? veri.mesaj
+                            : "Test ortami su an baslatilamadi. Tekrar deneyin.");
+                    self.durumYenile();
+                    return;
+                }
+
+                self.kartKilitle($kart, "Bu oneri test ortaminda uygulandi.");
+
+                // Kapi 2 aktif
+                if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                    self.aktifIslem.kapi = 2;
+                } else {
+                    self.aktifIslem = { islemKodu: kod, kapi: 2, oneri: null, iptal: false };
+                }
+                self.kapilariGuncelle();
+                self.sandboxGoster(true);
+
+                // Once terminal akisi, sonra sandbox karti.
+                self.adimlariOynat(veri.adimlar, function () {
+                    self.sandboxKartiOlustur(kod, veri, $kart);
+                    self.durumYenile();
+                });
+            }).fail(function (xhr) {
+                if ($kart) {
+                    $kart.find("button").prop("disabled", false);
+                }
+                if (xhr && xhr.status === 403) {
+                    self.balonEkle("ajan",
+                        "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
+                } else {
+                    self.balonEkle("ajan",
+                        "Test ortami su an baslatilamadi. Lutfen birazdan tekrar deneyin.");
+                }
+            });
+        },
+
+        // Sunucudan gelen adimlari SIRAYLA, 400 ms araliklarla terminal
+        // satiri gorunumunde yazar. Bittiginde bitince() cagrilir.
+        adimlariOynat: function (adimlar, bitince) {
+            var self = this;
+            var dizi = $.isArray(adimlar) ? adimlar : [];
+
+            if (!dizi.length) {
+                if (bitince) {
+                    bitince();
+                }
+                return;
+            }
+
+            var $blok = $("<div>").addClass("yaza-terminal");
+            self.$akis.append($blok);
+            self.akisAsagiKaydir();
+
+            var i = 0;
+            var sonraki = function () {
+                if (i >= dizi.length) {
+                    if (bitince) {
+                        bitince();
+                    }
+                    return;
+                }
+
+                var $s = $("<div>").addClass("yaza-terminal-satir");
+                $("<span>").addClass("yaza-terminal-im").text("✓").appendTo($s);
+                $("<span>").text(String(dizi[i])).appendTo($s);
+                $blok.append($s);
+                w.setTimeout(function () { $s.addClass("yaza-terminal-satir--gir"); }, 10);
+                self.akisAsagiKaydir();
+
+                i++;
+                w.setTimeout(sonraki, 400);
+            };
+
+            sonraki();
+        },
+
+        /* $diffKart: testi baslatan oneri karti. Test iptal edilince oneri
+           Kapi 1'e geri dondugu icin bu kartin kilidi yeniden acilir. */
+        sandboxKartiOlustur: function (kod, veri, $diffKart) {
+            var self = this;
+            veri = veri || {};
+
+            // Ayni anda tek kart: onceki varsa kapat.
+            self.sandboxKartiKapat();
+
+            var $kart = $("<div>").addClass("yaza-sandbox-kart");
+
+            try {
+                var $ust = $("<div>").addClass("yaza-sandbox-ust").appendTo($kart);
+                $("<span>").addClass("yaza-sandbox-baslik").text("TEST ORTAMI AKTIF").appendTo($ust);
+                var $sayac = $("<span>").addClass("yaza-sandbox-sayac").text("--:--").appendTo($ust);
+
+                $("<div>").addClass("yaza-sandbox-metin")
+                    .text("Degisiklik test ortaminda uygulandi. Veritabanina henuz " +
+                          "yazilmadi. Asagidaki baglantidan gercek ekranlarda test edebilirsiniz.")
+                    .appendTo($kart);
+
+                if (veri.eskiDegerGosterim != null && veri.yeniDegerGosterim != null) {
+                    var $ozet = $("<div>").addClass("yaza-sandbox-ozet").appendTo($kart);
+                    $("<span>").text(String(veri.anahtar || "")).appendTo($ozet);
+                    $("<span>").addClass("yaza-sandbox-ok").text("→").appendTo($ozet);
+                    $("<span>").addClass("yaza-sandbox-yeni")
+                        .text(String(veri.yeniDegerGosterim)).appendTo($ozet);
+                }
+
+                var $aks = $("<div>").addClass("yaza-sandbox-aksiyon").appendTo($kart);
+
+                var hedef = veri.sandboxUrl || "/yaza-sandbox";
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-birincil")
+                    .text("Test Ortamini Ac")
+                    .on("click", function () { w.open(hedef, "_blank"); })
+                    .appendTo($aks);
+
+                // FAZ 5'te canliya alma akisina baglanacak.
+                var $canli = $("<span>").addClass("yaza-sandbox-canli").appendTo($aks);
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil")
+                    .prop("disabled", true)
+                    .text("Canliya Al")
+                    .appendTo($canli);
+                $("<span>").addClass("yaza-sandbox-canli-not")
+                    .text("Test tamamlandiktan sonra aktif olur")
+                    .appendTo($canli);
+
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil")
+                    .text("Testi Iptal Et")
+                    .on("click", function () { self.sandboxDurdur(kod); })
+                    .appendTo($aks);
+
+                self.$akis.append($kart);
+                w.setTimeout(function () { $kart.addClass("yaza-sandbox-kart--gir"); }, 10);
+                self.akisAsagiKaydir();
+
+                var kalan = parseInt(veri.kalanSaniye, 10);
+                if (isNaN(kalan) || kalan < 0) {
+                    kalan = 0;
+                }
+
+                self.sandbox = {
+                    kod: kod,
+                    kalan: kalan,
+                    timer: null,
+                    $kart: $kart,
+                    $sayac: $sayac,
+                    $diffKart: $diffKart || null
+                };
+                self.sayacYaz();
+                self.sandbox.timer = w.setInterval(function () { self.sayacTik(); }, 1000);
+            } catch (hata) {
+                // Kart cizilemezse bile akis kirilmasin.
+                if (!$kart.children().length) {
+                    $("<div>").addClass("yaza-sandbox-metin")
+                        .text("Test ortami aktif. Degisiklik veritabanina yazilmadi.")
+                        .appendTo($kart);
+                    self.$akis.append($kart);
+                }
+            }
+
+            return $kart;
+        },
+
+        sayacBicim: function (saniye) {
+            var s = (saniye > 0) ? saniye : 0;
+            var dk = Math.floor(s / 60);
+            var sn = s % 60;
+            return (dk < 10 ? "0" : "") + dk + ":" + (sn < 10 ? "0" : "") + sn;
+        },
+
+        sayacYaz: function () {
+            var sb = this.sandbox;
+            if (!sb || !sb.$sayac || !sb.$sayac.length) {
+                return;
+            }
+            sb.$sayac.text(this.sayacBicim(sb.kalan));
+            sb.$sayac.toggleClass("yaza-sandbox-sayac--az", sb.kalan <= 60);
+        },
+
+        sayacTik: function () {
+            var self = this;
+            var sb = self.sandbox;
+            if (!sb) {
+                return;
+            }
+
+            sb.kalan = sb.kalan - 1;
+            if (sb.kalan <= 0) {
+                sb.kalan = 0;
+                self.sayacYaz();
+                self.sandboxSuresiDoldu();
+                return;
+            }
+            self.sayacYaz();
+        },
+
+        // Sayac sifirlandi ya da sunucu "aktif degil" dedi: karti kapat,
+        // kapilari sifirla, akisa bilgi mesaji birak.
+        sandboxSuresiDoldu: function () {
+            var self = this;
+            if (!self.sandbox) {
+                return;
+            }
+
+            var kod = self.sandbox.kod;
+
+            self.sandboxKartiKapat();
+            self.sandboxGoster(false);
+            self.aktifIslem = null;
+            self.kapilariGuncelle();
+            self.balonEkle("ajan",
+                "Test oturumu suresi doldu, sistem otomatik olarak eski ayara dondu.");
+
+            // Sunucudaki override zaman asimiyla zaten dustu; islem satirini da
+            // 'Onerildi'ye geri cek. Sessizdir: hata kullaniciya gosterilmez.
+            self.sunucuyaDurdurBildir(kod);
+            self.durumYenile();
+        },
+
+        // Fire-and-forget: yanit beklenmez, hata yutulur.
+        sunucuyaDurdurBildir: function (kod) {
+            var self = this;
+            var url = self.sandboxDurdurUrl();
+            if (!kod || !url) {
+                return;
+            }
+
+            try {
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        islemKodu: kod,
+                        __RequestVerificationToken: self.token()
+                    }
+                });
+            } catch (e) {
+                // yutulur
+            }
+        },
+
+        // Kilitlenmis bir oneri kartini yeniden kullanilabilir hale getirir.
+        kartKilidiAc: function ($kart) {
+            if (!$kart || !$kart.length) {
+                return;
+            }
+            $kart.removeClass("yaza-diff--kilit");
+            $kart.find(".yaza-diff-kilit-not").remove();
+            $kart.find("button").prop("disabled", false);
+        },
+
+        sandboxKartiKapat: function () {
+            var sb = this.sandbox;
+            this.sandbox = null;
+
+            if (!sb) {
+                return;
+            }
+            if (sb.timer) {
+                w.clearInterval(sb.timer);
+            }
+            if (sb.$kart && sb.$kart.length) {
+                sb.$kart.remove();
+            }
+        },
+
+        sandboxDurdur: function (kod) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+
+            var url = self.sandboxDurdurUrl();
+
+            var kapat = function (mesaj) {
+                var $diff = self.sandbox ? self.sandbox.$diffKart : null;
+
+                self.sandboxKartiKapat();
+                self.sandboxGoster(false);
+
+                // Iptal edilen test Kapi 1'e (Onerildi) geri doner: oneri karti
+                // yeniden kullanilabilir olur.
+                if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                    self.aktifIslem.kapi = 1;
+                }
+                self.kapilariGuncelle();
+                self.kartKilidiAc($diff);
+
+                self.balonEkle("ajan", mesaj);
+                self.durumYenile();
+            };
+
+            if (!url) {
+                kapat("Test oturumu kapatildi. Sistem eski ayara dondu.");
+                return;
+            }
+
+            if (self.sandbox && self.sandbox.$kart) {
+                self.sandbox.$kart.find("button").prop("disabled", true);
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    islemKodu: kod,
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (veri && veri.basarili) {
+                    kapat("Test oturumu sonlandirildi. Sistem eski ayara dondu; " +
+                          "veritabaninda hicbir sey degismedi.");
+                } else {
+                    kapat((veri && veri.mesaj) || "Test oturumu artik gecerli degil.");
+                }
+            }).fail(function () {
+                // Ag hatasi: sunucu tarafi zaman asimiyla kendiliginden kapanacak.
+                kapat("Test oturumu kapatildi. Sistem eski ayara dondu.");
+            });
+        },
+
+        // Sunucu gercegi ile istemci sayacini esitler. Sandbox uygulama
+        // seviyesinde oldugu icin baska bir pencerede kapanmis olabilir.
+        sandboxEsitle: function (ozet) {
+            var self = this;
+            var aktif = !!(ozet && ozet.aktif);
+
+            if (!self.sandbox) {
+                return;
+            }
+
+            if (!aktif) {
+                self.sandboxSuresiDoldu();
+                return;
+            }
+
+            var kalan = parseInt(ozet.kalanSaniye, 10);
+            if (!isNaN(kalan) && kalan >= 0) {
+                self.sandbox.kalan = kalan;
+                self.sayacYaz();
+            }
+        },
+
         // ---------------------------------------------- 3 KAPILI ILERLEME
         kapilariGuncelle: function () {
             var self = this;
@@ -511,6 +906,7 @@
                 self.sandboxGoster(!!veri.sandboxAktif);
                 self.durumKartlari(veri.ayarlar || []);
                 self.aktifIslemGoster(veri.aktifIslem);
+                self.sandboxEsitle(veri.sandbox);
             }).fail(function () {
                 self.baglantiGoster(false);
             });
