@@ -78,6 +78,8 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
             </div>
 
             <div class="yaza-sag">
+                <div id="yaza-kapilar" class="yaza-kapilar"></div>
+
                 <div class="yaza-sag-baslik">Yetki Sınırlarım</div>
 
                 <div id="yaza-aktif-islem" class="yaza-aktif-islem"></div>
@@ -125,7 +127,8 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
             if (window.YazaKonsol) {
                 window.YazaKonsol.init({
                     sorUrl: '@Url.Action("Sor", "YazaAgent")',
-                    durumUrl: '@Url.Action("Durum", "YazaAgent")'
+                    durumUrl: '@Url.Action("Durum", "YazaAgent")',
+                    vazgecUrl: '@Url.Action("Vazgec", "YazaAgent")'
                 });
             }
         })();

@@ -173,6 +173,13 @@
     gap: 12px;
 }
 
+/* SORUN 1/2: flex kolonunda akis tasinca eski mesajlar "flex-shrink" ile
+   ezilip icerigi gizlenmis ince bir cizgiye donuyordu. Tum akis cocuklari
+   kendi icerik yuksekliklerini korusun, kucultulmesin. */
+.yaza-akis > * {
+    flex: 0 0 auto;
+}
+
 .yaza-balon-kul,
 .yaza-balon-ajan {
     max-width: 78%;
@@ -457,6 +464,360 @@
     font-size: 10px;
     color: var(--yaza-soluk);
     background: var(--yaza-bg);
+}
+
+/* ================================================================
+   3 KAPILI ILERLEME GOSTERGESI (sag panelin en ustu)
+   ================================================================ */
+.yaza-kapilar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    padding: 14px 12px 12px;
+    border-bottom: 1px solid var(--yaza-cizgi);
+}
+
+.yaza-kapi {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 78px;
+    text-align: center;
+}
+
+.yaza-kapi-daire {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--yaza-cizgi);
+    background: var(--yaza-bg);
+    color: var(--yaza-soluk);
+}
+
+.yaza-kapi-ad {
+    font-size: 8.5px;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    color: var(--yaza-soluk);
+}
+
+.yaza-kapi-cizgi {
+    flex: 1 1 auto;
+    height: 1px;
+    min-width: 12px;
+    margin-top: 13px;
+    background: var(--yaza-cizgi);
+}
+
+.yaza-kapi--aktif .yaza-kapi-daire {
+    border-color: var(--yaza-vurgu);
+    color: #fff;
+    background: var(--yaza-vurgu);
+    animation: yaza-nabiz 2s ease-out infinite;
+}
+
+.yaza-kapi--aktif .yaza-kapi-ad { color: var(--yaza-metin); }
+
+.yaza-kapi--tamam .yaza-kapi-daire {
+    border-color: var(--yaza-onay);
+    color: #04140a;
+    background: var(--yaza-onay);
+}
+
+.yaza-kapi--tamam .yaza-kapi-ad { color: var(--yaza-onay); }
+
+.yaza-kapi--iptal .yaza-kapi-daire {
+    border-color: var(--yaza-eski);
+    color: #fff;
+    background: var(--yaza-eski);
+}
+
+.yaza-kapi--iptal .yaza-kapi-ad { color: var(--yaza-eski); }
+
+/* ================================================================
+   DIFF KARTI (sohbet akisi icinde)
+   ================================================================ */
+.yaza-diff {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 720px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 8px;
+    background: var(--yaza-panel);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.yaza-diff--gir {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.yaza-diff--kilit {
+    opacity: 0.7;
+}
+
+.yaza-diff--kilit .yaza-diff-aksiyon {
+    filter: grayscale(1);
+}
+
+/* vazgecilen oneri: gorsel "iptal edildi" durumu */
+.yaza-diff--iptal {
+    opacity: 0.6;
+    border-color: var(--yaza-eski);
+}
+
+.yaza-diff--iptal .yaza-diff-baslik::after {
+    content: " — IPTAL EDILDI";
+    color: var(--yaza-eski);
+}
+
+/* 1. ust serit */
+.yaza-diff-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--yaza-cizgi);
+    background: var(--yaza-bg);
+}
+
+.yaza-diff-ust-sol {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.yaza-diff-baslik {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--yaza-metin);
+}
+
+.yaza-diff-kod {
+    font-size: 10px;
+    color: var(--yaza-soluk);
+}
+
+/* 2. sade ozet */
+.yaza-diff-ozet {
+    padding: 13px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--yaza-metin);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 3. diff tablosu */
+.yaza-diff-tablo {
+    margin: 0 13px 13px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    padding: 12px;
+    background: var(--yaza-bg);
+}
+
+.yaza-diff-etiket {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yaza-soluk);
+    margin-bottom: 10px;
+}
+
+.yaza-diff-satir {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.yaza-diff-eski,
+.yaza-diff-yeni {
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 15px;
+    word-break: break-word;
+}
+
+.yaza-diff-eski {
+    background: rgba(248, 81, 73, 0.12);
+    color: var(--yaza-eski);
+    text-decoration: line-through;
+}
+
+.yaza-diff-yeni {
+    background: rgba(63, 185, 80, 0.12);
+    color: var(--yaza-onay);
+    font-weight: 700;
+}
+
+.yaza-diff-ok {
+    font-size: 20px;
+    color: var(--yaza-soluk);
+}
+
+.yaza-diff-aralik {
+    margin-top: 10px;
+    font-size: 10px;
+    color: var(--yaza-soluk);
+}
+
+/* 4. etki analizi */
+.yaza-diff-etki {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 13px 13px;
+}
+
+.yaza-diff-etki-sutun {
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    padding: 10px;
+    background: var(--yaza-bg);
+}
+
+.yaza-diff-etki-baslik {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yaza-soluk);
+    margin-bottom: 8px;
+}
+
+.yaza-diff-etki-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.yaza-cip-etki {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 4px;
+    font-size: 10px;
+    color: var(--yaza-metin);
+    word-break: break-word;
+}
+
+.yaza-cip-etki.mono {
+    font-family: inherit;
+    color: var(--yaza-soluk);
+}
+
+.yaza-diff-etki-bos {
+    font-size: 11px;
+    color: var(--yaza-soluk);
+}
+
+/* 5. teknik detay */
+.yaza-diff-teknik {
+    margin: 0 13px 13px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    background: var(--yaza-bg);
+}
+
+.yaza-diff-teknik summary {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--yaza-soluk);
+    list-style: none;
+}
+
+.yaza-diff-teknik summary::-webkit-details-marker { display: none; }
+
+.yaza-diff-teknik summary::before {
+    content: "\25B8 ";
+    color: var(--yaza-soluk);
+}
+
+.yaza-diff-teknik[open] summary::before {
+    content: "\25BE ";
+}
+
+.yaza-diff-teknik pre {
+    margin: 0;
+    padding: 0 12px 12px;
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--yaza-metin);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 6. guvenlik seridi */
+.yaza-diff-guvenlik {
+    margin: 0 13px 13px;
+    padding: 7px 11px;
+    border-left: 3px solid var(--yaza-onay);
+    background: rgba(63, 185, 80, 0.08);
+    border-radius: 0 5px 5px 0;
+    font-size: 10.5px;
+    color: var(--yaza-onay);
+}
+
+/* 7. aksiyon butonlari */
+.yaza-diff-aksiyon {
+    display: flex;
+    gap: 10px;
+    padding: 0 13px 14px;
+    flex-wrap: wrap;
+}
+
+.yaza-btn-birincil,
+.yaza-btn-ikincil {
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+
+.yaza-btn-birincil {
+    background: var(--yaza-vurgu);
+    color: #04121f;
+    font-weight: 700;
+    border: 1px solid var(--yaza-vurgu);
+}
+
+.yaza-btn-birincil:hover { filter: brightness(1.08); }
+
+.yaza-btn-ikincil {
+    background: transparent;
+    color: var(--yaza-metin);
+    border: 1px solid var(--yaza-cizgi);
+}
+
+.yaza-btn-ikincil:hover { border-color: var(--yaza-eski); color: var(--yaza-eski); }
+
+.yaza-btn-birincil:disabled,
+.yaza-btn-ikincil:disabled {
+    opacity: 0.45;
+    cursor: default;
+    filter: none;
+}
+
+.yaza-diff-kilit-not {
+    margin: 0 13px 14px;
+    font-size: 10px;
+    color: var(--yaza-soluk);
 }
 
 /* dar ekran icin kucuk esneme (opsiyonel) */

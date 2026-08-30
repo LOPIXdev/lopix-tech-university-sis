@@ -109,6 +109,102 @@ namespace OBSbbs.Yaza.Controllers
             }
         }
 
+        // -----------------------------------------------------------------
+        // Kapi 1: Vazgecme (oneriyi reddet)
+        // -----------------------------------------------------------------
+
+        /// <summary>
+        /// "Onerildi" durumundaki bir oneriyi kullanici istegiyle iptal eder:
+        /// <c>YazaIslemGecmisi</c> satiri <c>Durum='Reddedildi'</c>,
+        /// <c>SonlandirmaTarihi=GETDATE()</c> yapilir. Hicbir DB degeri (katalog,
+        /// hedef tablo) degismez. Islem yoksa ya da durumu "Onerildi" degilse
+        /// nazik hata doner.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult Vazgec(Guid islemKodu)
+        {
+            try
+            {
+                if (islemKodu == Guid.Empty)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Hangi oneriden vazgecmek istediginizi anlayamadim."
+                    });
+                }
+
+                string mevcutDurum;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string secSql =
+                        "SELECT TOP 1 Durum FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0";
+                    mevcutDurum = db.Database.SqlQuery<string>(secSql, islemKodu).FirstOrDefault();
+
+                    if (mevcutDurum == null)
+                    {
+                        return J(new
+                        {
+                            basarili = false,
+                            mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                        });
+                    }
+
+                    if (!string.Equals(mevcutDurum, YazaSabitler.DURUM_ONERILDI,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        return J(new
+                        {
+                            basarili = false,
+                            mesaj = "Bu oneri zaten islem gormus (" + mevcutDurum +
+                                    "). Tekrar iptal edilemez."
+                        });
+                    }
+
+                    const string updSql =
+                        "UPDATE dbo.YazaIslemGecmisi " +
+                        "SET Durum = @p1, SonlandirmaTarihi = GETDATE() " +
+                        "WHERE IslemKodu = @p0 AND Durum = @p2";
+
+                    int etkilenen = db.Database.ExecuteSqlCommand(updSql,
+                        islemKodu, YazaSabitler.DURUM_REDDEDILDI, YazaSabitler.DURUM_ONERILDI);
+
+                    if (etkilenen <= 0)
+                    {
+                        return J(new
+                        {
+                            basarili = false,
+                            mesaj = "Oneri bu sirada baska bir islem tarafindan degistirildi. " +
+                                    "Sayfayi yenileyin."
+                        });
+                    }
+                }
+
+                if (Session != null &&
+                    string.Equals(Session[YazaSabitler.SESSION_AKTIF_ISLEM] as string,
+                        islemKodu.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    Session.Remove(YazaSabitler.SESSION_AKTIF_ISLEM);
+                }
+
+                YazaDenetim.Yaz(KullaniciId(),
+                    "Oneriden vazgecildi [" + islemKodu + "]. Durum -> Reddedildi.");
+
+                return J(new { basarili = true });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.Vazgec sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
         /// <summary>
         /// Sag panel icin guncel sistem durumu: katalog degerleri, sandbox aktif mi,
         /// aktif islem ozeti. 10 saniyede bir cagrilir.

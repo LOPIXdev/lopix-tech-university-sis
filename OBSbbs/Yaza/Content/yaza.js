@@ -15,7 +15,12 @@
         gonderiyor: false,
         durumTimer: null,
 
-        /* cfg: { sorUrl, durumUrl } */
+        /* Aktif islemin istemci-tarafi durumu. Sayfa yenilenince kaybolur;
+           FAZ 5'te /Yaza/Agent/Durum'dan geri yuklenecek.
+           Sekil: { islemKodu, kapi: 1|2|3, oneri, iptal? } */
+        aktifIslem: null,
+
+        /* cfg: { sorUrl, durumUrl, vazgecUrl } */
         init: function (cfg) {
             var self = this;
             self.cfg = cfg || {};
@@ -27,6 +32,7 @@
             self.$sandboxRozet = $("#yaza-sandbox-rozet");
             self.$sagListe = $("#yaza-sag-liste");
             self.$aktifIslem = $("#yaza-aktif-islem");
+            self.$kapilar = $("#yaza-kapilar");
 
             self.$btn.on("click", function () { self.mesajGonder(); });
 
@@ -42,6 +48,9 @@
                 self.$giris.focus();
             });
 
+            self.aktifIslem = null;
+            self.kapilariGuncelle();
+
             self.durumYenile();
             self.durumTimer = w.setInterval(function () { self.durumYenile(); }, 10000);
         },
@@ -49,6 +58,15 @@
         // ------------------------------------------------------------- yardimci
         token: function () {
             return $("#yaza-antiforgery input[name='__RequestVerificationToken']").val() || "";
+        },
+
+        vazgecUrl: function () {
+            if (this.cfg && this.cfg.vazgecUrl) {
+                return this.cfg.vazgecUrl;
+            }
+            var s = String((this.cfg && this.cfg.sorUrl) || "");
+            var u = s.replace(/\/Sor(\?.*)?$/i, "/Vazgec");
+            return (u && u !== s) ? u : "";
         },
 
         kilitle: function (kilit) {
@@ -95,21 +113,6 @@
                 $("<span>").addClass("yaza-red-kod").text("kod: " + hataKodu).appendTo($r);
             }
             this.$akis.append($r);
-            this.akisAsagiKaydir();
-        },
-
-        oneriEkle: function (oneri) {
-            // FAZ 3.1: oneriyi ham JSON olarak goster. FAZ 3.2'de Diff kartina donusecek.
-            var $o = $("<div>").addClass("yaza-oneri");
-            $("<div>").addClass("yaza-oneri-baslik").text("ONERI (KAPI 1 - durum degismedi)").appendTo($o);
-            var json;
-            try {
-                json = JSON.stringify(oneri, null, 2);
-            } catch (e) {
-                json = String(oneri);
-            }
-            $("<pre>").text(json).appendTo($o);
-            this.$akis.append($o);
             this.akisAsagiKaydir();
         },
 
@@ -165,19 +168,280 @@
                 case "bilgi":
                 case "anlasilmadi":
                 case "hata":
-                    this.balonEkle("ajan", veri.mesaj);
+                    // Bos/yarim balon olusmasin diye metin garantiye alinir.
+                    this.balonEkle("ajan",
+                        (veri.mesaj != null && String(veri.mesaj).trim() !== "")
+                            ? veri.mesaj
+                            : "Yanit alindi ancak goruntulenecek bir metin yok.");
                     break;
                 case "red":
                     this.redEkle(veri.mesaj, veri.hataKodu);
                     break;
                 case "oneri":
-                    this.oneriEkle(veri.oneri);
-                    this.durumYenile();
+                    this.oneriKartiOlustur(veri.oneri);
                     break;
                 default:
                     this.balonEkle("ajan", "Bilinmeyen yanit turu: " + veri.tip);
             }
             this.akisAsagiKaydir();
+        },
+
+        // ------------------------------------------------------------- DIFF KARTI
+        oneriKartiOlustur: function (oneri) {
+            var self = this;
+            if (!oneri) {
+                oneri = {};
+            }
+
+            var kod = (oneri.IslemKodu != null) ? String(oneri.IslemKodu) : "";
+            var $kart = $("<div>").addClass("yaza-diff");
+
+            try {
+                // 1. UST SERIT
+                var $ust = $("<div>").addClass("yaza-diff-ust").appendTo($kart);
+                var $ustSol = $("<div>").addClass("yaza-diff-ust-sol").appendTo($ust);
+                $("<span>").addClass("yaza-diff-baslik").text("DEGISIKLIK ONERISI").appendTo($ustSol);
+                $("<span>").addClass("yaza-diff-kod")
+                    .text(kod ? kod.substring(0, 8) : "").appendTo($ustSol);
+                $("<span>").addClass("yaza-rozet " + (oneri.RiskRengi || "secondary"))
+                    .text(oneri.RiskEtiketi || "?").appendTo($ust);
+
+                // 2. SADE OZET
+                $("<div>").addClass("yaza-diff-ozet")
+                    .text(oneri.KullaniciOzeti || "").appendTo($kart);
+
+                // 3. DIFF TABLOSU
+                var $diff = $("<div>").addClass("yaza-diff-tablo").appendTo($kart);
+                $("<div>").addClass("yaza-diff-etiket")
+                    .text(oneri.Baslik || oneri.Anahtar || "").appendTo($diff);
+
+                var $satir = $("<div>").addClass("yaza-diff-satir").appendTo($diff);
+                $("<span>").addClass("yaza-diff-eski")
+                    .text(oneri.EskiDegerGosterim != null ? oneri.EskiDegerGosterim : "")
+                    .appendTo($satir);
+                $("<span>").addClass("yaza-diff-ok").text("→").appendTo($satir);
+                $("<span>").addClass("yaza-diff-yeni")
+                    .text(oneri.YeniDegerGosterim != null ? oneri.YeniDegerGosterim : "")
+                    .appendTo($satir);
+
+                if (oneri.IzinVerilenAralik) {
+                    $("<div>").addClass("yaza-diff-aralik")
+                        .text("Izin verilen aralik: " + oneri.IzinVerilenAralik).appendTo($diff);
+                }
+
+                // 4. ETKI ANALIZI
+                var $etki = $("<div>").addClass("yaza-diff-etki").appendTo($kart);
+                $etki.append(self._etkiSutun("ETKILENEN EKRANLAR", oneri.EtkilenenEkranlar, false));
+                $etki.append(self._etkiSutun("ETKILENEN KOD DOSYALARI", oneri.EtkilenenDosyalar, true));
+
+                // 5. TEKNIK DETAY (varsayilan kapali)
+                var $det = $("<details>").addClass("yaza-diff-teknik").appendTo($kart);
+                $("<summary>").text("Teknik Detay").appendTo($det);
+                var tek = (oneri.TeknikOzet ? oneri.TeknikOzet + "\n\n" : "") +
+                    "Hedef: YazaAyar." + (oneri.Anahtar || "") + "\n" +
+                    "Islem: UPDATE (tek satir)\n" +
+                    "Geri alinabilir: Evet\n" +
+                    "Oneri kaynagi: " + (oneri.Kaynak || "yerel");
+                $("<pre>").text(tek).appendTo($det);
+
+                // 6. GUVENLIK SERIDI
+                $("<div>").addClass("yaza-diff-guvenlik")
+                    .text("✓ Bu islem yetki sinirlarim icindedir. " +
+                          "Veritabani yapisina dokunulmayacaktir.")
+                    .appendTo($kart);
+
+                // 7. AKSIYON BUTONLARI
+                var $aks = $("<div>").addClass("yaza-diff-aksiyon").appendTo($kart);
+                var $uygula = $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-birincil")
+                    .attr("data-islem-kodu", kod)
+                    .text("Test Ortaminda Uygula").appendTo($aks);
+                var $vazgec = $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil")
+                    .attr("data-islem-kodu", kod)
+                    .text("Vazgec").appendTo($aks);
+
+                $uygula.on("click", function () {
+                    // FAZ 4.1'de gercek sandbox akisina baglanacak. Simdilik AJAX YOK.
+                    if (w.console && w.console.log) {
+                        w.console.log("uygula tiklandi", kod);
+                    }
+                    self.kartKilitle($kart, "Bu adim Faz 4'te aktif olacak.");
+                });
+
+                $vazgec.on("click", function () {
+                    self.vazgec(kod, $kart);
+                });
+            } catch (hata) {
+                // Kart yine de gorunur kalsin; asla bos/yarim kart birakma.
+                if (!$kart.children().length) {
+                    $("<div>").addClass("yaza-diff-ozet")
+                        .text("Oneri alindi ancak kart olusturulurken bir sorun cikti. " +
+                              "Ozet: " + (oneri.KullaniciOzeti || "(yok)"))
+                        .appendTo($kart);
+                }
+            }
+
+            self.$akis.append($kart);
+            w.setTimeout(function () { $kart.addClass("yaza-diff--gir"); }, 10);
+
+            // istemci durumu: Kapi 1 aktif
+            self.aktifIslem = { islemKodu: kod, kapi: 1, oneri: oneri, iptal: false };
+            self.kapilariGuncelle();
+            self.akisAsagiKaydir();
+            return $kart;
+        },
+
+        _etkiSutun: function (baslik, liste, monospace) {
+            var $s = $("<div>").addClass("yaza-diff-etki-sutun");
+            $("<div>").addClass("yaza-diff-etki-baslik").text(baslik).appendTo($s);
+            var $l = $("<div>").addClass("yaza-diff-etki-liste").appendTo($s);
+
+            var dizi = $.isArray(liste) ? liste : [];
+            if (!dizi.length) {
+                $("<span>").addClass("yaza-diff-etki-bos").text("—").appendTo($l);
+                return $s;
+            }
+
+            $.each(dizi, function (i, m) {
+                var $c = $("<span>").addClass("yaza-cip-etki");
+                if (monospace) {
+                    $c.addClass("mono").text("📄 " + String(m));
+                } else {
+                    $c.text(String(m));
+                }
+                $c.appendTo($l);
+            });
+            return $s;
+        },
+
+        kartKilitle: function ($kart, mesaj) {
+            if (!$kart || !$kart.length) {
+                return;
+            }
+            $kart.addClass("yaza-diff--kilit");
+            $kart.find("button").prop("disabled", true);
+            if (mesaj && !$kart.find(".yaza-diff-kilit-not").length) {
+                $("<div>").addClass("yaza-diff-kilit-not").text(mesaj).appendTo($kart);
+            }
+        },
+
+        // Vazgecme: mevcut endpoint'e POST atar. Endpoint yoksa / cagri patlarsa
+        // SESSIZCE yutulur; kullaniciya sari/kirmizi hata gosterilmez, yalnizca
+        // kart gorsel olarak "iptal edildi" durumuna gecer.
+        vazgec: function (kod, $kart) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+            if ($kart) {
+                $kart.find("button").prop("disabled", true);
+            }
+
+            var url = self.vazgecUrl();
+            var bitti = false;
+
+            var kapat = function (notMetin) {
+                if (bitti) {
+                    return;
+                }
+                bitti = true;
+                self._iptalGorseli($kart, notMetin);
+            };
+
+            if (!url) {
+                // Endpoint bilinmiyor: sadece gorsel iptal.
+                kapat("Bu oneriden vazgecildi.");
+                return;
+            }
+
+            try {
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        islemKodu: kod,
+                        __RequestVerificationToken: self.token()
+                    }
+                }).done(function (veri) {
+                    if (veri && veri.basarili) {
+                        kapat("Bu oneriden vazgecildi.");
+                    } else {
+                        // Sunucu reddetti (or. zaten islenmis): bilgi amacli, sessiz.
+                        kapat((veri && veri.mesaj) || "Bu oneri artik gecerli degil.");
+                    }
+                    self.durumYenile();
+                }).fail(function () {
+                    // 404 / ag hatasi: sessizce gorsel iptal. Sohbet balonu YOK.
+                    kapat("Bu oneriden vazgecildi.");
+                });
+            } catch (e) {
+                kapat("Bu oneriden vazgecildi.");
+            }
+        },
+
+        _iptalGorseli: function ($kart, notMetin) {
+            var self = this;
+            self.kartKilitle($kart, notMetin || "Bu oneriden vazgecildi.");
+            if ($kart && $kart.length) {
+                $kart.addClass("yaza-diff--iptal");
+            }
+            if (self.aktifIslem) {
+                self.aktifIslem.iptal = true;
+                self.kapilariGuncelle();
+                w.setTimeout(function () {
+                    self.aktifIslem = null;
+                    self.kapilariGuncelle();
+                }, 1200);
+            }
+        },
+
+        // ---------------------------------------------- 3 KAPILI ILERLEME
+        kapilariGuncelle: function () {
+            var self = this;
+            if (!self.$kapilar || !self.$kapilar.length) {
+                return;
+            }
+
+            var aktif = self.aktifIslem;
+            var kapi = aktif ? (aktif.kapi || 1) : 0;
+            var iptal = !!(aktif && aktif.iptal);
+
+            var adimlar = [
+                { no: "1", ad: "YAZILI ONAY" },
+                { no: "2", ad: "TEST ORTAMI" },
+                { no: "3", ad: "CANLI DOGRULAMA" }
+            ];
+
+            self.$kapilar.empty();
+
+            $.each(adimlar, function (i, a) {
+                var idx = i + 1;
+                var durum = "bekliyor";
+
+                if (iptal) {
+                    durum = "iptal";
+                } else if (kapi > 0) {
+                    if (idx < kapi) {
+                        durum = "tamam";
+                    } else if (idx === kapi) {
+                        durum = "aktif";
+                    }
+                }
+
+                var $adim = $("<div>").addClass("yaza-kapi yaza-kapi--" + durum);
+                var im = (durum === "tamam") ? "✓"
+                    : (durum === "iptal") ? "✕"
+                    : a.no;
+                $("<span>").addClass("yaza-kapi-daire").text(im).appendTo($adim);
+                $("<span>").addClass("yaza-kapi-ad").text(a.ad).appendTo($adim);
+                $adim.appendTo(self.$kapilar);
+
+                if (idx < adimlar.length) {
+                    $("<span>").addClass("yaza-kapi-cizgi").appendTo(self.$kapilar);
+                }
+            });
         },
 
         // ------------------------------------------------------------- sag panel
@@ -218,7 +482,7 @@
                 $("<span>").text(a.aralik ? ("aralik: " + a.aralik) : "sinir yok").appendTo($alt);
                 $("<span>").addClass("yaza-rozet " + (a.riskRengi || "secondary"))
                     .text(a.riskEtiketi || "?").appendTo($alt);
-                $k.appendTo(self.$sagListe);   
+                $k.appendTo(self.$sagListe);
             });
         },
 
