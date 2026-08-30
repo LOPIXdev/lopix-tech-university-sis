@@ -24,6 +24,8 @@ namespace OBSbbs
             AntiForgeryConfig.UniqueClaimTypeIdentifier = System.Security.Claims.ClaimTypes.NameIdentifier;
 
             //XmlConfigurator.Configure(); silebilirsin
+
+            OBSbbs.Yaza.YazaBootstrap.Baslat();   // YAZA modülü (izole)
         }
 
         protected void Application_Error(object sender, EventArgs e)

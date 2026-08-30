@@ -1,0 +1,138 @@
+using System;
+using System.Web.Mvc;
+using System.Web.Routing;
+using OBSbbs.Helpers;
+using OBSbbs.Yaza.Core;
+
+namespace OBSbbs.Yaza
+{
+    /// <summary>
+    /// YAZA modülünün açılış (bootstrap) noktası. <c>Global.asax.cs</c> içindeki
+    /// <c>Application_Start</c> metodunun EN SONUNDAN tek satırla çağrılır.
+    /// <para>
+    /// <b>Sözleşme:</b> <see cref="Baslat"/> hiçbir koşulda exception fırlatmaz.
+    /// Fırlatırsa ana uygulama açılmaz; bu kabul edilemez. Herhangi bir hatada
+    /// <see cref="Hazir"/> false kalır, <see cref="SonHata"/> doldurulur, olay
+    /// <c>[YAZA]</c> önekiyle loglanır ve site normal şekilde çalışmaya devam eder.
+    /// </para>
+    /// <para>
+    /// YAZA devre dışıyken (katalog erişilemez/boş) ana çekirdek davranışı birebir
+    /// aynı kalır; yalnızca <c>/yaza-konsol</c> rotası eklenmez.
+    /// </para>
+    /// </summary>
+    public static class YazaBootstrap
+    {
+        /// <summary>Çift çalıştırmaya karşı koruyan kilit.</summary>
+        private static readonly object _kilit = new object();
+
+        /// <summary>Rota bir kez eklendikten sonra tekrar eklenmesini engeller.</summary>
+        private static bool _rotaEklendi;
+
+        /// <summary>YAZA modülü kullanıma hazır mı? Hata halinde false kalır.</summary>
+        public static bool Hazir { get; private set; }
+
+        /// <summary>Son açılış hatasının kısa açıklaması; sorun yoksa null.</summary>
+        public static string SonHata { get; private set; }
+
+        /// <summary>
+        /// YAZA modülünü başlatır: katalog tablosuna erişimi doğrular ve
+        /// <c>/yaza-konsol</c> rotasını mevcut Default rotasından ÖNCE kaydeder.
+        /// Tüm gövde try/catch içindedir.
+        /// </summary>
+        public static void Baslat()
+        {
+            lock (_kilit)
+            {
+                try
+                {
+                    Hazir = false;
+                    SonHata = null;
+
+                    // 1) Katalog tablosuna erişilebiliyor mu?
+                    int kayitSayisi;
+                    try
+                    {
+                        kayitSayisi = YazaKatalog.Tumu().Count;
+                    }
+                    catch (Exception ex)
+                    {
+                        SonHata = "Katalog okunamadı: " + ex.Message;
+                        LogHelper.Hata("[YAZA] Bootstrap - YazaAyar kataloğuna erişilemedi; " +
+                                       "modül devre dışı başlatıldı.", ex);
+                        return;
+                    }
+
+                    if (kayitSayisi <= 0)
+                    {
+                        SonHata = "YazaAyar kataloğu boş ya da erişilemez.";
+                        LogHelper.Uyari("[YAZA] Bootstrap - katalog boş; modül devre dışı " +
+                                        "başlatıldı. SQL kurulum betiği çalıştırıldı mı?");
+                        return;
+                    }
+
+                    // 2) Rota kaydı (Default rotasından ÖNCE)
+                    RotayiKaydet();
+
+                    Hazir = true;
+                    LogHelper.Bilgi("[YAZA] Modül hazır. Katalog kayıt sayısı: " + kayitSayisi + ".");
+                }
+                catch (Exception ex)
+                {
+                    // Buraya düşmek, ana uygulamanın açılmasını ASLA engellememeli.
+                    Hazir = false;
+                    SonHata = ex.Message;
+
+                    try
+                    {
+                        LogHelper.Hata("[YAZA] Bootstrap sırasında beklenmeyen hata; " +
+                                       "modül devre dışı, site normal çalışıyor.", ex);
+                    }
+                    catch
+                    {
+                        // Loglama bile patlarsa sessizce yut: site açılmalı.
+                    }
+                }
+            }
+        }
+
+        /// <summary>YAZA rotasının adı.</summary>
+        private const string RotaAdi = "YazaGateway";
+
+        /// <summary>
+        /// <c>/yaza-konsol/{action}/{id}</c> rotasını route tablosunun BAŞINA
+        /// (<c>Insert(0, ...)</c>) ekler; böylece mevcut Default rotasından önce
+        /// eşleşir. <c>RouteConfig.cs</c> dosyasına dokunulmaz.
+        /// </summary>
+        private static void RotayiKaydet()
+        {
+            if (_rotaEklendi)
+            {
+                return;
+            }
+
+            RouteCollection rotalar = RouteTable.Routes;
+
+            using (rotalar.GetWriteLock())
+            {
+                Route rota = new Route(
+                    "yaza-konsol/{action}/{id}",
+                    new RouteValueDictionary(new
+                    {
+                        controller = "YazaGateway",
+                        action = "Giris",
+                        id = UrlParameter.Optional
+                    }),
+                    new MvcRouteHandler());
+
+                rota.DataTokens = new RouteValueDictionary();
+                rota.DataTokens["Namespaces"] = new[] { "OBSbbs.Yaza.Controllers" };
+                rota.DataTokens["UseNamespaceFallback"] = false;
+                rota.DataTokens["RouteName"] = RotaAdi;
+
+                // Default rotasından ÖNCE eşleşmesi için en başa eklenir.
+                rotalar.Insert(0, rota);
+                _rotaEklendi = true;
+            }
+        }
+    }
+}

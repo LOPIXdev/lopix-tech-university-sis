@@ -243,6 +243,11 @@
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
+    <Compile Include="Yaza\Core\YazaKatalog.cs" />
+    <Compile Include="Yaza\Models\YazaAyarTanim.cs" />
+    <Compile Include="Yaza\Models\YazaDogrulamaSonucu.cs" />
+    <Compile Include="Yaza\YazaBootstrap.cs" />
+    <Compile Include="Yaza\YazaSabitler.cs" />
     <Compile Include="Yeda\Controllers\YedaController.cs" />
     <Compile Include="Yeda\Controllers\YedaGatewayController.cs" />
     <Compile Include="Yeda\Core\FazHaritasi.cs" />

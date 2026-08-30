@@ -1,7 +1,8 @@
 ﻿@model OBSbbs.Models.ViewModels.DersSecimViewModel
 @{
     ViewBag.Title = "Ders Seçimi";
-    int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / 30);
+    int maksKredi = OBSbbs.Ortak.Ayarlar.MaksimumKredi;
+    int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / maksKredi);
     string baslangicRenk = Model.MevcutToplamKredi <= 20 ? "bg-success" : (Model.MevcutToplamKredi <= 28 ? "bg-info" : "bg-warning");
 }
 
@@ -20,7 +21,7 @@
         <div class="ydcu-canli-kredi-kutu">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="ydcu-kredi-etiket">Canlı Kredi Durumu</span>
-                <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / 30 Kredi</span>
+                <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / @maksKredi Kredi</span>
             </div>
             <div class="ydcu-kredi-bar-disi">
                 <div class="ydcu-kredi-bar-ici @baslangicRenk" id="canliKrediBar" style="width:@(baslangicYuzde)%;"></div>
@@ -281,7 +282,7 @@
 @section Scripts {
     <script>
         $(function () {
-            var MAKS_KREDI = 30;
+            var MAKS_KREDI = @maksKredi;
 
             // ---- Kredi Barı Güncelleme (animasyonlu) ----
             function krediBarGuncelle(yeniKredi) {

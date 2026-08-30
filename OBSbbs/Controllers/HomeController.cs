@@ -37,6 +37,11 @@ namespace OBSbbs.Controllers
             sb.AppendLine("MaksimumKredi         = " + OBSbbs.Ortak.Ayarlar.MaksimumKredi);
             sb.AppendLine("CakismaKontroluAktif  = " + OBSbbs.Ortak.Ayarlar.CakismaKontroluAktif);
             sb.AppendLine("GirisMaksDeneme       = " + OBSbbs.Ortak.Ayarlar.GirisMaksDeneme);
+            sb.AppendLine("YAZA Hazir  = " + OBSbbs.Yaza.YazaBootstrap.Hazir);
+            sb.AppendLine("YAZA SonHata= " + OBSbbs.Yaza.YazaBootstrap.SonHata);
+            sb.AppendLine("Katalog     = " + OBSbbs.Yaza.Core.YazaKatalog.Tumu().Count + " ayar");
+            sb.AppendLine(OBSbbs.Yaza.Core.YazaKatalog.OzetMetni());
+
             foreach (var kv in OBSbbs.Ortak.Ayarlar.TumunuGetir())
                 sb.AppendLine("  [" + kv.Key + "] = " + kv.Value);
             return Content(sb.ToString(), "text/plain");
