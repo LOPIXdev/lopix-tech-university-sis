@@ -140,9 +140,10 @@ BEGIN
 
     IF OBJECT_ID(N'dbo.Donemler', N'U') IS NOT NULL
     BEGIN
-        SELECT TOP (1) @AktifSecimBitis = CONVERT(NVARCHAR(200), d.SecimBitisTarihi, 126)
+        /* Kolon adi dbo.Donemler'de "AktifMi"dir (bkz. Models/Entity/Donemler.cs). */
+        SELECT TOP (1) @AktifSecimBitis = CONVERT(NVARCHAR(200), d.SecimBitisTarihi, 120)
         FROM dbo.Donemler AS d
-        WHERE d.Aktif = 1
+        WHERE d.AktifMi = 1
         ORDER BY d.DonemID DESC;
 
         SET @AktifSecimBitis = ISNULL(@AktifSecimBitis, N'');

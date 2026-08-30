@@ -336,7 +336,7 @@ namespace OBSbbs.Yaza.Core
             const string sql =
                 "SELECT AyarID, Anahtar, Deger, VarsayilanDeger, VeriTipi, " +
                 "MinDeger, MaxDeger, Baslik, Aciklama, EtkiAlaniJson, RiskSeviyesi, " +
-                "HedefTablo, HedefKolon, Aktif, GuncellemeTarihi " +
+                "HedefTablo, HedefKolon, Aktif, SandboxDestekli, GuncellemeTarihi " +
                 "FROM dbo.YazaAyar WHERE Aktif = 1 " +
                 "ORDER BY RiskSeviyesi DESC, Anahtar";
 

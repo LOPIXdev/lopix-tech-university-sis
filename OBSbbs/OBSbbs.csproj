@@ -245,7 +245,9 @@
     <Compile Include="Services\OnayServisi.cs" />
     <Compile Include="Yaza\Controllers\YazaAgentController.cs" />
     <Compile Include="Yaza\Controllers\YazaGatewayController.cs" />
+    <Compile Include="Yaza\Core\YazaBridge.cs" />
     <Compile Include="Yaza\Core\YazaCozumleyici.cs" />
+    <Compile Include="Yaza\Core\YazaRollback.cs" />
     <Compile Include="Yaza\Core\YazaDenetim.cs" />
     <Compile Include="Yaza\Core\YazaGuvenlik.cs" />
     <Compile Include="Yaza\Core\YazaKatalog.cs" />
@@ -262,7 +264,9 @@
     <Compile Include="Yaza\Models\YazaAksiyon.cs" />
     <Compile Include="Yaza\Models\YazaAyarTanim.cs" />
     <Compile Include="Yaza\Models\YazaDogrulamaSonucu.cs" />
+    <Compile Include="Yaza\Models\YazaIslemOzeti.cs" />
     <Compile Include="Yaza\Models\YazaOneri.cs" />
+    <Compile Include="Yaza\Models\YazaYazmaSonucu.cs" />
     <Compile Include="Yaza\YazaBootstrap.cs" />
     <Compile Include="Yaza\YazaSabitler.cs" />
     <Compile Include="Yeda\Controllers\YedaController.cs" />
@@ -497,6 +501,7 @@
     <Content Include="Yaza\Content\yaza.css" />
     <Content Include="Yaza\Content\yaza.js" />
     <Content Include="Yaza\Sql\01_YazaSemaKurulum.sql" />
+    <Content Include="Yaza\Sql\02_YazaSandboxDestekli.sql" />
     <Content Include="Yaza\Sql\99_YazaTemizlik.sql" />
     <Content Include="Yeda\App_Data\Rag\.gitkeep" />
     <Content Include="Yeda\App_Data\Rag\Staj_Egitim_Seti.md">

@@ -67,6 +67,21 @@ namespace OBSbbs.Yaza.Models
         /// <summary>Katalogda aktif mi? Pasif satirlar YAZA'ya hic gorunmez.</summary>
         public bool Aktif { get; set; }
 
+        /// <summary>
+        /// Bu ayar Kapi 2 (Sandbox) ile test ortaminda denenebilir mi?
+        /// <para>
+        /// Sandbox override'i RAM'de tutulur ve cekirdege
+        /// <c>Ortak.Ayarlar.SandboxCozucu</c> uzerinden baglanir;
+        /// <c>Ortak.Ayarlar</c> ise yalnizca <c>dbo.YazaAyar</c> anahtarlarini okur.
+        /// Bu yuzden <see cref="HedefTablo"/>'su gercek bir is tablosu olan
+        /// (orn. <c>Donemler</c>) ayarlarda override ilgili servislere GORUNMEZ:
+        /// o servisler degeri dogrudan kendi tablosundan okur. Bu satirlar
+        /// <c>02_YazaSandboxDestekli.sql</c> ile false isaretlenir ve dogrudan
+        /// Kapi 3 (Canli + geri alma) ile yonetilir.
+        /// </para>
+        /// </summary>
+        public bool SandboxDestekli { get; set; }
+
         /// <summary>Son guncelleme zamani; hic guncellenmediyse null.</summary>
         public DateTime? GuncellemeTarihi { get; set; }
 

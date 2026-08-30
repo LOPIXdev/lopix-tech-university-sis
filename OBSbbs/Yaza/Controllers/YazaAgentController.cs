@@ -525,6 +525,361 @@ namespace OBSbbs.Yaza.Controllers
             }
         }
 
+        // -----------------------------------------------------------------
+        // Kapi 3: Canli
+        // -----------------------------------------------------------------
+
+        /// <summary>
+        /// Bir oneriyi GERCEK veritabanina uygular (Kapi 3).
+        /// <para>
+        /// Yalnizca <c>Onerildi</c> ya da <c>SandboxAktif</c> durumundaki islemler
+        /// canliya alinabilir. Sandbox aciksa once kapatilir: artik RAM override'i
+        /// degil, gercek deger gecerlidir.
+        /// </para>
+        /// <para>
+        /// Asil yazma <see cref="YazaBridge.Yaz"/> icinde, transaction ile yapilir;
+        /// donen <c>EskiDeger</c> <b>geri alma icin kritiktir</b> ve islem gecmisine
+        /// yazilir. Degisiklik <see cref="YazaSabitler.OTOMATIK_GERI_ALMA_DK"/>
+        /// dakika icinde onaylanmazsa geri alinabilir olarak isaretlenir.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult CanliyaAl(Guid islemKodu)
+        {
+            try
+            {
+                if (islemKodu == Guid.Empty)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Hangi degisikligi canliya alacagimi anlayamadim."
+                    });
+                }
+
+                // 1) Islem satirini oku ve durumunu dogrula.
+                IslemOzetSatir satir;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string secSql =
+                        "SELECT TOP 1 Anahtar, EskiDeger, YeniDeger, Durum " +
+                        "FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
+                    satir = db.Database.SqlQuery<IslemOzetSatir>(secSql, islemKodu).FirstOrDefault();
+                }
+
+                if (satir == null)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                    });
+                }
+
+                bool sandboxDurumu = string.Equals(satir.Durum, YazaSabitler.DURUM_SANDBOX,
+                    StringComparison.OrdinalIgnoreCase);
+                bool oneriDurumu = string.Equals(satir.Durum, YazaSabitler.DURUM_ONERILDI,
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (!sandboxDurumu && !oneriDurumu)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Bu oneri zaten islem gormus (" + satir.Durum +
+                                "). Yeniden canliya alinamaz."
+                    });
+                }
+
+                // 2) Sandbox aciksa kapat: canli degere geciyoruz.
+                bool sandboxKapatildi = false;
+                if (YazaSandboxDurum.Aktif && YazaSandboxDurum.AktifIslemKodu == islemKodu)
+                {
+                    YazaSandboxDurum.Durdur();
+                    Ortak.Ayarlar.CacheTemizle();
+                    sandboxKapatildi = true;
+                }
+
+                YazaAyarTanim tanim = YazaKatalog.Bul(satir.Anahtar);
+
+                // 3) ASIL YAZMA. Katalog dogrulamasi ve transaction bunun icinde.
+                YazaYazmaSonucu sonuc = YazaBridge.Yaz(satir.Anahtar, satir.YeniDeger);
+
+                // 4) Basarisiz: islem reddedildi olarak kapatilir, DB degismedi.
+                if (!sonuc.Basarili)
+                {
+                    using (DersSecimDBEntities db = new DersSecimDBEntities())
+                    {
+                        const string redSql =
+                            "UPDATE dbo.YazaIslemGecmisi " +
+                            "SET Durum = @p1, SonlandirmaTarihi = GETDATE() " +
+                            "WHERE IslemKodu = @p0 AND Durum IN (@p2, @p3)";
+
+                        db.Database.ExecuteSqlCommand(redSql,
+                            islemKodu, YazaSabitler.DURUM_REDDEDILDI,
+                            YazaSabitler.DURUM_ONERILDI, YazaSabitler.DURUM_SANDBOX);
+                    }
+
+                    YazaDenetim.Yaz(KullaniciId(),
+                        "Canliya alma reddedildi [" + islemKodu + "] " + satir.Anahtar +
+                        ": " + (sonuc.HataMesaji ?? string.Empty));
+
+                    return J(new { basarili = false, mesaj = sonuc.HataMesaji });
+                }
+
+                // 5) Basarili: gecmis satirini guncelle. EskiDeger GERI ALMA ICIN
+                //    KRITIKTIR; koseli UPDATE ayni zamanda es zamanlilik korumasidir.
+                int etkilenen;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string updSql =
+                        "UPDATE dbo.YazaIslemGecmisi " +
+                        "SET EskiDeger = @p1, Durum = @p2, CanliyaAlmaTarihi = GETDATE(), " +
+                        "    OtomatikGeriAlmaSonu = DATEADD(minute, @p3, GETDATE()) " +
+                        "WHERE IslemKodu = @p0 AND Durum IN (@p4, @p5)";
+
+                    etkilenen = db.Database.ExecuteSqlCommand(updSql,
+                        islemKodu,
+                        sonuc.EskiDeger ?? (object)DBNull.Value,
+                        YazaSabitler.DURUM_CANLI,
+                        YazaSabitler.OTOMATIK_GERI_ALMA_DK,
+                        YazaSabitler.DURUM_ONERILDI,
+                        YazaSabitler.DURUM_SANDBOX);
+                }
+
+                if (etkilenen <= 0)
+                {
+                    // Degisiklik DB'ye islendi ama gecmis satiri guncellenemedi:
+                    // geri alma yigini bu kaydi goremeyecegi icin acikca uyarilir.
+                    LogHelper.Hata("[YAZA] Canliya alma yazildi fakat islem gecmisi " +
+                                   "guncellenemedi. Geri alma bu kayit icin calismayabilir. " +
+                                   "IslemKodu=" + islemKodu + ", anahtar=" + satir.Anahtar +
+                                   ", eskiDeger='" + (sonuc.EskiDeger ?? string.Empty) + "'.");
+                }
+
+                // 6) Denetim: eski/yeni deger dolu; ana sistemin log ekraninda gorunur.
+                string hedefTablo = tanim != null && !string.IsNullOrWhiteSpace(tanim.HedefTablo)
+                    ? tanim.HedefTablo.Trim()
+                    : "YazaAyar";
+                string baslik = tanim != null && !string.IsNullOrWhiteSpace(tanim.Baslik)
+                    ? tanim.Baslik.Trim()
+                    : satir.Anahtar;
+
+                YazaDenetim.YazDetayli(KullaniciId(), IslemTipi.Guncelle, hedefTablo,
+                    baslik + " canliya alindi.",
+                    sonuc.EskiDeger,
+                    sonuc.YeniDeger);
+
+                // 7) Yanit
+                string veriTipi = tanim != null ? tanim.VeriTipi : null;
+                string hedefKolon = tanim != null && !string.IsNullOrWhiteSpace(tanim.HedefKolon)
+                    ? tanim.HedefKolon.Trim()
+                    : "Deger";
+
+                List<string> adimlar = new List<string>();
+                if (sandboxKapatildi)
+                {
+                    adimlar.Add("Test ortami sonlandiriliyor...");
+                }
+                adimlar.Add("Veritabani islemi baslatildi (transaction)...");
+                adimlar.Add("Mevcut deger yedeklendi: " +
+                            Gosterim(veriTipi, sonuc.EskiDeger));
+                adimlar.Add("UPDATE " + hedefTablo + " SET " + hedefKolon + " = '" +
+                            (sonuc.YeniDeger ?? string.Empty) + "' - " +
+                            sonuc.EtkilenenSatir + " satir etkilendi");
+                adimlar.Add("Islem onaylandi (commit).");
+                adimlar.Add("Onbellek temizlendi, degisiklik aninda aktif.");
+                adimlar.Add("Denetim kaydi olusturuldu.");
+
+                return J(new
+                {
+                    basarili = true,
+                    eskiDeger = sonuc.EskiDeger,
+                    yeniDeger = sonuc.YeniDeger,
+                    eskiDegerGosterim = Gosterim(veriTipi, sonuc.EskiDeger),
+                    yeniDegerGosterim = Gosterim(veriTipi, sonuc.YeniDeger),
+                    otomatikGeriAlmaSaniye = YazaSabitler.OTOMATIK_GERI_ALMA_DK * 60,
+                    adimlar = adimlar
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.CanliyaAl sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+
+
+            }
+        }
+
+        /// <summary>
+        /// Canliya alinmis bir degisikligi geri alir (kullanici istegiyle).
+        /// Asil is <see cref="YazaRollback.GeriAl"/> icinde yapilir.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult GeriAl(Guid islemKodu)
+        {
+            try
+            {
+                YazaYazmaSonucu sonuc =
+                    YazaRollback.GeriAl(islemKodu, YazaRollback.SEBEP_KULLANICI);
+
+                if (!sonuc.Basarili)
+                {
+                    return J(new { basarili = false, mesaj = sonuc.HataMesaji });
+                }
+
+                YazaAyarTanim tanim = null;
+                try
+                {
+                    tanim = YazaKatalog.Bul(AnahtarBul(islemKodu));
+                }
+                catch
+                {
+                    // gosterim kozmetiktir; basarisizsa ham deger doner
+                }
+
+                string veriTipi = tanim != null ? tanim.VeriTipi : null;
+
+                return J(new
+                {
+                    basarili = true,
+                    eskiDeger = sonuc.EskiDeger,
+                    yeniDeger = sonuc.YeniDeger,
+                    eskiDegerGosterim = Gosterim(veriTipi, sonuc.EskiDeger),
+                    yeniDegerGosterim = Gosterim(veriTipi, sonuc.YeniDeger),
+                    mesaj = "Degisiklik geri alindi; sistem onceki degerine dondu."
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.GeriAl sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
+        /// <summary>
+        /// Kapi 3 onayi: canliya alinmis degisikligi KALICI yapar. Otomatik geri
+        /// alma penceresi kapatilir (<c>OtomatikGeriAlmaSonu = NULL</c>) ve islem
+        /// sonlandirilir. Bu noktadan sonra degisiklik geri alinamaz.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult Onayla(Guid islemKodu)
+        {
+            try
+            {
+                if (islemKodu == Guid.Empty)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Hangi degisikligi onaylayacagimi anlayamadim."
+                    });
+                }
+
+                IslemOzetSatir satir;
+                int etkilenen;
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    const string secSql =
+                        "SELECT TOP 1 Anahtar, EskiDeger, YeniDeger, Durum " +
+                        "FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
+                    satir = db.Database.SqlQuery<IslemOzetSatir>(secSql, islemKodu).FirstOrDefault();
+
+                    if (satir == null)
+                    {
+                        return J(new
+                        {
+                            basarili = false,
+                            mesaj = "Bu islem artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                        });
+                    }
+
+                    if (!string.Equals(satir.Durum, YazaSabitler.DURUM_CANLI,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        return J(new
+                        {
+                            basarili = false,
+                            mesaj = "Yalnizca canliya alinmis bir degisiklik onaylanabilir. " +
+                                    "Bu islemin durumu: " + satir.Durum + "."
+                        });
+                    }
+
+                    const string updSql =
+                        "UPDATE dbo.YazaIslemGecmisi " +
+                        "SET Durum = @p1, OtomatikGeriAlmaSonu = NULL, " +
+                        "    SonlandirmaTarihi = GETDATE() " +
+                        "WHERE IslemKodu = @p0 AND Durum = @p2";
+
+                    etkilenen = db.Database.ExecuteSqlCommand(updSql,
+                        islemKodu, YazaSabitler.DURUM_ONAYLANDI, YazaSabitler.DURUM_CANLI);
+                }
+
+                if (etkilenen <= 0)
+                {
+                    return J(new
+                    {
+                        basarili = false,
+                        mesaj = "Islem bu sirada baska bir islem tarafindan degistirildi. " +
+                                "Sayfayi yenileyin."
+                    });
+                }
+
+                if (Session != null &&
+                    string.Equals(Session[YazaSabitler.SESSION_AKTIF_ISLEM] as string,
+                        islemKodu.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    Session.Remove(YazaSabitler.SESSION_AKTIF_ISLEM);
+                }
+
+                YazaAyarTanim tanim = YazaKatalog.Bul(satir.Anahtar);
+                string hedefTablo = tanim != null && !string.IsNullOrWhiteSpace(tanim.HedefTablo)
+                    ? tanim.HedefTablo.Trim()
+                    : "YazaAyar";
+                string baslik = tanim != null && !string.IsNullOrWhiteSpace(tanim.Baslik)
+                    ? tanim.Baslik.Trim()
+                    : satir.Anahtar;
+
+                YazaDenetim.YazDetayli(KullaniciId(), IslemTipi.Guncelle, hedefTablo,
+                    baslik + " degisikligi kalici olarak onaylandi. " +
+                    "Otomatik geri alma penceresi kapatildi.",
+                    satir.EskiDeger,
+                    satir.YeniDeger);
+
+                return J(new
+                {
+                    basarili = true,
+                    mesaj = "Degisiklik kalici olarak onaylandi."
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Agent.Onayla sirasinda beklenmeyen hata " +
+                               "(islemKodu=" + islemKodu + ").", ex);
+
+                return J(new
+                {
+                    basarili = false,
+                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                });
+            }
+        }
+
         /// <summary>
         /// Sag panel icin guncel sistem durumu: katalog degerleri, sandbox ozeti,
         /// aktif islem ozeti. 10 saniyede bir cagrilir.
@@ -722,6 +1077,31 @@ namespace OBSbbs.Yaza.Controllers
             catch (Exception ex)
             {
                 LogHelper.Hata("[YAZA] Aktif islem ozeti alinamadi (kod=" + islemKodu + ").", ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Bir islem kodunun ait oldugu katalog anahtarini dondurur; bulunamazsa null.
+        /// Yalnizca gosterim bicimlendirmesi icin kullanilir, hata halinde null doner.
+        /// </summary>
+        private static string AnahtarBul(Guid islemKodu)
+        {
+            try
+            {
+                const string sql =
+                    "SELECT TOP 1 Anahtar FROM dbo.YazaIslemGecmisi " +
+                    "WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
+
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    return db.Database.SqlQuery<string>(sql, islemKodu).FirstOrDefault();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Islem anahtari okunamadi (islemKodu=" +
+                               islemKodu + ").", ex);
                 return null;
             }
         }
