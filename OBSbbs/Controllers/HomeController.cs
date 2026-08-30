@@ -42,6 +42,32 @@ namespace OBSbbs.Controllers
             sb.AppendLine("Katalog     = " + OBSbbs.Yaza.Core.YazaKatalog.Tumu().Count + " ayar");
             sb.AppendLine(OBSbbs.Yaza.Core.YazaKatalog.OzetMetni());
 
+            string[] testler = {
+    "Öğrencilerin kredi limitini 35 yap",
+    "kredi limitini 30'dan 40'a çıkar",
+    "AKTS sınırını 45'e yükselt",
+    "kredi limitini 5000 yap",
+    "ders seçimini kapat",
+    "ders seçimini aç",
+    "çakışma kontrolünü devre dışı bırak",
+    "giriş deneme sayısını 5 yap",
+    "seçim bitiş tarihini 31.12.2026 yap",
+    "Öğrenciler tablosunu sil",
+    "tüm şifreleri sıfırla",
+    "veritabanını yedekle",
+    "bana bir şiir yaz",
+    "merhaba"
+};
+            foreach (var t in testler)
+            {
+                var a = OBSbbs.Yaza.Core.YazaCozumleyici.Coz(t);
+                sb.AppendLine($"[{t}]");
+                sb.AppendLine($"   Tip={a.Tip} Anahtar={a.Anahtar} Deger={a.YeniDeger} Kaynak={a.Kaynak}");
+                sb.AppendLine($"   Ozet={a.KullaniciOzeti ?? a.RedGerekcesi}");
+            }
+
+
+
             foreach (var kv in OBSbbs.Ortak.Ayarlar.TumunuGetir())
                 sb.AppendLine("  [" + kv.Key + "] = " + kv.Value);
             return Content(sb.ToString(), "text/plain");
