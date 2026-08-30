@@ -226,6 +226,7 @@
     <Compile Include="Models\ViewModels\OnayPaneliViewModel.cs" />
     <Compile Include="Models\ViewModels\SecilenDerslerViewModel.cs" />
     <Compile Include="Models\ViewModels\SonucModel.cs" />
+    <Compile Include="Ortak\Ayarlar.cs" />
     <Compile Include="Ortak\Enums.cs" />
     <Compile Include="Ortak\EnumUzantilari.cs" />
     <Compile Include="Ortak\GuvenlikException.cs" />

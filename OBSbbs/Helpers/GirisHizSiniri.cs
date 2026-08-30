@@ -1,6 +1,7 @@
 ﻿// --- YENİ (EKLENECEK KISIM) ---
 using System;
 using System.Collections.Concurrent;
+using OBSbbs.Ortak;
 
 namespace OBSbbs.Helpers
 {
@@ -10,7 +11,8 @@ namespace OBSbbs.Helpers
 
         private static readonly ConcurrentDictionary<string, Sayac> _sayaclar = new ConcurrentDictionary<string, Sayac>();
 
-        private const int MaxDeneme = 15;
+        // MaxDeneme, YAZA modülü tarafından çalışma zamanında değiştirilebilmesi için
+        // Ortak/Ayarlar.cs -> Ayarlar.GirisMaksDeneme'ye taşınmıştır. (YAZA Faz 0.3)
         private const int PencereDakika = 5;
 
         public static bool IzinVerilirMi(string ip)
@@ -28,7 +30,7 @@ namespace OBSbbs.Helpers
                 }
 
                 sayac.Deneme++;
-                return sayac.Deneme <= MaxDeneme;
+                return sayac.Deneme <= Ayarlar.GirisMaksDeneme;
             }
         }
     }

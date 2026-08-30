@@ -30,6 +30,19 @@ namespace OBSbbs.Controllers
             return View();
         }
 
+        [AllowAnonymous]
+        public ActionResult AyarTest()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("MaksimumKredi         = " + OBSbbs.Ortak.Ayarlar.MaksimumKredi);
+            sb.AppendLine("CakismaKontroluAktif  = " + OBSbbs.Ortak.Ayarlar.CakismaKontroluAktif);
+            sb.AppendLine("GirisMaksDeneme       = " + OBSbbs.Ortak.Ayarlar.GirisMaksDeneme);
+            foreach (var kv in OBSbbs.Ortak.Ayarlar.TumunuGetir())
+                sb.AppendLine("  [" + kv.Key + "] = " + kv.Value);
+            return Content(sb.ToString(), "text/plain");
+        }
+
+
 
     }
 

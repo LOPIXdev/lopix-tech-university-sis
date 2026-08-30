@@ -1,5 +1,6 @@
 ﻿using System;
 using OBSbbs.Models.Entity;
+using OBSbbs.Ortak;
 
 namespace OBSbbs.Helpers
 {
@@ -8,6 +9,9 @@ namespace OBSbbs.Helpers
         // 5.2.2.4: Saf Fonksiyon (Pure Function) - Hiçbir yere bağlı değil, sadece girdi alır çıktı verir.
         public static bool CakisiyorMu(DersSaatleri mevcutSaat, DersSaatleri yeniSaat)
         {
+            // YAZA Faz 0.3: Çakışma denetimi kapatıldıysa hiçbir ders çakışmıyor sayılır.
+            if (!Ayarlar.CakismaKontroluAktif) return false;
+
             // 5.2.2.3: Günler farklıysa zaten çakışma yoktur (Ucuz Eleme)
             if (mevcutSaat.Gun != yeniSaat.Gun)
                 return false;

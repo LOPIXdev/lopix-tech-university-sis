@@ -180,7 +180,7 @@ namespace OBSbbs.Controllers
             }
 
             // Hata fırlatan OBSbbs.Ortak... kullanımı temizlendi! Sadece Sabitler yazıyoruz.
-            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = Sabitler.MAKSIMUM_KREDI });
+            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = Ayarlar.MaksimumKredi });
         }
 
         // 7.4.5: Canlı Kontenjan Güncelleme (Stale Data Polling)

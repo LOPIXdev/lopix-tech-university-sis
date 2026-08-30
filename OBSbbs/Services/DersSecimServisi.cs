@@ -98,10 +98,10 @@ namespace OBSbbs.Services
 
                     // Adım 7: Kredi Limiti Kontrolü (BR-06)
                     int mevcutKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
-                    if (mevcutKredi + secilecekDers.Kredi > Sabitler.MAKSIMUM_KREDI)
+                    if (mevcutKredi + secilecekDers.Kredi > Ayarlar.MaksimumKredi)
                     {
                         return SonucModel.HataSonuc(
-                            $"[BR-06] Kredi limitini ({Sabitler.MAKSIMUM_KREDI} Kredi) aşıyorsunuz! Mevcut: {mevcutKredi} Kredi, Ders: {secilecekDers.Kredi} Kredi.");
+                            $"[BR-06] Kredi limitini ({Ayarlar.MaksimumKredi} Kredi) aşıyorsunuz! Mevcut: {mevcutKredi} Kredi, Ders: {secilecekDers.Kredi} Kredi.");
                     }
 
                     // Adım 8: Saat Çakışması Kontrolü (BR-07)

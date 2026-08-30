@@ -3,7 +3,8 @@
     public static class Sabitler
     {
         // 1. İş Kuralları (Business Rules) Sabitleri
-        public const int MAKSIMUM_KREDI = 30;
+        // MAKSIMUM_KREDI, YAZA modülü tarafından çalışma zamanında değiştirilebilmesi için
+        // Ortak/Ayarlar.cs -> Ayarlar.MaksimumKredi'ye taşınmıştır. (YAZA Faz 0.3)
 
         // 2. Session (Oturum) Anahtar İsimleri
         // (SessionHelper içinde de kullanabiliriz, Controller'larda doğrudan da çağırabiliriz)
@@ -21,7 +22,9 @@
         public const string HATA_YETKISIZ = "Bu işlemi gerçekleştirmek için gerekli yetkiniz bulunmamaktadır.";
 
         // 4. Öğrenci / Ders Seçimi Özel Mesajları
-        public const string UYARI_KREDI_ASIMI = "Seçilen derslerin toplam kredisi maksimum sınırı (30) aşamaz!";
+        // Sayı çalışma zamanında Ayarlar.MaksimumKredi'den üretilir. (YAZA Faz 0.3)
+        public static string UYARI_KREDI_ASIMI =>
+            $"Seçilen derslerin toplam kredisi maksimum sınırı ({Ayarlar.MaksimumKredi} Kredi) aşamaz!";
         public const string UYARI_DERS_CAKISMA = "Seçtiğiniz derslerin programlarında çakışma bulunmaktadır.";
 
         public const string SESSION_OGRENCI_ID = "OgrenciID";

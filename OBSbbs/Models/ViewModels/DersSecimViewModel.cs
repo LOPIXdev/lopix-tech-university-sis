@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using OBSbbs.Ortak;
 
 namespace OBSbbs.Models.ViewModels
 {
@@ -9,7 +10,9 @@ namespace OBSbbs.Models.ViewModels
         public bool SecimAcikMi { get; set; }
         public string KapanmaMesaji { get; set; }
         public int MevcutToplamKredi { get; set; }
-        public int KalanKredi => Ortak.Sabitler.MAKSIMUM_KREDI - MevcutToplamKredi;
+        // İfade gövdesi (=>) bilinçli olarak korunmuştur: değer her okumada yeniden hesaplanır,
+        // böylece sandbox/canlı değişikliği anında yansır. (YAZA Faz 0.3)
+        public int KalanKredi => Ayarlar.MaksimumKredi - MevcutToplamKredi;
 
         public List<SecilebilirDersViewModel> SecilebilirDersler { get; set; } = new List<SecilebilirDersViewModel>();
     }

@@ -331,8 +331,8 @@ namespace OBSbbs.Services
                                 foreach (var ogrId in etkilenenOgrenciler)
                                 {
                                     int mevcut = secimServisi.KrediHesapla(ogrId, ders.DonemID, db);
-                                    if (mevcut + fark > Sabitler.MAKSIMUM_KREDI)
-                                        return SonucModel.HataSonuc($"[BR-06] Kredi artırılamaz: Bu dersi seçmiş en az bir öğrencinin toplam kredisi {Sabitler.MAKSIMUM_KREDI} sınırını aşacaktır.");
+                                    if (mevcut + fark > Ayarlar.MaksimumKredi)
+                                        return SonucModel.HataSonuc($"[BR-06] Kredi artırılamaz: Bu dersi seçmiş en az bir öğrencinin toplam kredisi {Ayarlar.MaksimumKredi} sınırını aşacaktır.");
                                 }
                             }
                         }
