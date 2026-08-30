@@ -3,6 +3,7 @@ using OBSbbs.Filters;
 using OBSbbs.Helpers;
 using OBSbbs.Ortak;
 using OBSbbs.Yaza.Core;
+using OBSbbs.Yaza.Llm;
 
 namespace OBSbbs.Yaza.Controllers
 {
@@ -105,6 +106,26 @@ namespace OBSbbs.Yaza.Controllers
 
             YazaDenetim.Yaz(SessionHelper.KullaniciID, "YAZA konsolundan çıkış yapıldı.");
             return RedirectToAction("Giris");
+        }
+
+        /// <summary>
+        /// Teşhis ekranı: ortam değişkeninin (YAZA_GEMINI_API_KEY) doğru okunup
+        /// okunmadığını ve Gemini istemcisinin aktif olup olmadığını düz metin
+        /// olarak gösterir. API anahtarının kendisi ASLA yazılmaz.
+        /// </summary>
+        [YazaYetki]
+        [HttpGet]
+        public ActionResult Saglik()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.AppendLine("YAZA Sağlık Kontrolü");
+            sb.AppendLine("--------------------");
+            sb.AppendLine("Katalog satır sayısı = " + YazaKatalog.Tumu().Count);
+            sb.AppendLine("Gemini Aktif = " + GeminiIstemci.Aktif +
+                          " | SonHata = " + (GeminiIstemci.SonHata ?? "(yok)"));
+            sb.AppendLine("Son Gemini süresi (ms) = " + GeminiIstemci.SonSureMs);
+
+            return Content(sb.ToString(), "text/plain");
         }
 
         // -----------------------------------------------------------------

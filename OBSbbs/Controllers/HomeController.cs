@@ -34,6 +34,14 @@ namespace OBSbbs.Controllers
         public ActionResult AyarTest()
         {
             var sb = new System.Text.StringBuilder();
+
+            sb.AppendLine("Gemini Aktif = " + OBSbbs.Yaza.Llm.GeminiIstemci.Aktif);
+            var y = OBSbbs.Yaza.Llm.GeminiIstemci.Sor("Sadece {\"ok\":true} JSON'u döndür.", "test");
+            sb.AppendLine("Ham yanit   = " + (y ?? "NULL"));
+            sb.AppendLine("Sure ms     = " + OBSbbs.Yaza.Llm.GeminiIstemci.SonSureMs);
+            sb.AppendLine("Son hata    = " + OBSbbs.Yaza.Llm.GeminiIstemci.SonHata);
+
+
             sb.AppendLine("MaksimumKredi         = " + OBSbbs.Ortak.Ayarlar.MaksimumKredi);
             sb.AppendLine("CakismaKontroluAktif  = " + OBSbbs.Ortak.Ayarlar.CakismaKontroluAktif);
             sb.AppendLine("GirisMaksDeneme       = " + OBSbbs.Ortak.Ayarlar.GirisMaksDeneme);

@@ -32,10 +32,23 @@ namespace OBSbbs.Yaza.Core
                 // sonraki cozucuye dus
             }
 
-            // 2) FAZ 2.2'de buraya Gemini cozucusu eklenecek:
-            //    try { var g = GeminiNiyetCozucu.Coz(kullaniciMetni);
-            //          if (g != null && g.Guven >= esik) return g; }
-            //    catch { /* yerel cozucuye dus */ }
+            // 2) Gemini (LLM) cozucu. Bir sonuc uretirse ona guveniriz; ANLASILMADI
+            //    ise yerel cozucuye bir sans daha veririz. Gemini'nin urettigi
+            //    AYAR_DEGISTIR aksiyonu HENUZ ONAYLANMIS DEGILDIR: tip/sinir/whitelist
+            //    denetimi bir sonraki fazda YazaKatalog.Dogrula kapisinda yapilir.
+            //    Burada dogrulama YAPILMAZ.
+            try
+            {
+                YazaAksiyon g = GeminiCozucu.Coz(kullaniciMetni);
+                if (g != null && g.Tip != "ANLASILMADI")
+                {
+                    return g;
+                }
+            }
+            catch (Exception)
+            {
+                // yerel cozucuye dus
+            }
 
             // 3) Yerel (LLM'siz) deterministik cozucu
             try

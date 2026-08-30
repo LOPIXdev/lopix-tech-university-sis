@@ -250,6 +250,9 @@
     <Compile Include="Yaza\Core\YazaKatalog.cs" />
     <Compile Include="Yaza\Core\YazaViewEngine.cs" />
     <Compile Include="Yaza\Core\YazaYetkiAttribute.cs" />
+    <Compile Include="Yaza\Llm\GeminiCozucu.cs" />
+    <Compile Include="Yaza\Llm\GeminiIstemci.cs" />
+    <Compile Include="Yaza\Llm\YazaPersona.cs" />
     <Compile Include="Yaza\Llm\YazaSenaryoCache.cs" />
     <Compile Include="Yaza\Llm\YerelNiyetCozucu.cs" />
     <Compile Include="Yaza\Models\YazaAksiyon.cs" />
