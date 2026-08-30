@@ -1,6 +1,15 @@
 @model System.Collections.Generic.IEnumerable<OBSbbs.Yaza.Models.YazaAyarTanim>
 @{
     Layout = null;
+
+    var ayarlar = Model ?? new System.Collections.Generic.List<OBSbbs.Yaza.Models.YazaAyarTanim>();
+    bool sandboxAktif = Session != null &&
+                        Session[OBSbbs.Yaza.YazaSabitler.SESSION_SANDBOX] is bool sb && sb;
+    string adminAdi = OBSbbs.Helpers.SessionHelper.AdSoyad;
+    if (string.IsNullOrWhiteSpace(adminAdi))
+    {
+        adminAdi = "Yönetici";
+    }
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -9,163 +18,117 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>YAZA · Konsol</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <style>
-        :root {
-            --yaza-bg: #0d1117;
-            --yaza-card: #11161d;
-            --yaza-line: #1f2933;
-            --yaza-green: #3fb950;
-            --yaza-text: #c9d1d9;
-            --yaza-muted: #6e7681;
-        }
-
-        body {
-            margin: 0;
-            background: var(--yaza-bg);
-            color: var(--yaza-text);
-            font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-        }
-
-        .yaza-ust {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 18px 24px;
-            border-bottom: 1px solid var(--yaza-line);
-        }
-
-        .yaza-ust h1 {
-            margin: 0;
-            font-size: 18px;
-            letter-spacing: 6px;
-            color: var(--yaza-green);
-        }
-
-        .yaza-cikis {
-            background: transparent;
-            border: 1px solid var(--yaza-line);
-            color: var(--yaza-text);
-            border-radius: 6px;
-            padding: 7px 16px;
-            letter-spacing: 2px;
-            font-family: inherit;
-            cursor: pointer;
-        }
-
-        .yaza-cikis:hover {
-            border-color: var(--yaza-green);
-            color: var(--yaza-green);
-        }
-
-        .yaza-govde {
-            max-width: 1040px;
-            margin: 28px auto;
-            padding: 0 24px;
-        }
-
-        table.yaza-tablo {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        table.yaza-tablo th,
-        table.yaza-tablo td {
-            text-align: left;
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--yaza-line);
-            vertical-align: top;
-        }
-
-        table.yaza-tablo th {
-            color: var(--yaza-muted);
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            font-size: 11px;
-        }
-
-        .yaza-anahtar {
-            color: var(--yaza-green);
-        }
-
-        .yaza-deger {
-            color: #ffffff;
-        }
-
-        .badge-risk {
-            font-family: inherit;
-            letter-spacing: 1px;
-        }
-
-        .yaza-placeholder {
-            margin-top: 30px;
-            border: 1px dashed var(--yaza-line);
-            border-radius: 8px;
-            padding: 22px;
-            color: var(--yaza-muted);
-            font-size: 13px;
-        }
-    </style>
+    <link href="@Url.Content("~/Yaza/Content/yaza.css")" rel="stylesheet" />
 </head>
 <body>
-    <div class="yaza-ust">
-        <h1>YAZA KONSOL</h1>
-        @using (Html.BeginForm("Cikis", "YazaGateway", FormMethod.Post))
-        {
-            @Html.AntiForgeryToken()
-            <button type="submit" class="yaza-cikis">ÇIKIŞ</button>
-        }
-    </div>
+    <div id="yaza-konsol">
 
-    <div class="yaza-govde">
-        @if (Model == null || !Model.Any())
-        {
-            <p class="text-warning">Katalog boş ya da şu an erişilemiyor.</p>
-        }
-        else
-        {
-            <table class="yaza-tablo">
-                <thead>
-                    <tr>
-                        <th>Anahtar</th>
-                        <th>Başlık</th>
-                        <th>Güncel Değer</th>
-                        <th>İzin Verilen Aralık</th>
-                        <th>Risk</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var ayar in Model)
+        <div class="yaza-ustbar">
+            <div class="yaza-ustbar-sol">
+                <span class="yaza-logo">YAZA</span>
+                <span class="yaza-surum">v1.0</span>
+            </div>
+
+            <div class="yaza-ustbar-orta">
+                <span id="yaza-baglanti" class="yaza-baglanti">
+                    <span class="yaza-nokta"></span>
+                    <span class="yaza-baglanti-metin">Bağlantı denetleniyor…</span>
+                </span>
+                <span id="yaza-sandbox-rozet" class="yaza-sandbox-rozet @(sandboxAktif ? "aktif" : "")">
+                    ● TEST ORTAMI AKTİF
+                </span>
+            </div>
+
+            <div class="yaza-ustbar-sag">
+                <span class="yaza-admin">@adminAdi</span>
+                @using (Html.BeginForm("Cikis", "YazaGateway", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="yaza-cikis">ÇIKIŞ</button>
+                }
+            </div>
+        </div>
+
+        <div class="yaza-kabuk">
+
+            <div class="yaza-sol">
+                <div id="yaza-akis" class="yaza-akis">
+                    <div class="yaza-balon-ajan">
+                        <span class="yaza-balon-etiket">YAZA</span>
+                        <span>Merhaba. Ben YAZA. Bu sistemin yapılandırma asistanıyım.
+Ne yapmak istediğinizi günlük dilde yazabilirsiniz.
+Örnek: 'Öğrencilerin kredi limitini 35 yap'
+Yapabildiklerim sağdaki panelde listeleniyor.</span>
+                    </div>
+                </div>
+
+                <div class="yaza-cipler">
+                    <button type="button" class="yaza-cip">Kredi limitini 35 yap</button>
+                    <button type="button" class="yaza-cip">Ders seçimini kapat</button>
+                    <button type="button" class="yaza-cip">Öğrenciler tablosunu sil</button>
+                </div>
+
+                <div class="yaza-giris-cubugu">
+                    <textarea id="yaza-giris"
+                              placeholder="İsteğinizi buraya yazın… (Enter: gönder, Shift+Enter: yeni satır)"
+                              maxlength="1000"
+                              autocomplete="off"></textarea>
+                    <button type="button" id="yaza-gonder" class="yaza-gonder">GÖNDER</button>
+                </div>
+            </div>
+
+            <div class="yaza-sag">
+                <div class="yaza-sag-baslik">Yetki Sınırlarım</div>
+
+                <div id="yaza-aktif-islem" class="yaza-aktif-islem"></div>
+
+                <div id="yaza-sag-liste" class="yaza-sag-liste">
+                    @foreach (var a in ayarlar)
                     {
-                        <tr>
-                            <td class="yaza-anahtar">@ayar.Anahtar</td>
-                            <td>@ayar.Baslik</td>
-                            <td class="yaza-deger">@ayar.Deger</td>
-                            <td>
-                                @if (string.IsNullOrWhiteSpace(ayar.MinDeger) && string.IsNullOrWhiteSpace(ayar.MaxDeger))
-                                {
-                                    <span class="text-muted">—</span>
-                                }
-                                else
-                                {
-                                    @((string.IsNullOrWhiteSpace(ayar.MinDeger) ? "?" : ayar.MinDeger) + " – " + (string.IsNullOrWhiteSpace(ayar.MaxDeger) ? "?" : ayar.MaxDeger))
-                                }
-                            </td>
-                            <td>
-                                <span class="badge badge-risk bg-@ayar.RiskRengi">@ayar.RiskEtiketi</span>
-                            </td>
-                        </tr>
+                        <div class="yaza-durum-karti">
+                            <h4>@a.Baslik</h4>
+                            <div class="yaza-durum-deger">@a.Deger</div>
+                            <div class="yaza-durum-alt">
+                                <span>
+                                    @if (string.IsNullOrWhiteSpace(a.MinDeger) && string.IsNullOrWhiteSpace(a.MaxDeger))
+                                    {
+                                        <text>sınır yok</text>
+                                    }
+                                    else
+                                    {
+                                        <text>aralık: @(string.IsNullOrWhiteSpace(a.MinDeger) ? "?" : a.MinDeger) - @(string.IsNullOrWhiteSpace(a.MaxDeger) ? "?" : a.MaxDeger)</text>
+                                    }
+                                </span>
+                                <span class="yaza-rozet @a.RiskRengi">@a.RiskEtiketi</span>
+                            </div>
+                        </div>
                     }
-                </tbody>
-            </table>
-        }
+                </div>
 
-        <div class="yaza-placeholder">
-            Ajan sohbet arayüzü <strong>FAZ 3</strong>'te bu ekrana gelecek.
-            Şimdilik yalnızca katalog görüntüleniyor; hiçbir değişiklik yapılamaz.
+                <div class="yaza-sag-dipnot">
+                    Bu listede olmayan hiçbir işlemi gerçekleştiremem.
+                    Veritabanı yapısı, kullanıcı hesapları ve sunucu ayarları yetkim dışındadır.
+                </div>
+            </div>
+
+        </div>
+
+        <div id="yaza-antiforgery" style="display:none">
+            @Html.AntiForgeryToken()
         </div>
     </div>
+
+    <script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
+    <script src="@Url.Content("~/Yaza/Content/yaza.js")"></script>
+    <script>
+        (function () {
+            if (window.YazaKonsol) {
+                window.YazaKonsol.init({
+                    sorUrl: '@Url.Action("Sor", "YazaAgent")',
+                    durumUrl: '@Url.Action("Durum", "YazaAgent")'
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

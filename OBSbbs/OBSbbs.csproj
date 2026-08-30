@@ -243,6 +243,7 @@
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
+    <Compile Include="Yaza\Controllers\YazaAgentController.cs" />
     <Compile Include="Yaza\Controllers\YazaGatewayController.cs" />
     <Compile Include="Yaza\Core\YazaCozumleyici.cs" />
     <Compile Include="Yaza\Core\YazaDenetim.cs" />
@@ -490,6 +491,8 @@
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Home\About.cshtml" />
     <Content Include="Views\Home\Contact.cshtml" />
+    <Content Include="Yaza\Content\yaza.css" />
+    <Content Include="Yaza\Content\yaza.js" />
     <Content Include="Yaza\Sql\01_YazaSemaKurulum.sql" />
     <Content Include="Yaza\Sql\99_YazaTemizlik.sql" />
     <Content Include="Yeda\App_Data\Rag\.gitkeep" />
