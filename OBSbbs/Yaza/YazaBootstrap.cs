@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Web.Mvc;
 using System.Web.Routing;
 using OBSbbs.Helpers;
@@ -73,6 +74,9 @@ namespace OBSbbs.Yaza
                     // 2) Rota kaydı (Default rotasından ÖNCE)
                     RotayiKaydet();
 
+                    // 3) YAZA view motoru (mevcut motorlar Clear EDİLMEZ, başa eklenir)
+                    GorunumMotoruKaydet();
+
                     Hazir = true;
                     LogHelper.Bilgi("[YAZA] Modül hazır. Katalog kayıt sayısı: " + kayitSayisi + ".");
                 }
@@ -133,6 +137,25 @@ namespace OBSbbs.Yaza
                 rotalar.Insert(0, rota);
                 _rotaEklendi = true;
             }
+        }
+
+        /// <summary>Rota bir kez eklendikten sonra tekrar eklenmesini engeller.</summary>
+        private static bool _motorEklendi;
+
+        /// <summary>
+        /// <see cref="YazaViewEngine"/>'i view motoru zincirinin BAŞINA ekler.
+        /// Mevcut motorlar <c>Clear()</c> EDİLMEZ.
+        /// </summary>
+        private static void GorunumMotoruKaydet()
+        {
+            if (_motorEklendi || ViewEngines.Engines.OfType<YazaViewEngine>().Any())
+            {
+                _motorEklendi = true;
+                return;
+            }
+
+            ViewEngines.Engines.Insert(0, new YazaViewEngine());
+            _motorEklendi = true;
         }
     }
 }

@@ -243,7 +243,12 @@
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
+    <Compile Include="Yaza\Controllers\YazaGatewayController.cs" />
+    <Compile Include="Yaza\Core\YazaDenetim.cs" />
+    <Compile Include="Yaza\Core\YazaGuvenlik.cs" />
     <Compile Include="Yaza\Core\YazaKatalog.cs" />
+    <Compile Include="Yaza\Core\YazaViewEngine.cs" />
+    <Compile Include="Yaza\Core\YazaYetkiAttribute.cs" />
     <Compile Include="Yaza\Models\YazaAyarTanim.cs" />
     <Compile Include="Yaza\Models\YazaDogrulamaSonucu.cs" />
     <Compile Include="Yaza\YazaBootstrap.cs" />
@@ -507,6 +512,9 @@
     <Content Include="Yeda\Views\Gateway\.gitkeep" />
     <Content Include="Yeda\Views\Shared\.gitkeep" />
     <Content Include="Yeda\App_Data\yeda-persona.md" />
+    <Content Include="Yaza\Views\Web.config" />
+    <Content Include="Yaza\Views\YazaGateway\Giris.cshtml" />
+    <Content Include="Yaza\Views\YazaGateway\Konsol.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
