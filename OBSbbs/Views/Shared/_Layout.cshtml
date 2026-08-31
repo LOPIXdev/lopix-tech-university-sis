@@ -40,7 +40,7 @@
     @RenderSection("styles", required: false)
 </head>
 <body>
-    @Html.Partial("_YazaSandboxBandi")
+    @Html.Partial("~/Yaza/Views/Shared/_YazaSandboxBandi.cshtml")
     @* --- FLICKER ÖNLEYİCİ --- *@
     <script>
         if (window.innerWidth >= 992 && localStorage.getItem('ydcu_sidebar_mini') === 'true') {
