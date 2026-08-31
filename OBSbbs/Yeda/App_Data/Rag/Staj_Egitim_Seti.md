@@ -3212,7 +3212,7 @@ C# kodları derlendikten sonra (`.dll` dosyasına dönüştükten sonra) değiş
             
                 <!-- footer kısmı -->
                 <footer class="container text-center py-3 border-top mt-5 text-muted" style="background-color: #fcfcfc;">
-                    <p style="margin-bottom:0px;">&copy; @DateTime.Now.Year - KOU Bilişim Sistemleri | Berk'in Staj Projesi</p>
+                    <p style="margin-bottom:0px;">&copy; @DateTime.Now.Year - YDCU - Yıldız Demir Celik Universitesi</p>
                 </footer>
             
                 @Scripts.Render("~/bundles/jquery")
