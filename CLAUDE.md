@@ -1,6 +1,17 @@
 # OBSbbs — YEDA & YAZA Kuralları
 
-ASP.NET MVC 5 / .NET Framework 4.8. Kurallar bağlayıcıdır. YEDA ve YAZA birbirine dokunmaz, birbirini referans almaz.
+ASP.NET MVC 5 / .NET Framework 4.7.2. Kurallar bağlayıcıdır. YEDA ve YAZA birbirine dokunmaz, birbirini referans almaz.
+
+## HANGİ KURAL SETİ GEÇERLİ?
+Bu dosya YEDA ve YAZA modüllerinin kural setidir.
+Bir görev FXB (Faz Extra Backend) kapsamındaysa — yani ana OBS çekirdeğinde
+not sistemi, GNO, müfredat, ders seçim kuralları veya yeni admin ekranları
+geliştiriliyorsa — bu dosya YETERLİ DEĞİLDİR.
+O durumda önce proje kökündeki CLAUDE_FXB.md dosyasını oku; çekirdek
+geliştirmenin kırmızı çizgileri, veritabanı protokolü ve güncel kod
+gerçekleri oradadır.
+Çakışma halinde: /Yeda/ ve /Yaza/ altındaki işler için BU dosya,
+çekirdek (FXB) işleri için CLAUDE_FXB.md geçerlidir.
 
 ## ORTAK (her iki modül)
 - C# 7.3 üstü sözdizimi yok (record, init, top-level statements, global using, `string?`, raw string literal).
