@@ -1,5 +1,5 @@
 ﻿// =====================================================================
-// YDÇÜ OBS (OBSbbs) — ORTAK AJAX, TOAST VE MODAL ALTYAPISI
+// YDÇÜ OBS (OBSbbs) — ORTAK AJAX, TOAST, MODAL VE TABLO SIRALAMA MOTORU
 // =====================================================================
 var App = {
 
@@ -123,15 +123,76 @@ var App = {
     },
 
     // -------------------------------------------------------------
+    // Evrensel Tablo Sıralama Motoru
+    // -------------------------------------------------------------
+    tabloSiralayiciBaslat: function (tabloSecici, guncellemeFonksiyonu, satirListesiRef) {
+        var $tablo = $(tabloSecici);
+        if ($tablo.length === 0) { return; }
+
+        $tablo.find('th.ydcu-siralanabilir').off('click').on('click', function () {
+            var $th = $(this);
+            var sutunIndex = $th.index();
+            var tip = $th.data('sort-tip') || 'metin';
+            var yeniYon = $th.hasClass('asc') ? 'desc' : 'asc';
+
+            $tablo.find('th.ydcu-siralanabilir').removeClass('asc desc');
+            $th.addClass(yeniYon);
+
+            var satirlar = satirListesiRef || $tablo.find('tbody tr.ders-satir, tbody tr.ogretmen-satir, tbody tr.ogrenci-satir, tbody tr').toArray();
+
+            satirlar.sort(function (a, b) {
+                var $tdA = $(a).find('td').eq(sutunIndex);
+                var $tdB = $(b).find('td').eq(sutunIndex);
+
+                // Öncelik: data-sort-val -> Yoksa hücre metni
+                var rawA = $tdA.attr('data-sort-val');
+                var rawB = $tdB.attr('data-sort-val');
+
+                var valA = rawA !== undefined ? rawA : $tdA.text().trim();
+                var valB = rawB !== undefined ? rawB : $tdB.text().trim();
+
+                if (tip === 'sayi' || tip === 'number') {
+                    var numA = parseFloat(valA);
+                    if (isNaN(numA)) {
+                        var mA = String(valA).match(/-?\d+(\.\d+)?/);
+                        numA = mA ? parseFloat(mA[0]) : 0;
+                    }
+
+                    var numB = parseFloat(valB);
+                    if (isNaN(numB)) {
+                        var mB = String(valB).match(/-?\d+(\.\d+)?/);
+                        numB = mB ? parseFloat(mB[0]) : 0;
+                    }
+
+                    return yeniYon === 'asc' ? numA - numB : numB - numA;
+                } else {
+                    return yeniYon === 'asc'
+                        ? String(valA).localeCompare(String(valB), 'tr-TR', { numeric: true, sensitivity: 'base' })
+                        : String(valB).localeCompare(String(valA), 'tr-TR', { numeric: true, sensitivity: 'base' });
+                }
+            });
+
+            // 1. ADIM: DOM içindeki <tr> elemanlarının sırasını doğrudan güncelle
+            var $tbody = $tablo.find('tbody');
+            $.each(satirlar, function (index, satir) {
+                $tbody.append(satir);
+            });
+
+            // 2. ADIM: Sayfalama/Filtre fonksiyonunu tetikle
+            if (typeof guncellemeFonksiyonu === 'function') {
+                guncellemeFonksiyonu();
+            }
+        });
+    },
+
+    // -------------------------------------------------------------
     // Mini Sidebar & Mobil Çekmece Motoru
     // -------------------------------------------------------------
     _sidebarBaslat: function () {
-        // 1. Masaüstünde kayıtlı mini durumunu uygula
         if (window.innerWidth >= 992 && localStorage.getItem('ydcu_sidebar_mini') === 'true') {
             $('body').addClass('sidebar-mini');
         }
 
-        // 2. Masaüstü Mini Buton (<) Tıklaması
         $(document).on('click', '#sidebarToggleBtn, .sidebar-toggle-mini-btn', function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -144,34 +205,35 @@ var App = {
             }
         });
 
-        // 3. Topbar Üç Çizgili Mobil Buton (#sidebarMobilToggle) Tıklaması
         $(document).on('click', '#sidebarMobilToggle, .topbar-mobil-btn', function (e) {
             e.preventDefault();
             e.stopPropagation();
             $('body').toggleClass('sidebar-mobil-ac');
         });
 
-        // 4. Karartma Katmanı (Overlay) veya Menü Linkine Tıklanınca Kapat
         $(document).on('click', '#sidebarOverlay, .sidebar-overlay, #sidebarKapatBtn, .sidebar-nav a', function () {
             if (window.innerWidth < 992) {
                 $('body').removeClass('sidebar-mobil-ac');
             }
         });
 
-        // 5. ESC Tuşuna Basılınca Kapat
         $(document).on('keydown', function (e) {
             if (e.key === 'Escape' && $('body').hasClass('sidebar-mobil-ac')) {
                 $('body').removeClass('sidebar-mobil-ac');
             }
         });
 
-        // 6. Ekran Masaüstüne Büyütülürse Mobil Kilidi Sıfırla
         $(window).on('resize', function () {
             if (window.innerWidth >= 992) {
                 $('body').removeClass('sidebar-mobil-ac');
             }
         });
     }
+};
+
+// Global Kısayol
+var TabloSiralayiciBaslat = function (tabloSecici, guncellemeFonksiyonu, satirListesiRef) {
+    App.tabloSiralayiciBaslat(tabloSecici, guncellemeFonksiyonu, satirListesiRef);
 };
 
 $(function () {

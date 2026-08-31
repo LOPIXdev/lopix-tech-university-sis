@@ -2130,3 +2130,1957 @@ body.sidebar-mini .sidebar-ek-yazi,
 body.sidebar-mini .sidebar-obs-baslik-buyuk {
     display: none !important;
 }
+
+
+/* =====================================================================
+   FXF: MODERN UNDERLINE SEKMELER & TABLO İKON AKSİYONLARI (REFS 1 & 3)
+   ===================================================================== */
+
+/* 1. Üst Kontrol Çerçevesi */
+.ydcu-tablo-kontrol-kutusu {
+    background: #FFFFFF;
+    border-radius: 10px;
+}
+
+/* 2. Modern Altı Çizgili Sekme Barı (Ref 3) */
+.ydcu-underline-sekmeler {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    border-bottom: 2px solid #F1F5F9;
+    padding: 0 0.5rem;
+}
+
+.sekme-oge {
+    background: transparent;
+    border: none;
+    outline: none !important;
+    padding: 0.65rem 0.25rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #64748B;
+    position: relative;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: -2px;
+    transition: color 0.15s ease;
+}
+
+    .sekme-oge:hover {
+        color: #1E293B;
+    }
+
+    .sekme-oge.aktif {
+        color: var(--ydcu-bordo, #8B1E28);
+        border-bottom: 2px solid var(--ydcu-bordo, #8B1E28);
+    }
+
+.sekme-sayac {
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    line-height: 1;
+}
+
+.sekme-oge.aktif .sekme-sayac {
+    background: rgba(var(--ydcu-bordo-rgb, 139, 30, 40), 0.1);
+    color: var(--ydcu-bordo, #8B1E28);
+}
+
+.sekme-sayac.aktif-sayac {
+    background: #ECFDF5;
+    color: #059669;
+}
+
+/* 3. Arama Çubuğu */
+.ydcu-tablo-arama-sarmal {
+    position: relative;
+    min-width: 280px;
+}
+
+    .ydcu-tablo-arama-sarmal .arama-ikon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 15px;
+        height: 15px;
+        stroke: #94A3B8;
+        pointer-events: none;
+    }
+
+    .ydcu-tablo-arama-sarmal .arama-input {
+        padding-left: 32px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        font-size: 0.84rem;
+    }
+
+        .ydcu-tablo-arama-sarmal .arama-input:focus {
+            border-color: var(--ydcu-bordo, #8B1E28);
+        }
+
+/* 4. Tablo İçi Minimalist Aksiyon İkon Butonları (Ref 1) */
+.gap-1 {
+    gap: 0.35rem !important;
+}
+
+.btn-tablo-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748B;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.15s ease;
+}
+
+    .btn-tablo-ikon .svg-ikon {
+        width: 16px;
+        height: 16px;
+        stroke-width: 2;
+    }
+
+    /* Düzenle (Kalem) */
+    .btn-tablo-ikon.duzenle:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+        border-color: #CBD5E1;
+    }
+
+    /* Aktifleştir (Yeşil Onay) */
+    .btn-tablo-ikon.aktiflestir {
+        color: #059669;
+        background: #ECFDF5;
+        border-color: #A7F3D0;
+    }
+
+        .btn-tablo-ikon.aktiflestir:hover {
+            background: #059669;
+            color: #FFFFFF;
+            border-color: #059669;
+        }
+
+    /* Pasifleştir (Kırmızı Kapatma) */
+    .btn-tablo-ikon.pasiflestir {
+        color: #DC2626;
+    }
+
+        .btn-tablo-ikon.pasiflestir:hover {
+            background: #FEF2F2;
+            color: #DC2626;
+            border-color: #FECACA;
+        }
+
+    /* Seçim Durdur / Aç */
+    .btn-tablo-ikon.secim-durdur {
+        color: #D97706;
+    }
+
+        .btn-tablo-ikon.secim-durdur:hover {
+            background: #FFFBEB;
+            color: #D97706;
+            border-color: #FDE68A;
+        }
+
+    .btn-tablo-ikon.secim-ac {
+        color: #2563EB;
+    }
+
+        .btn-tablo-ikon.secim-ac:hover {
+            background: #EFF6FF;
+            color: #2563EB;
+            border-color: #BFDBFE;
+        }
+
+/* =====================================================================
+   FXF: SADE KAYDIRMALI AKTİF/PASİF TOGGLE SWITCH & İKONLAR
+   ===================================================================== */
+
+/* 1. Kaydırmalı Switch Kapsayıcısı */
+.ydcu-toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .ydcu-toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+    }
+
+    /* 2. Switch Arka Planı */
+    .ydcu-toggle-switch .slider {
+        position: absolute;
+        inset: 0;
+        background-color: #E2E8F0;
+        border: 1px solid #CBD5E1;
+        border-radius: 999px;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 3. Yuvarlak Kaydırıcı Top (Knob) */
+    .ydcu-toggle-switch .slider-ikon {
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 2px;
+        bottom: 2px;
+        background-color: #FFFFFF;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.22s;
+    }
+
+        /* İkonlar */
+        .ydcu-toggle-switch .slider-ikon svg {
+            width: 11px;
+            height: 11px;
+            stroke-width: 2.4;
+            fill: none;
+        }
+
+    .ydcu-toggle-switch .ikon-check {
+        display: none;
+        stroke: #059669;
+    }
+
+    .ydcu-toggle-switch .ikon-cross {
+        display: block;
+        stroke: #94A3B8;
+    }
+
+    /* --- Aktif Durum (Checked) --- */
+    .ydcu-toggle-switch input:checked + .slider {
+        background-color: #059669;
+        border-color: #059669;
+    }
+
+        .ydcu-toggle-switch input:checked + .slider .slider-ikon {
+            transform: translateX(20px);
+        }
+
+        .ydcu-toggle-switch input:checked + .slider .ikon-check {
+            display: block;
+        }
+
+        .ydcu-toggle-switch input:checked + .slider .ikon-cross {
+            display: none;
+        }
+
+/* 4. Buton ve İkon Sadeleştirmesi */
+.btn-tablo-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.15s ease;
+}
+
+    .btn-tablo-ikon .svg-ikon {
+        width: 17px;
+        height: 17px;
+        stroke-width: 2;
+    }
+
+    .btn-tablo-ikon:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+        border-color: #E2E8F0;
+    }
+
+    /* Seçim Durdur Butonu (Sade Amber) */
+    .btn-tablo-ikon.secim-durdur {
+        color: #B45309;
+    }
+
+        .btn-tablo-ikon.secim-durdur:hover {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+    /* Seçim Aç Butonu (Sade Mavi) */
+    .btn-tablo-ikon.secim-ac {
+        color: #2563EB;
+    }
+
+        .btn-tablo-ikon.secim-ac:hover {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1D4ED8;
+        }
+
+/* =====================================================================
+   FXF: SADE SOFT METRİK ROZETLERİ (ÖĞRENCİ & DERS SAYAÇLARI)
+   ===================================================================== */
+.ydcu-soft-rozet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+
+    .ydcu-soft-rozet .svg-ikon {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2;
+        stroke: currentColor;
+        flex-shrink: 0;
+    }
+
+    .ydcu-soft-rozet.mavi {
+        background-color: #EBF8FF;
+        color: #2B6CB0;
+        border: 1px solid #BEE3F8;
+    }
+    .ydcu-soft-rozet.mor {
+        background-color: #FAF5FF;
+        color: #6B46C1;
+        border: 1px solid #E9D8FD;
+    }
+
+/* =====================================================================
+   FXF: DÖNEM TİPİ & DERS SEÇİMİ SUBTLE ROZETLERİ
+   ===================================================================== */
+
+/* 1. Dönem Tipi Rozetleri (Güz / Bahar / Yaz) */
+.ydcu-tip-rozet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+}
+
+    .ydcu-tip-rozet.guz {
+        background-color: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FDE68A;
+    }
+
+    .ydcu-tip-rozet.bahar {
+        background-color: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+
+    .ydcu-tip-rozet.yaz {
+        background-color: #EFF6FF;
+        color: #1E40AF;
+        border: 1px solid #BFDBFE;
+    }
+
+/* 2. Ders Seçimi Durum Rozetleri (Nokta İndikatörlü) */
+.ydcu-durum-rozet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+    .ydcu-durum-rozet .durum-nokta {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    /* Seçim Açık */
+    .ydcu-durum-rozet.acik {
+        background-color: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+
+        .ydcu-durum-rozet.acik .durum-nokta {
+            background-color: #10B981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+    /* Süre Doldu / Kapalı */
+    .ydcu-durum-rozet.kapali {
+        background-color: #FFF1F2;
+        color: #BE123C;
+        border: 1px solid #FECDD3;
+    }
+
+        .ydcu-durum-rozet.kapali .durum-nokta {
+            background-color: #F43F5E;
+        }
+
+    /* Manuel Durduruldu */
+    .ydcu-durum-rozet.durduruldu {
+        background-color: #FFFBEB;
+        color: #B45309;
+        border: 1px solid #FDE68A;
+    }
+
+        .ydcu-durum-rozet.durduruldu .durum-nokta {
+            background-color: #F59E0B;
+        }
+
+    /* Henüz Başlamadı */
+    .ydcu-durum-rozet.baslamadi {
+        background-color: #EFF6FF;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+    }
+
+        .ydcu-durum-rozet.baslamadi .durum-nokta {
+            background-color: #3B82F6;
+        }
+
+    /* Pasif Dönem */
+    .ydcu-durum-rozet.pasif {
+        background-color: #F8FAFC;
+        color: #64748B;
+        border: 1px solid #E2E8F0;
+    }
+
+        .ydcu-durum-rozet.pasif .durum-nokta {
+            background-color: #94A3B8;
+        }
+
+/* =====================================================================
+   FXF: KURUMSAL BORDO FORM BAŞLIĞI (SİDEBAR İLE BİREBİR TON)
+   ===================================================================== */
+.ydcu-form-karti-header,
+.ydcu-form-karti-header.bordo {
+    background: linear-gradient(135deg, var(--ydcu-bordo, #8B1E28) 0%, #5c1219 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 1rem 1.4rem;
+    border-radius: 10px 10px 0 0;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+
+/* =====================================================================
+   FXF: MODERN SAAS DASHBOARD KARTLARI & HIZLI İŞLEM ARAÇ ÇUBUĞU
+   ===================================================================== */
+
+/* 1. Dashboard 4'lü Grid */
+.ydcu-saas-kart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+}
+
+.ydcu-saas-kart {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.35rem 1.4rem;
+    border-radius: 14px;
+    text-decoration: none !important;
+    position: relative;
+    border: 1px solid transparent;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+    .ydcu-saas-kart:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+.saas-kart-sol {
+    display: flex;
+    flex-direction: column;
+}
+
+.saas-kart-etiket {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.01em;
+}
+
+.saas-kart-deger {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.65rem;
+    letter-spacing: -0.02em;
+}
+
+.saas-kart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: gap 0.15s ease;
+}
+
+.ydcu-saas-kart:hover .saas-kart-link {
+    gap: 0.55rem;
+}
+
+.saas-kart-link .svg-ikon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.2;
+}
+
+.saas-kart-link.pasif {
+    color: #94A3B8 !important;
+    font-weight: 500;
+}
+
+.saas-kart-ikon-kutu {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .saas-kart-ikon-kutu .svg-ikon {
+        width: 26px;
+        height: 26px;
+        stroke-width: 1.9;
+    }
+
+/* Renk Varyasyonları (Pastel SaaS Teması) */
+/* Mor / Öğrenci */
+.ydcu-saas-kart.mor {
+    background-color: #FAF5FF;
+    border-color: #E9D8FD;
+}
+
+    .ydcu-saas-kart.mor .saas-kart-etiket {
+        color: #6B46C1;
+    }
+
+    .ydcu-saas-kart.mor .saas-kart-deger {
+        color: #44337A;
+    }
+
+    .ydcu-saas-kart.mor .saas-kart-link {
+        color: #6B46C1;
+    }
+
+    .ydcu-saas-kart.mor .saas-kart-ikon-kutu {
+        background-color: #E9D8FD;
+        color: #6B46C1;
+    }
+
+/* Mavi / Öğretmen */
+.ydcu-saas-kart.mavi {
+    background-color: #F0F9FF;
+    border-color: #BAE6FD;
+}
+
+    .ydcu-saas-kart.mavi .saas-kart-etiket {
+        color: #0284C7;
+    }
+
+    .ydcu-saas-kart.mavi .saas-kart-deger {
+        color: #0369A1;
+    }
+
+    .ydcu-saas-kart.mavi .saas-kart-link {
+        color: #0284C7;
+    }
+
+    .ydcu-saas-kart.mavi .saas-kart-ikon-kutu {
+        background-color: #BAE6FD;
+        color: #0284C7;
+    }
+
+/* Yeşil / Ders */
+.ydcu-saas-kart.yesil {
+    background-color: #ECFDF5;
+    border-color: #A7F3D0;
+}
+
+    .ydcu-saas-kart.yesil .saas-kart-etiket {
+        color: #059669;
+    }
+
+    .ydcu-saas-kart.yesil .saas-kart-deger {
+        color: #065F46;
+    }
+
+    .ydcu-saas-kart.yesil .saas-kart-link {
+        color: #059669;
+    }
+
+    .ydcu-saas-kart.yesil .saas-kart-ikon-kutu {
+        background-color: #A7F3D0;
+        color: #059669;
+    }
+
+/* Amber / Onay Bekleyen */
+.ydcu-saas-kart.amber {
+    background-color: #FFFBEB;
+    border-color: #FDE68A;
+}
+
+    .ydcu-saas-kart.amber .saas-kart-etiket {
+        color: #D97706;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-deger {
+        color: #92400E;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-link {
+        color: #D97706;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-ikon-kutu {
+        background-color: #FDE68A;
+        color: #D97706;
+    }
+
+/* 2. Kurumsal Hızlı Tanımlama Araç Çubuğu */
+.ydcu-hizli-aksiyon-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.btn-hizli-aksiyon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+    .btn-hizli-aksiyon .svg-ikon {
+        width: 15px;
+        height: 15px;
+        color: #64748B;
+        stroke-width: 2.2;
+        transition: color 0.15s ease;
+    }
+
+    .btn-hizli-aksiyon:hover {
+        background-color: #F8FAFC;
+        border-color: #CBD5E1;
+        color: var(--ydcu-bordo, #8B1E28);
+    }
+
+        .btn-hizli-aksiyon:hover .svg-ikon {
+            color: var(--ydcu-bordo, #8B1E28);
+        }
+
+/* 3. Soft Rozet Amber Varyantı */
+.ydcu-soft-rozet.amber {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+/* =====================================================================
+   FXF: DASHBOARD TİPOGRAFİ, PASTEL KARTLAR & HAFİF DURUM ROZETLERİ
+   ===================================================================== */
+
+/* 1. Üst Aktif Dönem Satırı */
+.ydcu-dashboard-donem-bilgi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    color: #475569;
+    margin-top: 0.15rem;
+}
+
+    .ydcu-dashboard-donem-bilgi .svg-ikon {
+        width: 15px;
+        height: 15px;
+        color: #64748B;
+        stroke-width: 2;
+    }
+
+    .ydcu-dashboard-donem-bilgi .donem-etiket {
+        color: #64748B;
+        font-weight: 500;
+    }
+
+    .ydcu-dashboard-donem-bilgi .donem-deger {
+        color: #1E293B;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+/* 2. Kart Başlık Tipografisi */
+.ydcu-kart-alt-baslik {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #334155;
+    letter-spacing: 0.01em;
+}
+
+/* 3. Pastel Amber Kart (4. Kart) */
+.ydcu-saas-kart.amber {
+    background-color: #FFFDF7;
+    border-color: #FEF3C7;
+}
+
+    .ydcu-saas-kart.amber .saas-kart-etiket {
+        color: #B45309;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-deger {
+        color: #92400E;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-link {
+        color: #B45309;
+    }
+
+    .ydcu-saas-kart.amber .saas-kart-ikon-kutu {
+        background-color: #FEF3C7;
+        color: #D97706;
+    }
+
+/* 4. Tablo Başlık Satırı & Subtle Amber Badge */
+.ydcu-tablo-baslik-kurumsal th {
+    background-color: #F8FAFC !important;
+    color: #475569 !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding: 0.65rem 0.85rem !important;
+}
+
+.ydcu-soft-rozet.amber {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+    font-weight: 600;
+}
+
+/* =====================================================================
+   FXF: DETAY İKON BUTONU & SAAS SAYFALAMA (PAGINATION) BİLEŞENİ
+   ===================================================================== */
+
+/* Detay İkon Butonu */
+.btn-tablo-ikon.detay {
+    color: #475569;
+}
+
+    .btn-tablo-ikon.detay:hover {
+        background-color: #F1F5F9;
+        color: #0F172A;
+        border-color: #CBD5E1;
+    }
+
+/* Sayfalama Butonları */
+.ydcu-sayfalama-nav {
+    display: inline-flex;
+    gap: 0.35rem;
+}
+
+.btn-sayfa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+    .btn-sayfa .svg-ikon {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2.2;
+    }
+
+    .btn-sayfa:hover:not(:disabled) {
+        background-color: #F8FAFC;
+        border-color: #CBD5E1;
+        color: #0F172A;
+    }
+
+    .btn-sayfa.aktif {
+        background-color: var(--ydcu-bordo, #8B1E28);
+        border-color: var(--ydcu-bordo, #8B1E28);
+        color: #FFFFFF;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(139, 30, 40, 0.25);
+    }
+
+    .btn-sayfa:disabled,
+    .btn-sayfa.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        background-color: #F8FAFC;
+        border-color: #E2E8F0;
+    }
+
+/* =====================================================================
+   FXF: AKADEMİK PROFİL KARTI & TAB DETAY STİLLERİ
+   ===================================================================== */
+
+/* 1. Profil Hero Kartı */
+.ydcu-profil-hero-kart {
+    background: #FFFFFF;
+    border-radius: 12px;
+}
+
+.ydcu-profil-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(var(--ydcu-bordo-rgb, 139, 30, 40), 0.12), rgba(var(--ydcu-bordo-rgb, 139, 30, 40), 0.05));
+    border: 2px solid rgba(var(--ydcu-bordo-rgb, 139, 30, 40), 0.2);
+    color: var(--ydcu-bordo, #8B1E28);
+    font-size: 1.25rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+}
+
+.ydcu-meta-oge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+    .ydcu-meta-oge .svg-ikon {
+        width: 14px;
+        height: 14px;
+        stroke: #94A3B8;
+    }
+
+.ydcu-meta-ayrac {
+    color: #CBD5E1;
+    font-size: 0.75rem;
+}
+
+/* 2. Profil İstatistik Sayaç Kutuları */
+.ydcu-profil-sayac-kutu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 90px;
+    padding: 0.6rem 1rem;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+    .ydcu-profil-sayac-kutu .sayac-sayi {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #1E293B;
+        line-height: 1.1;
+    }
+
+    .ydcu-profil-sayac-kutu .sayac-etiket {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        margin-top: 0.15rem;
+    }
+
+
+/* =====================================================================
+   FXF: AKADEMİK PROFİL HERO, GRADIENT AVATAR & DOLULUK PROGRESS BAR
+   ===================================================================== */
+
+/* 1. Gradient Profil Avatarı */
+.ydcu-profil-avatar-gradient {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ydcu-bordo, #8B1E28) 0%, #C0222D 100%);
+    color: #FFFFFF;
+    font-size: 1.25rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 14px rgba(var(--ydcu-bordo-rgb, 139, 30, 40), 0.28);
+}
+
+/* 2. Dikey Çizgili Meta Bar */
+.ydcu-profil-meta-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    color: #334155;
+    flex-wrap: wrap;
+}
+
+    .ydcu-profil-meta-bar .meta-oge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+        .ydcu-profil-meta-bar .meta-oge .svg-ikon {
+            width: 15px;
+            height: 15px;
+            color: #64748B;
+            stroke-width: 2;
+        }
+
+        .ydcu-profil-meta-bar .meta-oge a {
+            color: #334155;
+            text-decoration: none;
+        }
+
+            .ydcu-profil-meta-bar .meta-oge a:hover {
+                color: var(--ydcu-bordo, #8B1E28);
+                text-decoration: underline;
+            }
+
+    .ydcu-profil-meta-bar .meta-ayrac {
+        width: 1px;
+        height: 14px;
+        background-color: #CBD5E1;
+        display: inline-block;
+    }
+
+/* 3. Birleşik Sağ Metrik Paneli */
+.ydcu-profil-metrik-panel {
+    display: inline-flex;
+    align-items: center;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.6rem 1.1rem;
+    gap: 1.25rem;
+}
+
+.metrik-kutucuk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+}
+
+    .metrik-kutucuk .metrik-sayi {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0F172A;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .metrik-kutucuk .metrik-etiket {
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 0.2rem;
+    }
+
+.metrik-dikey-cizgi {
+    width: 1px;
+    height: 28px;
+    background-color: #E2E8F0;
+}
+
+/* 4. Mini Doluluk İlerleme Çubuğu (Progress Bar) */
+.ydcu-mini-progress {
+    width: 85px;
+    height: 5px;
+    background-color: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+    .ydcu-mini-progress .progress-bar-dolu {
+        height: 100%;
+        background: linear-gradient(90deg, #6366F1, #8B5CF6);
+        border-radius: 999px;
+        transition: width 0.3s ease;
+    }
+
+/* 5. Noktasız Başarı / Pasif Subtle Badge Varyantları */
+.ydcu-soft-rozet.basari {
+    background-color: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+}
+
+.ydcu-soft-rozet.pasif {
+    background-color: #F8FAFC;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+}
+
+/* =====================================================================
+   FXF: AKADEMİK PROFİL HERO VE ROZET HİZALAMA İYİLEŞTİRMELERİ
+   ===================================================================== */
+
+/* 1. Sade ve Gölgesiz Premium Avatar */
+.ydcu-profil-avatar-gradient {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ydcu-bordo, #8B1E28) 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    font-size: 1.25rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); /* Sert gölge kaldırıldı */
+    border: none;
+}
+
+/* 2. Dikey Tam Ortalanmış 'Aktif Görevde' Pill Rozeti */
+.ydcu-soft-rozet.basari {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    vertical-align: middle;
+    background-color: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+}
+
+/* 3. Geniş ve Ferah Alt Bilgi Satırı */
+.ydcu-profil-meta-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem; /* Öğeler arası ferah boşluk */
+    font-size: 0.84rem;
+    color: #334155;
+    flex-wrap: wrap;
+}
+
+    .ydcu-profil-meta-bar .meta-oge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem; /* İkon ile metin arası mesafe açıldı */
+    }
+
+        .ydcu-profil-meta-bar .meta-oge .svg-ikon {
+            width: 15px;
+            height: 15px;
+            color: #64748B;
+            stroke-width: 1.8;
+            flex-shrink: 0;
+        }
+
+        .ydcu-profil-meta-bar .meta-oge a {
+            color: #334155;
+            text-decoration: none;
+        }
+
+            .ydcu-profil-meta-bar .meta-oge a:hover {
+                color: var(--ydcu-bordo, #8B1E28);
+                text-decoration: underline;
+            }
+
+    /* Dikey İnce Ayraç Çizgisi */
+    .ydcu-profil-meta-bar .meta-ayrac {
+        width: 1px;
+        height: 13px;
+        background-color: #CBD5E1;
+        display: inline-block;
+    }
+
+/* =====================================================================
+   FXF: DRIBBBLE STYLE SOL PROFİL KARTI & SAĞ STAT KARTLARI
+   ===================================================================== */
+
+/* 1. Sol Profil Kartı */
+.ydcu-dribbble-profil-kart {
+    background: #FFFFFF;
+    border-radius: 16px;
+}
+
+.ydcu-avatar-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.ydcu-profil-avatar-gradient-lg {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ydcu-bordo, #8B1E28) 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    font-size: 1.6rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.03em;
+    box-shadow: 0 4px 12px rgba(139, 30, 40, 0.18);
+}
+
+.ydcu-avatar-edit-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 26px;
+    height: 26px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    transition: all 0.15s ease;
+}
+
+    .ydcu-avatar-edit-badge:hover {
+        color: var(--ydcu-bordo, #8B1E28);
+        background: #F8FAFC;
+        transform: scale(1.08);
+    }
+
+    .ydcu-avatar-edit-badge .svg-ikon {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2.2;
+    }
+
+.ydcu-profil-aksiyon-btn {
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(139, 30, 40, 0.2);
+}
+
+/* 2. Sol Kart Bilgi Kutucukları (Stacked Info Boxes) */
+.ydcu-profil-bilgi-kutu {
+    background-color: #F8FAFC;
+    border: 1px solid #EEF2F6;
+    border-radius: 12px;
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+}
+
+    .ydcu-profil-bilgi-kutu .bilgi-etiket {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.15rem;
+    }
+
+    .ydcu-profil-bilgi-kutu .bilgi-deger {
+        font-size: 0.83rem;
+        font-weight: 700;
+        color: #1E293B;
+    }
+
+        .ydcu-profil-bilgi-kutu .bilgi-deger a {
+            color: #1E293B;
+            text-decoration: none;
+        }
+
+            .ydcu-profil-bilgi-kutu .bilgi-deger a:hover {
+                color: var(--ydcu-bordo, #8B1E28);
+                text-decoration: underline;
+            }
+
+/* 3. Sağ Üst Dribbble Stat Kartları & Mini Bar Görselleri */
+.ydcu-dribbble-stat-kart {
+    background: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #F1F5F9;
+    transition: transform 0.18s ease;
+}
+
+    .ydcu-dribbble-stat-kart:hover {
+        transform: translateY(-2px);
+    }
+
+    .ydcu-dribbble-stat-kart .stat-sayi {
+        font-size: 1.8rem;
+        font-weight: 800;
+        line-height: 1;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .ydcu-dribbble-stat-kart.mor .stat-sayi {
+        color: #6B46C1;
+    }
+
+    .ydcu-dribbble-stat-kart.mavi .stat-sayi {
+        color: #0284C7;
+    }
+
+    .ydcu-dribbble-stat-kart .stat-baslik {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+/* Mini Bar Grafiği */
+.stat-mini-grafik {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 34px;
+}
+
+    .stat-mini-grafik .bar {
+        width: 6px;
+        border-radius: 3px;
+        opacity: 0.3;
+    }
+
+    .stat-mini-grafik.mor .bar {
+        background-color: #8B5CF6;
+    }
+
+    .stat-mini-grafik.mavi .bar {
+        background-color: #38BDF8;
+    }
+
+    .stat-mini-grafik .bar-1 {
+        height: 40%;
+    }
+
+    .stat-mini-grafik .bar-2 {
+        height: 65%;
+    }
+
+    .stat-mini-grafik .bar-3 {
+        height: 50%;
+    }
+
+    .stat-mini-grafik .bar-4 {
+        height: 85%;
+    }
+
+    .stat-mini-grafik .bar.active {
+        opacity: 1;
+        height: 100%;
+    }
+
+/* =====================================================================
+   FXF: BUTON & İKON LAYOUT SHIFT (BOYUT DEĞİŞİMİ) ÖNLEYİCİ
+   ===================================================================== */
+
+/* 1. Üst Aksiyon Buton Boyutunu Peşin Sabitle */
+.ydcu-ust-aksiyon-grubu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+    .ydcu-ust-aksiyon-grubu .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        height: 36px !important;
+        padding: 0.35rem 0.85rem !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 2. SVG İkonların Anlık Şişmesini Önleme */
+    .ydcu-ust-aksiyon-grubu .svg-ikon,
+    .ydcu-filtre-tetik-btn .svg-ikon {
+        width: 15px !important;
+        height: 15px !important;
+        flex-shrink: 0 !important;
+    }
+
+.ydcu-filtre-tetik-btn .ydcu-chevron-ok {
+    width: 13px !important;
+    height: 13px !important;
+    transition: transform 0.2s ease;
+}
+
+/* 3. Filtre Tetik Butonu & Rozet */
+.ydcu-filtre-tetik-btn {
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+    .ydcu-filtre-tetik-btn.panel-acik {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+    }
+
+        .ydcu-filtre-tetik-btn.panel-acik .ydcu-chevron-ok {
+            transform: rotate(180deg);
+        }
+
+.ydcu-filtre-aktif-sayac {
+    background: var(--ydcu-bordo, #8B1E28);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    line-height: 1;
+}
+
+.ydcu-mikro-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin-bottom: 0.25rem;
+}
+
+/* =====================================================================
+   FXF: GLOBAL SAYFA BAŞLIĞI AKSİYON BUTONLARI STANDARDI (36px)
+   ===================================================================== */
+
+/* 1. Tüm sayfa başlıklarındaki "Yeni Ekle / Aksiyon" butonlarını sabitle */
+.d-flex.justify-content-between .btn-primary.btn-sm,
+.d-flex.justify-content-between .btn-outline-secondary.btn-sm,
+.ydcu-sayfa-baslik-satir .btn,
+.ydcu-ust-aksiyon-grubu .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 0.9rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+    /* 2. Butonların içindeki SVG ikonların boyutunu sabitle (Layout Shift Önleyici) */
+    .d-flex.justify-content-between .btn .svg-ikon,
+    .ydcu-sayfa-baslik-satir .btn .svg-ikon,
+    .ydcu-ust-aksiyon-grubu .btn .svg-ikon {
+        width: 15px !important;
+        height: 15px !important;
+        margin-right: 0 !important;
+        stroke-width: 2 !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* 3. Buton Hover Efekti */
+    .d-flex.justify-content-between .btn-primary.btn-sm:hover,
+    .ydcu-sayfa-baslik-satir .btn-primary:hover,
+    .ydcu-ust-aksiyon-grubu .btn-primary:hover {
+        background-color: var(--ydcu-kirmizi, #C0222D) !important;
+        border-color: var(--ydcu-kirmizi, #C0222D) !important;
+        transform: translateY(-1px);
+    }
+
+/* =====================================================================
+   FXF: ÖĞRENCİ PROFİL KARTI & DÖNEM METRİK STİLLERİ
+   ===================================================================== */
+
+/* 1. Öğrenciye Özel Dinamik Mavi/Indigo Avatar */
+.ydcu-ogrenci-avatar-gradient {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%);
+    color: #FFFFFF;
+    font-size: 1.6rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.03em;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+/* 2. Öğrenci Numarası Vurgulu Bilgi Kutusu */
+.ydcu-profil-bilgi-kutu.ogrenci-no-vurgu {
+    background-color: #EEF2FF;
+    border-color: #E0E7FF;
+}
+
+    .ydcu-profil-bilgi-kutu.ogrenci-no-vurgu .bilgi-etiket {
+        color: #4F46E5;
+    }
+
+    .ydcu-profil-bilgi-kutu.ogrenci-no-vurgu .bilgi-deger {
+        color: #312E81;
+        font-size: 0.92rem;
+    }
+
+/* 3. Indigo Stat Kartı (Öğrenci Kredi Yükü) */
+.ydcu-dribbble-stat-kart.indigo {
+    background: #FFFFFF;
+    border-color: #EEF2FF;
+}
+
+    .ydcu-dribbble-stat-kart.indigo .stat-sayi {
+        color: #4338CA;
+    }
+
+.ydcu-dribbble-stat-kart .stat-limit {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #94A3B8;
+}
+
+.stat-mini-grafik.indigo .bar {
+    background-color: #6366F1;
+}
+
+/* 4. Tehlike / Reddedildi Subtle Badge */
+.ydcu-soft-rozet.tehlike {
+    background-color: #FFF1F2;
+    color: #BE123C;
+    border: 1px solid #FECDD3;
+}
+
+
+/* =====================================================================
+   FXF: DİNAMİK DAİRESEL PROGRESS BAR & BAŞLIK ROZET AYRAÇLARI
+   ===================================================================== */
+
+/* 1. Dairesel Progress Bar Kapsayıcısı */
+.ydcu-dairesel-progress {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .ydcu-dairesel-progress .circular-svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+
+    .ydcu-dairesel-progress .circle-bg {
+        fill: none;
+        stroke: #EEF2F6;
+        stroke-width: 3.6;
+    }
+
+    .ydcu-dairesel-progress .circle-dolu {
+        fill: none;
+        stroke-width: 3.6;
+        stroke-linecap: round;
+        transition: stroke-dasharray 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .ydcu-dairesel-progress .progress-yuzde-metin {
+        position: absolute;
+        font-size: 0.68rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+    }
+
+/* 2. Dinamik Kredi Doluluk Renk Seviyeleri */
+/* Seviye 1: Normal / Düşük (< 20 Kredi) - Indigo */
+.ydcu-dribbble-stat-kart.seviye-dusuk {
+    border-color: #EEF2FF;
+}
+
+    .ydcu-dribbble-stat-kart.seviye-dusuk .stat-sayi {
+        color: #4F46E5;
+    }
+
+.ydcu-dairesel-progress.seviye-dusuk .circle-dolu {
+    stroke: #4F46E5;
+}
+
+.ydcu-dairesel-progress.seviye-dusuk .progress-yuzde-metin {
+    color: #4338CA;
+}
+
+/* Seviye 2: Orta / Yaklaşıyor (20 - 26 Kredi) - Amber/Turuncu */
+.ydcu-dribbble-stat-kart.seviye-orta {
+    border-color: #FEF3C7;
+    background-color: #FFFDF7;
+}
+
+    .ydcu-dribbble-stat-kart.seviye-orta .stat-sayi {
+        color: #D97706;
+    }
+
+.ydcu-dairesel-progress.seviye-orta .circle-dolu {
+    stroke: #F59E0B;
+}
+
+.ydcu-dairesel-progress.seviye-orta .progress-yuzde-metin {
+    color: #B45309;
+}
+
+/* Seviye 3: Üst Sınır / Dolu (27 - 30 Kredi) - Kurumsal Bordo / Kırmızı */
+.ydcu-dribbble-stat-kart.seviye-dolu {
+    border-color: #FECDD3;
+    background-color: #FFF5F5;
+}
+
+    .ydcu-dribbble-stat-kart.seviye-dolu .stat-sayi {
+        color: #DC2626;
+    }
+
+.ydcu-dairesel-progress.seviye-dolu .circle-dolu {
+    stroke: #E11D48;
+}
+
+.ydcu-dairesel-progress.seviye-dolu .progress-yuzde-metin {
+    color: #9F1239;
+}
+
+/* 3. Tablo Başlığı Sağ Rozetler Arası Ferah Boşluk */
+.ydcu-rozet-grubu-sag {
+    gap: 0.65rem;
+}
+
+/* =====================================================================
+   FXF: DERS LİSTESİ DİNAMİK DOLULUK VE SATIR YÜKSEKLİĞİ İNCE AYARI
+   ===================================================================== */
+
+/* 1. Tablo Satır Yüksekliğini Dengeleme */
+#derslerTablosu tbody td {
+    padding: 0.65rem 0.85rem !important;
+    vertical-align: middle !important;
+}
+
+/* 2. Dinamik Doluluk Seviyeleri (Yeşil / Amber / Kırmızı) */
+.ydcu-mini-progress.dolu-normal .progress-bar-dolu {
+    background: linear-gradient(90deg, #10B981, #059669);
+}
+
+.ydcu-mini-progress.dolu-orta .progress-bar-dolu {
+    background: linear-gradient(90deg, #F59E0B, #D97706);
+}
+
+.ydcu-mini-progress.dolu-kritik .progress-bar-dolu {
+    background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+
+/* =====================================================================
+   FXF: BÖLÜM VE SINIF STANDART İKİ SATIRLI HİYERARŞİ DÜZENİ
+   ===================================================================== */
+.ydcu-tablo-bolum-bilgi {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.25;
+}
+
+    .ydcu-tablo-bolum-bilgi .bolum-ad {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #1E293B;
+    }
+
+    .ydcu-tablo-bolum-bilgi .sinif-etiket {
+        font-size: 0.73rem;
+        font-weight: 500;
+        color: #64748B;
+    }
+
+/* =====================================================================
+   FXF: HOME PORTAL HERO & HIZLI ERİŞİM KARTLARI
+   ===================================================================== */
+
+/* 1. Light Hero Banner */
+.ydcu-home-hero {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px;
+}
+
+.ydcu-hero-cip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #F1F5F9;
+    color: #475569;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+    .ydcu-hero-cip .svg-ikon {
+        width: 14px;
+        height: 14px;
+        stroke: var(--ydcu-bordo, #8B1E28);
+    }
+
+.ydcu-hero-baslik {
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+.ydcu-hero-aciklama {
+    max-width: 580px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.ydcu-hero-ana-btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* 2. Hızlı Erişim Kartları Grid */
+.ydcu-hizli-erisim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.ydcu-erisim-karti {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+    .ydcu-erisim-karti:hover:not(.pasif) {
+        transform: translateY(-2px);
+        border-color: var(--ydcu-bordo, #8B1E28);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .ydcu-erisim-karti.pasif {
+        background: #FAFAFA;
+        opacity: 0.85;
+        cursor: default;
+    }
+
+.erisim-sol {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.erisim-ikon-kutu {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .erisim-ikon-kutu .svg-ikon {
+        width: 22px;
+        height: 22px;
+        stroke-width: 1.9;
+    }
+
+    /* İkon Renkleri */
+    .erisim-ikon-kutu.bordo {
+        background-color: #FEF2F2;
+        color: var(--ydcu-bordo, #8B1E28);
+    }
+
+    .erisim-ikon-kutu.mavi {
+        background-color: #EFF6FF;
+        color: #2563EB;
+    }
+
+    .erisim-ikon-kutu.gri {
+        background-color: #F1F5F9;
+        color: #64748B;
+    }
+
+.erisim-baslik {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.2;
+    margin-bottom: 0.2rem;
+}
+
+.erisim-aciklama {
+    font-size: 0.74rem;
+    color: #64748B;
+    line-height: 1.35;
+}
+
+.erisim-ok {
+    width: 16px;
+    height: 16px;
+    stroke: #94A3B8;
+    stroke-width: 2.2;
+    transition: transform 0.15s ease, stroke 0.15s ease;
+}
+
+.ydcu-erisim-karti:hover .erisim-ok {
+    transform: translateX(3px);
+    stroke: var(--ydcu-bordo, #8B1E28);
+}
+
+/* =====================================================================
+   FXF: MODERN TABLO SÜTUN SIRALAMA (SORTABLE TABLE HEADERS)
+   ===================================================================== */
+
+/* 1. Sıralanabilir Başlık Hücresi */
+th.ydcu-siralanabilir {
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+    th.ydcu-siralanabilir:hover {
+        background-color: #F1F5F9 !important;
+        color: #0F172A !important;
+    }
+
+/* Başlık Metni ve İkon Sarmalayıcısı */
+.ydcu-baslik-sarmal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+th.text-center .ydcu-baslik-sarmal {
+    justify-content: center;
+}
+
+th.text-right .ydcu-baslik-sarmal {
+    justify-content: flex-end;
+}
+
+/* 2. Minimalist Sıralama İkonu */
+.ydcu-siralama-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: #94A3B8;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s ease, opacity 0.15s ease;
+    flex-shrink: 0;
+    opacity: 0.4;
+}
+
+    .ydcu-siralama-ikon .svg-ikon {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2.2;
+    }
+
+/* Hover Sırasında İkonu Belirginleştir */
+th.ydcu-siralanabilir:hover .ydcu-siralama-ikon {
+    opacity: 0.85;
+    color: #475569;
+}
+
+/* 3. Aktif Sıralama Durumları (Artan / Azalan) */
+th.ydcu-siralanabilir.asc,
+th.ydcu-siralanabilir.desc {
+    color: var(--ydcu-bordo, #8B1E28) !important;
+    background-color: #FDF2F2 !important;
+}
+
+    th.ydcu-siralanabilir.asc .ydcu-siralama-ikon {
+        opacity: 1 !important;
+        color: var(--ydcu-bordo, #8B1E28) !important;
+        transform: rotate(0deg); /* Yukarı Ok (A -> Z / Küçükten Büyüğe) */
+    }
+
+    th.ydcu-siralanabilir.desc .ydcu-siralama-ikon {
+        opacity: 1 !important;
+        color: var(--ydcu-bordo, #8B1E28) !important;
+        transform: rotate(180deg); /* Aşağı Ok (Z -> A / Büyükten Küçüğe) */
+    }
+
+/* =====================================================================
+   FXF: SABİT TABLO DÜZENİ & KOYU SIRALAMA OKLARI
+   ===================================================================== */
+
+/* =====================================================================
+   FXF: FERAH TABLO DÜZENİ, TAŞMAYAN ROZETLER & KOYU SIRALAMA OKLARI
+   ===================================================================== */
+
+/* 1. Tablo Genişliğini ve Satırlarını Ferahlatma */
+.table.ydcu-sabit-tablo {
+    width: 100% !important;
+    min-width: 980px; /* Genişlik yetersizse yatay scroll devreye girer, metinler ezilmez */
+}
+
+    .table.ydcu-sabit-tablo th,
+    .table.ydcu-sabit-tablo td {
+        vertical-align: middle !important;
+        padding: 0.65rem 0.85rem !important;
+        white-space: normal;
+    }
+
+/* 2. Rozetlerin Asla Kırpılmamasını / Noktalanmamasını Sağla */
+.ydcu-soft-rozet {
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 3px 9px !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+}
+
+/* 3. Başlık Sarmalı & Koyu Oklar */
+.ydcu-baslik-sarmal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+th.ydcu-siralanabilir {
+    cursor: pointer !important;
+    user-select: none !important;
+    white-space: nowrap !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    th.ydcu-siralanabilir:hover {
+        background-color: #EDF2F7 !important;
+        color: #0F172A !important;
+    }
+
+.ydcu-siralama-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    color: #475569 !important;
+    opacity: 0.8 !important;
+    transition: transform 0.2s ease, opacity 0.15s ease, color 0.15s ease;
+    flex-shrink: 0;
+}
+
+    .ydcu-siralama-ikon .svg-ikon {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2.4;
+    }
+
+th.ydcu-siralanabilir:hover .ydcu-siralama-ikon {
+    opacity: 1 !important;
+    color: #0F172A !important;
+}
+
+th.ydcu-siralanabilir.asc,
+th.ydcu-siralanabilir.desc {
+    color: var(--ydcu-bordo, #8B1E28) !important;
+    background-color: #FDF2F2 !important;
+}
+
+    th.ydcu-siralanabilir.asc .ydcu-siralama-ikon {
+        opacity: 1 !important;
+        color: var(--ydcu-bordo, #8B1E28) !important;
+        transform: rotate(0deg);
+    }
+
+    th.ydcu-siralanabilir.desc .ydcu-siralama-ikon {
+        opacity: 1 !important;
+        color: var(--ydcu-bordo, #8B1E28) !important;
+        transform: rotate(180deg);
+    }

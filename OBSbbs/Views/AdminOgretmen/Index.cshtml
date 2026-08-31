@@ -1,360 +1,310 @@
 ﻿@model List<OBSbbs.Models.ViewModels.OgretmenViewModel>
 @{
     ViewBag.Title = "Öğretim Görevlisi Yönetimi";
+    int aktifSayisi = Model != null ? Model.Count(o => o.AktifMi) : 0;
+    int pasifSayisi = Model != null ? Model.Count(o => !o.AktifMi) : 0;
+    int toplamSayisi = Model != null ? Model.Count : 0;
 }
 
-<div class="container-fluid">
-
-    <!-- ============ BAŞLIK VE YENİ EKLE BUTONU ============ -->
-    <div class="ydcu-sayfa-baslik-satir">
+<div class="container-fluid px-0">
+    <!-- Sayfa Başlığı ve Aksiyon Butonu -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1>Öğretim Görevlisi Yönetimi</h1>
-            <p class="ydcu-sayfa-alt-baslik">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Öğretim Görevlisi Yönetimi</h1>
+            <p class="text-muted small mb-0">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary btn-sm">
-            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-            <span>Yeni Öğretmen Ekle</span>
+        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary btn-sm d-inline-flex align-items-center">
+            <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
+            Yeni Öğretmen Ekle
         </a>
     </div>
 
-    <!-- ============ SIFIR GECİKMELİ KOMPAKT FİLTRE VE ARAMA ŞERİDİ ============ -->
-    <div class="ydcu-kompakt-filtre-alani">
-        <div class="ydcu-segmented-grup" id="durumFiltreGrup">
-            <button type="button" class="ydcu-seg-btn aktif-tumu" data-durum="hepsi">
-                <span>Tümü</span>
-                <span class="ydcu-seg-sayac">@(ViewBag.ToplamSayisi ?? Model.Count)</span>
-            </button>
-            <button type="button" class="ydcu-seg-btn" data-durum="aktif">
-                <span class="ydcu-durum-nokta yesil"></span>
-                <span>Aktifler</span>
-                <span class="ydcu-seg-sayac">@(ViewBag.AktifSayisi ?? 0)</span>
-            </button>
-            <button type="button" class="ydcu-seg-btn" data-durum="pasif">
-                <span class="ydcu-durum-nokta kirmizi"></span>
-                <span>Pasifler</span>
-                <span class="ydcu-seg-sayac">@(ViewBag.PasifSayisi ?? 0)</span>
-            </button>
-        </div>
+    <!-- Üst Kontrol Barı: Underline Sekmeler & Hızlı Arama -->
+    <div class="ydcu-tablo-kontrol-kutusu card mb-3 border-0 shadow-sm">
+        <div class="card-body p-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="ydcu-underline-sekmeler">
+                <button type="button" class="sekme-oge aktif" data-filtre="hepsi">
+                    Tümü <span class="sekme-sayac">@toplamSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="aktif">
+                    Aktifler <span class="sekme-sayac aktif-sayac">@aktifSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="pasif">
+                    Pasifler <span class="sekme-sayac">@pasifSayisi</span>
+                </button>
+            </div>
 
-        <div class="ydcu-hizli-arama-kutu">
-            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-            <input type="text" id="tabloHizliArama" placeholder="İsim, sicil veya bölüm ile anında filtrele..." autocomplete="off" />
+            <div class="ydcu-tablo-arama-sarmal">
+                <svg class="svg-ikon arama-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                <input type="text" id="ogretmenAramaInput" class="form-control form-control-sm arama-input" placeholder="İsim, sicil veya bölüm ile filtrele..." autocomplete="off">
+            </div>
         </div>
     </div>
 
-    <!-- ============ TABLO ALANI ============ -->
-    <div class="table-responsive">
-        <table class="table table-sm table-hover ydcu-veri-tablosu" id="ogretmenTablosu">
-            <thead>
-                <tr>
-                    <th>Sicil No</th>
-                    <th>Unvan Ad Soyad</th>
-                    <th>Bölüm</th>
-                    <th>E-posta</th>
-                    <th class="text-center">Aktif Danışan</th>
-                    <th class="text-center">Aktif Ders</th>
-                    <th class="text-center">Durum</th>
-                    <th class="text-center" style="min-width:210px;">İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null && Model.Count > 0)
-                {
-                    foreach (var o in Model)
+    <!-- Veri Tablosu -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="ogretmenlerTablosu">
+                <thead class="ydcu-tablo-baslik-kurumsal">
+                    <tr>
+                        <th class="border-top-0" style="width: 100px;">SİCİL NO</th>
+                        <th class="border-top-0">UNVAN AD SOYAD</th>
+                        <th class="border-top-0">BÖLÜM</th>
+                        <th class="border-top-0">E-POSTA</th>
+                        <th class="border-top-0 text-center">AKTİF DANIŞAN</th>
+                        <th class="border-top-0 text-center">AKTİF DERS</th>
+                        <th class="border-top-0 text-right pr-4" style="width: 150px;">İŞLEMLER</th>
+                    </tr>
+                </thead>
+                <tbody id="ogretmenTabloGovde">
+                    @if (Model != null && Model.Any())
                     {
-                        <tr data-aktif="@(o.AktifMi ? "true" : "false")" class="ydcu-tablo-satir">
-                            <td><strong>@o.SicilNo</strong></td>
-                            <td>@o.UnvanAdSoyad</td>
-                            <td class="text-muted">@o.BolumAd</td>
-                            <td class="text-muted">@o.Eposta</td>
-                            <td class="text-center"><span class="ydcu-sayac-rozet mavi">@o.AktifDanisanSayisi Öğrenci</span></td>
-                            <td class="text-center"><span class="ydcu-sayac-rozet mavi">@o.AktifDersSayisi Ders</span></td>
-                            <td class="text-center">
-                                @if (o.AktifMi)
-                                {
-                                    <span class="badge badge-success">Aktif</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-danger">Pasif</span>
-                                }
-                            </td>
-                            <td class="text-center">
-                                <div class="ydcu-islem-buton-grubu">
-                                    <a href="@Url.Action("Detay", "AdminOgretmen", new { id = o.OgretmenID })" class="btn btn-sm btn-outline-secondary">Detay</a>
-                                    <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = o.OgretmenID })" class="btn btn-sm btn-outline-warning">Düzenle</a>
+                        foreach (var item in Model)
+                        {
+                            <tr class="ogretmen-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
+                                <!-- Sicil No -->
+                                <td class="font-weight-bold text-dark">
+                                    @item.SicilNo
+                                </td>
 
-                                    @if (o.AktifMi)
-                                    {
-                                        using (Html.BeginForm("Pasiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                <!-- Unvan Ad Soyad -->
+                                <td class="font-weight-medium text-dark">
+                                    @item.UnvanAdSoyad
+                                </td>
+
+                                <!-- Bölüm -->
+                                <td class="text-muted small">
+                                    @item.BolumAd
+                                </td>
+
+                                <!-- E-posta -->
+                                <td class="text-muted small font-monospace">
+                                    @item.Eposta
+                                </td>
+
+                                <!-- Aktif Danışan (Subtle Mavi Rozet) -->
+                                <td class="text-center">
+                                    <span class="ydcu-soft-rozet mavi">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                        <span>@item.AktifDanisanSayisi Öğrenci</span>
+                                    </span>
+                                </td>
+
+                                <!-- Aktif Ders (Subtle Mor Rozet) -->
+                                <td class="text-center">
+                                    <span class="ydcu-soft-rozet mor">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10M6 10h10" /></svg>
+                                        <span>@item.AktifDersSayisi</span>
+                                    </span>
+                                </td>
+
+                                <!-- İşlemler Sütunu (Detay + Düzenle + On/Off Switch) -->
+                                <td class="text-right pr-3">
+                                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                        <!-- Detay Butonu -->
+                                        <a href="@Url.Action("Detay", "AdminOgretmen", new { id = item.OgretmenID })"
+                                           class="btn-tablo-ikon detay"
+                                           title="Öğretmen Detayı ve Dersleri">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                        </a>
+
+                                        <!-- Düzenle Butonu -->
+                                        <a href="@Url.Action("Duzenle", "AdminOgretmen", new { id = item.OgretmenID })"
+                                           class="btn-tablo-ikon duzenle"
+                                           title="Öğretmeni Düzenle">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                        </a>
+
+                                        <!-- Kaydırmalı Aktif/Pasif Switch -->
+                                        @if (item.AktifMi)
                                         {
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@o.OgretmenID" />
-                                            <button type="button" class="btn btn-sm btn-danger ydcu-onay-tetikleyici"
-                                                    data-baslik="Öğretim Görevlisini Pasifleştir"
-                                                    data-mesaj="'@o.UnvanAdSoyad' isimli öğretim görevlisini pasifleştirmek istediğinize emin misiniz?">
-                                                Pasife Al
-                                            </button>
+                                            using (Html.BeginForm("Pasiflestir", "AdminOgretmen", new { id = item.OgretmenID }, FormMethod.Post, new { id = "formPasif_" + item.OgretmenID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch ml-1" title="Öğretmeni Pasife Al">
+                                                    <input type="checkbox" checked onchange="durumDegistir(this, 'formPasif_@item.OgretmenID', '@item.UnvanAdSoyad kaydını pasifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            }
                                         }
-                                    }
-                                    else
-                                    {
-                                        using (Html.BeginForm("Aktiflestir", "AdminOgretmen", FormMethod.Post, new { @class = "d-inline" }))
+                                        else
                                         {
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@o.OgretmenID" />
-                                            <button type="button" class="btn btn-sm btn-success ydcu-onay-tetikleyici"
-                                                    data-baslik="Öğretim Görevlisini Aktifleştir"
-                                                    data-mesaj="'@o.UnvanAdSoyad' isimli öğretim görevlisini yeniden aktifleştirmek istediğinize emin misiniz?">
-                                                Aktifleştir
-                                            </button>
+                                            using (Html.BeginForm("Aktiflestir", "AdminOgretmen", new { id = item.OgretmenID }, FormMethod.Post, new { id = "formAktif_" + item.OgretmenID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch ml-1" title="Öğretmeni Aktifleştir">
+                                                    <input type="checkbox" onchange="durumDegistir(this, 'formAktif_@item.OgretmenID', '@item.UnvanAdSoyad kaydını yeniden aktifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            }
                                         }
-                                    }
-                                </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr id="bosSatir">
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                Kayıtlı öğretim görevlisi bulunamadı.
                             </td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr class="ydcu-bos-satir">
-                        <td colspan="8" class="text-center text-muted py-4">Kayıtlı öğretim görevlisi bulunmuyor.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Alt Sayfalama (Pagination) ve Sayaç Barı -->
+        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
+            <div class="text-muted small mb-2 mb-md-0" id="sayfalamaBilgi">
+                Yükleniyor...
+            </div>
+            <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1" id="sayfalamaButonlari">
+                <!-- JS dinamik üretecek -->
+            </div>
+        </div>
     </div>
 </div>
 
-<style>
-    .ydcu-sayfa-baslik-satir {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: .85rem;
-        margin-bottom: .85rem;
-    }
-
-        .ydcu-sayfa-baslik-satir h1 {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--ydcu-antrasit);
-            margin: 0 0 .2rem;
-        }
-
-    .ydcu-sayfa-alt-baslik {
-        font-size: .84rem;
-        color: var(--ydcu-celik);
-        margin: 0;
-    }
-
-    .ydcu-sayfa-baslik-satir .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-    }
-
-    .ydcu-kompakt-filtre-alani {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: .75rem;
-        background: #fff;
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 10px;
-        padding: .5rem .75rem;
-        margin-bottom: 1rem;
-    }
-
-    .ydcu-segmented-grup {
-        display: inline-flex;
-        background: #F1F5F9;
-        padding: 3px;
-        border-radius: 8px;
-        gap: 2px;
-    }
-
-    .ydcu-seg-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: .45rem;
-        padding: .35rem .75rem;
-        border-radius: 6px;
-        font-size: .78rem;
-        font-weight: 600;
-        color: var(--ydcu-celik);
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        transition: all .15s ease;
-    }
-
-        .ydcu-seg-btn:hover {
-            color: var(--ydcu-antrasit);
-            background: rgba(255, 255, 255, .6);
-        }
-
-        .ydcu-seg-btn.aktif-tumu {
-            background: #fff;
-            color: var(--ydcu-bordo);
-            font-weight: 700;
-            box-shadow: 0 1px 3px rgba(0,0,0,.08);
-        }
-
-        .ydcu-seg-btn.aktif-yesil {
-            background: #fff;
-            color: var(--ydcu-basari-yazi);
-            font-weight: 700;
-            box-shadow: 0 1px 3px rgba(0,0,0,.08);
-        }
-
-        .ydcu-seg-btn.aktif-kirmizi {
-            background: #fff;
-            color: var(--ydcu-hata-yazi);
-            font-weight: 700;
-            box-shadow: 0 1px 3px rgba(0,0,0,.08);
-        }
-
-    .ydcu-durum-nokta {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-    }
-
-        .ydcu-durum-nokta.yesil {
-            background-color: var(--ydcu-basari-yazi);
-        }
-
-        .ydcu-durum-nokta.kirmizi {
-            background-color: var(--ydcu-hata-yazi);
-        }
-
-    .ydcu-seg-sayac {
-        background: rgba(0, 0, 0, .06);
-        padding: .1rem .4rem;
-        border-radius: 999px;
-        font-size: .7rem;
-    }
-
-    .ydcu-hizli-arama-kutu {
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-        background: #F8FAFC;
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 8px;
-        padding: .35rem .75rem;
-        flex: 1;
-        max-width: 320px;
-    }
-
-        .ydcu-hizli-arama-kutu .svg-ikon {
-            width: 15px;
-            height: 15px;
-            color: var(--ydcu-celik);
-        }
-
-        .ydcu-hizli-arama-kutu input {
-            border: none;
-            background: transparent;
-            font-size: .82rem;
-            width: 100%;
-            color: var(--ydcu-antrasit);
-        }
-
-            .ydcu-hizli-arama-kutu input:focus {
-                outline: none;
-            }
-
-    .ydcu-tablo-satir {
-        transition: opacity .15s ease;
-    }
-
-    .ydcu-veri-tablosu {
-        background: #fff;
-    }
-
-    .ydcu-sayac-rozet.mavi {
-        background: var(--ydcu-bilgi-zemin);
-        color: var(--ydcu-bilgi-yazi);
-        border: 1px solid var(--ydcu-bilgi-border);
-        font-weight: 700;
-        font-size: .74rem;
-        padding: .2rem .55rem;
-        border-radius: 999px;
-    }
-
-    .ydcu-islem-buton-grubu {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .35rem;
-        justify-content: center;
-    }
-</style>
-
-@section Scripts {
+@section scripts {
     <script>
-        $(function () {
-            var seciliDurum = 'hepsi';
+        function durumDegistir(checkboxElem, formId, onayMesaji) {
+            var eskiDurum = !checkboxElem.checked;
+            App.onayModal('Durum Değişikliği', onayMesaji, function () {
+                $('#' + formId).submit();
+            });
+            $('#ortakOnayModal').one('hidden.bs.modal', function () {
+                var formGonderildiMi = $('#' + formId).data('submitted');
+                if (!formGonderildiMi) {
+                    checkboxElem.checked = eskiDurum;
+                }
+            });
+            $('#' + formId).on('submit', function () {
+                $(this).data('submitted', true);
+            });
+        }
 
-            function tabloyuFiltrele() {
-                var aramaMetni = $('#tabloHizliArama').val().toLocaleLowerCase('tr-TR').trim();
-                var gorunurAdet = 0;
+        $(document).ready(function () {
+            var sayfaBoyutu = 20;
+            var aktifSayfa = 1;
+            var filtrelenmisSatirlar = [];
 
-                $('#ogretmenTablosu tbody tr.ydcu-tablo-satir').each(function () {
-                    var $satir = $(this);
-                    var isAktif = $satir.attr('data-aktif') === 'true';
-                    var satirMetni = $satir.text().toLocaleLowerCase('tr-TR');
+            function tabloyuguncelle() {
+                var seciliFiltre = $('.sekme-oge.aktif').data('filtre');
+                var arananMetin = $('#ogretmenAramaInput').val().trim().toLowerCase();
 
-                    var durumUygun = true;
-                    if (seciliDurum === 'aktif' && !isAktif) durumUygun = false;
-                    if (seciliDurum === 'pasif' && isAktif) durumUygun = false;
+                filtrelenmisSatirlar = [];
+                $('.ogretmen-satir').each(function () {
+                    var satir = $(this);
+                    var satirDurum = satir.data('durum');
+                    var satirMetin = satir.text().toLowerCase();
 
-                    var aramaUygun = aramaMetni.length === 0 || satirMetni.indexOf(aramaMetni) > -1;
+                    var durumUyarMi = (seciliFiltre === 'hepsi' || satirDurum === seciliFiltre);
+                    var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
 
-                    if (durumUygun && aramaUygun) {
+                    if (durumUyarMi && metinUyarMi) {
+                        filtrelenmisSatirlar.push(satir);
+                    } else {
+                        satir.hide();
+                    }
+                });
+
+                var toplamKayit = filtrelenmisSatirlar.length;
+                var toplamSayfa = Math.ceil(toplamKayit / sayfaBoyutu) || 1;
+
+                if (aktifSayfa > toplamSayfa) aktifSayfa = toplamSayfa;
+                if (aktifSayfa < 1) aktifSayfa = 1;
+
+                var baslangicIndex = (aktifSayfa - 1) * sayfaBoyutu;
+                var bitisIndex = Math.min(baslangicIndex + sayfaBoyutu, toplamKayit);
+
+                // Satırları göster/gizle
+                $.each(filtrelenmisSatirlar, function (index, $satir) {
+                    if (index >= baslangicIndex && index < bitisIndex) {
                         $satir.show();
-                        gorunurAdet++;
                     } else {
                         $satir.hide();
                     }
                 });
 
-                if (gorunurAdet === 0) {
-                    if ($('#ogretmenTablosu tbody .ydcu-arama-yok-satir').length === 0) {
-                        $('#ogretmenTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="8" class="text-center text-muted py-4">Filtre kriterlerine uygun öğretim görevlisi bulunamadı.</td></tr>');
-                    }
+                // Bilgi metnini güncelle
+                if (toplamKayit === 0) {
+                    $('#sayfalamaBilgi').text('Eşleşen kayıt bulunamadı.');
                 } else {
-                    $('#ogretmenTablosu tbody .ydcu-arama-yok-satir').remove();
+                    $('#sayfalamaBilgi').text('Toplam ' + toplamKayit + ' kayıttan ' + (baslangicIndex + 1) + ' - ' + bitisIndex + ' arası gösteriliyor.');
                 }
+
+                // Sayfalama butonlarını çiz
+                sayfalamaCiz(toplamSayfa);
             }
 
-            $('#durumFiltreGrup .ydcu-seg-btn').on('click', function () {
-                var $btn = $(this);
-                seciliDurum = $btn.data('durum');
+            function sayfalamaCiz(toplamSayfa) {
+                var $container = $('#sayfalamaButonlari');
+                $container.empty();
 
-                $('#durumFiltreGrup .ydcu-seg-btn').removeClass('aktif-tumu aktif-yesil aktif-kirmizi');
+                if (toplamSayfa <= 1) return;
 
-                if (seciliDurum === 'hepsi') $btn.addClass('aktif-tumu');
-                else if (seciliDurum === 'aktif') $btn.addClass('aktif-yesil');
-                else if (seciliDurum === 'pasif') $btn.addClass('aktif-kirmizi');
-
-                tabloyuFiltrele();
-            });
-
-            $('#tabloHizliArama').on('input', function () {
-                tabloyuFiltrele();
-            });
-
-            $(document).on('click', '.ydcu-onay-tetikleyici', function () {
-                var $btn = $(this);
-                var $form = $btn.closest('form');
-                App.onayModal($btn.data('baslik'), $btn.data('mesaj'), function () {
-                    $form.trigger('submit');
+                // Önceki Butonu
+                var $prev = $('<button type="button" class="btn-sayfa"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>');
+                if (aktifSayfa === 1) $prev.prop('disabled', true).addClass('disabled');
+                $prev.on('click', function () {
+                    if (aktifSayfa > 1) {
+                        aktifSayfa--;
+                        tabloyuguncelle();
+                    }
                 });
+                $container.append($prev);
+
+                // Sayfa Numaraları
+                for (var i = 1; i <= toplamSayfa; i++) {
+                    (function (sayfaNo) {
+                        var $numBtn = $('<button type="button" class="btn-sayfa">' + sayfaNo + '</button>');
+                        if (sayfaNo === aktifSayfa) $numBtn.addClass('aktif');
+                        $numBtn.on('click', function () {
+                            aktifSayfa = sayfaNo;
+                            tabloyuguncelle();
+                        });
+                        $container.append($numBtn);
+                    })(i);
+                }
+
+                // Sonraki Butonu
+                var $next = $('<button type="button" class="btn-sayfa"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>');
+                if (aktifSayfa === toplamSayfa) $next.prop('disabled', true).addClass('disabled');
+                $next.on('click', function () {
+                    if (aktifSayfa < toplamSayfa) {
+                        aktifSayfa++;
+                        tabloyuguncelle();
+                    }
+                });
+                $container.append($next);
+            }
+
+            // Sekme tıklamaları
+            $('.sekme-oge').on('click', function () {
+                $('.sekme-oge').removeClass('aktif');
+                $(this).addClass('aktif');
+                aktifSayfa = 1;
+                tabloyuguncelle();
             });
+
+            // Canlı Arama
+            $('#ogretmenAramaInput').on('keyup', function () {
+                aktifSayfa = 1;
+                tabloyuguncelle();
+            });
+
+            // İlk yükleme
+            tabloyuguncelle();
         });
     </script>
 }
