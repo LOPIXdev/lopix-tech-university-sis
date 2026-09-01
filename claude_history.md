@@ -248,3 +248,84 @@ Kod, tahmin edilen değil bu gerçek isimlerle yazıldı.
 Fakülte yönetiminin veri ve iş kuralı katmanı; yeni transaction+denetim desenine uygun CRUD ve "bağlı aktif bölüm varken pasifleştirmeyi engelle" kuralıyla kuruldu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-01 21:00:36]
+⛔ **KURAL ÇATIŞMASI — kod teslim edilmedi**
+
+Görev yönergesi kendi içinde çelişiyor ve "birebir taklit et" denen referans dosyalarla uyuşmuyor. Karar sizindir.
+
+## Çelişki
+
+| Konu | Görev yönergesi (açık talimat) | Referans dosyalar (AdminBolum / AdminDers / AdminOgretmen — "birebir şablon") |
+|---|---|---|
+| Pasiflestir/Aktiflestir dönüş tipi | `JsonResult` | `ActionResult` → `RedirectToAction("Index")` + `TempData` |
+| Anti-forgery | `[AjaxValidateAntiForgeryToken]` | `[ValidateAntiForgeryToken]` (klasik form POST) |
+| Index'te durum değişimi | `App.ajaxGonder` ile AJAX | `Html.BeginForm` toggle switch + `durumDegistir()` + `App.onayModal()` + form submit |
+| Kullanıcı ID | `SessionHelper.KullaniciID` | `Convert.ToInt32(Session["KullaniciID"])` |
+
+Yönerge "AdminBolumController'ın AJAX pasifleştirme/aktifleştirme action'larını" örnek almamı söylüyor — **fakat AdminBolumController'da AJAX action yok**; `Durum(int id, bool aktifYap)` adında tek bir form-POST action var. AdminDers ve AdminOgretmen de aynı klasik desende. Yani "güncel FAZ UX deseni" ile yönergedeki imzalar örtüşmüyor.
+
+Not: `App.ajaxGonder`, `App.onayModal`, `_OnayModal.cshtml`, `SessionHelper.KullaniciID` hepsi mevcut — teknik engel yok. CLAUDE_FXB §3 de "AJAX → AjaxValidateAntiForgeryToken, App.ajaxGonder" diyor, yani yönergenin AJAX tercihi anayasayla uyumlu; çelişki sadece "mevcut ekran desenini birebir kopyala" talimatıyla.
+
+## Seçenekler
+
+- **A — Yönergeye harfiyen uy:** Pasiflestir/Aktiflestir `JsonResult` + `[AjaxValidateAntiForgeryToken]`, Index toggle'ı `App.ajaxGonder` + `App.onayModal` ile; `SessionHelper.KullaniciID`. Ekle/Duzenle yine klasik form. Sonuç: Fakülte ekranı diğer 3 admin ekranından farklı davranır (sayfa yenilemesiz), tutarlılık bozulur ama CLAUDE_FXB §3 ile uyumlu.
+- **B — Mevcut deseni birebir kopyala:** AdminBolum'daki `Durum`/`durumDegistir` + `Html.BeginForm` + `TempData` + `Session["KullaniciID"]` desenini aynen uygula. Sonuç: 4 admin ekranı bire bir tutarlı; yönergedeki `JsonResult`/`AjaxValidateAntiForgeryToken` maddeleri uygulanmaz.
+- **C — Karma:** Controller action'ları klasik (`ActionResult`+`TempData`, B gibi) ama Index'te onay için `App.onayModal` kullan (AdminBolum zaten böyle). Pratikte B ile aynı, sadece yönergedeki "App.onayModal kullan" maddesini karşılar.
+
+## Öneri
+
+**B (veya eşdeğeri C).** Gerekçe: CLAUDE_FXB §1 "önce oku → mevcut deseni tespit et → taklit et" ve görev başlığındaki "🔴 mevcut deseni birebir taklit et, kendi tasarım kararını uygulama" en güçlü kısıt. Tek bir ekranı farklı bir etkileşim modeline geçirmek tutarlılığı bozar ve test yüzeyini genişletir. Yönergedeki `JsonResult` ifadesi büyük olasılıkla yazım kaynaklı (AdminBolum'da öyle bir action olmadığı halde "AdminBolum'un AJAX action'ları" denmiş).
+
+Hangi seçenekle devam edeyim?
+
+### [2026-09-01 21:06:24]
+Tüm dosyalar B seçeneğine göre (mevcut admin ekranı deseni birebir) yazıldı.
+
+## [FXB 4.2] Fakülte Yönetimi — Admin CRUD Ekranları
+
+- **Değişen dosyalar:**
+  - `Controllers/AdminFakulteController.cs` — Oluşturuldu
+  - `Views/AdminFakulte/Index.cshtml` — Oluşturuldu
+  - `Views/AdminFakulte/Ekle.cshtml` — Oluşturuldu
+  - `Views/AdminFakulte/Duzenle.cshtml` — Oluşturuldu
+  - `Views/Shared/_NavbarPartial.cshtml` — Güncellendi
+  - `Yeda/Core/FazHaritasi.cs` — Güncellendi
+  - `Models/ViewModels/FakulteViewModel.cs` — Güncellendi (FIX: `FakulteTipi`'ye `[Range(1,4)]` eklendi, placeholder seçili gönderilirse Türkçe hata dönsün)
+
+- **Amaç:** Admin'in fakülte tanımlarını yönetebileceği liste/ekle/düzenle/pasifleştir ekranlarını kurmak.
+- **Neden:** Bölüm hiyerarşisinin üstünde fakülte katmanı yönetilebilir hale gelmeli; FakulteServisi'nin bir arayüzü yoktu.
+- **Değişiklik Özeti:**
+  - `AdminFakulteController` → `[RolYetki(RolTipi.Admin)] : BaseController`. Action yapısı AdminBolum/AdminDers ile birebir: `Index / Ekle(GET,POST) / Duzenle(GET,POST) / Pasiflestir / Aktiflestir`. Hepsi form-POST + `[ValidateAntiForgeryToken]` + `TempData` + `RedirectToAction` (B kararı). Controller'da LINQ/iş kuralı yok; sadece servis çağrısı + `SessionHelper.KullaniciID`. Fakülte tipi dropdown'ı `Enum.GetValues(typeof(FakulteTipi))` üzerinden `SelectList` olarak üretiliyor (hardcode yok).
+  - `Index.cshtml` → AdminBolum/Index deseni; sütunlar: Kodu | Adı | Tipi | Aktif Bölüm | Oluşturulma | Durum | İşlemler. Sekme (Tümü/Aktif/Pasif) + canlı arama filtresi. Durum switch'i `Html.BeginForm` + `durumDegistir()` + `App.onayModal()` (ham `$.ajax` yok, `_OnayModal.cshtml` yeniden kullanıldı). Aktif fakültede `Pasiflestir`, pasifte `Aktiflestir` formu bağlanıyor.
+  - `Ekle/Duzenle.cshtml` → AdminBolum muadilinin kopyası + `FakulteTipi` dropdown'ı (`ydcu-form-*` stilleri ve `ValidationSummary` deseni aynen).
+  - `_NavbarPartial` → "Tanımlamalar" başlığı altında "Bölümler"in hemen ÜSTÜNE "Fakülteler" linki (`aktifMi("AdminFakulte")` dahil). Başka menü öğesine dokunulmadı; "Sistem Kayıtları" en altta.
+  - `FazHaritasi.cs` → `_bolumler` sözlüğüne `{ "adminfakulte", new[] { "4.2" } }` tek satır eklendi; mevcut satırlar değişmedi.
+- **Sonuç ve Etki:** Admin fakülte ekleyip düzenleyebilir, bağlı aktif bölümü olmayan fakülteyi pasife alabilir. Pasifleştirme servisten hata dönerse (`"Bu fakülteye bağlı N adet aktif bölüm…"`) mesaj `TempData["Hata"]` ile kullanıcıya gösterilir — sessiz başarı yok.
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs` güncellendi (`adminfakulte` → 4.2). YazaAyar etkilenmedi. `_bolumKelimeleri`/`_anahtarKelimeler` haritalarına dokunulmadı (yönerge "tek satır" dedi) — istenirse ayrı adımda action-düzeyi anahtar kelimeler eklenebilir.
+- **LIVE TEST Önerileri:**
+  - [ ] Admin dışı rolle `/AdminFakulte` → yetkisiz erişim ekranı.
+  - [ ] Aynı kod/ad ile ikinci aktif fakülte ekle → reddedilmeli.
+  - [ ] Fakülte tipi seçmeden kaydet → "Lütfen geçerli bir fakülte tipi seçiniz."
+  - [ ] Altında aktif bölüm olan fakülteyi switch ile pasife al → onay modalı → hata mesajı, switch geri döner.
+  - [ ] Bölümleri pasifleştir → fakülte pasife alınır → tekrar aktifleştir.
+  - [ ] Sidebar'da "Fakülteler" linki "Bölümler"in üstünde ve doğru sayfada "aktif".
+- **Risk ve Dikkat:**
+  - B kararı gereği yönergedeki `JsonResult` / `[AjaxValidateAntiForgeryToken]` maddeleri uygulanmadı; ekran diğer admin ekranlarıyla birebir tutarlı (form-POST + TempData).
+  - Controller anonim değil (`[RolYetki]` var) → `[TelemetriDisi]` gerekmez.
+  - Dropdown'da placeholder ("") seçili bırakılıp POST edilirse, `byte` binding hatası MVC'nin varsayılan mesajını üretir; asıl senaryo `[Range]` ile Türkçe yakalanıyor.
+- **Yapılmayanlar:** Fakülte detay ekranı, bölümü fakülteye atama UI'ı (BolumViewModel/AdminBolum bu fazda değişmedi), FazHaritasi anahtar-kelime haritaları.
+
+Yeni [BR-XX] kodu kullanılmadı.
+
+**Include in Project:**
+- `OBSbbs/Controllers/AdminFakulteController.cs`
+- `OBSbbs/Views/AdminFakulte/Index.cshtml`
+- `OBSbbs/Views/AdminFakulte/Ekle.cshtml`
+- `OBSbbs/Views/AdminFakulte/Duzenle.cshtml`
+
+- Controllers/AdminFakulteController.cs & Views/AdminFakulte/{Index,Ekle,Duzenle}.cshtml Oluşturuldu && Views/Shared/_NavbarPartial.cshtml & Yeda/Core/FazHaritasi.cs & Models/ViewModels/FakulteViewModel.cs Güncellendi
+Fakülte yönetimi için admin CRUD ekranları, mevcut AdminBölüm/AdminDers deseni birebir taklit edilerek kuruldu; sidebar'a "Fakülteler" linki eklendi ve YEDA faz haritası güncellendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -1,0 +1,278 @@
+@model List<OBSbbs.Models.ViewModels.FakulteViewModel>
+@{
+    ViewBag.Title = "Fakülte Yönetimi";
+    int aktifSayisi = Model != null ? Model.Count(f => f.AktifMi) : 0;
+    int pasifSayisi = Model != null ? Model.Count(f => !f.AktifMi) : 0;
+    int toplamSayisi = Model != null ? Model.Count : 0;
+}
+
+<div class="container-fluid px-0">
+    <!-- Sayfa Başlığı ve Aksiyon Butonu -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Fakülte Yönetimi</h1>
+            <p class="text-muted small mb-0">Sistemdeki tüm fakülteler, enstitüler ve yüksekokullar</p>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <a href="@Url.Action("Ekle", "AdminFakulte")" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center w-100 w-md-auto">
+                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
+                Yeni Fakülte Ekle
+            </a>
+        </div>
+    </div>
+
+    <!-- Üst Kontrol Barı: Underline Sekmeler & Hızlı Arama -->
+    <div class="ydcu-tablo-kontrol-kutusu card mb-3 border-0 shadow-sm">
+        <div class="card-body p-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+
+            <div class="ydcu-underline-sekmeler">
+                <button type="button" class="sekme-oge aktif" data-filtre="hepsi">
+                    Tümü <span class="sekme-sayac">@toplamSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="aktif">
+                    Aktifler <span class="sekme-sayac aktif-sayac">@aktifSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="pasif">
+                    Pasifler <span class="sekme-sayac">@pasifSayisi</span>
+                </button>
+            </div>
+
+            <div class="ydcu-tablo-arama-sarmal">
+                <svg class="svg-ikon arama-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                <input type="text" id="fakulteAramaInput" class="form-control form-control-sm arama-input" placeholder="Fakülte kodu veya adı ile filtrele..." autocomplete="off">
+            </div>
+        </div>
+    </div>
+
+    <!-- Veri Tablosu -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="fakultelerTablosu">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 60px;">ID</th>
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 140px;">FAKÜLTE KODU</th>
+                        <th class="border-top-0">
+                            <span class="d-none d-md-inline">FAKÜLTE ADI</span>
+                            <span class="d-md-none">FAKÜLTE BİLGİSİ</span>
+                        </th>
+                        <th class="border-top-0 d-md-none text-right pr-3" style="width: 48%;">
+                            HIZLI İŞLEM & ERİŞİM
+                        </th>
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 160px;">TİPİ</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF BÖLÜM</th>
+                        <th class="border-top-0 d-none d-md-table-cell">OLUŞTURULMA</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 100px;">DURUM</th>
+                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 90px;">İŞLEMLER</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="fakulte-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
+
+                                <td class="text-center text-muted small font-weight-bold d-none d-md-table-cell">
+                                    @item.FakulteID
+                                </td>
+
+                                <td class="font-weight-bold text-dark d-none d-md-table-cell">
+                                    <span class="badge badge-secondary px-2 py-1">@item.FakulteKodu</span>
+                                </td>
+
+                                <td class="font-weight-medium text-dark">
+                                    <div class="d-flex flex-column">
+                                        <span class="font-weight-bold text-dark">@item.FakulteAd</span>
+                                        <div class="d-md-none d-flex align-items-center gap-1 mt-1 font-weight-normal flex-wrap">
+                                            <span class="badge badge-secondary px-2 py-0" style="font-size: 0.72rem;">@item.FakulteKodu</span>
+                                            <span class="text-muted small">@item.FakulteTipiAd</span>
+                                            <span class="text-muted small font-monospace">#@item.FakulteID</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN: HIZLI İŞLEM & ERİŞİM -->
+                                <td class="d-md-none text-right pr-2 align-middle">
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        <div class="d-flex align-items-center gap-1 mb-1">
+                                            <span class="ydcu-soft-rozet mavi font-weight-bold" style="padding: 2px 6px; font-size: 0.7rem;">
+                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /></svg>
+                                                <span>@item.BagliBolumSayisi Bölüm</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                            @if (item.AktifMi)
+                                            {
+                                                using (Html.BeginForm("Pasiflestir", "AdminFakulte", new { id = item.FakulteID }, FormMethod.Post, new { id = "m_formDurum_" + item.FakulteID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Fakülteyi Pasife Al">
+                                                        <input type="checkbox" checked onchange="durumDegistir(this, 'm_formDurum_@item.FakulteID', '@item.FakulteAd fakültesini pasifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                                <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Aktiflestir", "AdminFakulte", new { id = item.FakulteID }, FormMethod.Post, new { id = "m_formDurum_" + item.FakulteID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Fakülteyi Aktifleştir">
+                                                        <input type="checkbox" onchange="durumDegistir(this, 'm_formDurum_@item.FakulteID', '@item.FakulteAd fakültesini aktifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                                <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                }
+                                            }
+
+                                            <a href="@Url.Action("Duzenle", "AdminFakulte", new { id = item.FakulteID })"
+                                               class="btn-tablo-ikon duzenle"
+                                               title="Fakülteyi Düzenle">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
+                                <td class="d-none d-md-table-cell">
+                                    <span class="ydcu-soft-rozet mor">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 9h1" /><path d="M14 9h1" /><path d="M9 13h1" /><path d="M14 13h1" /></svg>
+                                        <span>@item.FakulteTipiAd</span>
+                                    </span>
+                                </td>
+
+                                <td class="text-center d-none d-md-table-cell">
+                                    <span class="ydcu-soft-rozet mavi">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /></svg>
+                                        <span>@item.BagliBolumSayisi Bölüm</span>
+                                    </span>
+                                </td>
+
+                                <td class="small text-muted d-none d-md-table-cell">
+                                    @(item.OlusturmaTarihi.HasValue ? item.OlusturmaTarihi.Value.ToString("dd.MM.yyyy") : "-")
+                                </td>
+
+                                <td class="text-center d-none d-md-table-cell">
+                                    <div class="d-inline-flex align-items-center justify-content-center">
+                                        @if (item.AktifMi)
+                                        {
+                                            using (Html.BeginForm("Pasiflestir", "AdminFakulte", new { id = item.FakulteID }, FormMethod.Post, new { id = "formDurum_" + item.FakulteID, @class = "m-0" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch" title="Fakülteyi Pasife Al">
+                                                    <input type="checkbox" checked onchange="durumDegistir(this, 'formDurum_@item.FakulteID', '@item.FakulteAd fakültesini pasifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            using (Html.BeginForm("Aktiflestir", "AdminFakulte", new { id = item.FakulteID }, FormMethod.Post, new { id = "formDurum_" + item.FakulteID, @class = "m-0" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch" title="Fakülteyi Aktifleştir">
+                                                    <input type="checkbox" onchange="durumDegistir(this, 'formDurum_@item.FakulteID', '@item.FakulteAd fakültesini aktifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+
+                                <td class="text-right pr-3 d-none d-md-table-cell">
+                                    <a href="@Url.Action("Duzenle", "AdminFakulte", new { id = item.FakulteID })"
+                                       class="btn-tablo-ikon duzenle"
+                                       title="Fakülteyi Düzenle">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                Kayıtlı fakülte bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function durumDegistir(checkboxElem, formId, onayMesaji) {
+            var eskiDurum = !checkboxElem.checked;
+            App.onayModal('Fakülte Durum Değişikliği', onayMesaji, function () {
+                $('#' + formId).submit();
+            });
+            $('#ortakOnayModal').one('hidden.bs.modal', function () {
+                var formGonderildiMi = $('#' + formId).data('submitted');
+                if (!formGonderildiMi) {
+                    checkboxElem.checked = eskiDurum;
+                }
+            });
+            $('#' + formId).on('submit', function () {
+                $(this).data('submitted', true);
+            });
+        }
+
+        $(document).ready(function () {
+            $('.sekme-oge').on('click', function () {
+                $('.sekme-oge').removeClass('aktif');
+                $(this).addClass('aktif');
+                var filtre = $(this).data('filtre');
+                filtreyiUygula(filtre, $('#fakulteAramaInput').val().trim().toLowerCase());
+            });
+
+            $('#fakulteAramaInput').on('keyup', function () {
+                var aranan = $(this).val().trim().toLowerCase();
+                var aktifFiltre = $('.sekme-oge.aktif').data('filtre');
+                filtreyiUygula(aktifFiltre, aranan);
+            });
+
+            function filtreyiUygula(filtreTipi, arananMetin) {
+                $('.fakulte-satir').each(function () {
+                    var satir = $(this);
+                    var satirDurum = satir.data('durum');
+                    var satirMetin = satir.text().toLowerCase();
+
+                    var durumUyarMi = (filtreTipi === 'hepsi' || satirDurum === filtreTipi);
+                    var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
+
+                    if (durumUyarMi && metinUyarMi) {
+                        satir.show();
+                    } else {
+                        satir.hide();
+                    }
+                });
+            }
+        });
+    </script>
+}

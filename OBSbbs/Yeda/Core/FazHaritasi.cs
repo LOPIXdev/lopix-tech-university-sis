@@ -28,6 +28,7 @@ namespace OBSbbs.Yeda.Core
             {
                 { "hesap",         new[] { "3.1", "3.2", "3.3", "3.4" } },
                 { "admin",         new[] { "4.1" } },
+                { "adminfakulte",  new[] { "4.2" } },
                 { "adminbolum",    new[] { "4.2" } },
                 { "admindonem",    new[] { "4.3" } },
                 { "adminogretmen", new[] { "4.4" } },

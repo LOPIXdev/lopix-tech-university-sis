@@ -136,6 +136,7 @@
     <Compile Include="Controllers\AdminController.cs" />
     <Compile Include="Controllers\AdminDersController.cs" />
     <Compile Include="Controllers\AdminDonemController.cs" />
+    <Compile Include="Controllers\AdminFakulteController.cs" />
     <Compile Include="Controllers\AdminOgrenciController.cs" />
     <Compile Include="Controllers\AdminOgretmenController.cs" />
     <Compile Include="Controllers\AdminLogController.cs" />
@@ -549,6 +550,9 @@
     <Content Include="Yaza\Views\Shared\_YazaSandboxBandi.cshtml" />
     <Content Include="Yaza\Views\YazaSandbox\Index.cshtml" />
     <Content Include="Yaza\Views\YazaSandbox\SandboxYok.cshtml" />
+    <Content Include="Views\AdminFakulte\Duzenle.cshtml" />
+    <Content Include="Views\AdminFakulte\Ekle.cshtml" />
+    <Content Include="Views\AdminFakulte\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

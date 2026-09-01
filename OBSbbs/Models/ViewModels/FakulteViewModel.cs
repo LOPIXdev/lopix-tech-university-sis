@@ -19,6 +19,7 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Fakülte Tipi")]
         [Required(ErrorMessage = "Fakülte tipi zorunludur.")]
+        [Range(1, 4, ErrorMessage = "Lütfen geçerli bir fakülte tipi seçiniz.")]
         public byte FakulteTipi { get; set; }
 
         // Salt gösterim — enum'dan üretilir, formdan gelmez

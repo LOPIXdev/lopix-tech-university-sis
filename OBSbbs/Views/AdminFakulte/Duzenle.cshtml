@@ -1,0 +1,122 @@
+@model OBSbbs.Models.ViewModels.FakulteViewModel
+@{
+    ViewBag.Title = "Fakülte Düzenle";
+    var fakulteTipleri = ViewBag.FakulteTipleri as IEnumerable<SelectListItem>;
+}
+
+<div class="ydcu-form-sayfa">
+    <div class="ydcu-form-karti">
+        <div class="ydcu-form-karti-header amber">Fakülte Bilgilerini Güncelle</div>
+
+        @using (Html.BeginForm("Duzenle", "AdminFakulte", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.FakulteID)
+            @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
+
+            <div class="ydcu-form-govde">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FakulteKodu)
+                    @Html.TextBoxFor(m => m.FakulteKodu, new { @class = "form-control ydcu-buyuk-harf", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.FakulteKodu, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FakulteAd)
+                    @Html.TextBoxFor(m => m.FakulteAd, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.FakulteAd, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FakulteTipi)
+                    @Html.DropDownListFor(m => m.FakulteTipi, fakulteTipleri, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.FakulteTipi, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            <div class="ydcu-form-alt-cubuk">
+                <a href="@Url.Action("Index", "AdminFakulte")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .ydcu-form-sayfa {
+        display: flex;
+        justify-content: center;
+        padding: .5rem 0 2rem;
+    }
+
+    .ydcu-form-karti {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        max-width: 560px;
+        width: 100%;
+        box-shadow: 0 4px 18px rgba(16, 24, 40, .06);
+        border: 1px solid var(--ydcu-gumus);
+    }
+
+    .ydcu-form-karti-header {
+        padding: 1.15rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+        .ydcu-form-karti-header.mavi {
+            background: var(--ydcu-bilgi-yazi, #1D4ED8);
+        }
+
+        .ydcu-form-karti-header.amber {
+            background: var(--ydcu-uyari-yazi, #D97706);
+            color: #241300;
+        }
+
+    .ydcu-form-govde {
+        padding: 1.5rem;
+    }
+
+    .ydcu-form-hata-ozeti {
+        margin: 0 1.5rem 1rem;
+    }
+
+        .ydcu-form-hata-ozeti ul {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+            border-radius: 8px;
+            padding: .75rem 1rem .75rem 2rem;
+            font-size: .82rem;
+            margin: 0;
+        }
+
+    .ydcu-buyuk-harf {
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        font-weight: 700;
+    }
+
+    .ydcu-form-alt-cubuk {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.1rem 1.5rem;
+        border-top: 1px solid var(--ydcu-gumus);
+        background: #FAFBFC;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.ydcu-buyuk-harf').on('input', function () {
+                var imlecKonumu = this.selectionStart;
+                this.value = this.value.toLocaleUpperCase('tr-TR');
+                this.setSelectionRange(imlecKonumu, imlecKonumu);
+            });
+        });
+    </script>
+}
