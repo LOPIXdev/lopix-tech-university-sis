@@ -7,19 +7,21 @@
 }
 
 <div class="container-fluid px-0">
-    <!-- Sayfa Başlığı ve Aksiyon Butonu -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- ============ SAYFA BAŞLIĞI VE AKSİYON BUTONU ============ -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
             <h1 class="h4 font-weight-bold text-dark mb-1">Öğretim Görevlisi Yönetimi</h1>
             <p class="text-muted small mb-0">Akademisyen kayıtları, danışmanlık durumları ve ders yükleri</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary btn-sm d-inline-flex align-items-center">
-            <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Öğretmen Ekle
-        </a>
+        <div class="ydcu-ust-aksiyon-grubu">
+            <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn btn-primary btn-sm">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                <span>Yeni Öğretmen Ekle</span>
+            </a>
+        </div>
     </div>
 
-    <!-- Üst Kontrol Barı: Underline Sekmeler & Hızlı Arama -->
+    <!-- ============ ÜST KONTROL BARI: UNDERLINE SEKME & ARAMA ============ -->
     <div class="ydcu-tablo-kontrol-kutusu card mb-3 border-0 shadow-sm">
         <div class="card-body p-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
             <div class="ydcu-underline-sekmeler">
@@ -41,64 +43,107 @@
         </div>
     </div>
 
-    <!-- Veri Tablosu -->
+    <!-- ============ VERİ TABLOSU (ÖĞRENCİ SAYFASIYLA BİREBİR AYNI KİLİTLİ YAPI) ============ -->
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="ogretmenlerTablosu">
+            <table class="table table-hover align-middle mb-0 ydcu-sabit-tablo" id="ogretmenlerTablosu">
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
-                        <th class="border-top-0" style="width: 100px;">SİCİL NO</th>
-                        <th class="border-top-0">UNVAN AD SOYAD</th>
-                        <th class="border-top-0">BÖLÜM</th>
-                        <th class="border-top-0">E-POSTA</th>
-                        <th class="border-top-0 text-center">AKTİF DANIŞAN</th>
-                        <th class="border-top-0 text-center">AKTİF DERS</th>
-                        <th class="border-top-0 text-right pr-4" style="width: 150px;">İŞLEMLER</th>
+                        <!-- 1. Sicil No (%12) -->
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="sayi" style="width: 12%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>SİCİL NO</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 2. Unvan Ad Soyad (%24) -->
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>UNVAN AD SOYAD</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 3. Bölüm (%20) -->
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 20%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>BÖLÜM</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 4. E-Posta (%18) -->
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>E-POSTA</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 5. Danışan (%7) -->
+                        <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 7%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>DANIŞAN</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 6. Ders (%7) -->
+                        <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 7%;">
+                            <div class="ydcu-baslik-sarmal">
+                                <span>DERS</span>
+                                <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
+                            </div>
+                        </th>
+
+                        <!-- 7. İşlemler (%12 - Öğrenci Tablosuyla Birebir Eşit) -->
+                        <th class="border-top-0 text-right pr-4" style="width: 12%;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="ogretmenTabloGovde">
-                    @if (Model != null && Model.Any())
+                    @if (Model != null && Model.Count > 0)
                     {
                         foreach (var item in Model)
                         {
                             <tr class="ogretmen-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
                                 <!-- Sicil No -->
-                                <td class="font-weight-bold text-dark">
+                                <td class="font-weight-bold text-dark font-monospace" data-sort-val="@item.SicilNo">
                                     @item.SicilNo
                                 </td>
 
                                 <!-- Unvan Ad Soyad -->
-                                <td class="font-weight-medium text-dark">
+                                <td class="font-weight-medium text-dark text-truncate" title="@item.UnvanAdSoyad">
                                     @item.UnvanAdSoyad
                                 </td>
 
                                 <!-- Bölüm -->
-                                <td class="text-muted small">
+                                <td class="text-muted small text-truncate" title="@item.BolumAd">
                                     @item.BolumAd
                                 </td>
 
                                 <!-- E-posta -->
-                                <td class="text-muted small font-monospace">
-                                    @item.Eposta
+                                <td class="text-muted small font-monospace text-truncate" title="@item.Eposta">
+                                    <a href="mailto:@item.Eposta" class="text-decoration-none text-secondary">@item.Eposta</a>
                                 </td>
 
-                                <!-- Aktif Danışan (Subtle Mavi Rozet) -->
-                                <td class="text-center">
-                                    <span class="ydcu-soft-rozet mavi">
+                                <!-- Aktif Danışan -->
+                                <td class="text-center" data-sort-val="@item.AktifDanisanSayisi">
+                                    <span class="ydcu-soft-rozet mor font-weight-bold" title="@item.AktifDanisanSayisi Danışan Öğrenci">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                                        <span>@item.AktifDanisanSayisi Öğrenci</span>
+                                        <span>@item.AktifDanisanSayisi</span>
                                     </span>
                                 </td>
 
-                                <!-- Aktif Ders (Subtle Mor Rozet) -->
-                                <td class="text-center">
-                                    <span class="ydcu-soft-rozet mor">
+                                <!-- Aktif Ders -->
+                                <td class="text-center" data-sort-val="@item.AktifDersSayisi">
+                                    <span class="ydcu-soft-rozet mavi font-weight-bold" title="@item.AktifDersSayisi Aktif Ders">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10M6 10h10" /></svg>
                                         <span>@item.AktifDersSayisi</span>
                                     </span>
                                 </td>
 
-                                <!-- İşlemler Sütunu (Detay + Düzenle + On/Off Switch) -->
+                                <!-- İşlemler Sütunu: Detay + Düzenle + On/Off Switch -->
                                 <td class="text-right pr-3">
                                     <div class="d-inline-flex align-items-center justify-content-end gap-1">
                                         <!-- Detay Butonu -->
@@ -163,7 +208,7 @@
             </table>
         </div>
 
-        <!-- Alt Sayfalama (Pagination) ve Sayaç Barı -->
+        <!-- ============ ALT SAYFALAMA (PAGINATION) BARI ============ -->
         <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
             <div class="text-muted small mb-2 mb-md-0" id="sayfalamaBilgi">
                 Yükleniyor...
@@ -196,55 +241,49 @@
         $(document).ready(function () {
             var sayfaBoyutu = 20;
             var aktifSayfa = 1;
-            var filtrelenmisSatirlar = [];
+            var tumSatirlar = $('#ogretmenlerTablosu tbody tr.ogretmen-satir').toArray();
 
             function tabloyuguncelle() {
                 var seciliFiltre = $('.sekme-oge.aktif').data('filtre');
-                var arananMetin = $('#ogretmenAramaInput').val().trim().toLowerCase();
+                var arananMetin = ($('#ogretmenAramaInput').val() || '').trim().toLocaleLowerCase('tr-TR');
 
-                filtrelenmisSatirlar = [];
-                $('.ogretmen-satir').each(function () {
-                    var satir = $(this);
-                    var satirDurum = satir.data('durum');
-                    var satirMetin = satir.text().toLowerCase();
+                var eslesenler = tumSatirlar.filter(function (el) {
+                    var $tr = $(el);
+                    var durum = $tr.attr('data-durum') || '';
+                    var metin = $tr.text().toLocaleLowerCase('tr-TR');
 
-                    var durumUyarMi = (seciliFiltre === 'hepsi' || satirDurum === seciliFiltre);
-                    var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
+                    var durumUyarMi = (seciliFiltre === 'hepsi' || durum === seciliFiltre);
+                    var metinUyarMi = (arananMetin === '' || metin.indexOf(arananMetin) > -1);
 
-                    if (durumUyarMi && metinUyarMi) {
-                        filtrelenmisSatirlar.push(satir);
-                    } else {
-                        satir.hide();
-                    }
+                    return durumUyarMi && metinUyarMi;
                 });
 
-                var toplamKayit = filtrelenmisSatirlar.length;
-                var toplamSayfa = Math.ceil(toplamKayit / sayfaBoyutu) || 1;
+                var toplamKayit = eslesenler.length;
+                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / sayfaBoyutu));
 
                 if (aktifSayfa > toplamSayfa) aktifSayfa = toplamSayfa;
                 if (aktifSayfa < 1) aktifSayfa = 1;
 
                 var baslangicIndex = (aktifSayfa - 1) * sayfaBoyutu;
                 var bitisIndex = Math.min(baslangicIndex + sayfaBoyutu, toplamKayit);
+                var sayfadakiKayitlar = eslesenler.slice(baslangicIndex, bitisIndex);
 
-                // Satırları göster/gizle
-                $.each(filtrelenmisSatirlar, function (index, $satir) {
-                    if (index >= baslangicIndex && index < bitisIndex) {
-                        $satir.show();
-                    } else {
-                        $satir.hide();
-                    }
-                });
+                // Tablo Güncelleme
+                $('#ogretmenlerTablosu tbody tr').hide();
+                $('#ogretmenlerTablosu tbody .ydcu-arama-yok-satir').remove();
 
-                // Bilgi metnini güncelle
                 if (toplamKayit === 0) {
+                    $('#ogretmenlerTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="7" class="text-center py-5 text-muted">Kriterlere uyan öğretim görevlisi bulunamadı.</td></tr>');
                     $('#sayfalamaBilgi').text('Eşleşen kayıt bulunamadı.');
+                    $('#sayfalamaButonlari').empty();
                 } else {
-                    $('#sayfalamaBilgi').text('Toplam ' + toplamKayit + ' kayıttan ' + (baslangicIndex + 1) + ' - ' + bitisIndex + ' arası gösteriliyor.');
-                }
+                    $.each(sayfadakiKayitlar, function (i, satir) {
+                        $(satir).show();
+                    });
 
-                // Sayfalama butonlarını çiz
-                sayfalamaCiz(toplamSayfa);
+                    $('#sayfalamaBilgi').text('Toplam ' + toplamKayit + ' kayıttan ' + (baslangicIndex + 1) + ' - ' + bitisIndex + ' arası gösteriliyor.');
+                    sayfalamaCiz(toplamSayfa);
+                }
             }
 
             function sayfalamaCiz(toplamSayfa) {
@@ -265,7 +304,24 @@
                 $container.append($prev);
 
                 // Sayfa Numaraları
-                for (var i = 1; i <= toplamSayfa; i++) {
+                var maxGorunen = 5;
+                var baslangicSayfa = Math.max(1, aktifSayfa - Math.floor(maxGorunen / 2));
+                var bitisSayfa = Math.min(toplamSayfa, baslangicSayfa + maxGorunen - 1);
+
+                if (bitisSayfa - baslangicSayfa + 1 < maxGorunen) {
+                    baslangicSayfa = Math.max(1, bitisSayfa - maxGorunen + 1);
+                }
+
+                if (baslangicSayfa > 1) {
+                    var $firstBtn = $('<button type="button" class="btn-sayfa">1</button>');
+                    $firstBtn.on('click', function () { aktifSayfa = 1; tabloyuguncelle(); });
+                    $container.append($firstBtn);
+                    if (baslangicSayfa > 2) {
+                        $container.append('<span class="text-muted px-1">...</span>');
+                    }
+                }
+
+                for (var i = baslangicSayfa; i <= bitisSayfa; i++) {
                     (function (sayfaNo) {
                         var $numBtn = $('<button type="button" class="btn-sayfa">' + sayfaNo + '</button>');
                         if (sayfaNo === aktifSayfa) $numBtn.addClass('aktif');
@@ -275,6 +331,15 @@
                         });
                         $container.append($numBtn);
                     })(i);
+                }
+
+                if (bitisSayfa < toplamSayfa) {
+                    if (bitisSayfa < toplamSayfa - 1) {
+                        $container.append('<span class="text-muted px-1">...</span>');
+                    }
+                    var $lastBtn = $('<button type="button" class="btn-sayfa">' + toplamSayfa + '</button>');
+                    $lastBtn.on('click', function () { aktifSayfa = toplamSayfa; tabloyuguncelle(); });
+                    $container.append($lastBtn);
                 }
 
                 // Sonraki Butonu
@@ -298,10 +363,13 @@
             });
 
             // Canlı Arama
-            $('#ogretmenAramaInput').on('keyup', function () {
+            $('#ogretmenAramaInput').on('input', function () {
                 aktifSayfa = 1;
                 tabloyuguncelle();
             });
+
+            // Sıralama Motorunu Başlat
+            App.tabloSiralayiciBaslat('#ogretmenlerTablosu', tabloyuguncelle, tumSatirlar);
 
             // İlk yükleme
             tabloyuguncelle();

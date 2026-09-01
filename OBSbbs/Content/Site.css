@@ -4084,3 +4084,17 @@ th.ydcu-siralanabilir.desc {
         color: var(--ydcu-bordo, #8B1E28) !important;
         transform: rotate(180deg);
     }
+
+/* Tabloyu Sabit Geometriye Kilitle (Sıralamada Asla Oynamaz) */
+.table.ydcu-sabit-tablo {
+    table-layout: fixed !important;
+    width: 100% !important;
+}
+
+    .table.ydcu-sabit-tablo th,
+    .table.ydcu-sabit-tablo td {
+        vertical-align: middle !important;
+        padding: 0.65rem 0.85rem !important;
+        overflow: hidden;
+    }
+
