@@ -329,3 +329,49 @@ Yeni [BR-XX] kodu kullanılmadı.
 Fakülte yönetimi için admin CRUD ekranları, mevcut AdminBölüm/AdminDers deseni birebir taklit edilerek kuruldu; sidebar'a "Fakülteler" linki eklendi ve YEDA faz haritası güncellendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-01 21:20:23]
+Fakülte alanı Bölüm akışına taşındı. BolumServisi eski deseninde bırakıldı, sadece alan okuma/yazma eklendi.
+
+## [FXB] Bölüm Yönetimine Fakülte Bilgisi Taşıma
+
+- **Değişen dosyalar (hepsi Güncellendi):**
+  - `Models/ViewModels/BolumViewModel.cs`
+  - `Services/BolumServisi.cs`
+  - `Controllers/AdminBolumController.cs`
+  - `Views/AdminBolum/Ekle.cshtml`, `Views/AdminBolum/Duzenle.cshtml`, `Views/AdminBolum/Index.cshtml`
+- **Amaç:** Bir bölümün hangi fakülteye bağlı olduğunun görüntülenip düzenlenebilmesi.
+- **Neden:** `Bolumler.FakulteID` kolonu FXB1.1'de eklendi ama hiçbir ekran onu okumuyor/yazmıyordu.
+- **Ön koşul doğrulaması:** `Models/Entity/Bolumler.cs` okundu — `public Nullable<int> FakulteID` ve `public virtual Fakulteler Fakulteler` navigation'ı mevcut. Kod bu gerçek adlarla yazıldı.
+- **Değişiklik Özeti:**
+  - `BolumViewModel` → yalnızca 2 alan eklendi: `int? FakulteID [Display("Fakülte")]` (nullable, `[Required]` YOK), salt gösterim `string FakulteAd`. Mevcut alanlara/attribute'lara dokunulmadı.
+  - `BolumServisi` (ESKİ desen korundu):
+    - `Listele` → imzaya `int? fakulteId = null` eklendi; `fakulteId.HasValue` ise tek `Where` ile süzülür. Projeksiyona `FakulteID = b.FakulteID`, `FakulteAd = b.Fakulteler.FakulteAd` eklendi — navigation üzerinden **tek sorguda LEFT JOIN**, döngü/N+1 yok; fakültesiz bölümde `FakulteAd` null gelir (patlamaz).
+    - `GetirById` → aynı iki alan dolduruldu.
+    - `Ekle` / `Guncelle` → entity'ye `FakulteID = model.FakulteID` yazıldı.
+    - `Pasiflestir` / `Aktiflestir` → **dokunulmadı**. Mükerrerlik kontrolleri, transaction-yok yapısı, log çağrıları, filtreleme mantığı **değişmedi**.
+  - `AdminBolumController` → `FakulteSecimListesiHazirla(int?)` özel yardımcısı eklendi (LINQ servis içinde, `FakulteServisi.Listele(true)` → `SelectList` → `ViewBag.Fakulteler`). `Index(int? fakulteId)` parametresi eklenip servise iletildi; `Ekle/Duzenle` GET ve POST'un tüm View'a dönüş yollarında dropdown verisi yeniden dolduruluyor (validation'da dropdown boşalma tuzağı kapatıldı).
+  - `Ekle.cshtml` / `Duzenle.cshtml` → **Bölüm Kodu'nun üstüne** fakülte dropdown'ı (`— Fakülte seçiniz —`), mevcut `form-group/label/validation-message` deseniyle. Diğer alanların yeri/sırası/validation'ı değişmedi.
+  - `Index.cshtml` → "Bölüm Adı"ndan sonra "FAKÜLTE" kolonu (fakültesiz satırda `—`). Kontrol kutusuna "Tüm Fakülteler" dropdown filtresi eklendi. **Yeni filtre mekanizması kurulmadı**: mevcut istemci-taraflı `filtreyiUygula` fonksiyonuna 3. kriter (`data-fakulte` eşleşmesi) eklendi; sekme + arama davranışı aynen korundu. `colspan` 8→9.
+- **Sonuç ve Etki:** Bölüm eklerken/düzenlerken fakülte seçilebiliyor (opsiyonel), listede görünüyor ve fakülteye göre süzülebiliyor. `/AdminBolum?fakulteId=3` derin bağlantısı sunucuda ön-süzüyor.
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** Yok (yeni controller/action yok, FazHaritasi değişmedi; `adminbolum` zaten kayıtlı).
+- **LIVE TEST Önerileri:**
+  - [ ] Yeni bölüm ekle, fakülte seç → listede fakülte adı görünmeli.
+  - [ ] Fakülte seçmeden ekle → kaydolmalı, listede `—`.
+  - [ ] Ekle formunda kod/ad boş bırak → validation hatasında dropdown dolu kalmalı.
+  - [ ] Mevcut bir bölümü düzenle → kayıtlı fakülte dropdown'da seçili gelmeli, değiştirilip kaydedilebilmeli.
+  - [ ] Index'te fakülte dropdown + sekme (Aktif/Pasif) + arama üçünü birlikte kullan → hepsi birlikte süzmeli.
+  - [ ] `/AdminBolum?fakulteId=<id>` → sadece o fakültenin bölümleri.
+- **Risk ve Dikkat:**
+  - `BolumServisi.cs` **bilinçli olarak ESKİ desende bırakıldı** (`using(var db=...)` + `LogHelper`, transaction yok). Yeni desene çevrilmedi. Dokunulan metotlar: `Listele`, `GetirById`, `Ekle`, `Guncelle` — sadece `FakulteID`/`FakulteAd` alan taşıması. `Pasiflestir`/`Aktiflestir` ve tüm mükerrerlik/validation/filtre mantığı değişmedi.
+  - `FakulteAd` servisten null dönebilir; "—" gösterimi View katmanında yapılıyor (Index). Düzenle formunda `FakulteAd` kullanılmıyor (dropdown model değerinden seçiliyor).
+  - Index fakülte filtresi istemci-taraflıdır; sekme sayaçları (`Tümü/Aktifler/Pasifler`) tüm sayfadaki kayıtları sayar, fakülte süzgecinden etkilenmez — mevcut sekme davranışıyla tutarlı.
+- **Yapılmayanlar:** BolumServisi'nin yeni desene taşınması (kapsam dışı), toplu "fakültesi olmayan bölümleri ata" ekranı, mobil tabloya ayrı fakülte kolonu.
+
+Yeni [BR-XX] kodu kullanılmadı. Yeni dosya yok (Include listesi gerekmez).
+
+- Models/ViewModels/BolumViewModel.cs & Services/BolumServisi.cs & Controllers/AdminBolumController.cs & Views/AdminBolum/{Index,Ekle,Duzenle}.cshtml Güncellendi
+Mevcut Bölüm yönetim akışına fakülte alanı eklendi; BolumServisi'nin test edilmiş eski deseni ve AJAX filtreleme altyapısı korunarak yalnızca FakulteID okuma/yazma ve tek bir dropdown filtre alanı ilave edildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

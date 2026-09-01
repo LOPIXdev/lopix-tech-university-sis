@@ -38,6 +38,11 @@
                 </button>
             </div>
 
+            <!-- Fakülte Filtresi (mevcut istemci-taraflı filtreye alan eklenir) -->
+            <div class="ydcu-tablo-filtre-sarmal mr-md-2">
+                @Html.DropDownList("fakulteFiltre", (SelectList)ViewBag.Fakulteler, "Tüm Fakülteler", new { @class = "form-control form-control-sm custom-select custom-select-sm", id = "fakulteFiltreInput" })
+            </div>
+
             <!-- Canlı Filtreleme Arama Kutusu -->
             <div class="ydcu-tablo-arama-sarmal">
                 <svg class="svg-ikon arama-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
@@ -70,6 +75,7 @@
                         </th>
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 180px;">FAKÜLTE</th>
                         <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF ÖĞRENCİ</th>
                         <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF DERS</th>
                         <th class="border-top-0 d-none d-md-table-cell">OLUŞTURULMA</th>
@@ -82,7 +88,7 @@
                     {
                         foreach (var item in Model)
                         {
-                            <tr class="bolum-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
+                            <tr class="bolum-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")" data-fakulte="@item.FakulteID">
                                 
                                 <!-- MASAÜSTÜ: ID -->
                                 <td class="text-center text-muted small font-weight-bold d-none d-md-table-cell">
@@ -147,6 +153,11 @@
                                 </td>
 
                                 <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
+                                <!-- Fakülte -->
+                                <td class="small text-muted d-none d-md-table-cell">
+                                    @(string.IsNullOrWhiteSpace(item.FakulteAd) ? "—" : item.FakulteAd)
+                                </td>
+
                                 <!-- Aktif Öğrenci Sayısı -->
                                 <td class="text-center d-none d-md-table-cell">
                                     <span class="ydcu-soft-rozet mavi">
@@ -201,7 +212,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="9" class="text-center py-5 text-muted">
                                 Kayıtlı akademik bölüm bulunamadı.
                             </td>
                         </tr>
@@ -231,36 +242,50 @@
         }
 
         $(document).ready(function () {
+            function aktifArama() { return $('#bolumAramaInput').val().trim().toLowerCase(); }
+            function aktifDurumFiltresi() { return $('.sekme-oge.aktif').data('filtre'); }
+            function aktifFakulte() { return $('#fakulteFiltreInput').val(); }
+
             // Sekme filtresi (Tümü / Aktif / Pasif)
             $('.sekme-oge').on('click', function () {
                 $('.sekme-oge').removeClass('aktif');
                 $(this).addClass('aktif');
-                var filtre = $(this).data('filtre');
-                filtreyiUygula(filtre, $('#bolumAramaInput').val().trim().toLowerCase());
+                filtreyiUygula($(this).data('filtre'), aktifArama(), aktifFakulte());
             });
 
             // Anlık arama filtresi
             $('#bolumAramaInput').on('keyup', function () {
-                var aranan = $(this).val().trim().toLowerCase();
-                var aktifFiltre = $('.sekme-oge.aktif').data('filtre');
-                filtreyiUygula(aktifFiltre, aranan);
+                filtreyiUygula(aktifDurumFiltresi(), $(this).val().trim().toLowerCase(), aktifFakulte());
             });
 
-            function filtreyiUygula(filtreTipi, arananMetin) {
+            // Fakülte filtresi (mevcut istemci-taraflı filtreye eklenen alan)
+            $('#fakulteFiltreInput').on('change', function () {
+                filtreyiUygula(aktifDurumFiltresi(), aktifArama(), $(this).val());
+            });
+
+            function filtreyiUygula(filtreTipi, arananMetin, fakulteId) {
+                var hedefFakulte = fakulteId ? String(fakulteId) : '';
                 $('.bolum-satir').each(function () {
                     var satir = $(this);
                     var satirDurum = satir.data('durum');
+                    var satirFakulte = String(satir.data('fakulte') || '');
                     var satirMetin = satir.text().toLowerCase();
 
                     var durumUyarMi = (filtreTipi === 'hepsi' || satirDurum === filtreTipi);
                     var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
+                    var fakulteUyarMi = (hedefFakulte === '' || satirFakulte === hedefFakulte);
 
-                    if (durumUyarMi && metinUyarMi) {
+                    if (durumUyarMi && metinUyarMi && fakulteUyarMi) {
                         satir.show();
                     } else {
                         satir.hide();
                     }
                 });
+            }
+
+            // Derin bağlantı ile fakülte önseçili gelirse ilk süzmeyi uygula
+            if (aktifFakulte()) {
+                filtreyiUygula(aktifDurumFiltresi(), aktifArama(), aktifFakulte());
             }
         });
     </script>

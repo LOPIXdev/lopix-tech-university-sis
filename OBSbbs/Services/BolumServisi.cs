@@ -10,7 +10,7 @@ namespace OBSbbs.Services
     public class BolumServisi
     {
         // 1. Tüm Bölümleri Listele (Aktiflik filtresine göre)
-        public SonucModel<List<BolumViewModel>> Listele(bool? sadeceAktifler = null)
+        public SonucModel<List<BolumViewModel>> Listele(bool? sadeceAktifler = null, int? fakulteId = null)
         {
             try
             {
@@ -23,6 +23,12 @@ namespace OBSbbs.Services
                         sorgu = sorgu.Where(b => b.AktifMi == sadeceAktifler.Value);
                     }
 
+                    if (fakulteId.HasValue)
+                    {
+                        sorgu = sorgu.Where(b => b.FakulteID == fakulteId.Value);
+                    }
+
+                    // FakulteAd navigation ile tek sorguda (LEFT JOIN) çekilir; fakültesiz bölümde null döner.
                     var liste = sorgu.Select(b => new BolumViewModel
                     {
                         BolumID = b.BolumID,
@@ -31,7 +37,9 @@ namespace OBSbbs.Services
                         AktifMi = b.AktifMi,
                         OlusturmaTarihi = b.OlusturmaTarihi,
                         AktifOgrenciSayisi = b.Ogrenciler.Count(o => o.AktifMi),
-                        AktifDersSayisi = b.Dersler.Count(d => d.AktifMi)
+                        AktifDersSayisi = b.Dersler.Count(d => d.AktifMi),
+                        FakulteID = b.FakulteID,
+                        FakulteAd = b.Fakulteler.FakulteAd
                     }).OrderBy(b => b.BolumAd).ToList();
 
                     return SonucModel<List<BolumViewModel>>.BasariliSonuc(liste);
@@ -59,7 +67,9 @@ namespace OBSbbs.Services
                             BolumKodu = b.BolumKodu,
                             BolumAd = b.BolumAd,
                             AktifMi = b.AktifMi,
-                            OlusturmaTarihi = b.OlusturmaTarihi
+                            OlusturmaTarihi = b.OlusturmaTarihi,
+                            FakulteID = b.FakulteID,
+                            FakulteAd = b.Fakulteler.FakulteAd
                         }).FirstOrDefault();
 
                     if (bolum == null)
@@ -96,7 +106,8 @@ namespace OBSbbs.Services
                         BolumKodu = model.BolumKodu.Trim().ToUpper(),
                         BolumAd = model.BolumAd.Trim(),
                         AktifMi = true,
-                        OlusturmaTarihi = DateTime.Now
+                        OlusturmaTarihi = DateTime.Now,
+                        FakulteID = model.FakulteID
                     };
 
                     db.Bolumler.Add(yeniBolum);
@@ -137,6 +148,7 @@ namespace OBSbbs.Services
 
                     bolum.BolumKodu = model.BolumKodu.Trim().ToUpper();
                     bolum.BolumAd = model.BolumAd.Trim();
+                    bolum.FakulteID = model.FakulteID;
                     bolum.GuncellemeTarihi = DateTime.Now;
 
                     db.SaveChanges();

@@ -15,6 +15,12 @@
 
             <div class="ydcu-form-govde">
                 <div class="form-group">
+                    @Html.LabelFor(m => m.FakulteID)
+                    @Html.DropDownListFor(m => m.FakulteID, (SelectList)ViewBag.Fakulteler, "— Fakülte seçiniz —", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.FakulteID, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="form-group">
                     @Html.LabelFor(m => m.BolumKodu)
                     @Html.TextBoxFor(m => m.BolumKodu, new { @class = "form-control ydcu-buyuk-harf", autocomplete = "off" })
                     @Html.ValidationMessageFor(m => m.BolumKodu, "", new { @class = "text-danger small" })

@@ -14,13 +14,25 @@ namespace OBSbbs.Controllers
     public class AdminBolumController : BaseController
     {
         private readonly BolumServisi _bolumServisi = new BolumServisi();
+        private readonly FakulteServisi _fakulteServisi = new FakulteServisi();
+
+        // Fakülte dropdown verisi (yalnızca aktif fakülteler). LINQ servis içinde kalır.
+        private void FakulteSecimListesiHazirla(int? seciliId = null)
+        {
+            var sonuc = _fakulteServisi.Listele(true);
+            var liste = (sonuc.Basarili && sonuc.Veri != null) ? sonuc.Veri : new List<FakulteViewModel>();
+            ViewBag.Fakulteler = new SelectList(liste, "FakulteID", "FakulteAd", seciliId);
+        }
 
         // 1. Bölüm Listesi
         [HttpGet]
-        public ActionResult Index()
+        public ActionResult Index(int? fakulteId = null)
         {
             // Filtre null gönderilerek tüm liste çekilir
-            var sonuc = _bolumServisi.Listele(null);
+            var sonuc = _bolumServisi.Listele(null, fakulteId);
+            FakulteSecimListesiHazirla(fakulteId);
+            ViewBag.SeciliFakulteId = fakulteId;
+
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
@@ -39,6 +51,7 @@ namespace OBSbbs.Controllers
         [HttpGet]
         public ActionResult Ekle()
         {
+            FakulteSecimListesiHazirla();
             return View(new BolumViewModel());
         }
 
@@ -49,6 +62,7 @@ namespace OBSbbs.Controllers
         {
             if (!ModelState.IsValid)
             {
+                FakulteSecimListesiHazirla(model.FakulteID);
                 return View(model);
             }
 
@@ -62,6 +76,7 @@ namespace OBSbbs.Controllers
             }
 
             TempData["Hata"] = sonuc.Mesaj;
+            FakulteSecimListesiHazirla(model.FakulteID);
             return View(model);
         }
 
@@ -76,6 +91,7 @@ namespace OBSbbs.Controllers
                 return RedirectToAction("Index");
             }
 
+            FakulteSecimListesiHazirla(sonuc.Veri.FakulteID);
             return View(sonuc.Veri);
         }
 
@@ -86,6 +102,7 @@ namespace OBSbbs.Controllers
         {
             if (!ModelState.IsValid)
             {
+                FakulteSecimListesiHazirla(model.FakulteID);
                 return View(model);
             }
 
@@ -99,6 +116,7 @@ namespace OBSbbs.Controllers
             }
 
             TempData["Hata"] = sonuc.Mesaj;
+            FakulteSecimListesiHazirla(model.FakulteID);
             return View(model);
         }
 

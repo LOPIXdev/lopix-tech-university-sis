@@ -30,5 +30,12 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Aktif Ders")]
         public int AktifDersSayisi { get; set; }
+
+        // FXB — Bölümün bağlı olduğu fakülte (DB'de NULL olabilir, forma zorunlu değil)
+        [Display(Name = "Fakülte")]
+        public int? FakulteID { get; set; }
+
+        // Salt gösterim — servis doldurur
+        public string FakulteAd { get; set; }
     }
 }
