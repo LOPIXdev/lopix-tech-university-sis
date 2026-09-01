@@ -8,8 +8,19 @@ if ([Console]::IsInputRedirected) {
     $inputData = [Console]::In.ReadToEnd()
 }
 
-if ([string]::IsNullOrWhiteSpace($inputData)) {
-    $inputData = "Islem tamamlandi."
+$summaryText = "İşlem tamamlandı."
+
+# Gelen JSON içerisinden yalnızca son asistan mesajını ayıkla
+if (-not [string]::IsNullOrWhiteSpace($inputData)) {
+    try {
+        $json = $inputData | ConvertFrom-Json
+        if ($json.last_assistant_message) {
+            $summaryText = $json.last_assistant_message
+        }
+    } catch {
+        # JSON parse edilemezse ham metni kullan
+        $summaryText = $inputData
+    }
 }
 
 $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
@@ -17,22 +28,21 @@ $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 # 1. ntfy Bildirimi Gönder
 try {
     $ntfyUrl = "https://ntfy.sh/$Topic"
-    $body = "Claude Code islemi tamamlandi! ($timestamp)"
+    $body = "$summaryText`n`n($timestamp)"
     Invoke-RestMethod -Uri $ntfyUrl -Method Post -Body $body -Headers @{
-        "Title" = "Claude Code Tamamlandi"
+        "Title"    = "Claude Code"
         "Priority" = "default"
-        "Tags" = "white_check_mark,robot"
+        "Tags"     = "robot"
     } -TimeoutSec 5 | Out-Null
 } catch {
 }
 
-# 2. claude_history.md Dosyasına Ekle
+# 2. claude_history.md Dosyasına Sade Özeti Ekle
 try {
     $logEntry = @"
 
-## [$timestamp] Claude Code Islem Ozeti
-$inputData
-----------------------------------------
+### [$timestamp]
+$summaryText
 "@
     Add-Content -Path $LogFile -Value $logEntry -Encoding UTF8
 } catch {

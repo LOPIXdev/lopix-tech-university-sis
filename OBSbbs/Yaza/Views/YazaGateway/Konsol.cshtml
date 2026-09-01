@@ -41,6 +41,7 @@
             </div>
 
             <div class="yaza-ustbar-sag">
+                <a class="yaza-gecmis-link" href="@Url.Action("Gecmis", "YazaGateway")">GEÇMİŞ</a>
                 <span class="yaza-admin">@adminAdi</span>
                 @using (Html.BeginForm("Cikis", "YazaGateway", FormMethod.Post))
                 {
@@ -106,6 +107,13 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
                             </div>
                         </div>
                     }
+                </div>
+
+                <div id="yaza-son-islemler" class="yaza-son-islemler">
+                    <div class="yaza-son-islemler-baslik">Son İşlemler</div>
+                    <div id="yaza-son-islemler-liste" class="yaza-son-islemler-liste">
+                        <div class="yaza-son-islem-bos">—</div>
+                    </div>
                 </div>
 
                 <div class="yaza-sag-dipnot">

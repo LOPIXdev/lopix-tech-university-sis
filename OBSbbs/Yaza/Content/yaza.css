@@ -131,6 +131,78 @@
     color: var(--yaza-soluk);
 }
 
+.yaza-gecmis-link {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--yaza-soluk);
+    text-decoration: none;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+
+.yaza-gecmis-link:hover {
+    border-color: var(--yaza-vurgu);
+    color: var(--yaza-vurgu);
+}
+
+/* --------------------------------------------------- SAG PANEL: SON ISLEMLER */
+.yaza-son-islemler {
+    flex: 0 0 auto;
+    margin: 0 12px 10px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    background: var(--yaza-bg);
+}
+
+.yaza-son-islemler-baslik {
+    padding: 8px 11px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yaza-soluk);
+    border-bottom: 1px solid var(--yaza-cizgi);
+}
+
+.yaza-son-islemler-liste {
+    display: flex;
+    flex-direction: column;
+}
+
+.yaza-son-islem {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 11px;
+    font-size: 10.5px;
+    color: var(--yaza-metin);
+    border-bottom: 1px solid var(--yaza-cizgi);
+}
+
+.yaza-son-islem:last-child {
+    border-bottom: 0;
+}
+
+.yaza-son-islem-saat {
+    flex: 0 0 auto;
+    color: var(--yaza-soluk);
+}
+
+.yaza-son-islem-ozet {
+    flex: 1 1 auto;
+    word-break: break-word;
+}
+
+.yaza-son-islem-durum {
+    flex: 0 0 auto;
+}
+
+.yaza-son-islem-bos {
+    padding: 9px 11px;
+    font-size: 10.5px;
+    color: var(--yaza-soluk);
+}
+
 .yaza-cikis {
     background: transparent;
     border: 1px solid var(--yaza-cizgi);
@@ -441,6 +513,8 @@
 .yaza-rozet.warning { color: var(--yaza-uyari); }
 .yaza-rozet.danger  { color: var(--yaza-eski); }
 .yaza-rozet.secondary { color: var(--yaza-soluk); }
+.yaza-rozet.info { color: var(--yaza-vurgu); }
+.yaza-rozet.orange { color: #db6d28; }
 
 .yaza-aktif-islem {
     flex: 0 0 auto;

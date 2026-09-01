@@ -43,6 +43,7 @@
             self.$sagListe = $("#yaza-sag-liste");
             self.$aktifIslem = $("#yaza-aktif-islem");
             self.$kapilar = $("#yaza-kapilar");
+            self.$sonIslemler = $("#yaza-son-islemler-liste");
 
             self.$btn.on("click", function () { self.mesajGonder(); });
 
@@ -1521,6 +1522,35 @@
             this.$aktifIslem.addClass("aktif").text(metin);
         },
 
+        // Sag panelin en altindaki "SON ISLEMLER" blogu. Durum() yanitindaki
+        // sonIslemler dizisini (en fazla 3) kompakt satirlar halinde cizer.
+        sonIslemlerGoster: function (islemler) {
+            var self = this;
+            if (!self.$sonIslemler || !self.$sonIslemler.length) {
+                return;
+            }
+
+            var dizi = $.isArray(islemler) ? islemler : [];
+            self.$sonIslemler.empty();
+
+            if (!dizi.length) {
+                $("<div>").addClass("yaza-son-islem-bos").text("—").appendTo(self.$sonIslemler);
+                return;
+            }
+
+            $.each(dizi, function (i, it) {
+                if (!it) {
+                    return;
+                }
+                var $s = $("<div>").addClass("yaza-son-islem");
+                $("<span>").addClass("yaza-son-islem-saat").text(String(it.saat || "")).appendTo($s);
+                $("<span>").addClass("yaza-son-islem-ozet").text(String(it.ozet || "")).appendTo($s);
+                $("<span>").addClass("yaza-son-islem-durum yaza-rozet " + (it.durumRengi || "secondary"))
+                    .text(String(it.durum || "")).appendTo($s);
+                $s.appendTo(self.$sonIslemler);
+            });
+        },
+
         durumYenile: function () {
             var self = this;
             $.ajax({
@@ -1538,6 +1568,7 @@
                     self.oturumGeriYukle(veri.aktifIslem);
                 }
                 self.sandboxGoster(!!veri.sandboxAktif);
+                self.sonIslemlerGoster(veri.sonIslemler || []);
                 self.durumKartlari(veri.ayarlar || []);
                 self.aktifIslemGoster(veri.aktifIslem);
                 self.sandboxEsitle(veri.sandbox);

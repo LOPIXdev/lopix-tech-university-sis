@@ -535,6 +535,7 @@
     <Content Include="Yaza\Views\Web.config" />
     <Content Include="Yaza\Views\YazaGateway\Giris.cshtml" />
     <Content Include="Yaza\Views\YazaGateway\Konsol.cshtml" />
+    <Content Include="Yaza\Views\YazaGateway\Gecmis.cshtml" />
     <Content Include="Yaza\Views\Shared\_YazaSandboxBandi.cshtml" />
     <Content Include="Yaza\Views\YazaSandbox\Index.cshtml" />
     <Content Include="Yaza\Views\YazaSandbox\SandboxYok.cshtml" />

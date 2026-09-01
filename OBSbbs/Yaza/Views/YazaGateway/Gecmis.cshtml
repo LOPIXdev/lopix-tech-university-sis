@@ -1,0 +1,290 @@
+@model System.Collections.Generic.List<OBSbbs.Yaza.Models.YazaIslemOzeti>
+@{
+    Layout = null;
+    var kayitlar = Model ?? new System.Collections.Generic.List<OBSbbs.Yaza.Models.YazaIslemOzeti>();
+}
+@functions {
+    // Durum -> rozet renk sinifi (yaza.css: .yaza-rozet.*)
+    static string RozetSinifi(string durum)
+    {
+        switch ((durum ?? string.Empty).Trim())
+        {
+            case "Onerildi": return "secondary";
+            case "SandboxAktif": return "warning";
+            case "Canli": return "info";
+            case "Onaylandi": return "success";
+            case "GeriAlindi": return "secondary";
+            case "OtomatikGeriAlindi": return "orange";
+            case "Reddedildi": return "danger";
+            default: return "secondary";
+        }
+    }
+
+    static string DurumEtiketi(string durum)
+    {
+        switch ((durum ?? string.Empty).Trim())
+        {
+            case "Onerildi": return "Önerildi";
+            case "SandboxAktif": return "Test ortamı";
+            case "Canli": return "Canlı";
+            case "Onaylandi": return "Onaylandı";
+            case "GeriAlindi": return "Geri alındı";
+            case "OtomatikGeriAlindi": return "Otomatik geri alındı";
+            case "Reddedildi": return "Reddedildi";
+            default: return string.IsNullOrWhiteSpace(durum) ? "?" : durum;
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>YAZA · İşlem Geçmişi</title>
+    <link href="@Url.Content("~/Yaza/Content/yaza.css")" rel="stylesheet" />
+    <style>
+        #yaza-konsol .yaza-gecmis-govde {
+            flex: 1 1 auto;
+            overflow: auto;
+            padding: 18px 22px;
+        }
+
+        #yaza-konsol .yaza-gecmis-tablo {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        #yaza-konsol .yaza-gecmis-tablo th,
+        #yaza-konsol .yaza-gecmis-tablo td {
+            text-align: left;
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--yaza-cizgi);
+            vertical-align: top;
+        }
+
+        #yaza-konsol .yaza-gecmis-tablo th {
+            position: sticky;
+            top: 0;
+            background: var(--yaza-panel);
+            color: var(--yaza-soluk);
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        #yaza-konsol .yaza-gecmis-istek {
+            max-width: 320px;
+            color: var(--yaza-metin);
+            font-style: italic;
+        }
+
+        #yaza-konsol .yaza-gecmis-degisim {
+            white-space: nowrap;
+        }
+
+        #yaza-konsol .yaza-gecmis-eski {
+            color: var(--yaza-eski);
+            text-decoration: line-through;
+        }
+
+        #yaza-konsol .yaza-gecmis-yeni {
+            color: var(--yaza-onay);
+            font-weight: 700;
+        }
+
+        #yaza-konsol .yaza-gecmis-ok {
+            color: var(--yaza-soluk);
+            margin: 0 6px;
+        }
+
+        #yaza-konsol .yaza-gecmis-bos {
+            padding: 40px;
+            text-align: center;
+            color: var(--yaza-soluk);
+        }
+
+        #yaza-konsol .yaza-rozet.info {
+            color: var(--yaza-vurgu);
+        }
+
+        #yaza-konsol .yaza-rozet.orange {
+            color: #db6d28;
+        }
+
+        #yaza-konsol .yaza-geri-al {
+            background: transparent;
+            border: 1px solid var(--yaza-cizgi);
+            color: var(--yaza-metin);
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-family: inherit;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        #yaza-konsol .yaza-geri-al:hover {
+            border-color: var(--yaza-eski);
+            color: var(--yaza-eski);
+        }
+
+        #yaza-konsol .yaza-geri-al:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        #yaza-konsol .yaza-donus {
+            background: transparent;
+            border: 1px solid var(--yaza-cizgi);
+            color: var(--yaza-metin);
+            border-radius: 6px;
+            padding: 6px 14px;
+            letter-spacing: 2px;
+            font-family: inherit;
+            font-size: 11px;
+            text-decoration: none;
+        }
+
+        #yaza-konsol .yaza-donus:hover {
+            border-color: var(--yaza-vurgu);
+            color: var(--yaza-vurgu);
+        }
+
+        #yaza-konsol .yaza-gecmis-uyari {
+            margin: 12px 22px 0;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border-left: 3px solid var(--yaza-eski);
+            background: rgba(248, 81, 73, 0.08);
+            color: var(--yaza-eski);
+            font-size: 12px;
+            display: none;
+        }
+
+        #yaza-konsol .yaza-gecmis-uyari.gorunur {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="yaza-konsol">
+
+        <div class="yaza-ustbar">
+            <div class="yaza-ustbar-sol">
+                <span class="yaza-logo">YAZA</span>
+                <span class="yaza-surum">İŞLEM GEÇMİŞİ</span>
+            </div>
+            <div class="yaza-ustbar-sag">
+                <a class="yaza-donus" href="@Url.Action("Konsol", "YazaGateway")">KONSOLA DÖN</a>
+            </div>
+        </div>
+
+        <div id="yaza-gecmis-uyari" class="yaza-gecmis-uyari"></div>
+
+        <div class="yaza-gecmis-govde">
+            @if (kayitlar.Count == 0)
+            {
+                <div class="yaza-gecmis-bos">Henüz işlem yapılmadı.</div>
+            }
+            else
+            {
+                <table class="yaza-gecmis-tablo">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Doğal Dil İsteği</th>
+                            <th>Ayar</th>
+                            <th>Değişim</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in kayitlar)
+                        {
+                            <tr data-islem-kodu="@k.IslemKodu">
+                                <td>@k.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="yaza-gecmis-istek">@(string.IsNullOrWhiteSpace(k.DogalDilIstek) ? "—" : k.DogalDilIstek)</td>
+                                <td>@(string.IsNullOrWhiteSpace(k.Baslik) ? k.Anahtar : k.Baslik)</td>
+                                <td class="yaza-gecmis-degisim">
+                                    <span class="yaza-gecmis-eski">@(string.IsNullOrWhiteSpace(k.EskiDeger) ? "—" : k.EskiDeger)</span>
+                                    <span class="yaza-gecmis-ok">→</span>
+                                    <span class="yaza-gecmis-yeni">@(string.IsNullOrWhiteSpace(k.YeniDeger) ? "—" : k.YeniDeger)</span>
+                                </td>
+                                <td>
+                                    <span class="yaza-rozet @RozetSinifi(k.Durum)">@DurumEtiketi(k.Durum)</span>
+                                </td>
+                                <td>
+                                    @if (k.GeriAlinabilirMi)
+                                    {
+                                        <button type="button" class="yaza-geri-al" data-islem-kodu="@k.IslemKodu">Geri Al</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div id="yaza-antiforgery" style="display:none">
+            @Html.AntiForgeryToken()
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var geriAlUrl = '@Url.Action("GeriAl", "YazaAgent")';
+            var uyari = document.getElementById('yaza-gecmis-uyari');
+
+            function token() {
+                var el = document.querySelector('#yaza-antiforgery input[name="__RequestVerificationToken"]');
+                return el ? el.value : '';
+            }
+
+            function uyariGoster(metin) {
+                if (!uyari) { return; }
+                uyari.textContent = metin;
+                uyari.classList.add('gorunur');
+            }
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('.yaza-geri-al') : null;
+                if (!btn) { return; }
+
+                var kod = btn.getAttribute('data-islem-kodu');
+                if (!kod || !geriAlUrl) { return; }
+
+                btn.disabled = true;
+                btn.textContent = 'Geri alınıyor…';
+
+                var govde = 'islemKodu=' + encodeURIComponent(kod) +
+                    '&__RequestVerificationToken=' + encodeURIComponent(token());
+
+                fetch(geriAlUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    credentials: 'same-origin',
+                    body: govde
+                }).then(function (r) {
+                    return r.ok ? r.json() : null;
+                }).then(function (veri) {
+                    if (veri && veri.basarili) {
+                        window.location.reload();
+                    } else {
+                        btn.disabled = false;
+                        btn.textContent = 'Geri Al';
+                        uyariGoster((veri && veri.mesaj) || 'İşlem geri alınamadı. Sayfayı yenileyip tekrar deneyin.');
+                    }
+                }).catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = 'Geri Al';
+                    uyariGoster('Sunucuya şu an ulaşılamadı. Birazdan tekrar deneyin.');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

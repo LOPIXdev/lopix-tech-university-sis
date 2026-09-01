@@ -940,6 +940,7 @@ namespace OBSbbs.Yaza.Controllers
                     sandbox = sandboxOzeti,
                     otomatikGeriAlma = YazaOtomatikGeriAlma.DurumOzeti(),
                     aktifIslem = aktifIslem,
+                    sonIslemler = SonIslemler(),
                     ayarlar = ayarlar
                 });
             }
@@ -1315,6 +1316,91 @@ namespace OBSbbs.Yaza.Controllers
             }
 
             return v;
+        }
+
+        /// <summary>
+        /// Sag panelin en altindaki "SON ISLEMLER" blogu icin son 3 YAZA islemini
+        /// kompakt ozetler. Hata halinde BOS liste (asla exception sizdirmaz).
+        /// </summary>
+        private static List<object> SonIslemler()
+        {
+            List<object> liste = new List<object>();
+
+            try
+            {
+                foreach (YazaIslemOzeti k in YazaRollback.Gecmis(3))
+                {
+                    if (k == null)
+                    {
+                        continue;
+                    }
+
+                    string veriTipi = null;
+                    try
+                    {
+                        YazaAyarTanim t = YazaKatalog.Bul(k.Anahtar);
+                        veriTipi = t != null ? t.VeriTipi : null;
+                    }
+                    catch
+                    {
+                        // katalog kozmetiktir
+                    }
+
+                    string baslik = string.IsNullOrWhiteSpace(k.Baslik) ? k.Anahtar : k.Baslik;
+                    string eski = Gosterim(veriTipi, k.EskiDeger);
+                    string yeni = Gosterim(veriTipi, k.YeniDeger);
+
+                    string ozet = baslik;
+                    if (!string.IsNullOrWhiteSpace(eski) || !string.IsNullOrWhiteSpace(yeni))
+                    {
+                        ozet = baslik + " " + eski + "→" + yeni;
+                    }
+
+                    liste.Add(new
+                    {
+                        saat = k.OlusturmaTarihi.ToString("HH:mm"),
+                        ozet = ozet,
+                        durum = DurumEtiketi(k.Durum),
+                        durumRengi = DurumRengi(k.Durum)
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Son islemler ozeti alinamadi.", ex);
+            }
+
+            return liste;
+        }
+
+        /// <summary>Durum kodu -&gt; kullaniciya gosterilen okunur etiket.</summary>
+        private static string DurumEtiketi(string durum)
+        {
+            switch ((durum ?? string.Empty).Trim())
+            {
+                case "Onerildi": return "Önerildi";
+                case "SandboxAktif": return "Test ortamı";
+                case "Canli": return "Canlı";
+                case "Onaylandi": return "Onaylandı";
+                case "GeriAlindi": return "Geri alındı";
+                case "OtomatikGeriAlindi": return "Otomatik geri alındı";
+                case "Reddedildi": return "Reddedildi";
+                default: return string.IsNullOrWhiteSpace(durum) ? "?" : durum;
+            }
+        }
+
+        /// <summary>Durum kodu -&gt; yaza.css rozet renk sinifi.</summary>
+        private static string DurumRengi(string durum)
+        {
+            switch ((durum ?? string.Empty).Trim())
+            {
+                case "SandboxAktif": return "warning";
+                case "Canli": return "info";
+                case "Onaylandi": return "success";
+                case "OtomatikGeriAlindi": return "orange";
+                case "Reddedildi": return "danger";
+                default: return "secondary";
+            }
         }
 
         /// <summary>

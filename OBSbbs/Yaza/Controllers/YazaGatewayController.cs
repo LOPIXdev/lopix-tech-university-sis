@@ -90,6 +90,20 @@ namespace OBSbbs.Yaza.Controllers
             return View(YazaKatalog.Tumu());
         }
 
+        /// <summary>
+        /// İşlem geçmişi ekranı: son 30 YAZA işlemini (öneri / sandbox / canlı /
+        /// onay / geri alma / red) en yeni önce listeler. Salt görüntülemedir;
+        /// yalnızca <c>Canli</c> durumundaki satırlar için "Geri Al" düğmesi
+        /// gösterilir ve o iş <see cref="Controllers.YazaAgentController.GeriAl"/>
+        /// üzerinden yapılır.
+        /// </summary>
+        [YazaYetki]
+        [HttpGet]
+        public ActionResult Gecmis()
+        {
+            return View(YazaRollback.Gecmis(30));
+        }
+
         /// <summary>Konsoldan çıkış: tüm YAZA_* oturum anahtarlarını temizler.</summary>
         [YazaYetki]
         [HttpPost]
