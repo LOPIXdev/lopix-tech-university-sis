@@ -77,3 +77,99 @@ Karar do─ƒrultusunda yaln─▒zca **DOSYA 3 + DOSYA 4** uyguland─▒; mevc
 
 ### [2026-09-01 12:45:29]
 İki dosya oluşturuldu. Bölüm başlıkları: Kırmızı Çizgiler, Güncel Kod Gerçekleri — ✔ Başarılı.
+
+### [2026-09-01 13:08:00]
+**ÖNCE OKU** tamamlandı: CLAUDE_FXB.md, CLAUDE_FXB_REFERANS.md (R1 imzalar dahil) ve desen dosyaları (IslemLoglari.cs, OnayServisi.cs, AdminBolumController.cs, AdminOgrenci/Index.cshtml, _NavbarPartial.cshtml, FazHaritasi.cs, Enums.cs, EnumUzantilari.cs, SonucModel.cs, DenetimHelper.cs, Kullanicilar.cs, JSON action desenleri) okundu.
+
+Bu görev tamamen **okuma tarafı** — DB değişikliği yok, Kırmızı Bölge'ye (IslemLoglari yapısı) dokunulmuyor, sadece SELECT. Kural çatışması yok.
+
+---
+
+## Dokunulacak dosyalar
+
+- **OBSbbs/Services/DenetimLogServisi.cs** — Oluşturulacak
+  (yeni nesil desen; salt-okuma → `using (var db = ...)`, transaction yok; hata → `SonucModel<T>.HataSonuc` + `LogHelper.Hata`; Skip/Take sayfalama; `Kullanicilar` join tek sorguda; `arama` için EF parametreli `Contains` — `[YAZA]` köşeli parantezi parametrede güvenli; `IslemTipi` listesi `Enum.GetNames` ile üretilir)
+
+- **OBSbbs/Models/ViewModels/DenetimLogViewModel.cs** — Oluşturulacak
+  (`DenetimLogSatirViewModel` + `DenetimLogListeViewModel`; hesaplanan `DegerDegisimiVarMi`; filtre değerlerini geri taşıyan alanlar; `List<string> IslemTipleri`)
+
+- **OBSbbs/Controllers/AdminLogController.cs** — Oluşturulacak
+  (`[RolYetki(RolTipi.Admin)] : BaseController`; `Index(...)` GET liste, `Detay(int id)` GET `JsonResult` ham EskiDeger/YeniDeger; controller'da LINQ yok, servis çağrısı; TempData hata deseni; anonim değil → `[TelemetriDisi]` gerekmez, rapora yazılacak)
+
+- **OBSbbs/Views/AdminLog/Index.cshtml** — Oluşturulacak
+  (mevcut admin liste görsel deseni; filtre satırı, renkli işlem tipi rozeti, Bootstrap 4 modal + `App.ajaxGonder`, EskiDeger/YeniDeger **text escape** — `innerHTML` yok; alt sayfalama; kayıt yok mesajı; salt-okunur bilgi notu, silme/düzenleme/dışa aktarma butonu yok)
+
+- **OBSbbs/Views/Shared/_NavbarPartial.cshtml** — Güncellenecek
+  (yalnızca `RolTipi.Admin` dalının en altına "Sistem Kayıtları" `sidebar-link` + `aktifMi("AdminLog")`; başka menü öğesine dokunulmaz)
+
+- **OBSbbs/Yeda/Core/FazHaritasi.cs** — Güncellenecek
+  (`_bolumler`'e `{ "adminlog", new[] { "8.3" } }`; `_controllerKelimeleri`'ne `adminlog` ve `_anahtarKelimeler`'e `adminlog|index` / `adminlog|detay` girişleri; mevcut satırlara dokunulmaz)
+
+---
+
+Bu liste dışında bir dosyaya dokunma ihtiyacı görmüyorum. Onay verirseniz (veya yukarıdaki dosyaların güncel içeriğinden vermek istediğiniz varsa) kodu yazıp ZORUNLU KAPANIŞ + Bölüm 8 raporuyla bitiririm.
+
+### [2026-09-01 13:16:37]
+## [FXB 8.3] Admin "Sistem Kayıtları" (Denetim Logu) Ekranı
+
+**Değişen dosyalar**
+- `Models/ViewModels/DenetimLogViewModel.cs` — Oluşturuldu
+- `Services/DenetimLogServisi.cs` — Oluşturuldu
+- `Controllers/AdminLogController.cs` — Oluşturuldu
+- `Views/AdminLog/Index.cshtml` — Oluşturuldu
+- `Views/Shared/_NavbarPartial.cshtml` — Güncellendi
+- `Yeda/Core/FazHaritasi.cs` — Güncellendi
+- `OBSbbs.csproj` — Güncellendi (3 `.cs` + 1 `.cshtml` include; non-SDK proje zorunluluğu)
+
+**Amaç:** Admin'in tüm kullanıcıların `IslemLoglari` denetim kayıtlarını filtreleyip inceleyebildiği salt-okunur bir ekran.
+
+**Neden:** DenetimHelper zamanla büyüyen bir denetim tablosu yazıyor ama okuma/görüntüleme arayüzü yoktu; olay incelemesi ancak SSMS ile yapılabiliyordu.
+
+**Değişiklik Özeti**
+- `DenetimLogViewModel.cs` → `DenetimLogSatirViewModel` (hesaplanan `DegerDegisimiVarMi`) + `DenetimLogListeViewModel` (sayfalama + geri taşınan filtreler + `IslemTipleri`).
+- `DenetimLogServisi.cs` → salt-okuma servisi; `using(var db)` (transaction yok), hata → `SonucModel<T>.HataSonuc` + `LogHelper.Hata`. `IslemLoglari`↔`Kullanicilar` manuel LEFT JOIN (tek sorgu, N+1 yok). `Skip/Take` zorunlu sayfalama (varsayılan 50), sıralama `IslemID` azalan. `arama` alanı EF parametreli `Contains` ile → `[YAZA]` sorgusu LIKE joker sorunu yaşamadan çalışır. `IslemTipleri` = `Enum.GetNames(typeof(IslemTipi))`.
+- `AdminLogController.cs` → `[RolYetki(RolTipi.Admin)] : BaseController`. `Index` GET (filtre + sayfa), `Detay` ham `EskiDeger/YeniDeger` JSON'u döner. Controller'da LINQ yok.
+- `Index.cshtml` → mevcut admin liste deseni (BS 4.6.2). GET filtre formu, renkli işlem-tipi rozeti, alt sayfalama, "Filtreye uyan kayıt bulunamadı" mesajı, salt-okunur bilgi notu (silme/düzenleme/dışa aktarma butonu YOK). Detay → BS4 modal, içerik `App.ajaxGonder` ile, tüm alanlar `.text()` ile basılır (ham `innerHTML` yok — XSS koruması).
+- `_NavbarPartial.cshtml` → yalnızca Admin dalının en altına `aktifMi("AdminLog")` kontrollü "Sistem Kayıtları" linki. Başka menüye dokunulmadı.
+
+**Sonuç ve Etki:** Admin denetim geçmişini ekrandan filtreleyip inceleyebilir; öğretim görevlisi bu ekranı göremez (403). Yazma tarafı (DenetimHelper / IslemLoglari) hiç değişmedi.
+
+**DB Değişikliği:** Yok. (`IslemLoglari` yapısı Kırmızı Bölge — sadece SELECT yapıldı.)
+
+**YEDA/YAZA Etkisi:**
+- `FazHaritasi.cs` güncellendi: `_bolumler`'e `{ "adminlog", { "8.3" } }`, ayrıca `_anahtarKelimeler`'e `adminlog|index` + `adminlog|detay` ve `_controllerKelimeleri`'ne `adminlog` girişleri eklendi. Mevcut satırlara dokunulmadı. Bu olmadan YEDA bu ekranda bağlamsız cevap verirdi.
+- YazaAyar etkilenmedi. YAZA'ya temas yok.
+
+**FilterConfig / [TelemetriDisi]:** Gerekmez — `AdminLog` anonim değil (Admin korumalı), YEDA telemetrisi bu ekranı izlemeli.
+
+**LIVE TEST Önerileri**
+- [ ] Admin ile `/AdminLog` → liste geliyor, en yeni üstte, sayfalama 50'de bölüyor.
+- [ ] Açıklamada ara = `[YAZA]` → yalnızca `[YAZA]` önekli kayıtlar; hata yok.
+- [ ] İşlem Tipi + tarih aralığı + tablo adı birlikte → doğru daraltma; "Temizle" sıfırlıyor.
+- [ ] `EskiDeger/YeniDeger` dolu bir satırda [Detay] → modal eski/yeni değeri yan yana gösteriyor.
+- [ ] `EskiDeger` içine `<script>alert(1)</script>` benzeri veri olan bir kayıtta modal → metin olarak görünüyor, çalışmıyor.
+- [ ] Öğretim görevlisi ile `/AdminLog` → `Hata/YetkisizErisim`.
+- [ ] Sidebar'da "Sistem Kayıtları" yalnızca Admin'de ve en altta.
+
+**Risk ve Dikkat**
+- `Detay` action spec'te "GET" deniyordu; FXB kuralı "ham `$.ajax` yasak → `App.ajaxGonder`" ve `App.ajaxGonder` yalnızca POST attığı için action `[HttpPost] [AjaxValidateAntiForgeryToken]` yapıldı. İşlev aynı (salt okuma), CSRF korumalı.
+- Çok büyük `IslemLoglari` tablosunda `COUNT` + `OFFSET` maliyeti artabilir; şimdilik index (`IslemID` PK) yeterli.
+
+**Yapılmayanlar**
+- CSV/Excel dışa aktarma (spec gereği kasıtlı yok).
+- `kullaniciId` için ayrı UI filtre alanı (spec'in filtre satırında yoktu); parametre querystring'den destekleniyor ama ekranda kutu yok.
+
+Yeni `[BR-XX]` kodu kullanılmadı.
+
+**Include in Project**
+- `Models/ViewModels/DenetimLogViewModel.cs`
+- `Services/DenetimLogServisi.cs`
+- `Controllers/AdminLogController.cs`
+- `Views/AdminLog/Index.cshtml`
+
+(Yukarıdaki 4 dosya `OBSbbs.csproj`'a eklendi; Visual Studio'da "Show All Files → Include In Project" ile de doğrulanabilir.)
+
+- [Models/ViewModels/DenetimLogViewModel.cs Oluşturuldu && Services/DenetimLogServisi.cs Oluşturuldu && Controllers/AdminLogController.cs Oluşturuldu && Views/AdminLog/Index.cshtml Oluşturuldu && Views/Shared/_NavbarPartial.cshtml Güncellendi && Yeda/Core/FazHaritasi.cs Güncellendi && OBSbbs.csproj Güncellendi]
+Admin için `IslemLoglari` denetim kayıtlarını filtreli, sayfalı ve salt-okunur biçimde gösteren "Sistem Kayıtları" ekranı kuruldu; eski/yeni değer farkı XSS'e karşı escape'li bir modalda sunuluyor ve YEDA faz haritasına 8.3 eşlemesi eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -42,6 +42,7 @@ namespace OBSbbs.Yeda.Core
                 { "onay",          new[] { "6.3" } },
                 { "hata",          new[] { "2.4", "8.2" } },
                 { "home",          new[] { "2.3" } },
+                { "adminlog",      new[] { "8.3" } },
                 { "devsandbox",    new[] { "8.4" } }
             };
 
@@ -106,6 +107,8 @@ namespace OBSbbs.Yeda.Core
                 { "ogretmen|onaypaneli",          new[] { "onay paneli", "ders onayı", "red gerekçesi" } },
 
                 // --- Altyapi ---
+                { "adminlog|index",               new[] { "sistem kayıtları", "denetim logu", "işlem geçmişi", "audit trail", "log görüntüleme" } },
+                { "adminlog|detay",               new[] { "denetim logu", "eski değer yeni değer", "değişiklik detayı" } },
                 { "home|index",                   new[] { "arayüz altyapısı", "layout" } },
                 { "hata|sayfabulunamadi",         new[] { "hata sayfaları", "routing", "404" } },
                 { "hata|sunucuhatasi",            new[] { "hata sayfaları", "loglama stratejisi", "500" } },
@@ -136,6 +139,7 @@ namespace OBSbbs.Yeda.Core
                 { "onay",          new[] { "onay paneli", "ders onayı" } },
                 { "hata",          new[] { "hata sayfaları", "loglama stratejisi" } },
                 { "home",          new[] { "arayüz altyapısı" } },
+                { "adminlog",      new[] { "sistem kayıtları", "denetim logu", "işlem geçmişi", "audit" } },
                 { "devsandbox",    new[] { "geliştirici sandbox" } }
             };
 
