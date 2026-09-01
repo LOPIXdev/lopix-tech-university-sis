@@ -38,5 +38,11 @@ namespace OBSbbs.Models.Entity
         public virtual DbSet<Roller> Roller { get; set; }
         public virtual DbSet<SecimDurumlari> SecimDurumlari { get; set; }
         public virtual DbSet<Fakulteler> Fakulteler { get; set; }
+        public virtual DbSet<DersNotSonuclari> DersNotSonuclari { get; set; }
+        public virtual DbSet<HarfNotlari> HarfNotlari { get; set; }
+        public virtual DbSet<Notlar> Notlar { get; set; }
+        public virtual DbSet<OgrenciDonemOzetleri> OgrenciDonemOzetleri { get; set; }
+        public virtual DbSet<Sinavlar> Sinavlar { get; set; }
+        public virtual DbSet<SinavTipleri> SinavTipleri { get; set; }
     }
 }

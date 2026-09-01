@@ -19,6 +19,7 @@ namespace OBSbbs.Models.Entity
         {
             this.Dersler = new HashSet<Dersler>();
             this.DersSecimleri = new HashSet<DersSecimleri>();
+            this.OgrenciDonemOzetleri = new HashSet<OgrenciDonemOzetleri>();
         }
     
         public int DonemID { get; set; }
@@ -35,11 +36,15 @@ namespace OBSbbs.Models.Entity
         public Nullable<System.DateTime> KapatilmaTarihi { get; set; }
         public Nullable<int> KapatanKullaniciID { get; set; }
         public byte[] RowVersion { get; set; }
+        public Nullable<System.DateTime> NotGirisBaslangicTarihi { get; set; }
+        public Nullable<System.DateTime> NotGirisBitisTarihi { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Dersler> Dersler { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<DersSecimleri> DersSecimleri { get; set; }
         public virtual Kullanicilar Kullanicilar { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<OgrenciDonemOzetleri> OgrenciDonemOzetleri { get; set; }
     }
 }

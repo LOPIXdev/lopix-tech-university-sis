@@ -14,6 +14,13 @@ namespace OBSbbs.Models.Entity
     
     public partial class DersSecimleri
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public DersSecimleri()
+        {
+            this.DersNotSonuclari = new HashSet<DersNotSonuclari>();
+            this.Notlar = new HashSet<Notlar>();
+        }
+    
         public int SecimID { get; set; }
         public int OgrenciID { get; set; }
         public int DersID { get; set; }
@@ -34,5 +41,9 @@ namespace OBSbbs.Models.Entity
         public virtual SecimDurumlari SecimDurumlari { get; set; }
         public virtual Kullanicilar Kullanicilar { get; set; }
         public virtual Kullanicilar Kullanicilar1 { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DersNotSonuclari> DersNotSonuclari { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Notlar> Notlar { get; set; }
     }
 }

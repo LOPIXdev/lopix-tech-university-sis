@@ -19,6 +19,7 @@ namespace OBSbbs.Models.Entity
         {
             this.DersSaatleri = new HashSet<DersSaatleri>();
             this.DersSecimleri = new HashSet<DersSecimleri>();
+            this.Sinavlar = new HashSet<Sinavlar>();
         }
     
         public int DersID { get; set; }
@@ -43,5 +44,7 @@ namespace OBSbbs.Models.Entity
         public virtual ICollection<DersSaatleri> DersSaatleri { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<DersSecimleri> DersSecimleri { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Sinavlar> Sinavlar { get; set; }
     }
 }

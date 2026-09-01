@@ -375,3 +375,46 @@ Yeni [BR-XX] kodu kullanılmadı. Yeni dosya yok (Include listesi gerekmez).
 Mevcut Bölüm yönetim akışına fakülte alanı eklendi; BolumServisi'nin test edilmiş eski deseni ve AJAX filtreleme altyapısı korunarak yalnızca FakulteID okuma/yazma ve tek bir dropdown filtre alanı ilave edildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-01 21:39:10]
+`OBSbbs/DbScripts/FXB3_NotAltyapisi.sql` oluşturuldu, çalıştırılmadı. Hiçbir `.cs`/`.cshtml` dosyasına dokunulmadı.
+
+## [FXB 3.1] Not Sistemi Veri Altyapısı — SQL Şeması
+
+- **Değişen dosyalar:** `OBSbbs/DbScripts/FXB3_NotAltyapisi.sql` — Oluşturuldu
+- **Amaç:** Not girişi, harf notu ve GNO altyapısının veritabanı şemasını tek idempotent betikle kurmak.
+- **Neden:** FXB kırmızı çizgisi gereği DB değişikliği Code-First migration ile değil, `/DbScripts/` altındaki bir `.sql` ile yapılır; Berk çalıştırır, EDMX güncellenir, sonra kod yazılır.
+- **Değişiklik Özeti:**
+  - Blok 1 → `HarfNotlari` (YEŞİL) + 14 satır matris verisi. Barem kolonları `DECIMAL(5,2)`; `HamBasariNotu` da ondalıklı olduğu için 89.99 gibi bir ham not `AltBarem <= puan <= UstBarem` ile C#'ta ek aritmetik olmadan eşleşir. Baremler kesintisiz (0–39.99 … 90–100), boşluk/çakışma yok.
+  - Blok 2 → `SinavTipleri` (YEŞİL) + 8 satır (Vize…Tek Ders).
+  - Blok 3 → `Sinavlar` (YEŞİL): `DersID`+`SinavTipiID` FK, `CK_Sinavlar_AgirlikYuzdesi` (1–100), `UQ_Sinavlar_Ders_Tip`.
+  - Blok 4 → `Notlar` (YEŞİL): `Puan` NULL (bu ayrım GR notunun temeli), `UQ_Notlar_Secim_Sinav` (upsert bunun üzerine kurulacak), `CK_Notlar_Puan`.
+  - Blok 5 → `DersNotSonuclari` (YEŞİL): `SecimID` üzerinden bağlanır — öğrenci+ders+dönem üçlüsü `DersSecimleri`'nde zaten çözülü, `Ogrenciler` (Kırmızı Bölge) tablosuna dokunulmadı. `IsSealed NOT NULL DEFAULT 0`.
+  - Blok 6 → `OgrenciDonemOzetleri` (YEŞİL), `UQ_..._Ogrenci_Donem`.
+  - Blok 7 → `Donemler`'e (SARI) yalnızca `NotGirisBaslangicTarihi` + `NotGirisBitisTarihi`, ikisi de `DATETIME NULL`, CHECK yok. Mevcut kolon/constraint/`RowVersion`/`SecimManuelKapali` ve `SecimBitisTarihi`'ne dokunulmadı.
+  - Blok 8 → doğrulama sorguları yalnızca yorum olarak.
+- **Sonuç ve Etki:** Şema hazır; her blok `IF OBJECT_ID` / `IF COL_LENGTH` koruması altında, veri eklemeleri `WHERE NOT EXISTS` ile mükerrersiz. İki kez çalıştırmak hata vermez. Bu fazda hiçbir hesaplama mantığı yazılmadı.
+- **DB Değişikliği:** Var → `OBSbbs/DbScripts/FXB3_NotAltyapisi.sql`. Çalıştırmadan önce **veritabanı yedeği** alınmalı. Sonrasında `Model1.edmx > Update Model from Database`: **eklenecek 6 tablo** `HarfNotlari, SinavTipleri, Sinavlar, Notlar, DersNotSonuclari, OgrenciDonemOzetleri`; **Refresh:** `Donemler`. ⚠️ `YazaAyar` ve `YazaIslemGecmisi` **SEÇİLMEYECEK**.
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadığı için `FazHaritasi` güncellenmedi; `YazaAyar` etkilenmedi. YAZA'nın yazdığı `SecimManuelKapali`/`SecimBitisTarihi` kolonlarına ve `CK_Donemler_SecimTarihAraligi`'ne dokunulmadı.
+- **Önden eklenen alanlar (açık bildirim):** `OgrenciDonemOzetleri` tablosu ve `DersNotSonuclari.BasariliMi` kolonu, sonraki fazda **ikinci bir EDMX turu gerekmesin** diye önden eklenmiştir. Bu fazda **ikisi de boş kalacak ve hiçbir kod onlara yazmayacak**. `DersNotSonuclari.BasariliMi` NULL = "henüz belirlenmedi"; DC/DD'nin nihai başarı durumu GNO hesaplandıktan sonra sonraki fazda doldurulacaktır.
+- **LIVE TEST Önerileri:**
+  - [ ] Betiği **iki kez** çalıştır; ikinci çalıştırma hata vermemeli, satır sayıları değişmemeli.
+  - [ ] `SELECT COUNT(*) FROM dbo.HarfNotlari` → 14, `dbo.SinavTipleri` → 8.
+  - [ ] `GnoyaKatilirMi = 0` → 3 (MU, W, I); `KosulluMu = 1` → 2 (DC, DD).
+  - [ ] `SinavTipleri`'nde "Bütünleme" ve "Ödev" Türkçe karakterleri doğru görünmeli.
+  - [ ] `Donemler`'de 2 yeni kolon NULL geldi mi, mevcut dönem kayıtları bozulmadı mı.
+  - [ ] EDMX güncellemesinden sonra `Models/Entity/` altında 6 yeni entity oluştu mu, `Donemler.cs`'te `NotGiris*` kolonları belirdi mi.
+- **Risk ve Dikkat:** Betik Türkçe karakter içerdiği için **UTF-8 BOM** ile kaydedildi (FXB1 saf ASCII olduğu için BOM'suzdu). SSMS'te açarken kodlama sorulursa varsayılan bırak; "Bütünleme/Ödev" bozuk görünüyorsa dosyayı UTF-8 olarak yeniden aç. `Sinavlar.SinavTipiID` ve `DersNotSonuclari.HarfNotuID` bilinçli olarak `TINYINT`'tir (referans tabloların PK tipiyle eşleşir).
+- **Yapılmayanlar:** Betik çalıştırılmadı. Hiçbir C#/View dosyası yazılmadı, hesaplama motoru/upsert mantığı yazılmadı, ek index tanımlanmadı (UNIQUE constraint'lerin ürettiği indexler dışında).
+
+Yeni [BR-XX] kodu kullanılmadı.
+
+**Include in Project:**
+- `DbScripts/FXB3_NotAltyapisi.sql`
+
+SQL betiği hazır. Berk'in yedek alıp SSMS'te çalıştırması ve EDMX'i güncellemesi bekleniyor. Onay gelmeden FXB 3.2'ye geçilmeyecek.
+
+- [OBSbbs/DbScripts/FXB3_NotAltyapisi.sql Oluşturuldu]
+Not sistemi için 6 yeni tabloyu (harf notu matrisi, sınav tipleri, sınavlar, notlar, ders sonuçları, dönem özetleri) kuran ve `Donemler` tablosuna not girişi tarih penceresi için 2 NULL kolon ekleyen, tekrar çalıştırılabilir SQL şema betiği yazıldı; hiçbir kod veya hesaplama mantığı bu adımda yazılmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
