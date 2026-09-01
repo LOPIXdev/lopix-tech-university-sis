@@ -8,15 +8,17 @@
 
 <div class="container-fluid px-0">
     <!-- Sayfa Başlığı ve Aksiyon Butonu -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
         <div>
             <h1 class="h4 font-weight-bold text-dark mb-1">Bölüm Yönetimi</h1>
             <p class="text-muted small mb-0">Sistemdeki tüm akademik bölümler ve durumları</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminBolum")" class="btn btn-primary btn-sm d-inline-flex align-items-center">
-            <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Bölüm Ekle
-        </a>
+        <div class="mt-2 mt-md-0">
+            <a href="@Url.Action("Ekle", "AdminBolum")" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center w-100 w-md-auto">
+                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
+                Yeni Bölüm Ekle
+            </a>
+        </div>
     </div>
 
     <!-- Üst Kontrol Barı: Underline Sekmeler & Hızlı Arama -->
@@ -50,14 +52,29 @@
             <table class="table table-hover align-middle mb-0" id="bolumlerTablosu">
                 <thead class="bg-light">
                     <tr>
-                        <th class="border-top-0 text-center" style="width: 60px;">ID</th>
-                        <th class="border-top-0" style="width: 130px;">BÖLÜM KODU</th>
-                        <th class="border-top-0">BÖLÜM ADI</th>
-                        <th class="border-top-0 text-center">AKTİF ÖĞRENCİ</th>
-                        <th class="border-top-0 text-center">AKTİF DERS</th>
-                        <th class="border-top-0">OLUŞTURULMA</th>
-                        <th class="border-top-0 text-center" style="width: 100px;">DURUM</th>
-                        <th class="border-top-0 text-right pr-4" style="width: 90px;">İŞLEMLER</th>
+                        <!-- MASAÜSTÜ: ID -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 60px;">ID</th>
+
+                        <!-- MASAÜSTÜ: BÖLÜM KODU -->
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 130px;">BÖLÜM KODU</th>
+
+                        <!-- 1. SÜTUN: Web'de BÖLÜM ADI, Mobilde BÖLÜM BİLGİSİ -->
+                        <th class="border-top-0">
+                            <span class="d-none d-md-inline">BÖLÜM ADI</span>
+                            <span class="d-md-none">BÖLÜM BİLGİSİ</span>
+                        </th>
+
+                        <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN BAŞLIĞI -->
+                        <th class="border-top-0 d-md-none text-right pr-3" style="width: 48%;">
+                            HIZLI İŞLEM & ERİŞİM
+                        </th>
+
+                        <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF ÖĞRENCİ</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF DERS</th>
+                        <th class="border-top-0 d-none d-md-table-cell">OLUŞTURULMA</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 100px;">DURUM</th>
+                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 90px;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -66,31 +83,80 @@
                         foreach (var item in Model)
                         {
                             <tr class="bolum-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
-                                <!-- ID -->
-                                <td class="text-center text-muted small font-weight-bold">
+                                
+                                <!-- MASAÜSTÜ: ID -->
+                                <td class="text-center text-muted small font-weight-bold d-none d-md-table-cell">
                                     @item.BolumID
                                 </td>
 
-                                <!-- Bölüm Kodu -->
-                                <td class="font-weight-bold text-dark">
+                                <!-- MASAÜSTÜ: BÖLÜM KODU -->
+                                <td class="font-weight-bold text-dark d-none d-md-table-cell">
                                     <span class="badge badge-secondary px-2 py-1">@item.BolumKodu</span>
                                 </td>
 
-                                <!-- Bölüm Adı -->
+                                <!-- 1. SÜTUN: BÖLÜM ADI (Mobilde Bölüm Kodu ve ID Rozeti ile Zenginleştirilir) -->
                                 <td class="font-weight-medium text-dark">
-                                    @item.BolumAd
+                                    <div class="d-flex flex-column">
+                                        <span class="font-weight-bold text-dark">@item.BolumAd</span>
+                                        <!-- Sadece Mobilde Görünen Kod + ID -->
+                                        <div class="d-md-none d-flex align-items-center gap-1 mt-1 font-weight-normal">
+                                            <span class="badge badge-secondary px-2 py-0" style="font-size: 0.72rem;">@item.BolumKodu</span>
+                                            <span class="text-muted small font-monospace">#@item.BolumID</span>
+                                        </div>
+                                    </div>
                                 </td>
 
-                                <!-- Aktif Öğrenci Sayısı (Subtle Pill Badge) -->
-                                <td class="text-center">
+                                <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN: HIZLI İŞLEM & ERİŞİM -->
+                                <td class="d-md-none text-right pr-2 align-middle">
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        <!-- Mobil Öğrenci & Ders Mikro Rozetleri -->
+                                        <div class="d-flex align-items-center gap-1 mb-1">
+                                            <span class="ydcu-soft-rozet mavi font-weight-bold" style="padding: 2px 6px; font-size: 0.7rem;">
+                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                                <span>@item.AktifOgrenciSayisi Öğr</span>
+                                            </span>
+                                            <span class="ydcu-soft-rozet mor font-weight-bold" style="padding: 2px 6px; font-size: 0.7rem;">
+                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
+                                                <span>@item.AktifDersSayisi Ders</span>
+                                            </span>
+                                        </div>
+
+                                        <!-- Mobil Aksiyon Grubu (Switch + Düzenle) -->
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                            @using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = !item.AktifMi }, FormMethod.Post, new { id = "m_formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch m-0" title="@(item.AktifMi ? "Bölümü Pasife Al" : "Bölümü Aktifleştir")">
+                                                    <input type="checkbox" @(item.AktifMi ? "checked" : "") onchange="durumDegistir(this, 'm_formDurum_@item.BolumID', '@item.BolumAd bölümünü @(item.AktifMi ? "pasifleştirmek" : "aktifleştirmek") istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            }
+
+                                            <a href="@Url.Action("Duzenle", "AdminBolum", new { id = item.BolumID })"
+                                               class="btn-tablo-ikon duzenle"
+                                               title="Bölümü Düzenle">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
+                                <!-- Aktif Öğrenci Sayısı -->
+                                <td class="text-center d-none d-md-table-cell">
                                     <span class="ydcu-soft-rozet mavi">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                                         <span>@item.AktifOgrenciSayisi Öğrenci</span>
                                     </span>
                                 </td>
 
-                                <!-- Aktif Ders Sayısı (Subtle Pill Badge) -->
-                                <td class="text-center">
+                                <!-- Aktif Ders Sayısı -->
+                                <td class="text-center d-none d-md-table-cell">
                                     <span class="ydcu-soft-rozet mor">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
                                         <span>@item.AktifDersSayisi</span>
@@ -98,12 +164,12 @@
                                 </td>
 
                                 <!-- Oluşturulma Tarihi -->
-                                <td class="small text-muted">
+                                <td class="small text-muted d-none d-md-table-cell">
                                     @(item.OlusturmaTarihi.HasValue ? item.OlusturmaTarihi.Value.ToString("dd.MM.yyyy") : "-")
                                 </td>
 
-                                <!-- Kaydırmalı Aktif/Pasif Switch -->
-                                <td class="text-center">
+                                <!-- Masaüstü Durum Switch -->
+                                <td class="text-center d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-center">
                                         @using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = !item.AktifMi }, FormMethod.Post, new { id = "formDurum_" + item.BolumID, @class = "m-0" }))
                                         {
@@ -121,8 +187,8 @@
                                     </div>
                                 </td>
 
-                                <!-- İşlemler: Minimal Düzenle İkonu -->
-                                <td class="text-right pr-3">
+                                <!-- Masaüstü İşlemler: Düzenle -->
+                                <td class="text-right pr-3 d-none d-md-table-cell">
                                     <a href="@Url.Action("Duzenle", "AdminBolum", new { id = item.BolumID })"
                                        class="btn-tablo-ikon duzenle"
                                        title="Bölümü Düzenle">

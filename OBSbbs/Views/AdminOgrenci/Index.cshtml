@@ -8,12 +8,12 @@
 
 <div class="container-fluid px-0">
     <!-- ============ SAYFA BAŞLIĞI VE AKSİYON BUTONLARI ============ -->
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
             <h1 class="h4 font-weight-bold text-dark mb-1">Öğrenci Yönetimi</h1>
             <p class="text-muted small mb-0">Öğrenci kayıtları, bölüm ve danışman atamaları yönetimi</p>
         </div>
-        <div class="ydcu-ust-aksiyon-grubu">
+        <div class="ydcu-ust-aksiyon-grubu mt-1 mt-md-0 d-flex align-items-center gap-2">
             <!-- Filtre Aç/Kapat Butonu -->
             <button type="button" class="btn btn-outline-secondary btn-sm ydcu-filtre-tetik-btn" id="filtrePanelToggle">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
@@ -77,30 +77,37 @@
         </div>
     </div>
 
-    <!-- ============ VERİ TABLOSU (KİLİTLİ SÜTUN GENİŞLİKLERİ) ============ -->
+    <!-- ============ VERİ TABLOSU ============ -->
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 ydcu-sabit-tablo" id="ogrenciTablosu">
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
-                        <!-- 1. Öğrenci No (%14) -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="sayi" style="width: 14%;">
+                        <!-- MASAÜSTÜ: 1. Öğrenci No (%14) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 14%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>ÖĞRENCİ NO</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 2. Ad Soyad (%24) -->
+                        <!-- 1. SÜTUN: Web'de AD SOYAD, Mobilde ÖĞRENCİ BİLGİSİ -->
                         <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>AD SOYAD</span>
+                                <span class="d-none d-md-inline">AD SOYAD</span>
+                                <span class="d-md-none">ÖĞRENCİ BİLGİSİ</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
+                        <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN BAŞLIĞI -->
+                        <th class="border-top-0 d-md-none text-right pr-3" style="width: 105px;">
+                            HIZLI İŞLEM & ERİŞİM
+                        </th>
+
+                        <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
                         <!-- 3. Bölüm (%24) -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>BÖLÜM</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -108,7 +115,7 @@
                         </th>
 
                         <!-- 4. Danışman (%18) -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>DANIŞMAN</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -116,7 +123,7 @@
                         </th>
 
                         <!-- 5. Sınıf (%8) -->
-                        <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 8%;">
+                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 8%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>SINIF</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -124,7 +131,7 @@
                         </th>
 
                         <!-- 6. İşlemler (%12) -->
-                        <th class="border-top-0 text-right pr-4" style="width: 12%;">İŞLEMLER</th>
+                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 12%;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="ogrenciTabloGovde">
@@ -139,35 +146,123 @@
                                 data-danisman-id="@o.DanismanID"
                                 data-aktif="@(o.AktifMi ? "true" : "false")">
 
-                                <!-- Öğrenci No -->
-                                <td class="font-weight-bold text-dark" data-sort-val="@o.OgrenciNo">
+                                <!-- MASAÜSTÜ: Öğrenci No -->
+                                <td class="font-weight-bold text-dark d-none d-md-table-cell" data-sort-val="@o.OgrenciNo">
                                     @o.OgrenciNo
                                 </td>
 
-                                <!-- Ad Soyad -->
-                                <td class="font-weight-medium text-dark">
-                                    @o.AdSoyad
+                                <!-- 1. SÜTUN: AD SOYAD & MOBİLDE DİKEY SIRALANMIŞ BİLGİ KÜNYESİ -->
+                                <td class="font-weight-medium text-dark py-2">
+                                    <div class="d-flex flex-column justify-content-center" style="min-width: 0;">
+                                        <!-- Satır 1: İsim Soyisim (Ortaya kadar kesilmeden uzanır) -->
+                                        <span class="font-weight-bold text-dark text-truncate" style="font-size: 0.88rem;" title="@o.AdSoyad">@o.AdSoyad</span>
+
+                                        <!-- Satır 2: Numara ve Sınıf Rozetleri -->
+                                        <div class="d-md-none d-flex align-items-center gap-1 mt-1">
+                                            <span class="badge badge-secondary px-1 py-0 font-monospace" style="font-size: 0.68rem;">@o.OgrenciNo</span>
+                                            <span class="ydcu-soft-badge soft-indigo py-0 px-1" style="font-size: 0.65rem;">@(o.Sinif). Sınıf</span>
+                                        </div>
+
+                                        <!-- Satır 3: Bölüm Adı (Numara ve sınıfın hemen altında dikey) -->
+                                        <div class="d-md-none text-muted text-truncate mt-1" style="font-size: 0.72rem;" title="@o.BolumAd">
+                                            @o.BolumAd
+                                        </div>
+                                    </div>
                                 </td>
 
+                                <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN: HIZLI İŞLEM & ERİŞİM -->
+                                <td class="d-md-none text-right pr-2 align-middle py-2">
+                                    <div class="d-flex flex-column align-items-end justify-content-center gap-1">
+                                        <!-- Mobil Durum Rozeti -->
+                                        <div>
+                                            @if (o.AktifMi)
+                                            {
+                                                <span class="ydcu-soft-badge soft-emerald py-0 px-1" style="font-size: 0.65rem;">
+                                                    <span class="badge-dot dot-emerald"></span>
+                                                    Aktif
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="ydcu-soft-badge soft-slate py-0 px-1" style="font-size: 0.65rem;">
+                                                    <span class="badge-dot dot-slate"></span>
+                                                    Pasif
+                                                </span>
+                                            }
+                                        </div>
+
+                                        <!-- Mobil Aksiyon Butonları & Switch -->
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                            <!-- Detay Butonu -->
+                                            <a href="@Url.Action("Detay", "AdminOgrenci", new { id = o.OgrenciID })"
+                                               class="btn-tablo-ikon detay"
+                                               style="width: 26px; height: 26px;"
+                                               title="Öğrenci Detayı">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                            </a>
+
+                                            <!-- Düzenle Butonu -->
+                                            <a href="@Url.Action("Duzenle", "AdminOgrenci", new { id = o.OgrenciID })"
+                                               class="btn-tablo-ikon duzenle"
+                                               style="width: 26px; height: 26px;"
+                                               title="Öğrenciyi Düzenle">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                            </a>
+
+                                            <!-- Kaydırmalı Aktif/Pasif Switch -->
+                                            @if (o.AktifMi)
+                                            {
+                                                using (Html.BeginForm("Pasiflestir", "AdminOgrenci", new { id = o.OgrenciID }, FormMethod.Post, new { id = "m_formPasif_" + o.OgrenciID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Öğrenciyi Pasife Al" style="transform: scale(0.85); transform-origin: right center;">
+                                                        <input type="checkbox" checked onchange="durumDegistir(this, 'm_formPasif_@o.OgrenciID', '@o.AdSoyad isimli öğrenciyi pasifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Aktiflestir", "AdminOgrenci", new { id = o.OgrenciID }, FormMethod.Post, new { id = "m_formAktif_" + o.OgrenciID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Öğrenciyi Aktifleştir" style="transform: scale(0.85); transform-origin: right center;">
+                                                        <input type="checkbox" onchange="durumDegistir(this, 'm_formAktif_@o.OgrenciID', '@o.AdSoyad isimli öğrenciyi yeniden aktifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
                                 <!-- Bölüm -->
-                                <td class="text-muted small">
+                                <td class="text-muted small d-none d-md-table-cell">
                                     @o.BolumAd
                                 </td>
 
                                 <!-- Danışman -->
-                                <td class="text-muted small">
+                                <td class="text-muted small d-none d-md-table-cell">
                                     @(string.IsNullOrEmpty(o.DanismanAdSoyad) ? "Atanmamış" : o.DanismanAdSoyad)
                                 </td>
 
                                 <!-- Sınıf -->
-                                <td class="text-center font-weight-medium text-secondary small" data-sort-val="@o.Sinif">
+                                <td class="text-center font-weight-medium text-secondary small d-none d-md-table-cell" data-sort-val="@o.Sinif">
                                     @(o.Sinif). Sınıf
                                 </td>
 
-                                <!-- İşlemler: Detay + Düzenle + On/Off Switch -->
-                                <td class="text-right pr-3">
+                                <!-- Masaüstü İşlemler: Detay + Düzenle + On/Off Switch -->
+                                <td class="text-right pr-3 d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-end gap-1">
-
                                         <!-- Detay Butonu -->
                                         <a href="@Url.Action("Detay", "AdminOgrenci", new { id = o.OgrenciID })"
                                            class="btn-tablo-ikon detay"

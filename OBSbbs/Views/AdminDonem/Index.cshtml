@@ -8,15 +8,17 @@
 
 <div class="container-fluid px-0">
     <!-- Başlık Çubuğu -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
         <div>
             <h1 class="h4 font-weight-bold text-dark mb-1">Akademik Dönem Yönetimi</h1>
             <p class="text-muted small mb-0">Dönem takvimi, aktif dönem seçimi ve ders seçim pencereleri yönetimi</p>
         </div>
-        <a href="@Url.Action("Ekle", "AdminDonem")" class="btn btn-primary btn-sm d-inline-flex align-items-center">
-            <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Dönem Tanımla
-        </a>
+        <div class="mt-2 mt-md-0">
+            <a href="@Url.Action("Ekle", "AdminDonem")" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center w-100 w-md-auto">
+                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
+                Yeni Dönem Tanımla
+            </a>
+        </div>
     </div>
 
     <!-- Üst Sekmeler ve Arama -->
@@ -47,14 +49,25 @@
             <table class="table table-hover align-middle mb-0" id="donemlerTablosu">
                 <thead class="bg-light">
                     <tr>
-                        <th class="border-top-0">DÖNEM ADI</th>
-                        <th class="border-top-0 text-center">AKADEMİK YIL</th>
-                        <th class="border-top-0 text-center">TİP</th>
-                        <th class="border-top-0">DÖNEM TARİHLERİ</th>
-                        <th class="border-top-0">SEÇİM PENCERESİ</th>
-                        <th class="border-top-0 text-center">DÖNEM DURUMU</th>
-                        <th class="border-top-0 text-center">DERS SEÇİMİ</th>
-                        <th class="border-top-0 text-right pr-4" style="min-width: 120px;">İŞLEMLER</th>
+                        <!-- 1. SÜTUN: Web'de DÖNEM ADI, Mobilde DÖNEM BİLGİSİ -->
+                        <th class="border-top-0">
+                            <span class="d-none d-md-inline">DÖNEM ADI</span>
+                            <span class="d-md-none">DÖNEM BİLGİSİ</span>
+                        </th>
+
+                        <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN BAŞLIĞI -->
+                        <th class="border-top-0 d-md-none text-right pr-3" style="width: 48%;">
+                            HIZLI İŞLEM & ERİŞİM
+                        </th>
+
+                        <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell">AKADEMİK YIL</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell">TİP</th>
+                        <th class="border-top-0 d-none d-md-table-cell">DÖNEM TARİHLERİ</th>
+                        <th class="border-top-0 d-none d-md-table-cell">SEÇİM PENCERESİ</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell">DÖNEM DURUMU</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell">DERS SEÇİMİ</th>
+                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="min-width: 120px;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -63,16 +76,112 @@
                         foreach (var item in Model)
                         {
                             <tr class="donem-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")">
+                                <!-- 1. SÜTUN: DÖNEM ADI (Mobilde Yıl ve Tip Rozeti Eklenir) -->
                                 <td class="font-weight-bold text-dark">
-                                    @item.DonemAd
+                                    <div class="d-flex flex-column">
+                                        <span>@item.DonemAd</span>
+                                        <!-- Sadece Mobilde Görünen Yıl + Tip -->
+                                        <div class="d-md-none d-flex align-items-center gap-1 mt-1 font-weight-normal">
+                                            <span class="text-muted small font-monospace">@item.AkademikYil</span>
+                                            @if (item.DonemTipi == "Güz")
+                                            {
+                                                <span class="ydcu-tip-rozet guz">Güz</span>
+                                            }
+                                            else if (item.DonemTipi == "Bahar")
+                                            {
+                                                <span class="ydcu-tip-rozet bahar">Bahar</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="ydcu-tip-rozet yaz">@item.DonemTipi</span>
+                                            }
+                                        </div>
+                                    </div>
                                 </td>
 
-                                <td class="text-center text-muted font-weight-medium">
+                                <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN: HIZLI İŞLEM & ERİŞİM -->
+                                <td class="d-md-none text-right pr-2 align-middle">
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        <!-- Mobil Durum Rozeti -->
+                                        <div class="mb-1">
+                                            @switch (item.DersSecimDurumu)
+                                            {
+                                                case "AÇIK":
+                                                    <span class="ydcu-durum-rozet acik"><span class="durum-nokta"></span><span>Seçim Açık</span></span>
+                                                    break;
+                                                case "KAPALI":
+                                                    <span class="ydcu-durum-rozet kapali"><span class="durum-nokta"></span><span>Süre Doldu</span></span>
+                                                    break;
+                                                case "MANUEL KAPALI":
+                                                    <span class="ydcu-durum-rozet durduruldu"><span class="durum-nokta"></span><span>Durduruldu</span></span>
+                                                    break;
+                                                case "HENÜZ BAŞLAMADI":
+                                                    <span class="ydcu-durum-rozet baslamadi"><span class="durum-nokta"></span><span>Başlamadı</span></span>
+                                                    break;
+                                                default:
+                                                    <span class="ydcu-durum-rozet pasif"><span class="durum-nokta"></span><span>Pasif</span></span>
+                                                    break;
+                                            }
+                                        </div>
+
+                                        <!-- Mobil Aksiyon Grubu (Switch + Düzenle + Durdur/Aç) -->
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                            @if (item.AktifMi)
+                                            {
+                                                using (Html.BeginForm("Pasiflestir", "AdminDonem", new { id = item.DonemID }, FormMethod.Post, new { id = "m_formPasif_" + item.DonemID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Dönemi Pasife Al">
+                                                        <input type="checkbox" checked onchange="durumDegistir(this, 'm_formPasif_@item.DonemID', '@item.DonemAd dönemini pasifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider"><span class="slider-ikon"><svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg></span></span>
+                                                    </label>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("AktifYap", "AdminDonem", new { id = item.DonemID }, FormMethod.Post, new { id = "m_formAktif_" + item.DonemID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Dönemi Aktif Yap">
+                                                        <input type="checkbox" onchange="durumDegistir(this, 'm_formAktif_@item.DonemID', '@item.DonemAd dönemi aktif yapılacaktır. Diğer aktif dönem pasife alınır. Onaylıyor musunuz?');">
+                                                        <span class="slider"><span class="slider-ikon"><svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></span></span>
+                                                    </label>
+                                                }
+                                            }
+
+                                            <a href="@Url.Action("Duzenle", "AdminDonem", new { id = item.DonemID })" class="btn-tablo-ikon duzenle" title="Dönemi Düzenle">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                            </a>
+
+                                            @if (item.AktifMi)
+                                            {
+                                                using (Html.BeginForm("ManuelSecimDurumu", "AdminDonem", new { id = item.DonemID, manuelKapali = !item.SecimManuelKapali }, FormMethod.Post, new { @class = "d-inline m-0" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn-tablo-ikon @(item.SecimManuelKapali ? "secim-ac" : "secim-durdur")" title="@(item.SecimManuelKapali ? "Ders Seçimini Aç" : "Ders Seçimini Geçici Olarak Durdur")">
+                                                        @if (item.SecimManuelKapali)
+                                                        {
+                                                            <svg class="svg-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 0-9 9" /><polyline points="12 7 12 12 15 12" /><polygon points="16 15 21 18 16 21 16 15" fill="currentColor" /></svg>
+                                                        }
+                                                        else
+                                                        {
+                                                            <svg class="svg-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 0-9 9" /><polyline points="12 7 12 12 15 12" /><rect x="14" y="14" width="7" height="7" rx="1.8" /></svg>
+                                                        }
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
+                                <!-- 2. AKADEMİK YIL -->
+                                <td class="text-center text-muted font-weight-medium d-none d-md-table-cell">
                                     @item.AkademikYil
                                 </td>
 
-                                <!-- 1. TİP (Subtle Badge) -->
-                                <td class="text-center">
+                                <!-- 3. TİP -->
+                                <td class="text-center d-none d-md-table-cell">
                                     @if (item.DonemTipi == "Güz")
                                     {
                                         <span class="ydcu-tip-rozet guz">Güz</span>
@@ -87,16 +196,18 @@
                                     }
                                 </td>
 
-                                <td class="small text-muted">
+                                <!-- 4. DÖNEM TARİHLERİ -->
+                                <td class="small text-muted d-none d-md-table-cell">
                                     <div>@item.BaslangicTarihi.ToString("dd.MM.yyyy") - @item.BitisTarihi.ToString("dd.MM.yyyy")</div>
                                 </td>
 
-                                <td class="small text-muted">
+                                <!-- 5. SEÇİM PENCERESİ -->
+                                <td class="small text-muted d-none d-md-table-cell">
                                     <div>@item.SecimBaslangicTarihi.ToString("dd.MM.yyyy") - @item.SecimBitisTarihi.ToString("dd.MM.yyyy")</div>
                                 </td>
 
-                                <!-- Kaydırmalı Aktif/Pasif Switch -->
-                                <td class="text-center">
+                                <!-- 6. DÖNEM DURUMU (Masaüstü Switch) -->
+                                <td class="text-center d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-center">
                                         @if (item.AktifMi)
                                         {
@@ -106,9 +217,7 @@
                                                 <label class="ydcu-toggle-switch" title="Dönemi Pasife Al">
                                                     <input type="checkbox" checked onchange="durumDegistir(this, 'formPasif_@item.DonemID', '@item.DonemAd dönemini pasifleştirmek istediğinize emin misiniz?');">
                                                     <span class="slider">
-                                                        <span class="slider-ikon">
-                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
-                                                        </span>
+                                                        <span class="slider-ikon"><svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg></span>
                                                     </span>
                                                 </label>
                                             }
@@ -121,9 +230,7 @@
                                                 <label class="ydcu-toggle-switch" title="Dönemi Aktif Yap">
                                                     <input type="checkbox" onchange="durumDegistir(this, 'formAktif_@item.DonemID', '@item.DonemAd dönemi aktif yapılacaktır. Diğer aktif dönem pasife alınır. Onaylıyor musunuz?');">
                                                     <span class="slider">
-                                                        <span class="slider-ikon">
-                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                                                        </span>
+                                                        <span class="slider-ikon"><svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></span>
                                                     </span>
                                                 </label>
                                             }
@@ -131,8 +238,8 @@
                                     </div>
                                 </td>
 
-                                <!-- 2. DERS SEÇİMİ (Nokta İndikatörlü Subtle Pill Badge) -->
-                                <td class="text-center">
+                                <!-- 7. DERS SEÇİMİ (Masaüstü Rozet) -->
+                                <td class="text-center d-none d-md-table-cell">
                                     @switch (item.DersSecimDurumu)
                                     {
                                         case "AÇIK":
@@ -168,11 +275,9 @@
                                     }
                                 </td>
 
-                                <!-- İşlemler Sütunu -->
-                                <td class="text-right pr-3">
+                                <!-- 8. İŞLEMLER (Masaüstü Butonlar) -->
+                                <td class="text-right pr-3 d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-end gap-1">
-
-                                        <!-- Düzenle Butonu -->
                                         <a href="@Url.Action("Duzenle", "AdminDonem", new { id = item.DonemID })"
                                            class="btn-tablo-ikon duzenle"
                                            title="Dönemi Düzenle">
@@ -181,7 +286,6 @@
 
                                         @if (item.AktifMi)
                                         {
-                                            <!-- Seçimi Durdur / Devam Ettir (Saat + Kare İkonu) -->
                                             using (Html.BeginForm("ManuelSecimDurumu", "AdminDonem", new { id = item.DonemID, manuelKapali = !item.SecimManuelKapali }, FormMethod.Post, new { @class = "d-inline" }))
                                             {
                                                 @Html.AntiForgeryToken()

@@ -29,6 +29,7 @@ namespace OBSbbs.Models.Entity
         public System.DateTime OlusturmaTarihi { get; set; }
         public Nullable<System.DateTime> GuncellemeTarihi { get; set; }
         public byte[] RowVersion { get; set; }
+        public Nullable<int> FakulteID { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Dersler> Dersler { get; set; }
@@ -36,5 +37,6 @@ namespace OBSbbs.Models.Entity
         public virtual ICollection<Ogrenciler> Ogrenciler { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Ogretmenler> Ogretmenler { get; set; }
+        public virtual Fakulteler Fakulteler { get; set; }
     }
 }

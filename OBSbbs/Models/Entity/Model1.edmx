@@ -16,6 +16,7 @@
           <Property Name="OlusturmaTarihi" Type="datetime" Nullable="false" />
           <Property Name="GuncellemeTarihi" Type="datetime" />
           <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
+          <Property Name="FakulteID" Type="int" />
         </EntityType>
         <EntityType Name="Dersler">
           <Key>
@@ -82,6 +83,19 @@
           <Property Name="KapatildiMi" Type="bit" Nullable="false" />
           <Property Name="KapatilmaTarihi" Type="datetime" />
           <Property Name="KapatanKullaniciID" Type="int" />
+          <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Fakulteler">
+          <Key>
+            <PropertyRef Name="FakulteID" />
+          </Key>
+          <Property Name="FakulteID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FakulteKodu" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="FakulteAd" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="FakulteTipi" Type="tinyint" Nullable="false" />
+          <Property Name="AktifMi" Type="bit" Nullable="false" />
+          <Property Name="OlusturmaTarihi" Type="datetime" Nullable="false" />
+          <Property Name="GuncellemeTarihi" Type="datetime" />
           <Property Name="RowVersion" Type="timestamp" StoreGeneratedPattern="Computed" Nullable="false" />
         </EntityType>
         <EntityType Name="IslemLoglari">
@@ -180,6 +194,18 @@
           <Property Name="DurumID" Type="tinyint" Nullable="false" />
           <Property Name="DurumAd" Type="nvarchar" MaxLength="30" Nullable="false" />
         </EntityType>
+        <Association Name="FK_Bolumler_Fakulteler">
+          <End Role="Fakulteler" Type="Self.Fakulteler" Multiplicity="0..1" />
+          <End Role="Bolumler" Type="Self.Bolumler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fakulteler">
+              <PropertyRef Name="FakulteID" />
+            </Principal>
+            <Dependent Role="Bolumler">
+              <PropertyRef Name="FakulteID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Dersler_Bolumler">
           <End Role="Bolumler" Type="Self.Bolumler" Multiplicity="1" />
           <End Role="Dersler" Type="Self.Dersler" Multiplicity="*" />
@@ -402,6 +428,7 @@
           <EntitySet Name="DersSaatleri" EntityType="Self.DersSaatleri" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="DersSecimleri" EntityType="Self.DersSecimleri" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Donemler" EntityType="Self.Donemler" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Fakulteler" EntityType="Self.Fakulteler" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="IslemLoglari" EntityType="Self.IslemLoglari" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Kullanicilar" EntityType="Self.Kullanicilar" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Loglar" EntityType="Self.Loglar" Schema="dbo" store:Type="Tables" />
@@ -409,6 +436,10 @@
           <EntitySet Name="Ogretmenler" EntityType="Self.Ogretmenler" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Roller" EntityType="Self.Roller" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SecimDurumlari" EntityType="Self.SecimDurumlari" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_Bolumler_Fakulteler" Association="Self.FK_Bolumler_Fakulteler">
+            <End Role="Fakulteler" EntitySet="Fakulteler" />
+            <End Role="Bolumler" EntitySet="Bolumler" />
+          </AssociationSet>
           <AssociationSet Name="FK_Dersler_Bolumler" Association="Self.FK_Dersler_Bolumler">
             <End Role="Bolumler" EntitySet="Bolumler" />
             <End Role="Dersler" EntitySet="Dersler" />
@@ -500,6 +531,8 @@
           <NavigationProperty Name="Ogrenciler" Relationship="Self.FK_Ogrenciler_Bolumler" FromRole="Bolumler" ToRole="Ogrenciler" />
           <NavigationProperty Name="Ogretmenler" Relationship="Self.FK_Ogretmenler_Bolumler" FromRole="Bolumler" ToRole="Ogretmenler" />
           <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="FakulteID" Type="Int32" />
+          <NavigationProperty Name="Fakulteler" Relationship="DersSecimDBModel.FK_Bolumler_Fakulteler" FromRole="Bolumler" ToRole="Fakulteler" />
         </EntityType>
         <EntityType Name="Dersler">
           <Key>
@@ -950,6 +983,11 @@
             <End Role="Kullanicilar" EntitySet="Kullanicilar" />
             <End Role="Donemler" EntitySet="Donemler" />
           </AssociationSet>
+          <EntitySet Name="Fakulteler" EntityType="DersSecimDBModel.Fakulteler" />
+          <AssociationSet Name="FK_Bolumler_Fakulteler" Association="DersSecimDBModel.FK_Bolumler_Fakulteler">
+            <End Role="Fakulteler" EntitySet="Fakulteler" />
+            <End Role="Bolumler" EntitySet="Bolumler" />
+          </AssociationSet>
         </EntityContainer>
         <Association Name="FK_DersSecimleri_Kullanicilar_Onaylayan">
           <End Type="DersSecimDBModel.Kullanicilar" Role="Kullanicilar" Multiplicity="0..1" />
@@ -999,6 +1037,32 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="Fakulteler">
+          <Key>
+            <PropertyRef Name="FakulteID" />
+          </Key>
+          <Property Name="FakulteID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FakulteKodu" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="FakulteAd" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="FakulteTipi" Type="Byte" Nullable="false" />
+          <Property Name="AktifMi" Type="Boolean" Nullable="false" />
+          <Property Name="OlusturmaTarihi" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="GuncellemeTarihi" Type="DateTime" Precision="3" />
+          <Property Name="RowVersion" Type="Binary" Nullable="false" MaxLength="8" FixedLength="true" annotation:StoreGeneratedPattern="Computed" />
+          <NavigationProperty Name="Bolumler" Relationship="DersSecimDBModel.FK_Bolumler_Fakulteler" FromRole="Fakulteler" ToRole="Bolumler" />
+        </EntityType>
+        <Association Name="FK_Bolumler_Fakulteler">
+          <End Type="DersSecimDBModel.Fakulteler" Role="Fakulteler" Multiplicity="0..1" />
+          <End Type="DersSecimDBModel.Bolumler" Role="Bolumler" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fakulteler">
+              <PropertyRef Name="FakulteID" />
+            </Principal>
+            <Dependent Role="Bolumler">
+              <PropertyRef Name="FakulteID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1008,6 +1072,7 @@
           <EntitySetMapping Name="Bolumler">
             <EntityTypeMapping TypeName="DersSecimDBModel.Bolumler">
               <MappingFragment StoreEntitySet="Bolumler">
+                <ScalarProperty Name="FakulteID" ColumnName="FakulteID" />
                 <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
                 <ScalarProperty Name="BolumID" ColumnName="BolumID" />
                 <ScalarProperty Name="BolumKodu" ColumnName="BolumKodu" />
@@ -1189,6 +1254,20 @@
               <MappingFragment StoreEntitySet="SecimDurumlari">
                 <ScalarProperty Name="DurumID" ColumnName="DurumID" />
                 <ScalarProperty Name="DurumAd" ColumnName="DurumAd" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Fakulteler">
+            <EntityTypeMapping TypeName="DersSecimDBModel.Fakulteler">
+              <MappingFragment StoreEntitySet="Fakulteler">
+                <ScalarProperty Name="RowVersion" ColumnName="RowVersion" />
+                <ScalarProperty Name="GuncellemeTarihi" ColumnName="GuncellemeTarihi" />
+                <ScalarProperty Name="OlusturmaTarihi" ColumnName="OlusturmaTarihi" />
+                <ScalarProperty Name="AktifMi" ColumnName="AktifMi" />
+                <ScalarProperty Name="FakulteTipi" ColumnName="FakulteTipi" />
+                <ScalarProperty Name="FakulteAd" ColumnName="FakulteAd" />
+                <ScalarProperty Name="FakulteKodu" ColumnName="FakulteKodu" />
+                <ScalarProperty Name="FakulteID" ColumnName="FakulteID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

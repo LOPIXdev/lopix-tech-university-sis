@@ -35,6 +35,8 @@
         <AssociationConnector Association="DersSecimDBModel.FK_Ogrenciler_Kullanicilar_Silen" />
         <AssociationConnector Association="DersSecimDBModel.FK_DersSecimleri_Kullanicilar_Birakan" />
         <AssociationConnector Association="DersSecimDBModel.FK_Donemler_Kullanicilar_Kapatan" />
+        <EntityTypeShape EntityType="DersSecimDBModel.Fakulteler" Width="1.5" PointX="0.75" PointY="18.375" />
+        <AssociationConnector Association="DersSecimDBModel.FK_Bolumler_Fakulteler" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

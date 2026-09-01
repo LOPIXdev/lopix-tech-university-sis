@@ -37,5 +37,6 @@ namespace OBSbbs.Models.Entity
         public virtual DbSet<Ogretmenler> Ogretmenler { get; set; }
         public virtual DbSet<Roller> Roller { get; set; }
         public virtual DbSet<SecimDurumlari> SecimDurumlari { get; set; }
+        public virtual DbSet<Fakulteler> Fakulteler { get; set; }
     }
 }
