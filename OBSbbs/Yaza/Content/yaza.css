@@ -944,6 +944,89 @@
     display: block;
 }
 
+/* --- Kapi 3 karti (canliya alindi, onay bekliyor) --- */
+.yaza-kapi3-kart {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 720px;
+    border: 1px solid var(--yaza-onay);
+    border-radius: 8px;
+    background: rgba(63, 185, 80, 0.06);
+    padding: 13px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.yaza-kapi3-kart--gir {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.yaza-kapi3-kart--kapali {
+    opacity: 0.5;
+}
+
+.yaza-kapi3-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.yaza-kapi3-baslik {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--yaza-onay);
+    font-weight: 700;
+}
+
+.yaza-kapi3-metin {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--yaza-metin);
+}
+
+.yaza-kapi3-ozet {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--yaza-soluk);
+    flex-wrap: wrap;
+}
+
+.yaza-kapi3-ok {
+    color: var(--yaza-soluk);
+}
+
+.yaza-kapi3-eski {
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(248, 81, 73, 0.12);
+    color: var(--yaza-eski);
+    font-weight: 700;
+    text-decoration: line-through;
+}
+
+.yaza-kapi3-yeni {
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(63, 185, 80, 0.12);
+    color: var(--yaza-onay);
+    font-weight: 700;
+}
+
+.yaza-kapi3-aksiyon {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 13px;
+    flex-wrap: wrap;
+}
+
 .yaza-sandbox-ozet {
     display: flex;
     align-items: center;

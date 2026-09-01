@@ -99,6 +99,18 @@
             return this._url("sandboxVeriTemizleUrl", "SandboxVeriTemizle");
         },
 
+        canliyaAlUrl: function () {
+            return this._url("canliyaAlUrl", "CanliyaAl");
+        },
+
+        geriAlUrl: function () {
+            return this._url("geriAlUrl", "GeriAl");
+        },
+
+        onaylaUrl: function () {
+            return this._url("onaylaUrl", "Onayla");
+        },
+
         kilitle: function (kilit) {
             this.gonderiyor = kilit;
             this.$btn.prop("disabled", kilit);
@@ -572,16 +584,12 @@
                     .on("click", function () { w.open(hedef, "_blank"); })
                     .appendTo($aks);
 
-                // FAZ 5'te canliya alma akisina baglanacak.
-                var $canli = $("<span>").addClass("yaza-sandbox-canli").appendTo($aks);
+                // KAPI 3: gercek veritabanina yazar (10 dk icinde geri alinabilir).
                 $("<button>").attr("type", "button")
-                    .addClass("yaza-btn-ikincil")
-                    .prop("disabled", true)
+                    .addClass("yaza-btn-birincil")
                     .text("Canliya Al")
-                    .appendTo($canli);
-                $("<span>").addClass("yaza-sandbox-canli-not")
-                    .text("Test tamamlandiktan sonra aktif olur")
-                    .appendTo($canli);
+                    .on("click", function () { self.canliyaAl(kod, $kart); })
+                    .appendTo($aks);
 
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil")
@@ -848,6 +856,265 @@
                 self.sandbox.kalan = kalan;
                 self.sayacYaz();
             }
+        },
+
+        // ================================================ KAPI 3: CANLIYA ALMA
+        // "Canliya Al" -> /Yaza/Agent/CanliyaAl. Sunucu GERCEK veritabanina yazar
+        // (transaction); basariliysa 10 dk'lik otomatik geri alma penceresi acilir.
+        canliyaAl: function (kod, $sandboxKart) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+
+            var url = self.canliyaAlUrl();
+            if (!url) {
+                self.balonEkle("ajan", "Canliya alma adresi bulunamadi.");
+                return;
+            }
+
+            if ($sandboxKart) {
+                $sandboxKart.find("button").prop("disabled", true);
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    islemKodu: kod,
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (!veri || !veri.basarili) {
+                    // Nazik red: sandbox karti tekrar denenebilir kalsin.
+                    if ($sandboxKart) {
+                        $sandboxKart.find("button").prop("disabled", false);
+                    }
+                    self.balonEkle("ajan",
+                        (veri && veri.mesaj)
+                            ? veri.mesaj
+                            : "Degisiklik canliya alinamadi. Tekrar deneyin.");
+                    self.durumYenile();
+                    return;
+                }
+
+                // Test bitti: artik RAM override'i degil gercek deger gecerli.
+                self.sandboxKartiKapat();
+                self.sandboxGoster(false);
+
+                if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                    self.aktifIslem.kapi = 3;
+                    self.aktifIslem.otoGeriAlindi = false;
+                } else {
+                    self.aktifIslem = { islemKodu: kod, kapi: 3, oneri: null, iptal: false };
+                }
+                self.kapilariGuncelle();
+
+                // Once terminal akisi, sonra Kapi 3 karti.
+                self.adimlariOynat(veri.adimlar, function () {
+                    self.kapi3KartiOlustur(kod, veri);
+                    self.durumYenile();
+                });
+            }).fail(function (xhr) {
+                if ($sandboxKart) {
+                    $sandboxKart.find("button").prop("disabled", false);
+                }
+                if (xhr && xhr.status === 403) {
+                    self.balonEkle("ajan",
+                        "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
+                } else {
+                    self.balonEkle("ajan",
+                        "Degisiklik canliya alinamadi. Lutfen birazdan tekrar deneyin.");
+                }
+            });
+        },
+
+        // Canliya alinan degisiklik icin onay/geri-al karti. Geri sayim
+        // kapi3KartiBagla() uzerinden yurutulur.
+        kapi3KartiOlustur: function (kod, veri) {
+            var self = this;
+            veri = veri || {};
+
+            var $kart = $("<div>").addClass("yaza-kapi3-kart");
+
+            try {
+                var $ust = $("<div>").addClass("yaza-kapi3-ust").appendTo($kart);
+                $("<span>").addClass("yaza-kapi3-baslik")
+                    .text("CANLIYA ALINDI - ONAY BEKLIYOR").appendTo($ust);
+                var $sayac = $("<span>").addClass("yaza-kapi3-sayac")
+                    .text("Otomatik geri alma: --:--").appendTo($ust);
+
+                $("<div>").addClass("yaza-kapi3-metin")
+                    .text("Degisiklik gercek veritabanina yazildi ve su an aktif. " +
+                          "Kalici olmasi icin onaylayin; onaylamazsaniz sure sonunda " +
+                          "otomatik olarak eski degerine dondurulur.")
+                    .appendTo($kart);
+
+                if (veri.eskiDegerGosterim != null && veri.yeniDegerGosterim != null) {
+                    var $ozet = $("<div>").addClass("yaza-kapi3-ozet").appendTo($kart);
+                    $("<span>").addClass("yaza-kapi3-eski")
+                        .text(String(veri.eskiDegerGosterim)).appendTo($ozet);
+                    $("<span>").addClass("yaza-kapi3-ok").text("→").appendTo($ozet);
+                    $("<span>").addClass("yaza-kapi3-yeni")
+                        .text(String(veri.yeniDegerGosterim)).appendTo($ozet);
+                }
+
+                var $uyari = $("<div>").addClass("yaza-kapi3-uyari").appendTo($kart);
+
+                var $aks = $("<div>").addClass("yaza-kapi3-aksiyon").appendTo($kart);
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-birincil")
+                    .text("Onayla (kalici yap)")
+                    .on("click", function () { self.kapi3Onayla(kod); })
+                    .appendTo($aks);
+                $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil")
+                    .text("Geri Al")
+                    .on("click", function () { self.kapi3GeriAl(kod); })
+                    .appendTo($aks);
+
+                self.$akis.append($kart);
+                w.setTimeout(function () { $kart.addClass("yaza-kapi3-kart--gir"); }, 10);
+                self.akisAsagiKaydir();
+
+                self.kapi3KartiBagla(kod, $kart, $sayac, $uyari,
+                    parseInt(veri.otomatikGeriAlmaSaniye, 10));
+            } catch (hata) {
+                if (!$kart.children().length) {
+                    $("<div>").addClass("yaza-kapi3-metin")
+                        .text("Degisiklik canliya alindi. Sag panelden onaylayabilir " +
+                              "ya da geri alabilirsiniz.")
+                        .appendTo($kart);
+                    self.$akis.append($kart);
+                }
+            }
+
+            return $kart;
+        },
+
+        // Kapi 3 kartinin butonlarindan ortak kapanis: timer birak, karti sil,
+        // kapi gostergesini guncelle, akisa mesaj, durum yenile.
+        _kapi3Kapat: function (kod, mesaj, tumuTamam) {
+            var self = this;
+            var k = self.kapi3;
+
+            self.kapi3Birak();
+            if (k && k.$kart && k.$kart.length) {
+                k.$kart.remove();
+            }
+
+            if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                if (tumuTamam) {
+                    self.aktifIslem.kapi = 4;          // 3 kapi da tamam
+                    self.aktifIslem.otoGeriAlindi = false;
+                } else {
+                    self.aktifIslem.otoGeriAlindi = true; // ucuncu kapi ✕
+                }
+            }
+            self.kapilariGuncelle();
+            self.balonEkle("ajan", mesaj);
+
+            w.setTimeout(function () {
+                if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                    self.aktifIslem = null;
+                    self.kapilariGuncelle();
+                }
+            }, 4000);
+
+            self.durumYenile();
+        },
+
+        kapi3Onayla: function (kod) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+
+            var k = self.kapi3;
+            if (k && k.$kart) {
+                k.$kart.find("button").prop("disabled", true);
+            }
+
+            var url = self.onaylaUrl();
+            if (!url) {
+                self._kapi3Kapat(kod, "Degisiklik kalici olarak onaylandi.", true);
+                return;
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    islemKodu: kod,
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (veri && veri.basarili) {
+                    self._kapi3Kapat(kod,
+                        (veri.mesaj) || "Degisiklik kalici olarak onaylandi.", true);
+                } else {
+                    if (k && k.$kart) {
+                        k.$kart.find("button").prop("disabled", false);
+                    }
+                    self.balonEkle("ajan",
+                        (veri && veri.mesaj) || "Onay islemi su an tamamlanamadi.");
+                    self.durumYenile();
+                }
+            }).fail(function () {
+                if (k && k.$kart) {
+                    k.$kart.find("button").prop("disabled", false);
+                }
+                self.balonEkle("ajan", "Onay islemi su an tamamlanamadi. Tekrar deneyin.");
+            });
+        },
+
+        kapi3GeriAl: function (kod) {
+            var self = this;
+            if (!kod) {
+                return;
+            }
+
+            var k = self.kapi3;
+            if (k && k.$kart) {
+                k.$kart.find("button").prop("disabled", true);
+            }
+
+            var url = self.geriAlUrl();
+            if (!url) {
+                self._kapi3Kapat(kod,
+                    "Degisiklik geri alindi; sistem onceki degerine dondu.", false);
+                return;
+            }
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                dataType: "json",
+                data: {
+                    islemKodu: kod,
+                    __RequestVerificationToken: self.token()
+                }
+            }).done(function (veri) {
+                if (veri && veri.basarili) {
+                    self._kapi3Kapat(kod,
+                        (veri.mesaj) ||
+                        "Degisiklik geri alindi; sistem onceki degerine dondu.", false);
+                } else {
+                    if (k && k.$kart) {
+                        k.$kart.find("button").prop("disabled", false);
+                    }
+                    self.balonEkle("ajan",
+                        (veri && veri.mesaj) || "Geri alma su an yapilamadi.");
+                    self.durumYenile();
+                }
+            }).fail(function () {
+                if (k && k.$kart) {
+                    k.$kart.find("button").prop("disabled", false);
+                }
+                self.balonEkle("ajan", "Geri alma su an yapilamadi. Tekrar deneyin.");
+            });
         },
 
         // ============================================ KAPI 3: OTOMATIK GERI ALMA
