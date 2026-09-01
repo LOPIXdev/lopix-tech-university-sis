@@ -173,3 +173,31 @@ Yeni `[BR-XX]` kodu kullanılmadı.
 Admin için `IslemLoglari` denetim kayıtlarını filtreli, sayfalı ve salt-okunur biçimde gösteren "Sistem Kayıtları" ekranı kuruldu; eski/yeni değer farkı XSS'e karşı escape'li bir modalda sunuluyor ve YEDA faz haritasına 8.3 eşlemesi eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-01 13:31:28]
+## [FXB 1.1] Fakulteler tablosu ve Bolumler baglantısı — SQL betiği
+
+- **Değişen dosyalar:** `DbScripts/FXB1_Fakulteler.sql` (Oluşturuldu)
+- **Amaç:** Bölümleri bir fakülte hiyerarşisine bağlamak için `Fakulteler` tablosunu ve `Bolumler.FakulteID` kolonunu kuran idempotent SQL betiği üretmek.
+- **Neden:** FXB kapsamında müfredat/ders yapısının fakülte bazlı gruplanması gerekiyor; çekirdek şema değişikliği önce .sql olarak hazırlanıp Berk tarafından çalıştırılmalı.
+- **Değişiklik Özeti:**
+  - Blok 1 (YEŞİL): `dbo.Fakulteler` — IDENTITY PK, `UQ_Fakulteler_FakulteKodu`, `CK_Fakulteler_FakulteTipi` (1–4), `AktifMi`/`OlusturmaTarihi`/`GuncellemeTarihi`/`RowVersion`; kolon sırası `Bolumler` deseniyle birebir.
+  - Blok 2 (SARI): `ALTER TABLE dbo.Bolumler ADD FakulteID INT NULL` — `COL_LENGTH` koruması, mevcut kolon/constraint'lere dokunulmadı.
+  - Blok 3: `FK_Bolumler_Fakulteler`, ON DELETE/UPDATE NO ACTION.
+  - Blok 4: Varsayılan `MUH` / 'Mühendislik Fakültesi' / Tipi=1 kaydı + `UPDATE ... WHERE FakulteID IS NULL` ile tüm bölümlerin atanması.
+- **Sonuç ve Etki:** Betik çalıştırılıp EDMX güncellenene kadar kod tarafında etki yok. Sonrasında `Bolumler` entity'sine `FakulteID` ve `Fakulteler` entity'si gelir.
+- **DB Değişikliği:** Var → `OBSbbs/DbScripts/FXB1_Fakulteler.sql`. SSMS'te DersSecimDB seçiliyken çalıştırılır; ardından Model1.edmx → "Update Model from Database". ⚠️ EDMX güncellemesinde **YazaAyar ve YazaIslemGecmisi SEÇİLMEYECEK**.
+- **YEDA/YAZA Etkisi:** Yok (FazHaritasi değişmedi, YazaAyar etkilenmedi).
+- **LIVE TEST Önerileri:**
+  - [ ] Betiği iki kez çalıştır → ikinci çalıştırma hatasız.
+  - [ ] `SELECT COUNT(*) FROM dbo.Bolumler WHERE FakulteID IS NULL` → 0.
+  - [ ] `SELECT * FROM dbo.Fakulteler` → 1 satır (MUH).
+- **Risk ve Dikkat:** `RowVersion` kolonu `TIMESTAMP` olduğu için EDMX'te otomatik "Computed" olarak gelmeli. FK `WITH CHECK` — seed UPDATE'i FK oluşturmadan önce değil, sonra yapılıyor (sıralama doğru).
+- **Yapılmayanlar:** Hiçbir `.cs`/`.cshtml` dosyasına dokunulmadı; betik çalıştırılmadı.
+
+**Include in Project:**
+- `DbScripts/FXB1_Fakulteler.sql`
+
+SQL betiği hazır. Berk'in SSMS'te çalıştırıp EDMX'i güncellemesi bekleniyor. Onay gelmeden FXB 1.2'ye geçilmeyecek.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
