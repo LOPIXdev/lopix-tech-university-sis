@@ -61,6 +61,8 @@
             self.aktifIslem = null;
             self.sandbox = null;
             self.kapi3 = null;
+            self._ilkDurum = false;   // ilk Durum yanitinda oturum kurtarma tetiklenir
+            self._sonIstek = null;
             self.kapilariGuncelle();
 
             self.durumYenile();
@@ -170,6 +172,7 @@
             }
 
             self.balonEkle("kul", metin);
+            self._sonIstek = metin;          // kapi gostergesi altinda gosterilir
             self.$giris.val("");
             self.kilitle(true);
             var $dus = self.dusunuyorEkle();
@@ -324,7 +327,10 @@
             w.setTimeout(function () { $kart.addClass("yaza-diff--gir"); }, 10);
 
             // istemci durumu: Kapi 1 aktif
-            self.aktifIslem = { islemKodu: kod, kapi: 1, oneri: oneri, iptal: false };
+            self.aktifIslem = {
+                islemKodu: kod, kapi: 1, oneri: oneri, iptal: false,
+                dogalDil: (oneri && oneri.DogalDilIstek) || self._sonIstek || null
+            };
             self.kapilariGuncelle();
             self.akisAsagiKaydir();
             return $kart;
@@ -891,10 +897,12 @@
                     if ($sandboxKart) {
                         $sandboxKart.find("button").prop("disabled", false);
                     }
-                    self.balonEkle("ajan",
+                    self.hataKarti("Canliya alma tamamlanamadi",
                         (veri && veri.mesaj)
                             ? veri.mesaj
-                            : "Degisiklik canliya alinamadi. Tekrar deneyin.");
+                            : "Degisiklik canliya alinamadi. Veritabaninda hicbir sey " +
+                              "degismedi. Sorunu giderip yeniden deneyebilirsiniz.");
+                    self.kapilariGuncelle();
                     self.durumYenile();
                     return;
                 }
@@ -921,13 +929,130 @@
                     $sandboxKart.find("button").prop("disabled", false);
                 }
                 if (xhr && xhr.status === 403) {
-                    self.balonEkle("ajan",
+                    self.hataKarti("Oturum sonlanmis",
                         "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
                 } else {
-                    self.balonEkle("ajan",
-                        "Degisiklik canliya alinamadi. Lutfen birazdan tekrar deneyin.");
+                    self.hataKarti("Canliya alma tamamlanamadi",
+                        "Sunucuya su an ulasilamadi. Degisiklik uygulanmadi; birazdan " +
+                        "tekrar deneyebilirsiniz.");
                 }
+                self.kapilariGuncelle();
             });
+        },
+
+        // Kirmizi hata karti (sohbet akisinda). .yaza-red gorsel dilini kullanir.
+        hataKarti: function (baslik, mesaj) {
+            var self = this;
+            var $k = $("<div>").addClass("yaza-red yaza-hata-karti");
+            $("<div>").addClass("yaza-red-baslik")
+                .text(baslik ? String(baslik).toUpperCase() : "HATA").appendTo($k);
+            $("<div>").text(mesaj == null ? "" : String(mesaj)).appendTo($k);
+            self.$akis.append($k);
+            self.akisAsagiKaydir();
+            return $k;
+        },
+
+        // D2 - EN KRITIK HATA: otomatik/elle geri alma sunucuda tamamlanamadi.
+        // Kullaniciya manuel cikis yolunu (SQL) VER.
+        kapi3GeriAlmaHatasi: function (kod, mesaj) {
+            var self = this;
+            var k = self.kapi3;
+            var anahtar = (k && k.anahtar) ||
+                (self.aktifIslem && self.aktifIslem.oneri && self.aktifIslem.oneri.Anahtar) || "";
+            var eskiDeger = (k && k.eskiDeger != null) ? k.eskiDeger :
+                ((self.aktifIslem && self.aktifIslem.oneri && self.aktifIslem.oneri.EskiDeger) || "");
+
+            var $k = $("<div>").addClass("yaza-red yaza-hata-karti yaza-hata-karti--kritik");
+            $("<div>").addClass("yaza-red-baslik").text("GERI ALMA TAMAMLANAMADI").appendTo($k);
+            $("<div>").text(
+                (mesaj ? mesaj + " " : "") +
+                "Degisiklik su an veritabaninda AKTIF olabilir. Lutfen sistem " +
+                "yoneticisine basvurun. Manuel geri alma icin asagidaki komutu " +
+                "yetkili birine iletin:").appendTo($k);
+
+            self.sqlKutusu(
+                "UPDATE YazaAyar SET Deger='" + String(eskiDeger).replace(/'/g, "''") +
+                "' WHERE Anahtar='" + String(anahtar).replace(/'/g, "''") + "';"
+            ).appendTo($k);
+
+            self.$akis.append($k);
+            self.akisAsagiKaydir();
+            return $k;
+        },
+
+        // Monospace SQL kutusu + (destekleniyorsa) Kopyala butonu.
+        sqlKutusu: function (sql) {
+            var self = this;
+            var $kap = $("<div>").addClass("yaza-kapi3-sql-kap");
+            $("<pre>").addClass("yaza-kapi3-sql").text(String(sql)).appendTo($kap);
+
+            var pano = w.navigator && w.navigator.clipboard &&
+                typeof w.navigator.clipboard.writeText === "function";
+            if (pano) {
+                var $btn = $("<button>").attr("type", "button")
+                    .addClass("yaza-btn-ikincil yaza-kapi3-kopyala")
+                    .text("Kopyala")
+                    .on("click", function () {
+                        try {
+                            w.navigator.clipboard.writeText(String(sql)).then(function () {
+                                $btn.text("Kopyalandi");
+                                w.setTimeout(function () { $btn.text("Kopyala"); }, 1500);
+                            }, function () { /* sessiz */ });
+                        } catch (e) { /* sessiz */ }
+                    });
+                $btn.appendTo($kap);
+            }
+            return $kap;
+        },
+
+        // --- Kapi 3 karti: A4/A5 yardimcilari (kapi3KartiOlustur icinden cagrilir) ---
+        _kapi3Anahtar: function (veri) {
+            if (veri && veri.anahtar) {
+                return String(veri.anahtar);
+            }
+            if (this.aktifIslem && this.aktifIslem.oneri && this.aktifIslem.oneri.Anahtar) {
+                return String(this.aktifIslem.oneri.Anahtar);
+            }
+            return "";
+        },
+
+        _kapi3YeniDeger: function (veri) {
+            if (veri && veri.yeniDeger != null) {
+                return String(veri.yeniDeger);
+            }
+            if (this.aktifIslem && this.aktifIslem.oneri &&
+                this.aktifIslem.oneri.YeniDeger != null) {
+                return String(this.aktifIslem.oneri.YeniDeger);
+            }
+            return "";
+        },
+
+        _kapi3YonergeEkle: function ($kart) {
+            var $y = $("<div>").addClass("yaza-kapi3-yonerge").appendTo($kart);
+            var $ol = $("<ol>").appendTo($y);
+            $("<li>").text("Bu sekmeyi KAPATMAYIN.").appendTo($ol);
+            $("<li>").text("Yeni bir sekmede sistemi acin ve degisikligi kontrol edin.")
+                .appendTo($ol);
+            $("<li>").text("Her sey yolundaysa asagidan onaylayin, sorun varsa geri alin.")
+                .appendTo($ol);
+
+            $("<button>").attr("type", "button")
+                .addClass("yaza-btn-ikincil yaza-kapi3-sistem-ac")
+                .text("Yeni Sekmede Sistemi Ac")
+                .on("click", function () { w.open("/OgrenciDers/Sec", "_blank"); })
+                .appendTo($y);
+        },
+
+        _kapi3TeknikEkle: function ($kart, anahtar, yeniDeger) {
+            var self = this;
+            var $det = $("<details>").addClass("yaza-kapi3-teknik").appendTo($kart);
+            $("<summary>").text("Veritabani dogrulamasi").appendTo($det);
+
+            var sql = "SELECT Deger FROM YazaAyar WHERE Anahtar = '" +
+                String(anahtar || "").replace(/'/g, "''") + "';\n" +
+                "-- Beklenen sonuc: " + String(yeniDeger == null ? "" : yeniDeger);
+
+            self.sqlKutusu(sql).appendTo($det);
         },
 
         // Canliya alinan degisiklik icin onay/geri-al karti. Geri sayim
@@ -962,6 +1087,14 @@
 
                 var $uyari = $("<div>").addClass("yaza-kapi3-uyari").appendTo($kart);
 
+                var anahtar = self._kapi3Anahtar(veri);
+                var yeniHam = self._kapi3YeniDeger(veri);
+
+                // A4: DOGRULAMA YONERGESI + "Yeni Sekmede Sistemi Ac"
+                self._kapi3YonergeEkle($kart);
+                // A5: TEKNIK DOGRULAMA (katlanabilir, SQL kutusu + kopyala)
+                self._kapi3TeknikEkle($kart, anahtar, yeniHam);
+
                 var $aks = $("<div>").addClass("yaza-kapi3-aksiyon").appendTo($kart);
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-birincil")
@@ -980,6 +1113,12 @@
 
                 self.kapi3KartiBagla(kod, $kart, $sayac, $uyari,
                     parseInt(veri.otomatikGeriAlmaSaniye, 10));
+
+                // D2 (geri alma hatasi) icin gerekli ham degerleri sakla.
+                if (self.kapi3) {
+                    self.kapi3.anahtar = anahtar;
+                    self.kapi3.eskiDeger = (veri.eskiDeger != null) ? veri.eskiDeger : null;
+                }
             } catch (hata) {
                 if (!$kart.children().length) {
                     $("<div>").addClass("yaza-kapi3-metin")
@@ -1105,15 +1244,14 @@
                     if (k && k.$kart) {
                         k.$kart.find("button").prop("disabled", false);
                     }
-                    self.balonEkle("ajan",
-                        (veri && veri.mesaj) || "Geri alma su an yapilamadi.");
+                    self.kapi3GeriAlmaHatasi(kod, (veri && veri.mesaj) || null);
                     self.durumYenile();
                 }
             }).fail(function () {
                 if (k && k.$kart) {
                     k.$kart.find("button").prop("disabled", false);
                 }
-                self.balonEkle("ajan", "Geri alma su an yapilamadi. Tekrar deneyin.");
+                self.kapi3GeriAlmaHatasi(kod, null);
             });
         },
 
@@ -1175,6 +1313,7 @@
             if (k.$sayac && k.$sayac.length) {
                 k.$sayac.text("Otomatik geri alma: " + this.sayacBicim(k.kalan));
                 k.$sayac.toggleClass("yaza-kapi3-sayac--az", az);
+                k.$sayac.toggleClass("yaza-kapi3-sayac--nabiz", az);
             }
 
             if (k.$uyari && k.$uyari.length) {
@@ -1318,6 +1457,15 @@
                     $("<span>").addClass("yaza-kapi-cizgi").appendTo(self.$kapilar);
                 }
             });
+
+            // Kapi gostergesinin altinda: aktif islemin dogal dil istegi (tirnak, italik).
+            var istek = aktif && (aktif.dogalDil ||
+                (aktif.oneri && (aktif.oneri.DogalDilIstek || aktif.oneri.KullaniciOzeti)));
+            if (istek) {
+                $("<div>").addClass("yaza-kapi-istek")
+                    .text("“" + String(istek) + "”")
+                    .appendTo(self.$kapilar);
+            }
         },
 
         // ------------------------------------------------------------- sag panel
@@ -1384,6 +1532,11 @@
                 if (!veri || veri.tip === "hata") {
                     return;
                 }
+                // Sadece ILK durum yanitinda: devam eden bir islem varsa arayuzu geri yukle.
+                if (!self._ilkDurum) {
+                    self._ilkDurum = true;
+                    self.oturumGeriYukle(veri.aktifIslem);
+                }
                 self.sandboxGoster(!!veri.sandboxAktif);
                 self.durumKartlari(veri.ayarlar || []);
                 self.aktifIslemGoster(veri.aktifIslem);
@@ -1392,6 +1545,81 @@
             }).fail(function () {
                 self.baglantiGoster(false);
             });
+        },
+
+        // Sayfa yenilendiginde / oturum dustugunde: /YazaAgent/Durum'un dondurdugu
+        // aktif islemi mevcut kart fonksiyonlarini KULLANARAK yeniden cizer.
+        oturumGeriYukle: function (aktif) {
+            var self = this;
+            if (!aktif || !aktif.islemKodu || !aktif.durum) {
+                return;
+            }
+            // Bu oturumda zaten bir akis basladiysa dokunma.
+            if (self.aktifIslem || self.sandbox || self.kapi3) {
+                return;
+            }
+
+            var kod = String(aktif.islemKodu);
+            var durum = String(aktif.durum);
+
+            // oneriKartiOlustur ve kart CSS'i PascalCase bekler.
+            var oneri = {
+                IslemKodu: kod,
+                Anahtar: aktif.anahtar,
+                Baslik: aktif.baslik,
+                EskiDeger: aktif.eskiDeger,
+                YeniDeger: aktif.yeniDeger,
+                EskiDegerGosterim: aktif.eskiDegerGosterim,
+                YeniDegerGosterim: aktif.yeniDegerGosterim,
+                RiskSeviyesi: aktif.riskSeviyesi,
+                RiskEtiketi: aktif.riskEtiketi,
+                RiskRengi: aktif.riskRengi,
+                EtkilenenEkranlar: aktif.etkilenenEkranlar || [],
+                EtkilenenDosyalar: aktif.etkilenenDosyalar || [],
+                KullaniciOzeti: aktif.kullaniciOzeti || aktif.dogalDilIstek || "",
+                TeknikOzet: aktif.teknikOzet || "",
+                IzinVerilenAralik: aktif.izinVerilenAralik || "",
+                Kaynak: aktif.kaynak || "yerel",
+                DogalDilIstek: aktif.dogalDilIstek || ""
+            };
+
+            self.balonEkle("ajan", "Devam eden bir islem bulundu ve geri yuklendi.");
+
+            if (durum === "Onerildi") {
+                self.oneriKartiOlustur(oneri);
+                if (self.aktifIslem) {
+                    self.aktifIslem.dogalDil = oneri.DogalDilIstek || null;
+                }
+                self.kapilariGuncelle();
+            } else if (durum === "SandboxAktif") {
+                self.aktifIslem = {
+                    islemKodu: kod, kapi: 2, oneri: oneri, iptal: false,
+                    dogalDil: oneri.DogalDilIstek || null
+                };
+                self.sandboxGoster(true);
+                self.kapilariGuncelle();
+                self.sandboxKartiOlustur(kod, {
+                    anahtar: aktif.anahtar,
+                    eskiDegerGosterim: aktif.eskiDegerGosterim,
+                    yeniDegerGosterim: aktif.yeniDegerGosterim,
+                    kalanSaniye: aktif.sandboxKalanSaniye,
+                    sandboxUrl: "/yaza-sandbox"
+                }, null);
+            } else if (durum === "Canli") {
+                self.aktifIslem = {
+                    islemKodu: kod, kapi: 3, oneri: oneri, iptal: false,
+                    dogalDil: oneri.DogalDilIstek || null
+                };
+                self.kapilariGuncelle();
+                self.kapi3KartiOlustur(kod, {
+                    anahtar: aktif.anahtar,
+                    eskiDeger: aktif.eskiDeger,
+                    yeniDeger: aktif.yeniDeger,
+                    eskiDegerGosterim: aktif.eskiDegerGosterim,
+                    yeniDegerGosterim: aktif.yeniDegerGosterim,
+                    otomatikGeriAlmaSaniye: aktif.otomatikGeriAlmaKalanSaniye
+                });
+            }
         }
     };
 

@@ -1027,6 +1027,106 @@
     flex-wrap: wrap;
 }
 
+/* --- Kapi 3: geri sayim son 60 sn nabiz --- */
+.yaza-kapi3-sayac--nabiz {
+    animation: yaza-nabiz-kirmizi 1s ease-out infinite;
+    padding: 1px 6px;
+    border-radius: 5px;
+}
+
+@keyframes yaza-nabiz-kirmizi {
+    0%   { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0.5); }
+    70%  { box-shadow: 0 0 0 8px rgba(248, 81, 73, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0); }
+}
+
+/* --- Kapi 3: A4 dogrulama yonergesi --- */
+.yaza-kapi3-yonerge {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.yaza-kapi3-yonerge ol {
+    margin: 0 0 9px;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--yaza-metin);
+}
+
+.yaza-kapi3-yonerge li { margin: 0; }
+
+.yaza-kapi3-sistem-ac { margin-top: 2px; }
+
+/* --- Kapi 3: A5 teknik dogrulama --- */
+.yaza-kapi3-teknik {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--yaza-soluk);
+}
+
+.yaza-kapi3-teknik > summary {
+    cursor: pointer;
+    color: var(--yaza-vurgu);
+    user-select: none;
+}
+
+.yaza-kapi3-sql-kap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.yaza-kapi3-sql {
+    flex: 1 1 260px;
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--yaza-cizgi);
+    border-radius: 6px;
+    background: var(--yaza-bg);
+    color: var(--yaza-metin);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.yaza-kapi3-kopyala {
+    flex: 0 0 auto;
+    font-size: 11px;
+}
+
+/* --- Kapi gostergesi altinda dogal dil istegi --- */
+.yaza-kapilar { flex-wrap: wrap; }
+
+.yaza-kapi-istek {
+    flex: 0 0 100%;
+    margin-top: 9px;
+    text-align: center;
+    font-size: 11px;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--yaza-soluk);
+}
+
+/* --- Kirmizi hata karti (canliya alma / geri alma hatasi) --- */
+.yaza-hata-karti {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 720px;
+}
+
+.yaza-hata-karti--kritik {
+    border-left-width: 5px;
+    background: rgba(248, 81, 73, 0.10);
+}
+
 .yaza-sandbox-ozet {
     display: flex;
     align-items: center;

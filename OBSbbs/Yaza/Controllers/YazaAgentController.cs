@@ -919,6 +919,15 @@ namespace OBSbbs.Yaza.Controllers
                 string kod = Session != null
                     ? Session[YazaSabitler.SESSION_AKTIF_ISLEM] as string
                     : null;
+
+                // Session bir islem kodu tasimiyorsa (sayfa yenilendi / baska sekme /
+                // oturum dustu): gecmiste henuz sonlanmamis en son islemi bul.
+                // Oturum kurtarma (yaza.js -> oturumGeriYukle) bu veriyi kullanir.
+                if (string.IsNullOrWhiteSpace(kod))
+                {
+                    kod = DevamEdenIslemKodu();
+                }
+
                 if (!string.IsNullOrWhiteSpace(kod))
                 {
                     aktifIslem = AktifIslemOzeti(kod);
@@ -1044,7 +1053,42 @@ namespace OBSbbs.Yaza.Controllers
             }
         }
 
-        /// <summary>Aktif islemin kisa ozetini <c>YazaIslemGecmisi</c>'nden okur.</summary>
+        /// <summary>
+        /// Session bir islem kodu tasimiyorsa, <c>YazaIslemGecmisi</c>'nde henuz
+        /// sonlanmamis (<c>Onerildi</c> / <c>SandboxAktif</c> / <c>Canli</c>) en son
+        /// islemin kodunu dondurur; yoksa null. Oturum kurtarma icindir.
+        /// </summary>
+        private static string DevamEdenIslemKodu()
+        {
+            try
+            {
+                const string sql =
+                    "SELECT TOP 1 IslemKodu FROM dbo.YazaIslemGecmisi " +
+                    "WHERE Durum IN (@p0, @p1, @p2) ORDER BY IslemID DESC";
+
+                using (DersSecimDBEntities db = new DersSecimDBEntities())
+                {
+                    List<Guid> liste = db.Database.SqlQuery<Guid>(sql,
+                        YazaSabitler.DURUM_ONERILDI,
+                        YazaSabitler.DURUM_SANDBOX,
+                        YazaSabitler.DURUM_CANLI).ToList();
+
+                    return liste.Count > 0 ? liste[0].ToString() : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("[YAZA] Devam eden islem kodu okunamadi.", ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Aktif islemin ozetini <c>YazaIslemGecmisi</c>'nden okur ve eksik alanlari
+        /// katalogdan / <c>AksiyonJson</c>'dan yeniden insa eder. Oturum kurtarma
+        /// (yaza.js -> <c>oturumGeriYukle</c>) tum kart tiplerini bu veriyle yeniden cizer.
+        /// <para>Hata halinde null; asla exception sizdirmaz.</para>
+        /// </summary>
         private object AktifIslemOzeti(string islemKodu)
         {
             try
@@ -1055,35 +1099,124 @@ namespace OBSbbs.Yaza.Controllers
                     return null;
                 }
 
-                const string sql =
-                    "SELECT TOP 1 Anahtar, EskiDeger, YeniDeger, Durum " +
-                    "FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
-
+                DevamSatir satir;
                 using (DersSecimDBEntities db = new DersSecimDBEntities())
                 {
-                    IslemOzetSatir satir =
-                        db.Database.SqlQuery<IslemOzetSatir>(sql, g).FirstOrDefault();
+                    const string sql =
+                        "SELECT TOP 1 IslemKodu, Anahtar, EskiDeger, YeniDeger, Durum, " +
+                        "  DogalDilIstek, AksiyonJson, OtomatikGeriAlmaSonu " +
+                        "FROM dbo.YazaIslemGecmisi WHERE IslemKodu = @p0 ORDER BY IslemID DESC";
 
-                    if (satir == null)
-                    {
-                        return null;
-                    }
-
-                    return new
-                    {
-                        islemKodu = islemKodu,
-                        anahtar = satir.Anahtar,
-                        eskiDeger = satir.EskiDeger,
-                        yeniDeger = satir.YeniDeger,
-                        durum = satir.Durum
-                    };
+                    satir = db.Database.SqlQuery<DevamSatir>(sql, g).FirstOrDefault();
                 }
+
+                if (satir == null)
+                {
+                    return null;
+                }
+
+                // Katalogdan yeniden insa: baslik, tip, risk, etki alani, aralik.
+                YazaAyarTanim tanim = null;
+                try
+                {
+                    tanim = YazaKatalog.Bul(satir.Anahtar);
+                }
+                catch
+                {
+                    // katalog kozmetiktir; asagida null-guvenli devam edilir
+                }
+
+                string veriTipi = tanim != null ? tanim.VeriTipi : null;
+
+                List<string> dosyalar = new List<string>();
+                List<string> ekranlar = new List<string>();
+                if (tanim != null)
+                {
+                    EtkiBol(tanim.EtkiAlani, out dosyalar, out ekranlar);
+                }
+
+                // AksiyonJson -> KullaniciOzeti / TeknikOzet / Kaynak.
+                string kullaniciOzeti = null;
+                string teknikOzet = null;
+                string kaynak = null;
+                if (!string.IsNullOrWhiteSpace(satir.AksiyonJson))
+                {
+                    try
+                    {
+                        YazaAksiyon a = JsonConvert.DeserializeObject<YazaAksiyon>(satir.AksiyonJson);
+                        if (a != null)
+                        {
+                            kullaniciOzeti = a.KullaniciOzeti;
+                            teknikOzet = a.TeknikOzet;
+                            kaynak = a.Kaynak;
+                        }
+                    }
+                    catch
+                    {
+                        // bozuk JSON kurtarmayi engellememeli
+                    }
+                }
+
+                // Duruma ozel kalan sureler.
+                int sandboxKalanSaniye = 0;
+                if (string.Equals(satir.Durum, YazaSabitler.DURUM_SANDBOX, StringComparison.OrdinalIgnoreCase)
+                    && YazaSandboxDurum.Aktif
+                    && YazaSandboxDurum.AktifIslemKodu == satir.IslemKodu)
+                {
+                    sandboxKalanSaniye = YazaSandboxDurum.KalanSaniye;
+                }
+
+                int otomatikGeriAlmaKalanSaniye = 0;
+                if (string.Equals(satir.Durum, YazaSabitler.DURUM_CANLI, StringComparison.OrdinalIgnoreCase)
+                    && satir.OtomatikGeriAlmaSonu.HasValue)
+                {
+                    double kalan = (satir.OtomatikGeriAlmaSonu.Value - DateTime.Now).TotalSeconds;
+                    otomatikGeriAlmaKalanSaniye = kalan <= 0 ? 0 : (int)Math.Floor(kalan);
+                }
+
+                return new
+                {
+                    islemKodu = satir.IslemKodu.ToString(),
+                    durum = satir.Durum,
+                    anahtar = satir.Anahtar,
+                    baslik = tanim != null ? tanim.Baslik : satir.Anahtar,
+                    veriTipi = veriTipi,
+                    eskiDeger = satir.EskiDeger,
+                    yeniDeger = satir.YeniDeger,
+                    eskiDegerGosterim = Gosterim(veriTipi, satir.EskiDeger),
+                    yeniDegerGosterim = Gosterim(veriTipi, satir.YeniDeger),
+                    dogalDilIstek = satir.DogalDilIstek,
+                    kullaniciOzeti = kullaniciOzeti,
+                    teknikOzet = teknikOzet,
+                    kaynak = kaynak,
+                    riskSeviyesi = tanim != null ? (int)tanim.RiskSeviyesi : 0,
+                    riskEtiketi = tanim != null ? tanim.RiskEtiketi : null,
+                    riskRengi = tanim != null ? tanim.RiskRengi : "secondary",
+                    izinVerilenAralik = tanim != null ? AralikMetni(tanim) : null,
+                    etkilenenEkranlar = ekranlar,
+                    etkilenenDosyalar = dosyalar,
+                    sandboxKalanSaniye = sandboxKalanSaniye,
+                    otomatikGeriAlmaKalanSaniye = otomatikGeriAlmaKalanSaniye
+                };
             }
             catch (Exception ex)
             {
                 LogHelper.Hata("[YAZA] Aktif islem ozeti alinamadi (kod=" + islemKodu + ").", ex);
                 return null;
             }
+        }
+
+        /// <summary>Oturum kurtarma icin genis islem satiri (ham SQL doldurur).</summary>
+        private class DevamSatir
+        {
+            public Guid IslemKodu { get; set; }
+            public string Anahtar { get; set; }
+            public string EskiDeger { get; set; }
+            public string YeniDeger { get; set; }
+            public string Durum { get; set; }
+            public string DogalDilIstek { get; set; }
+            public string AksiyonJson { get; set; }
+            public DateTime? OtomatikGeriAlmaSonu { get; set; }
         }
 
         /// <summary>
