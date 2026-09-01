@@ -138,6 +138,7 @@
     <Compile Include="Controllers\AdminDonemController.cs" />
     <Compile Include="Controllers\AdminOgrenciController.cs" />
     <Compile Include="Controllers\AdminOgretmenController.cs" />
+    <Compile Include="Controllers\AdminLogController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\DevSandboxController.cs" />
     <Compile Include="Controllers\HataController.cs" />
@@ -214,6 +215,7 @@
     <Compile Include="Models\ViewModels\AdminDashboardViewModel.cs" />
     <Compile Include="Models\ViewModels\BolumViewModel.cs" />
     <Compile Include="Models\ViewModels\DanisanOgrenciViewModel.cs" />
+    <Compile Include="Models\ViewModels\DenetimLogViewModel.cs" />
     <Compile Include="Models\ViewModels\DersSaatiViewModel.cs" />
     <Compile Include="Models\ViewModels\DersSecimViewModel.cs" />
     <Compile Include="Models\ViewModels\DersViewModel.cs" />
@@ -237,6 +239,7 @@
     <Compile Include="Services\AdminServisi.cs" />
     <Compile Include="Services\AiLogDispatcher.cs" />
     <Compile Include="Services\BolumServisi.cs" />
+    <Compile Include="Services\DenetimLogServisi.cs" />
     <Compile Include="Services\DersSecimServisi.cs" />
     <Compile Include="Services\DersServisi.cs" />
     <Compile Include="Services\DonemServisi.cs" />
@@ -476,6 +479,7 @@
     <Content Include="Views\AdminOgrenci\Index.cshtml" />
     <Content Include="Views\AdminOgrenci\Detay.cshtml" />
     <Content Include="Views\AdminOgrenci\Duzenle.cshtml" />
+    <Content Include="Views\AdminLog\Index.cshtml" />
     <Content Include="Views\AdminDers\Index.cshtml" />
     <Content Include="Views\AdminDers\Ekle.cshtml" />
     <Content Include="Views\AdminDers\Duzenle.cshtml" />

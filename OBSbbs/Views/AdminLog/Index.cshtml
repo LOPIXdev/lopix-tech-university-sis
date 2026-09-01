@@ -1,0 +1,271 @@
+@model OBSbbs.Models.ViewModels.DenetimLogListeViewModel
+@{
+    ViewBag.Title = "Sistem Kayıtları";
+
+    // İşlem tipine göre renkli rozet (Bootstrap 4.6.2)
+    Func<string, string> rozetCss = tip =>
+    {
+        switch (tip)
+        {
+            case "Guvenlik":
+            case "YetkisizErisim":
+            case "GirisBasarisiz":
+                return "badge badge-danger";
+            case "Onay":
+            case "GirisBasarili":
+                return "badge badge-success";
+            case "Red":
+                return "badge badge-warning text-dark";
+            case "DersSecimi":
+            case "SecimBirakma":
+                return "badge badge-primary";
+            default:
+                return "badge badge-secondary";
+        }
+    };
+
+    string basStr = Model.FiltreBaslangic.HasValue ? Model.FiltreBaslangic.Value.ToString("yyyy-MM-dd") : "";
+    string bitStr = Model.FiltreBitis.HasValue ? Model.FiltreBitis.Value.ToString("yyyy-MM-dd") : "";
+
+    Func<int, string> sayfaUrl = s => Url.Action("Index", "AdminLog", new
+    {
+        islemTipi = Model.FiltreIslemTipi,
+        kullaniciId = Model.FiltreKullaniciId,
+        tabloAdi = Model.FiltreTabloAdi,
+        baslangic = basStr,
+        bitis = bitStr,
+        arama = Model.FiltreArama,
+        sayfa = s
+    });
+
+    int ilkKayit = Model.ToplamKayit == 0 ? 0 : ((Model.Sayfa - 1) * Model.SayfaBoyutu) + 1;
+    int sonKayit = Math.Min(Model.Sayfa * Model.SayfaBoyutu, Model.ToplamKayit);
+}
+
+<div class="container-fluid px-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Sistem Kayıtları</h1>
+            <p class="text-muted small mb-0">Tüm kullanıcıların işlem ve denetim geçmişi (salt okunur)</p>
+        </div>
+    </div>
+
+    <!-- Salt okunur bilgi notu -->
+    <div class="alert alert-secondary d-flex align-items-center py-2 small mb-3">
+        <svg class="svg-ikon mr-2" viewBox="0 0 24 24" style="width:16px;height:16px;flex:0 0 auto;">
+            <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>Denetim kayıtları değiştirilemez. Bu ekran yalnızca görüntüleme amaçlıdır; silme, düzenleme veya dışa aktarma yapılamaz.</span>
+    </div>
+
+    <!-- ============ FİLTRE SATIRI ============ -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body p-3">
+            <form method="get" action="@Url.Action("Index", "AdminLog")" class="m-0">
+                <div class="form-row">
+                    <div class="col-md-2 col-sm-6 mb-2">
+                        <label class="ydcu-mikro-label">İŞLEM TİPİ</label>
+                        <select name="islemTipi" class="form-control form-control-sm custom-select custom-select-sm">
+                            <option value="">Tümü</option>
+                            @foreach (var it in Model.IslemTipleri)
+                            {
+                                if (it == Model.FiltreIslemTipi)
+                                {
+                                    <option value="@it" selected>@it</option>
+                                }
+                                else
+                                {
+                                    <option value="@it">@it</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-2">
+                        <label class="ydcu-mikro-label">TABLO ADI</label>
+                        <input type="text" name="tabloAdi" value="@Model.FiltreTabloAdi" class="form-control form-control-sm" placeholder="Örn: DersSecimleri" autocomplete="off" />
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-2">
+                        <label class="ydcu-mikro-label">BAŞLANGIÇ</label>
+                        <input type="date" name="baslangic" value="@basStr" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-2">
+                        <label class="ydcu-mikro-label">BİTİŞ</label>
+                        <input type="date" name="bitis" value="@bitStr" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-2">
+                        <label class="ydcu-mikro-label">AÇIKLAMADA ARA</label>
+                        <input type="text" name="arama" value="@Model.FiltreArama" class="form-control form-control-sm" placeholder="Örn: [YAZA]" autocomplete="off" />
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-sm mr-1">Filtrele</button>
+                        <a href="@Url.Action("Index", "AdminLog")" class="btn btn-outline-secondary btn-sm">Temizle</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ VERİ TABLOSU ============ -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="ydcu-tablo-baslik-kurumsal">
+                    <tr>
+                        <th class="border-top-0" style="width: 150px;">TARİH</th>
+                        <th class="border-top-0" style="width: 170px;">KULLANICI</th>
+                        <th class="border-top-0" style="width: 130px;">İŞLEM TİPİ</th>
+                        <th class="border-top-0" style="width: 130px;">TABLO</th>
+                        <th class="border-top-0 text-center" style="width: 80px;">KAYIT ID</th>
+                        <th class="border-top-0">AÇIKLAMA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Kayitlar.Count > 0)
+                    {
+                        foreach (var k in Model.Kayitlar)
+                        {
+                            <tr>
+                                <td class="small text-nowrap text-secondary">@k.IslemTarihi.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                <td class="small text-dark">
+                                    @k.KullaniciAdSoyad
+                                    @if (k.KullaniciID.HasValue)
+                                    {
+                                        <span class="text-muted">(#@k.KullaniciID)</span>
+                                    }
+                                </td>
+                                <td><span class="@rozetCss(k.IslemTipi)">@k.IslemTipi</span></td>
+                                <td class="small text-muted">@(string.IsNullOrEmpty(k.TabloAdi) ? "-" : k.TabloAdi)</td>
+                                <td class="text-center small text-muted">@(k.KayitID.HasValue ? k.KayitID.Value.ToString() : "-")</td>
+                                <td class="small">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <span class="text-dark pr-2">@k.Aciklama</span>
+                                        @if (k.DegerDegisimiVarMi)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0 js-log-detay"
+                                                    data-log-id="@k.LogID"
+                                                    style="font-size:0.72rem;">
+                                                Detay
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Filtreye uyan kayıt bulunamadı.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============ ALT SAYFALAMA ============ -->
+        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
+            <div class="text-muted small mb-2 mb-md-0">
+                @if (Model.ToplamKayit == 0)
+                {
+                    <text>Kayıt yok.</text>
+                }
+                else
+                {
+                    <text>Toplam @Model.ToplamKayit kayıttan @ilkKayit - @sonKayit arası gösteriliyor.</text>
+                }
+            </div>
+            @if (Model.ToplamSayfa > 1)
+            {
+                <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1">
+                    @if (Model.Sayfa > 1)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa - 1)">Önceki</a>
+                    }
+                    <span class="small text-muted px-2">Sayfa @Model.Sayfa / @Model.ToplamSayfa</span>
+                    @if (Model.Sayfa < Model.ToplamSayfa)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa + 1)">Sonraki</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ============ DETAY MODALI (Bootstrap 4) ============ -->
+<div class="modal fade" id="logDetayModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">İşlem Detayı ve Değer Değişimi</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row small mb-3">
+                    <dt class="col-sm-3 text-muted">Tarih</dt>
+                    <dd class="col-sm-9" id="mdTarih"></dd>
+                    <dt class="col-sm-3 text-muted">Kullanıcı</dt>
+                    <dd class="col-sm-9" id="mdKullanici"></dd>
+                    <dt class="col-sm-3 text-muted">İşlem Tipi</dt>
+                    <dd class="col-sm-9" id="mdIslemTipi"></dd>
+                    <dt class="col-sm-3 text-muted">Tablo / Kayıt</dt>
+                    <dd class="col-sm-9" id="mdTabloKayit"></dd>
+                    <dt class="col-sm-3 text-muted">Açıklama</dt>
+                    <dd class="col-sm-9" id="mdAciklama"></dd>
+                </dl>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="ydcu-mikro-label text-danger">ESKİ DEĞER</label>
+                        <pre class="border rounded bg-light p-2 small mb-0" style="max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;" id="mdEskiDeger"></pre>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="ydcu-mikro-label text-success">YENİ DEĞER</label>
+                        <pre class="border rounded bg-light p-2 small mb-0" style="max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;" id="mdYeniDeger"></pre>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Değerler denetim kaydında saklandığı ham biçimde gösterilir.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            function bicimle(val) {
+                if (val === null || typeof val === 'undefined' || val === '') { return '(boş)'; }
+                // Ham JSON'u okunabilir kılmaya çalış; olmazsa metni aynen göster.
+                try { return JSON.stringify(JSON.parse(val), null, 2); }
+                catch (e) { return String(val); }
+            }
+
+            $('.js-log-detay').on('click', function () {
+                var $btn = $(this);
+                var logId = $btn.data('log-id');
+
+                App.ajaxGonder('@Url.Action("Detay", "AdminLog")', { id: logId }, $btn, function (res) {
+                    if (!res || !res.Basarili) {
+                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : 'Kayıt detayı alınamadı.', 'danger');
+                        return;
+                    }
+
+                    // 🔴 Tüm alanlar .text() ile yazılır - HAM innerHTML KULLANILMAZ (XSS).
+                    $('#mdTarih').text(res.IslemTarihi || '-');
+                    $('#mdKullanici').text((res.KullaniciAdSoyad || '-') + (res.KullaniciID ? ' (#' + res.KullaniciID + ')' : ''));
+                    $('#mdIslemTipi').text(res.IslemTipi || '-');
+                    $('#mdTabloKayit').text((res.TabloAdi || '-') + (res.KayitID ? ' / ' + res.KayitID : ''));
+                    $('#mdAciklama').text(res.Aciklama || '-');
+                    $('#mdEskiDeger').text(bicimle(res.EskiDeger));
+                    $('#mdYeniDeger').text(bicimle(res.YeniDeger));
+
+                    $('#logDetayModal').modal('show');
+                });
+            });
+        });
+    </script>
+}
