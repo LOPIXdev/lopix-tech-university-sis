@@ -24,6 +24,11 @@
            Sekil: { kod, kalan, timer, $kart, $sayac } */
         sandbox: null,
 
+        /* Acik Kapi 3 (canli, kalici onay bekleyen) kartinin istemci durumu.
+           Kart FAZ 5'te olusturulur; olusturuldugunda kapi3KartiBagla() ile
+           buraya baglanir. Sekil: { kod, kalan, timer, $kart, $sayac, $uyari } */
+        kapi3: null,
+
         /* cfg: { sorUrl, durumUrl, vazgecUrl, sandboxBaslatUrl, sandboxDurdurUrl,
                   sandboxVeriTemizleUrl } */
         init: function (cfg) {
@@ -55,6 +60,7 @@
 
             self.aktifIslem = null;
             self.sandbox = null;
+            self.kapi3 = null;
             self.kapilariGuncelle();
 
             self.durumYenile();
@@ -844,6 +850,158 @@
             }
         },
 
+        // ============================================ KAPI 3: OTOMATIK GERI ALMA
+        // FAZ 5'te olusturulan "Canliya Al" kartini otomatik geri alma geri
+        // sayimina baglar. $sayac ve $uyari kart icindeki hazir dugumlerdir.
+        // kalanSaniye sunucudan (otomatikGeriAlmaSaniye) gelir.
+        kapi3KartiBagla: function (kod, $kart, $sayac, $uyari, kalanSaniye) {
+            var self = this;
+            if (!kod || !$kart || !$kart.length) {
+                return;
+            }
+
+            self.kapi3Birak();
+
+            var kalan = parseInt(kalanSaniye, 10);
+            if (isNaN(kalan) || kalan < 0) {
+                kalan = 0;
+            }
+
+            self.kapi3 = {
+                kod: kod,
+                kalan: kalan,
+                timer: null,
+                $kart: $kart,
+                $sayac: ($sayac && $sayac.length) ? $sayac : null,
+                $uyari: ($uyari && $uyari.length) ? $uyari : null
+            };
+
+            if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
+                self.aktifIslem.kapi = 3;
+                self.aktifIslem.otoGeriAlindi = false;
+            } else {
+                self.aktifIslem = { islemKodu: kod, kapi: 3, oneri: null, iptal: false };
+            }
+            self.kapilariGuncelle();
+
+            self.kapi3SayacYaz();
+            self.kapi3.timer = w.setInterval(function () { self.kapi3SayacTik(); }, 1000);
+        },
+
+        // Timer'i durdurur, kart referansini birakir. Karti DOM'dan SILMEZ.
+        kapi3Birak: function () {
+            var k = this.kapi3;
+            this.kapi3 = null;
+            if (k && k.timer) {
+                w.clearInterval(k.timer);
+            }
+        },
+
+        kapi3SayacYaz: function () {
+            var k = this.kapi3;
+            if (!k) {
+                return;
+            }
+
+            var az = k.kalan <= 60;
+
+            if (k.$sayac && k.$sayac.length) {
+                k.$sayac.text("Otomatik geri alma: " + this.sayacBicim(k.kalan));
+                k.$sayac.toggleClass("yaza-kapi3-sayac--az", az);
+            }
+
+            if (k.$uyari && k.$uyari.length) {
+                k.$uyari
+                    .text("Onay verilmezse degisiklik otomatik olarak geri alinacak.")
+                    .toggleClass("yaza-kapi3-uyari--gorunur", az);
+            }
+        },
+
+        kapi3SayacTik: function () {
+            var self = this;
+            var k = self.kapi3;
+            if (!k) {
+                return;
+            }
+
+            k.kalan = k.kalan - 1;
+            if (k.kalan <= 0) {
+                k.kalan = 0;
+                self.kapi3SayacYaz();
+                self.kapi3SuresiDoldu();
+                return;
+            }
+            self.kapi3SayacYaz();
+        },
+
+        // Sure doldu (istemci sayaci ya da sunucu "artik aktif canli islem yok"
+        // dedi): karti kapat, akisa bilgi mesaji birak, ucuncu kapi gostergesini
+        // kirmizi ✕ yap.
+        kapi3SuresiDoldu: function () {
+            var self = this;
+            var k = self.kapi3;
+            if (!k) {
+                return;
+            }
+
+            self.kapi3Birak();
+
+            if (k.$kart && k.$kart.length) {
+                k.$kart.addClass("yaza-kapi3-kart--kapali");
+                k.$kart.find("button").prop("disabled", true);
+                k.$kart.remove();
+            }
+
+            if (self.aktifIslem && self.aktifIslem.islemKodu === k.kod) {
+                self.aktifIslem.otoGeriAlindi = true;
+                self.kapilariGuncelle();
+                w.setTimeout(function () {
+                    if (self.aktifIslem && self.aktifIslem.islemKodu === k.kod) {
+                        self.aktifIslem = null;
+                        self.kapilariGuncelle();
+                    }
+                }, 4000);
+            }
+
+            self.balonEkle("ajan",
+                "Onay suresi doldu. Sistem guvenlik geregi degisikligi otomatik olarak " +
+                "geri aldi. Ayar eski degerine donduruldu.");
+        },
+
+        // durumYenile() yanitindaki otomatikGeriAlma ozeti ile istemci sayacini
+        // esitler. Sunucu 30 sn'de bir (ve her Durum cagrisinda) suresi dolmus
+        // islemleri kendiliginden geri aldigi icin, kart aciksa ama sunucuda
+        // eslesen aktif canli islem yoksa kart kapatilir.
+        otomatikGeriAlmaEsitle: function (ozet) {
+            var self = this;
+            var k = self.kapi3;
+            if (!k) {
+                return;
+            }
+
+            var islemler = (ozet && $.isArray(ozet.islemler)) ? ozet.islemler : [];
+            var eslesen = null;
+            $.each(islemler, function (i, it) {
+                if (it && String(it.islemKodu) === String(k.kod)) {
+                    eslesen = it;
+                    return false;
+                }
+            });
+
+            if (!eslesen) {
+                // Sunucuda artik geri alma penceresi acik degil: onaylanmis,
+                // elle geri alinmis ya da sure asimindan otomatik geri alinmis.
+                self.kapi3SuresiDoldu();
+                return;
+            }
+
+            var kalan = parseInt(eslesen.kalanSaniye, 10);
+            if (!isNaN(kalan) && kalan >= 0) {
+                k.kalan = kalan;
+                self.kapi3SayacYaz();
+            }
+        },
+
         // ---------------------------------------------- 3 KAPILI ILERLEME
         kapilariGuncelle: function () {
             var self = this;
@@ -854,6 +1012,7 @@
             var aktif = self.aktifIslem;
             var kapi = aktif ? (aktif.kapi || 1) : 0;
             var iptal = !!(aktif && aktif.iptal);
+            var otoGeriAlindi = !!(aktif && aktif.otoGeriAlindi);
 
             var adimlar = [
                 { no: "1", ad: "YAZILI ONAY" },
@@ -867,7 +1026,10 @@
                 var idx = i + 1;
                 var durum = "bekliyor";
 
-                if (iptal) {
+                if (otoGeriAlindi) {
+                    // Kapi 1 & 2 tamamlandi; Kapi 3 sure asimindan geri alindi.
+                    durum = (idx < 3) ? "tamam" : "iptal";
+                } else if (iptal) {
                     durum = "iptal";
                 } else if (kapi > 0) {
                     if (idx < kapi) {
@@ -959,6 +1121,7 @@
                 self.durumKartlari(veri.ayarlar || []);
                 self.aktifIslemGoster(veri.aktifIslem);
                 self.sandboxEsitle(veri.sandbox);
+                self.otomatikGeriAlmaEsitle(veri.otomatikGeriAlma);
             }).fail(function () {
                 self.baglantiGoster(false);
             });

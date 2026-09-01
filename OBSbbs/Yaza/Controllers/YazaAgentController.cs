@@ -893,6 +893,10 @@ namespace OBSbbs.Yaza.Controllers
         {
             try
             {
+                // Konsol acikken otomatik geri alma, 30 sn'lik zamanlayicidan
+                // BAGIMSIZ olarak GARANTI calissin: bu endpoint 10 sn'de bir cagrilir.
+                YazaOtomatikGeriAlma.Tara();
+
                 object sandboxOzeti = YazaSandboxDurum.DurumOzeti();
                 bool sandbox = YazaSandboxDurum.Aktif;
 
@@ -925,6 +929,7 @@ namespace OBSbbs.Yaza.Controllers
                     tip = "durum",
                     sandboxAktif = sandbox,
                     sandbox = sandboxOzeti,
+                    otomatikGeriAlma = YazaOtomatikGeriAlma.DurumOzeti(),
                     aktifIslem = aktifIslem,
                     ayarlar = ayarlar
                 });

@@ -912,6 +912,38 @@
     color: var(--yaza-metin);
 }
 
+/* ================================================================
+   KAPI 3: OTOMATIK GERI ALMA GERI SAYIMI
+   Kart FAZ 5'te olusturulur; bu siniflar kapi3KartiBagla() ile
+   guncellenen sayac ve uyari dugumlerine aittir.
+   ================================================================ */
+.yaza-kapi3-sayac {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yaza-uyari);
+    letter-spacing: 0.5px;
+}
+
+.yaza-kapi3-sayac--az {
+    color: var(--yaza-eski);
+}
+
+.yaza-kapi3-uyari {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--yaza-eski);
+    border-radius: 6px;
+    background: rgba(198, 40, 40, 0.06);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--yaza-eski);
+}
+
+.yaza-kapi3-uyari--gorunur {
+    display: block;
+}
+
 .yaza-sandbox-ozet {
     display: flex;
     align-items: center;

@@ -82,6 +82,24 @@ namespace OBSbbs.Yaza
                     //    dosyasına dokunulmaz; kanca dışarıdan doldurulur.
                     OBSbbs.Ortak.Ayarlar.SandboxCozucu = YazaSandboxDurum.Coz;
 
+                    // 5) Otomatik geri alma guvenlik agi.
+                    //    a) YETIM ISLEM TOPARLAMA: uygulama yeniden basladiginda,
+                    //       onceki oturumdan kalmis ve suresi dolmus canli islemleri
+                    //       hemen geri al.
+                    //    b) 30 sn'de bir tarayan zamanlayiciyi kur.
+                    //    Ikisi de kendi icinde try/catch'lidir; yine de sarmalanir:
+                    //    guvenlik agi kurulamasa bile modul calismaya devam etmeli.
+                    try
+                    {
+                        YazaOtomatikGeriAlma.Tara();
+                        YazaOtomatikGeriAlma.Baslat();
+                    }
+                    catch (Exception guvenlikAgiHatasi)
+                    {
+                        LogHelper.Hata("[YAZA] Otomatik geri alma guvenlik agi kurulamadi; " +
+                                       "modul yine de calismaya devam ediyor.", guvenlikAgiHatasi);
+                    }
+
                     Hazir = true;
                     LogHelper.Bilgi("[YAZA] Modül hazır. Katalog kayıt sayısı: " + kayitSayisi + ".");
                 }
