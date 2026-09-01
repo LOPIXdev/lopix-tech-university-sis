@@ -38,3 +38,42 @@ Karar do─ƒrultusunda yaln─▒zca **DOSYA 3 + DOSYA 4** uyguland─▒; mevc
 **Build:** MSBuild Debug ΓåÆ `OBSbbs -> bin\OBSbbs.dll`, 0 hata.
 
 `\x1b[32mΓ£ö ADIM BA┼₧ARILI - SONRAK─░ ADIMA GE├çEB─░L─░RS─░N─░Z\x1b[0m`
+
+### [2026-09-01 12:03:59]
+─░ki dosya olu┼ƒturuldu, ba┼ƒka hi├ºbir dosyaya dokunulmad─▒.
+
+## Olu┼ƒturulanlar
+- `CLAUDE_FXB.md` (proje k├╢k├╝, `CLAUDE.md` ile ayn─▒ klas├╢r) ΓÇö **401 sat─▒r**
+- `DbScripts/README.md` ΓÇö tek sat─▒rl─▒k uyar─▒
+
+## CLAUDE_FXB.md b├╢l├╝m ba┼ƒl─▒klar─▒
+1. Rol ve ├çal─▒┼ƒma Bi├ºimi
+2. Teknik K├╝nye
+3. K─▒rm─▒z─▒ ├çizgiler (3.1 Migration ┬╖ 3.2 DB Prosed├╝r├╝ ┬╖ 3.3 Tablo B├╢lgeleri ┬╖ 3.4 Transaction ┬╖ 3.5 Audit ┬╖ 3.6 Soft Delete ┬╖ 3.7 CSRF & AJAX ┬╖ 3.8 Auto-Generated Kod ┬╖ 3.9 Katman S─▒n─▒r─▒)
+4. ΓÜá∩╕Å G├╝ncel Kod Ger├ºekleri (4.1ΓÇô4.8)
+5. Proje Envanteri + kritik dosya imzalar─▒ + servis deseni (2 nesil)
+6. DersSec Kural Zinciri ΓÇö Dokunma Protokol├╝
+7. Hata Kodu Konvansiyonu
+8. Zorunlu Rapor ┼₧ablonu
+9. Belirsizlik Protokol├╝
+10. Yasaklar ΓÇö Tek Bak─▒┼ƒta
+
+## Do─ƒrulama notlar─▒
+- ─░stenen kaynak dosya **`fullStajProjeFXB.md` projede hi├ºbir yerde yok** (`C:\BERK\staj.projefux` alt─▒nda arand─▒ ΓÇö bulunamad─▒). B├╢l├╝m 1 ve 4'├╝n i├ºeri─ƒi zaten g├╢revin kendisinde tam veriliyordu; onlar─▒ yazd─▒m. B├╢l├╝m 4'teki "g├╝ncel kod ger├ºekleri"ni dosya yerine **do─ƒrudan kaynak kodda** do─ƒrulad─▒m:
+  - `Sabitler.cs` ΓåÆ `MAKSIMUM_KREDI` yok, sadece `UYARI_KREDI_ASIMI` (sat─▒r 27) Γ£ô
+  - `Ayarlar.MaksimumKredi` ΓåÆ ham SQL `YazaAyar`, 15 sn cache, `SandboxCozucu` kancas─▒, varsay─▒lan 30 Γ£ô
+  - `SaatCakismaHelper.cs:13` ΓåÆ `if (!Ayarlar.CakismaKontroluAktif) return false;` Γ£ô
+  - `FilterConfig.cs` ΓåÆ 3 filtre (`HataYakala`, `NoCache`, `Yeda.Filters.TelemetryAttribute`) Γ£ô
+  - `FazHaritasi.cs` ΓåÆ elle bak─▒ml─▒, dosya yorumu otomatik ├º─▒kar─▒m─▒ yasakl─▒yor Γ£ô
+  - `Global.asax.cs:28` ΓåÆ tek sat─▒r `YazaBootstrap.Baslat()` Γ£ô
+  - `_Layout.cshtml` ΓåÆ sat─▒r 43 `_YazaSandboxBandi.cshtml`, sat─▒r 166 `_YedaHost.cshtml` (Faz 12.2) ΓÇö **belgedeki `@Html.Partial("_YazaSandboxBandi")` k─▒sa formu yerine ger├ºek tam yolu yazd─▒m**
+  - `Donemler` entity ΓåÆ `SecimManuelKapali` kolonu ger├ºekten var Γ£ô
+- Proje dosyalar─▒ i├º i├ºe klas├╢rde (`...\OBSbbs\OBSbbs\`), ama `.git` + `CLAUDE.md` ├╝st klas├╢rde; "proje k├╢k├╝" olarak `CLAUDE.md`'nin bulundu─ƒu klas├╢r├╝ ald─▒m.
+
+<span style="color:green">Γ£ö ADIM BA┼₧ARILI - SONRAK─░ ADIMA GE├çEB─░L─░RS─░N─░Z</span>
+
+### [2026-09-01 12:44:36]
+?ki dosya olu?turuldu. B?l?m ba?l?klar?: K?rm?z? ?izgiler, G?ncel Kod Ger?ekleri ? ? Ba?ar?l?.
+
+### [2026-09-01 12:45:29]
+İki dosya oluşturuldu. Bölüm başlıkları: Kırmızı Çizgiler, Güncel Kod Gerçekleri — ✔ Başarılı.
