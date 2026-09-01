@@ -44,4 +44,13 @@
         YetkisizErisim,
         Guvenlik
     }
+
+    // FXB — Fakülte türü (Fakulteler.FakulteTipi kolonu ile eşleşir)
+    public enum FakulteTipi : byte
+    {
+        Fakulte = 1,
+        Enstitu = 2,
+        Yuksekokul = 3,
+        MeslekYuksekokulu = 4
+    }
 }

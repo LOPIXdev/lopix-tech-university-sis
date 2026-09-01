@@ -201,3 +201,50 @@ Admin için `IslemLoglari` denetim kayıtlarını filtreli, sayfalı ve salt-oku
 SQL betiği hazır. Berk'in SSMS'te çalıştırıp EDMX'i güncellemesi bekleniyor. Onay gelmeden FXB 1.2'ye geçilmeyecek.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-01 20:51:05]
+**Dokunulacak dosyalar** (spec ve mevcut içerikler tarafınızca verildi, ön koşul okunarak doğrulandı):
+- OBSbbs/Ortak/Enums.cs — Güncellendi
+- OBSbbs/Models/ViewModels/FakulteViewModel.cs — Oluşturuldu
+- OBSbbs/Services/FakulteServisi.cs — Oluşturuldu
+
+---
+
+## ÖN KOŞUL DOĞRULAMASI — SONUÇ ✅
+
+EDMX güncel. Okunarak tespit edilen **gerçek isimler**:
+- Entity dosyası: `Models/Entity/Fakulteler.cs` — sınıf `public partial class Fakulteler` (EF çoğullaması beklendiği gibi çalışmış).
+- Alanlar: `FakulteID (int)`, `FakulteKodu (string)`, `FakulteAd (string)`, `FakulteTipi (byte)`, `AktifMi (bool)`, `OlusturmaTarihi (DateTime)`, `GuncellemeTarihi (DateTime?)`, `RowVersion (byte[])`, navigation `ICollection<Bolumler> Bolumler`.
+- `Models/Entity/Bolumler.cs`: `FakulteID (Nullable<int>)` mevcut ✅ + navigation `public virtual Fakulteler Fakulteler` mevcut ✅.
+
+Kod, tahmin edilen değil bu gerçek isimlerle yazıldı.
+
+## [FXB] Fakülte Yönetimi — Servis Katmanı
+
+- **Değişen dosyalar:** Enums.cs (Güncellendi), FakulteViewModel.cs (Oluşturuldu), FakulteServisi.cs (Oluşturuldu)
+- **Amaç:** Fakülte CRUD + soft-delete iş kurallarını yeni servis deseniyle kurmak.
+- **Neden:** Bölümler bir fakülteye bağlanacak; fakülte katmanının denetlenebilir ve transaction-güvenli olması gerekiyor.
+- **Değişiklik Özeti:**
+  - Enums.cs → sona `FakulteTipi : byte` eklendi (1..4). Mevcut enum'lara ve `IslemTipi`'ye dokunulmadı.
+  - FakulteViewModel.cs → `BolumViewModel` stili birebir; Türkçe validation mesajları; `FakulteTipiAd` ve `BagliBolumSayisi` salt gösterim alanları.
+  - FakulteServisi.cs → `Listele/GetirById` salt okuma (`using db`), yazma metotları `IslemCalistirici.TransactionIle` + `DenetimHelper.Yaz`. Mükerrerlik kontrolü (aktif kayıt, güncellemede kendi ID hariç). `Guncelle` içinde eskiDeger/yeniDeger `JsonConvert.SerializeObject` ile. `Pasiflestir` bağlı aktif bölüm varsa `HataSonuc` ile engeller; soft delete (`AktifMi=false`). Ham `catch{}` yok, Entity dönmüyor.
+  - N+1 kaçışı: `Listele` aktif bölüm sayılarını tek `GroupBy` sorgusuyla sözlüğe alıyor.
+- **Sonuç ve Etki:** Fakülte iş mantığı hazır; controller/view bir sonraki adımda bu servisi çağıracak.
+- **DB Değişikliği:** Yok (Fakulteler/Bolumler.FakulteID zaten EDMX'te mevcuttu).
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı → FazHaritasi/TelemetriDisi bu adımda gerekmedi. YazaAyar etkilenmedi.
+- **LIVE TEST Önerileri:**
+  - [ ] Aynı kod/ad ile aktif fakülte eklemeyi dene → reddedilmeli.
+  - [ ] Altında aktif bölüm olan fakülteyi pasifleştir → "N adet aktif bölüm" mesajı.
+  - [ ] Bölümleri pasifleştir → fakülte pasifleştirilebilmeli.
+  - [ ] Güncelleme sonrası IslemLoglari'nda EskiDeger/YeniDeger JSON dolu mu.
+- **Risk ve Dikkat:** `BolumServisi.cs` eski desende (`using(var db=...)`, transaction yok); bu fazda ona dokunulmadı, yalnızca "bağlı kayıt var mı" mantığı referans alındı. `FakulteTipiAd` formdan gelmez, sunucuda üretilir.
+- **Yapılmayanlar:** Controller, View, RolYetki, FazHaritasi kaydı (ayrı adım).
+
+**Include in Project:**
+- `OBSbbs/Models/ViewModels/FakulteViewModel.cs`
+- `OBSbbs/Services/FakulteServisi.cs`
+
+- Ortak/Enums.cs & Models/ViewModels/FakulteViewModel.cs Oluşturuldu && Services/FakulteServisi.cs Oluşturuldu
+Fakülte yönetiminin veri ve iş kuralı katmanı; yeni transaction+denetim desenine uygun CRUD ve "bağlı aktif bölüm varken pasifleştirmeyi engelle" kuralıyla kuruldu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

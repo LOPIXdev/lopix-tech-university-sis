@@ -223,6 +223,7 @@
     <Compile Include="Models\ViewModels\DersSecimViewModel.cs" />
     <Compile Include="Models\ViewModels\DersViewModel.cs" />
     <Compile Include="Models\ViewModels\DonemViewModel.cs" />
+    <Compile Include="Models\ViewModels\FakulteViewModel.cs" />
     <Compile Include="Models\ViewModels\GirisViewModel.cs" />
     <Compile Include="Models\ViewModels\OgrenciDashboardViewModel.cs" />
     <Compile Include="Models\ViewModels\OgrenciViewModel.cs" />
@@ -246,6 +247,7 @@
     <Compile Include="Services\DersSecimServisi.cs" />
     <Compile Include="Services\DersServisi.cs" />
     <Compile Include="Services\DonemServisi.cs" />
+    <Compile Include="Services\FakulteServisi.cs" />
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
