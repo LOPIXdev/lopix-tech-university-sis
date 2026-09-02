@@ -1111,3 +1111,11 @@ Tüm dosyalar tutarlı ve brace sayıları dengeli. Rapor:
 Not giriş ekranına, geri alınamazlığı önce kırmızı bantla sonra çift onay modalıyla vurgulayan; eksik puanlı öğrenciler için zorunlu onay kutusu isteyen; başarılı mühürleme sonrası GNO güncellemesini otomatik tetikleyip hatasını uyarı olarak (mühürü geçersiz kılmadan) gösteren ve mühürlü derste tüm alanları salt-okunur + resmi ham not/harf sütunlarıyla sunan mühürleme akışı eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 16:17:32]
+Diğer `App.*` fonksiyonlarına dokunulmadı.
+
+- [Scripts/site.js Güncellendi]
+`App.onayModal` iç içe modal senaryosunda artık gösterildikten sonra kendi backdrop'ını üstteki modalın üzerine taşıyor, kapanınca o backdrop'ı temizleyip alttaki modal açık kaldıysa `modal-open`/backdrop durumunu yeniden kuruyor — bu merkezi düzeltme, mühürleme dahil `App.onayModal` kullanan tüm ekranları otomatik kapsıyor, ekran bazında değişiklik gerekmiyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

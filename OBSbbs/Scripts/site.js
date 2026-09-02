@@ -103,6 +103,13 @@ var App = {
 
     // -------------------------------------------------------------
     // Ortak Onay Modalı
+    // Başka bir Bootstrap modalı zaten açıkken (iç içe/nested) çağrılırsa:
+    // - Bootstrap her modal.show()'da yeni bir .modal-backdrop ekler, birikirler.
+    // - Üstteki modalın backdrop'ı, altındaki modalın backdrop'ının ALTINDA kalır
+    //   (ikisi de aynı sabit z-index ile eklenir) → üst modal tıklama kilitlenir.
+    // Çözüm: shown.bs.modal'da en son eklenen backdrop'ı üst modalın üstüne taşı;
+    // hidden.bs.modal'da o backdrop'ı temizle ve alttaki modal açık kaldıysa
+    // body üzerindeki modal-open durumunu (scroll kilidi) yeniden doğru duruma getir.
     // -------------------------------------------------------------
     onayModal: function (baslik, mesaj, onayCallback) {
         var $modal = $('#ortakOnayModal');
@@ -116,6 +123,44 @@ var App = {
             $modal.modal('hide');
             if (onayCallback && typeof onayCallback === 'function') {
                 onayCallback();
+            }
+        });
+
+        var digerAcikModallar = $('.modal.show').not($modal);
+        var icIceMi = digerAcikModallar.length > 0;
+
+        $modal.off('shown.bs.modal.ydcuNested').on('shown.bs.modal.ydcuNested', function () {
+            if (!icIceMi) { return; }
+
+            // Bootstrap bu modalı gösterirken body'ye sırayla yeni bir backdrop ekledi;
+            // DOM'daki SON .modal-backdrop bu modala ait olandır.
+            var $backdrop = $('.modal-backdrop').last();
+            if ($backdrop.length === 0) { return; }
+
+            var ustZIndex = parseInt($modal.css('z-index'), 10) || 1050;
+            $backdrop.css('z-index', ustZIndex - 1);
+            $modal.css('z-index', ustZIndex + 10);
+
+            // body tek modal-open sınıfı üzerinden scroll kilitler; iç içe modalda
+            // bu zaten doğru, sadece backdrop birikmesini görsel/tıklama açısından düzeltiyoruz.
+            $modal.data('ydcuNestedBackdrop', $backdrop);
+        });
+
+        $modal.off('hidden.bs.modal.ydcuNested').on('hidden.bs.modal.ydcuNested', function () {
+            var $backdrop = $modal.data('ydcuNestedBackdrop');
+            if ($backdrop && $backdrop.length) {
+                $backdrop.remove();
+                $modal.removeData('ydcuNestedBackdrop');
+            }
+
+            // Bu modal kapanırken altta hâlâ açık bir modal varsa, body'nin
+            // modal-open sınıfını ve kalan backdrop'ı o modala göre yeniden kur.
+            var $altModal = $('.modal.show').not($modal).last();
+            if ($altModal.length) {
+                $('body').addClass('modal-open');
+                if ($('.modal-backdrop').length === 0) {
+                    $('<div class="modal-backdrop fade show"></div>').appendTo('body');
+                }
             }
         });
 
