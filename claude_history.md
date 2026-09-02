@@ -1150,3 +1150,60 @@ Diğer `App.*` fonksiyonlarına dokunulmadı.
 Bootstrap 4'ün iç içe modalları resmen desteklemediği (kapanan modal, altındaki modalın backdrop/modal-open durumunu koşulsuz bozuyor) kök nedeni tespit edilip, `App.onayModal` gerçek nesting yerine sıralı kapat→aç modeline geçirildi; önceki düzeltmenin önbellekten hiç yüklenmemiş olma ihtimaline karşı script sürüm numarası da güncellendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 17:30:57]
+## [FXB 8.x] Admin Not Yönetimi Ekranı
+
+- **Değişen dosyalar**
+  - `Models/ViewModels/NotGirisDersViewModel.cs` — Güncellendi (3 yeni salt-gösterim alanı)
+  - `Services/OgretmenServisi.cs` — Güncellendi (`GetirDerslerim` genişletildi — sizinle onaylaştığımız gibi)
+  - `Controllers/AdminNotController.cs` — Oluşturuldu
+  - `Views/AdminNot/Index.cshtml` — Oluşturuldu
+  - `Views/Shared/_NavbarPartial.cshtml` — Güncellendi (tek link, mevcut satırlara dokunulmadı)
+  - `Yeda/Core/FazHaritasi.cs` — Güncellendi (tek satır eklendi, mevcutlar aynen kaldı)
+
+- **Amaç:** Mühürlü derslerde admin'in mühür açma / yeniden hesaplama yapabildiği, GNO adımının ayrı transaction'da başarısız kalma ihtimaline karşı dönem geneli kurtarma butonu barındıran salt-admin ekran.
+
+- **Neden:** `NotServisi.MuhruAc`/`YenidenHesapla`/`GnoServisi.TopluHesapla` FXB4.7'de yazılmıştı ama hiçbir ekrandan erişilebilir değildi. Liste ekranı için `OgretmenServisi.GetirDerslerim`'i çağırırken "Öğretim Görevlisi/Mühür Tarihi/Mühürleyen" bilgilerinin hiçbir modelde olmadığını fark ettim — sizinle onayladığımız gibi bu 3 alan `GetirDerslerim`'e (tek ek sorgu + tek batch-lookup, N+1 yok) eklendi, öğretmen ekranındaki (`NotGiris/Derslerim`) davranış ve iş kuralları değişmedi.
+
+- **Değişiklik Özeti**
+  - `NotGirisDersViewModel.cs` → `OgretmenAdSoyad`, `MuhurTarihi`, `MuhurleyenAdSoyad` (salt gösterim, hiçbir iş kuralı buna dayanmaz).
+  - `OgretmenServisi.GetirDerslerim` → `Ogretmenler.Kullanicilar` include edildi; mühür sorgusu `MuhurTarihi`/`MuhurleyenKullaniciID`'yi de çekip ders başına EN SON mühürü seçiyor; mühürleyen adları tek batch sorguyla çözülüyor.
+  - `AdminNotController.cs` → `[RolYetki(RolTipi.Admin)]`, 4 action (`Index`, `MuhruAc`, `YenidenHesapla`, `TopluGnoHesapla`). Rol kapısı ve gerekçe doğrulaması **servis katmanında** ([BR-28]/[BR-29]); controller sadece çağırıp JSON'a sarıyor, LINQ yok (durum filtresi servisin zaten hesapladığı `MuhurluMu`/`BilesenlerHazirMi` üzerinde basit `.Where` — iş kuralı değil, süzme).
+  - `AdminNot/Index.cshtml` → dönem+durum filtreli tablo, yeşil/gri/sarı rozet, satır bazlı [Mührü Aç]/[Yeniden Hesapla] (yalnız mühürlü derste görünür), gerekçe zorunlu (≥10 karakter, canlı sayaç, butonun devre dışı kalması) + `App.onayModal` ikinci onay modalı, "Dönem Geneli İşlemler" bölümünde çift tıklama korumalı toplu GNO butonu + özet mesajı.
+  - `_NavbarPartial.cshtml` → Admin bloğunda "Not Girişi"nin hemen altına "Not Yönetimi" linki.
+  - `FazHaritasi.cs` → `{ "adminnot", new[] { "6.3", "8.3" } }` satırı eklendi, başka hiçbir satıra dokunulmadı.
+
+- **Talep edilen teyitler**
+  - `AdminNotController` sınıf seviyesinde `[RolYetki(RolTipi.Admin)]` — öğretim görevlisi (kendi dersi dahil) giremez.
+  - Mühür açma: gerekçe <10 karakterken buton pasif; POST yine de servis katmanında `[BR-29]` ile ikinci kez doğrulanıyor (istemci atlatılsa bile).
+  - `[BR-28]` = admin-dışı rol reddi, `[BR-29]` = gerekçe zorunluluğu (bu kodlar FXB4.7'de zaten tanımlıydı, burada yalnız kullanılıyor, yeniden tanımlanmadı).
+  - Yeniden Hesapla ve Mühür Aç sonrası sayfa 900ms sonra yenileniyor (güncel mühür/durum verisini görmek için).
+
+- **Sonuç ve Etki:** Admin artık tüm mühür yaşam döngüsünü (mühürle → aç → düzelt → yeniden mühürle, GNO kurtarma dahil) tek ekrandan yönetebiliyor. `NotGirisController`/`NotGiris/*` view'larına dokunulmadı.
+
+- **DB Değişikliği:** Yok.
+
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs` güncellendi (yeni controller açıldığı için zorunlu). YazaAyar etkilenmedi.
+
+- **LIVE TEST Önerileri**
+  - [ ] Öğretim görevlisi hesabıyla `/AdminNot/Index` dene → yetkisiz erişim akışına düşmeli.
+  - [ ] Mühürlü derste "Mührü Aç" → gerekçe alanına 5 karakter yaz → buton pasif kalmalı; 10+ karakter → aktifleşmeli → onay modalı → POST → sayfa yenilenip ders "Mühürsüz" görünmeli.
+  - [ ] "Yeniden Hesapla" → onay modalı → POST sonrası mühür durumu DEĞİŞMEMELİ, sadece hesap tazelenmeli.
+  - [ ] "Seçili Dönem İçin Tüm Ortalamaları Yeniden Hesapla" → buton "İşleniyor..." olmalı, çift tıklama engellenmeli, bitince "N öğrenci hesaplandı, M öğrencide hata" özeti görünmeli.
+  - [ ] Durum filtresi (Mühürlü/Mühürsüz/Tümü) ve dönem seçici birlikte doğru süzmeli.
+  - [ ] Tablo genişleyip "Öğretim Görevlisi"/"Mühür Tarihi"/"Mühürleyen" sütunlarının doğru dolduğunu doğrula (mühürsüz derste tarih/mühürleyen "-").
+
+- **Risk ve Dikkat:** `TopluGnoHesapla` senkron ve öğrenci sayısına göre uzun sürebilir (IIS request timeout'una takılabilir çok büyük dönemlerde) — bu, `GnoServisi.TopluHesapla`'nın kendi tasarımı, bu adımda değiştirilmedi. Durum filtresi controller'da `.Where` ile yapılıyor; bu LINQ değil basit koleksiyon süzme olarak değerlendirildi (iş kuralı/hesaplama servis dışına taşınmadı), ama sıkı yorumda tercih ederseniz filtreyi de servise taşıyabilirim.
+
+- **Yapılmayanlar:** Sayfalama (liste büyükse gerekebilir, spesifik talep gelmedi), dönem mührü açma (bu ekranın kapsamı değil).
+
+**Include in Project:**
+- `Controllers/AdminNotController.cs` (Compile Include)
+- `Views/AdminNot/Index.cshtml` (Content Include)
+- Hâlâ eksik olanlar (önceki raporlardan, tekrar bildiriyorum): `Services/NotServisi.cs`, `Services/HarfNotuServisi.cs`, `Services/GnoServisi.cs`, `Models/ViewModels/HesaplamaViewModels.cs`, `Models/ViewModels/NotSistemiViewModels.cs`, `Views/NotGiris/Index.cshtml`, `Views/NotGiris/Derslerim.cshtml`, `Views/NotGiris/_MuhurOnizlemeModal.cshtml`
+
+- [Models/ViewModels/NotGirisDersViewModel.cs & Services/OgretmenServisi.cs Güncellendi && Controllers/AdminNotController.cs Oluşturuldu && Views/AdminNot/Index.cshtml Oluşturuldu && Views/Shared/_NavbarPartial.cshtml & Yeda/Core/FazHaritasi.cs Güncellendi]
+Admin için mühürlü dersleri listeleyen, gerekçe zorunlu mühür açma, mühür durumunu bozmadan yeniden hesaplama ve mühürleme sonrası GNO adımının başarısız kaldığı durumları düzeltecek dönem geneli toplu hesaplama içeren yeni bir yönetim ekranı eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

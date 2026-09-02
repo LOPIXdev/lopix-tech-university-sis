@@ -42,6 +42,7 @@ namespace OBSbbs.Yeda.Core
                 { "danisman",      new[] { "6.1", "6.2" } },
                 { "onay",          new[] { "6.3" } },
                 { "notgiris",      new[] { "6.1", "6.3" } },
+                { "adminnot",      new[] { "6.3", "8.3" } },
                 { "hata",          new[] { "2.4", "8.2" } },
                 { "home",          new[] { "2.3" } },
                 { "adminlog",      new[] { "8.3" } },

@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace OBSbbs.Models.ViewModels
@@ -49,5 +50,17 @@ namespace OBSbbs.Models.ViewModels
 
         // "Bileşen tanımlanmamış" / "Not girişi açık" / "Mühürlü" / "Not giriş dönemi dışında"
         public string DurumEtiketi { get; set; }
+
+        // FXB — Admin Not Yönetimi ekranı (AdminNot/Index) için salt-gösterim alanları.
+        // Hiçbir iş kuralı buna dayanmaz; NotGirisi akışını (öğretmen ekranı) etkilemez.
+        [Display(Name = "Öğretim Görevlisi")]
+        public string OgretmenAdSoyad { get; set; }
+
+        [Display(Name = "Mühür Tarihi")]
+        [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
+        public DateTime? MuhurTarihi { get; set; }
+
+        [Display(Name = "Mühürleyen")]
+        public string MuhurleyenAdSoyad { get; set; }
     }
 }

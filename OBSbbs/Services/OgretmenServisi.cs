@@ -654,6 +654,7 @@ namespace OBSbbs.Services
                     var dersSorgu = db.Dersler
                         .Include(d => d.Donemler)
                         .Include(d => d.Bolumler)
+                        .Include(d => d.Ogretmenler.Kullanicilar)
                         .Where(d => d.AktifMi == true && d.DonemID == hedefDonemId);
 
                     if (!isAdmin)
@@ -682,16 +683,42 @@ namespace OBSbbs.Services
 
                     // Mühür durumu — TEK sorgu, SADECE OKUMA.
                     var muhurluSayilar = new Dictionary<int, int>();
+                    // FXB — Admin Not Yönetimi ekranı için: ders başına en son mühür tarihi/mühürleyen.
+                    var muhurTarihiByDers = new Dictionary<int, DateTime>();
+                    var muhurleyenIdByDers = new Dictionary<int, int>();
                     if (secimIdler.Any())
                     {
                         var muhurler = db.DersNotSonuclari
                             .Where(s => secimIdler.Contains(s.SecimID) && s.AktifMi && s.IsSealed)
-                            .Select(s => s.SecimID)
+                            .Select(s => new { s.SecimID, s.MuhurTarihi, s.MuhurleyenKullaniciID })
                             .ToList();
 
                         muhurluSayilar = muhurler
-                            .GroupBy(secimId => secimIdToDersId[secimId])
+                            .GroupBy(m => secimIdToDersId[m.SecimID])
                             .ToDictionary(g => g.Key, g => g.Count());
+
+                        foreach (var grup in muhurler.GroupBy(m => secimIdToDersId[m.SecimID]))
+                        {
+                            var enSon = grup.Where(m => m.MuhurTarihi.HasValue)
+                                             .OrderByDescending(m => m.MuhurTarihi.Value)
+                                             .FirstOrDefault();
+                            if (enSon == null) continue;
+
+                            muhurTarihiByDers[grup.Key] = enSon.MuhurTarihi.Value;
+                            if (enSon.MuhurleyenKullaniciID.HasValue)
+                                muhurleyenIdByDers[grup.Key] = enSon.MuhurleyenKullaniciID.Value;
+                        }
+                    }
+
+                    var muhurleyenAdSoyadById = new Dictionary<int, string>();
+                    if (muhurleyenIdByDers.Any())
+                    {
+                        var muhurleyenIdler = muhurleyenIdByDers.Values.Distinct().ToList();
+                        muhurleyenAdSoyadById = db.Kullanicilar
+                            .Where(k => muhurleyenIdler.Contains(k.KullaniciID))
+                            .Select(k => new { k.KullaniciID, k.Ad, k.Soyad })
+                            .ToList()
+                            .ToDictionary(k => k.KullaniciID, k => (k.Ad + " " + k.Soyad).Trim());
                     }
 
                     // Sınav bileşenleri: sayı + ağırlık toplamı — TEK sorgu.
@@ -749,6 +776,14 @@ namespace OBSbbs.Services
                             notGirisiAcikMi = true;
                         }
 
+                        DateTime? muhurTarihi = muhurTarihiByDers.ContainsKey(ders.DersID) ? muhurTarihiByDers[ders.DersID] : (DateTime?)null;
+                        string muhurleyenAdSoyad = null;
+                        if (muhurleyenIdByDers.ContainsKey(ders.DersID))
+                        {
+                            int mid = muhurleyenIdByDers[ders.DersID];
+                            muhurleyenAdSoyad = muhurleyenAdSoyadById.ContainsKey(mid) ? muhurleyenAdSoyadById[mid] : null;
+                        }
+
                         liste.Add(new NotGirisDersViewModel
                         {
                             DersID = ders.DersID,
@@ -765,7 +800,12 @@ namespace OBSbbs.Services
                             BilesenlerHazirMi = bilesenlerHazirMi,
                             MuhurluMu = muhurluMu,
                             NotGirisiAcikMi = notGirisiAcikMi,
-                            DurumEtiketi = durumEtiketi
+                            DurumEtiketi = durumEtiketi,
+                            OgretmenAdSoyad = (ders.Ogretmenler != null && ders.Ogretmenler.Kullanicilar != null)
+                                ? (ders.Ogretmenler.Kullanicilar.Ad + " " + ders.Ogretmenler.Kullanicilar.Soyad).Trim()
+                                : "-",
+                            MuhurTarihi = muhurTarihi,
+                            MuhurleyenAdSoyad = muhurleyenAdSoyad
                         });
                     }
 
