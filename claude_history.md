@@ -985,3 +985,71 @@ Ham başarı notunu ağırlıklı ortalamayla hesaplayıp harf notunu tablodaki 
 Bir dersin notlarını mühürlemeden önce sonucu gösteren salt-okuma ön izlemesi, tüm kontrolleri ilk yazmadan önce yapan ve kısmi mühre asla izin vermeyen atomik mühürleme işlemi ve mühür sonrası öğrenci başına ayrı transaction'da çalışan GNO tazeleme adımı eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 14:01:33]
+Kod yerinde. Mevcut metotların hiçbirine dokunulmadı; yalnızca bir önceki adımın BR numarası düzeltildi.
+
+## [FXB 4.7] Mühür Açma ve Yeniden Hesaplama
+
+- **Değişen dosyalar**
+  - `OBSbbs/Services/NotServisi.cs` — Güncellendi (`MuhruAc`, `YenidenHesapla` eklendi; FIX: bir önceki adımın eksik puan kapısı `[BR-28]` → `[BR-30]`)
+
+- **Amaç:** Yanlış mühürlenen bir dersi yalnızca Admin'in, gerekçe vererek geri açabilmesini ve mühre dokunmadan hesabı tazeleyebilmesini sağlamak.
+
+- **Neden:** FXB4.6'da mühürleme yazıldı ama geri dönüş yolu yoktu — hatalı bir mühür koddan açılamıyordu. Ayrı bir "yeniden hesapla" yolu ise barem düzeltmesi gibi durumlarda mührü açıp kapatmak zorunda kalmadan düzeltme yapmayı sağlar.
+
+- **Değişiklik Özeti**
+  - `MuhruAc` → rol kapısı → gerekçe kapısı → dönem mührü → mühürlü kayıt var mı → yalnızca kilit alanları temizlenir → `MuhurAcma` denetimi.
+  - `YenidenHesapla` → rol kapısı → dönem mührü → `DersIcinHesapla` → değişen satırlarda 4 hesap alanı tazelenir → `Guncelle` denetimi → transaction dışında GNO tazeleme.
+  - FIX: `DersiMuhurle` eksik puan kapısı `[BR-30]`'a taşındı (aşağıda gerekçe).
+
+### 🔴 BR kodu düzeltmesi (bu adımda yapıldı)
+
+Geçen adımda `[BR-28]`'i eksik puan kapısına vermiştim; bu promptta `[BR-28]` yetki kapısına atandı. Sizin numaralandırmanız esas alındı: **`[BR-28]` = yalnızca Admin**, **`[BR-29]` = gerekçe zorunluluğu**, eksik puan kapısı **`[BR-30]`**'a taşındı. `DersiMuhurle`'de tek satırlık metin değişikliğidir, mantık aynıdır. Güncel tablo:
+
+- `[BR-27]` — GNO/ANO 0.00–4.00 dışında (`GnoServisi`)
+- `[BR-28]` — Mühür açma / yeniden hesaplama yalnızca Admin (bu adım, YENİ)
+- `[BR-29]` — Mühür açma için en az 10 karakterlik gerekçe zorunlu (bu adım, YENİ)
+- `[BR-30]` — Eksik puanlı öğrenci var, hoca onayı gerekiyor (FXB4.6'dan taşındı)
+
+### Talep edilen davranış teyitleri
+
+- **Rol kapısı IDOR'dan ayrı ve daha katı.** `DersNotYetkiKontrol` çağrılmaz; doğrudan `rolId != (int)RolTipi.Admin` kontrol edilir, yani dersin kendi hocası da reddedilir. Red anında `YazBagimsiz` ile `YetkisizErisim` kaydı yazılır — transaction başlamadan önce olduğu için rollback bu kaydı silemez.
+- **Mühür açmak veri silmez.** Yalnızca `IsSealed = false`, `MuhurTarihi = null`, `MuhurleyenKullaniciID = null` yazılır. `HamBasariNotu`, `HarfNotuID`, `Katsayi`, `BasariliMi` alanlarına tek bir atama yoktur; fiziksel `DELETE` yoktur.
+- **Gerekçe denetim kaydına birebir girer.** `Aciklama` alanı `"... Gerekçe: {gerekce}"` ile biter; `eskiDeger`'e mühürlü haldeki not özeti JSON'u yazılır (>50 öğrencide harf dağılımı özeti), `yeniDeger` null'dur.
+- **`YenidenHesapla` mühre dokunmaz.** `IsSealed` / `MuhurTarihi` / `MuhurleyenKullaniciID` için hiçbir atama yoktur; sadece `HamBasariNotu`, `HarfNotuID`, `Katsayi`, `HesaplamaTarihi` tazelenir. `Notlar` tablosuna hiçbir yazma yoktur.
+- **Harf değişimi denetimde açıkça görünür.** `yeniDeger` = `{"Degisenler":[{"OgrenciNo":"...","EskiHarf":"BB","YeniHarf":"BA","EskiHamNot":...,"YeniHamNot":...}]}`. Eski harf, atama yapılmadan **önce** okunur.
+
+- **Sonuç ve Etki:** Not zinciri artık geri dönülebilir: mühürle → aç → düzelt → yeniden mühürle, ve mührü açmadan düzelt. Metotlar hâlâ dışarıdan çağrılmıyor (ekran yok), mevcut davranış birebir aynı.
+
+- **DB Değişikliği:** Yok. Yazılan tablo `DersNotSonuclari` (mevcut kolonlar) + `DenetimHelper` üzerinden `IslemLoglari`.
+
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı → `FazHaritasi.cs` güncellenmedi, `[TelemetriDisi]` gerekmiyor.
+
+- **LIVE TEST Önerileri**
+  - [ ] Hoca rolüyle kendi dersinde `MuhruAc` → `[BR-28]` + `IslemLoglari`'nda `YetkisizErisim`; `DersNotSonuclari` değişmemeli.
+  - [ ] Admin, gerekçe `"hata"` (4 karakter) → `[BR-29]`, hiçbir satır değişmemeli.
+  - [ ] `Donemler.KapatildiMi = 1` iken admin `MuhruAc` → `[BR-20]`.
+  - [ ] Mühürsüz derste `MuhruAc` → "zaten mühürsüz".
+  - [ ] Başarılı açma sonrası: `IsSealed=0`, `MuhurTarihi` NULL, ama `HarfNotuID` ve `HamBasariNotu` **hâlâ dolu**.
+  - [ ] `IslemLoglari`'nda `MuhurAcma` satırının `Aciklama`'sında gerekçe metni, `EskiDeger`'inde mühürlü hal görünmeli.
+  - [ ] Açtıktan sonra `NotlariKaydet` çalışabilmeli (`[BR-23]` artık engellememeli), sonra `DersiMuhurle` tekrar mühürleyebilmeli.
+  - [ ] Bir harf notunun baremini `HarfNotlari`'ndan değiştirip `YenidenHesapla` → `IsSealed` **1 kalmalı**, harf değişmeli, denetim kaydında `Degisenler` dolu olmalı, `OgrenciDonemOzetleri.Gno` güncellenmeli.
+  - [ ] Değişiklik olmayan derste `YenidenHesapla` → "Değişiklik yok", `IslemLoglari`'na satır yazılmamalı.
+
+- **Risk ve Dikkat**
+  - **`YenidenHesapla`'ya dönem mührü ([BR-20]) kontrolü şartnamede yoktu, tarafımdan eklendi.** Gerekçe: metot `DersNotSonuclari`'na yazıyor ve bu tabloya yazan diğer tüm metotlarda bu kontrol var; olmasaydı mühürlü bir dönemin notları admin tarafından sessizce değiştirilebilirdi. İstenmiyorsa tek `if` bloğunun silinmesi yeterli — **söyleyin, kaldırayım.**
+  - **`YenidenHesapla` eksik satır OLUŞTURMAZ.** Hesap sonucu olup `DersNotSonuclari` kaydı olmayan öğrenci varsa (mühürden sonra derse eklenmiş öğrenci) satır açılmaz, sayısı mesaja ve denetim açıklamasına yazılır. Gerekçe: yeni satır `IsSealed=false` doğar ve dersi kısmi mühürlü hale getirirdi — FXB4.6'nın kırmızı çizgisi. Bu öğrenciler için mühür açılıp yeniden mühürlenmelidir.
+  - **`MuhruAc` `AktifMi` filtresi uygulamaz**; `IsSealed=true` olan her satırın kilidi kalkar. Pasif bir satır kilitli kalsaydı ders `[BR-23]` yüzünden bir daha asla mühürlenemezdi.
+  - **`YenidenHesapla`, `MuhurSonrasiGnoGuncelle`'yi yeniden kullanır**; o metot mesajı "Mühürleme tamamlandı." ile başladığı için bu bağlamda önek metinden çıkarılıyor. Kozmetik bir düzeltmedir, ileride o mesaj değişirse burası da güncellenmelidir.
+  - **GNO tazeleme başarısız olursa yeniden hesaplama geri alınmaz** (mühürlemedeki tasarımın aynısı). Çağıran ekran mesajı olduğu gibi göstermelidir.
+  - **`YenidenHesapla` uzun sürer:** hesap + öğrenci başına tam akademik geçmiş. Senkron POST yerine ayrı bir AJAX adımında tetiklenmelidir.
+
+- **Yapılmayanlar:** Ekran/controller/route, dönem mühürleme ve dönem mührü açma, `MuhruAc` sonrası otomatik GNO tazeleme (mühür açmak notu değiştirmediği için GNO da değişmez — bilinçli olarak eklenmedi), transkript.
+
+**Include in Project:** Bu adımda yeni dosya oluşturulmadı. Önceki adımlarda bildirilen 5 dosya (`Services/NotServisi.cs`, `Services/HarfNotuServisi.cs`, `Services/GnoServisi.cs`, `Models/ViewModels/HesaplamaViewModels.cs`, `Models/ViewModels/NotSistemiViewModels.cs`) hâlâ `.csproj`'da kayıtlı değil; derleme öncesi eklenmeleri gerekir.
+
+- [Services/NotServisi.cs Güncellendi]
+Notu ilan edilmiş bir dersin mührünü yalnızca Admin'in, en az 10 karakterlik gerekçe vererek ve hesaplanmış veriyi silmeden açabilmesini sağlayan `MuhruAc` ile; mühre hiç dokunmadan harf notu/ham not alanlarını tazeleyip ardından GNO'yu güncelleyen `YenidenHesapla` metotları eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

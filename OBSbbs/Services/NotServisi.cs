@@ -695,7 +695,7 @@ namespace OBSbbs.Services
                     int eksikPuanli = sonuclar.Values.Count(s => s != null && s.EksikPuanVar);
 
                     if (eksikPuanli > 0 && !eksikPuanOnaylandi)
-                        return SonucModel.HataSonuc($"[BR-28] {eksikPuanli} öğrencinin bazı sınav puanları girilmemiş. Bu öğrenciler için girilmemiş puanlar 0 kabul edilecektir. Devam etmek için onaylayın.");
+                        return SonucModel.HataSonuc($"[BR-30] {eksikPuanli} öğrencinin bazı sınav puanları girilmemiş. Bu öğrenciler için girilmemiş puanlar 0 kabul edilecektir. Devam etmek için onaylayın.");
 
                     // 9) DersNotSonuclari UPSERT — UNIQUE(SecimID) var, körü körüne Add YAPILMAZ.
                     //    Mevcut kayıtlar TEK sorguda çekilir (döngü içinde sorgu yok).
@@ -898,6 +898,293 @@ namespace OBSbbs.Services
                 return SonucModel.HataSonuc(mesaj);
 
             return SonucModel.BasariliSonuc(mesaj);
+        }
+
+        // =====================================================================
+        // FXB4.7 — MÜHÜR AÇMA ve YENİDEN HESAPLAMA (SADECE ADMIN)
+        //
+        // Mühür açma sistemin EN AYRICALIKLI işlemidir: notu ilan edilmiş bir dersi
+        // yeniden düzenlenebilir hale getirir. Bu yüzden rol kontrolü IDOR
+        // kontrolünden AYRI ve daha katıdır — dersin kendi hocası bile yapamaz.
+        // =====================================================================
+
+        // ---------------------------------------------------------------------
+        // METOT 1 — MÜHÜR AÇ
+        // ---------------------------------------------------------------------
+
+        // Mühür açmak KİLİDİ KALDIRMAKTIR, VERİYİ SİLMEK DEĞİLDİR:
+        // HamBasariNotu / HarfNotuID / Katsayi / BasariliMi alanlarına DOKUNULMAZ,
+        // böylece hoca notu düzeltip yeniden mühürleyene kadar eski hesap görünür.
+        // Fiziksel DELETE yapılmaz.
+        public SonucModel MuhruAc(int dersId, string gerekce, int islemYapanKullaniciId, int rolId)
+        {
+            // 1) ROL KAPISI — IDOR kontrolünden ayrıdır ve ondan katıdır.
+            //    Denetim kaydı YazBagimsiz ile yazılır: işlem geri alınsa bile
+            //    güvenlik izi kalıcı olmalıdır.
+            if (rolId != (int)RolTipi.Admin)
+            {
+                DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim,
+                    $"[BR-28] DersID={dersId} mühür açma denemesi reddedildi (rol yetersiz).");
+
+                return SonucModel.HataSonuc("[BR-28] Mühür açma işlemi yalnızca Admin tarafından yapılabilir.");
+            }
+
+            // 2) GEREKÇE ZORUNLU — işlemin hukuki izidir, boş geçilemez.
+            string temizGerekce = gerekce != null ? gerekce.Trim() : string.Empty;
+
+            if (temizGerekce.Length < 10)
+                return SonucModel.HataSonuc("[BR-29] Mühür açma işlemi için en az 10 karakterlik bir gerekçe zorunludur.");
+
+            try
+            {
+                return IslemCalistirici.TransactionIle(db =>
+                {
+                    var ders = db.Dersler
+                        .Include(d => d.Donemler)
+                        .FirstOrDefault(d => d.DersID == dersId && d.AktifMi == true);
+
+                    if (ders == null) return SonucModel.HataSonuc("Ders bulunamadı veya aktif değil.");
+
+                    var donem = ders.Donemler;
+                    if (donem == null) return SonucModel.HataSonuc("[BR-01] Dersin bağlı olduğu dönem bulunamadı.");
+
+                    // 3) DÖNEM MÜHRÜ DERS MÜHRÜNÜN ÜSTÜNDEDİR — admin bile buradan aşamaz.
+                    if (donem.KapatildiMi)
+                        return SonucModel.HataSonuc("[BR-20] Bu dönem mühürlenmiştir; üzerinde değişiklik yapılamaz. Önce dönem mührü açılmalıdır.");
+
+                    // 4) Açılacak mühür var mı. AktifMi filtresi UYGULANMAZ: pasif bir satır
+                    //    kilitli kalırsa ders bir daha asla mühürlenemezdi.
+                    var muhurluSatirlar = db.DersNotSonuclari
+                        .Include(s => s.DersSecimleri.Ogrenciler)
+                        .Include(s => s.HarfNotlari)
+                        .Where(s => s.DersSecimleri.DersID == dersId && s.IsSealed)
+                        .ToList();
+
+                    if (!muhurluSatirlar.Any())
+                        return SonucModel.HataSonuc("Bu ders zaten mühürsüz; açılacak mühür bulunmuyor.");
+
+                    // 5) Mühürlü halin özeti — DEĞİŞTİRMEDEN ÖNCE alınır (denetimin eskiDeger'i).
+                    var eskiKayitlar = new List<object>();
+                    var harfDagilimi = new Dictionary<string, int>();
+
+                    foreach (var satir in muhurluSatirlar)
+                    {
+                        string ogrenciNo = (satir.DersSecimleri != null && satir.DersSecimleri.Ogrenciler != null
+                                            && !string.IsNullOrWhiteSpace(satir.DersSecimleri.Ogrenciler.OgrenciNo))
+                            ? satir.DersSecimleri.Ogrenciler.OgrenciNo
+                            : "SecimID:" + satir.SecimID;
+
+                        string harf = (satir.HarfNotlari != null && !string.IsNullOrWhiteSpace(satir.HarfNotlari.Harf))
+                            ? satir.HarfNotlari.Harf
+                            : "-";
+
+                        eskiKayitlar.Add(new
+                        {
+                            OgrenciNo = ogrenciNo,
+                            Harf = harf,
+                            HamNot = satir.HamBasariNotu,
+                            MuhurTarihi = satir.MuhurTarihi
+                        });
+
+                        if (harfDagilimi.ContainsKey(harf)) harfDagilimi[harf] = harfDagilimi[harf] + 1;
+                        else harfDagilimi[harf] = 1;
+                    }
+
+                    // 6) KİLİDİ KALDIR. Hesaplanmış alanlara DOKUNULMAZ.
+                    foreach (var satir in muhurluSatirlar)
+                    {
+                        satir.IsSealed = false;
+                        satir.MuhurTarihi = null;
+                        satir.MuhurleyenKullaniciID = null;
+                    }
+
+                    db.SaveChanges();
+
+                    // 7) Denetim — GEREKÇE METNİ MUTLAKA KAYDA GİRER.
+                    string eskiDegerJson = eskiKayitlar.Count > 50
+                        ? JsonConvert.SerializeObject(new { OgrenciSayisi = eskiKayitlar.Count, HarfDagilimi = harfDagilimi })
+                        : JsonConvert.SerializeObject(eskiKayitlar);
+
+                    DenetimHelper.Yaz(db, islemYapanKullaniciId, IslemTipi.MuhurAcma, "DersNotSonuclari", dersId,
+                        $"DersID={dersId} ({ders.DersKodu}) mührü açıldı ({muhurluSatirlar.Count} öğrenci). Gerekçe: {temizGerekce}",
+                        eskiDegerJson, null);
+
+                    return SonucModel.BasariliSonuc($"{muhurluSatirlar.Count} öğrencinin mührü açıldı. Ders yeniden düzenlenebilir durumda.");
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"NotServisi.MuhruAc(DersID={dersId}) hatası.", ex);
+                return SonucModel.HataSonuc("Mühür açma sırasında beklenmeyen bir hata oluştu. Mühür açılmadı.");
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // METOT 2 — YENİDEN HESAPLA
+        // ---------------------------------------------------------------------
+
+        // Mühürlü bir dersin hesaplanmış alanlarını, ham puanlara DOKUNMADAN tazeler.
+        // Kullanım amacı: harf notu baremi düzeltildiğinde veya GNO hesabı hatalı
+        // çalıştığında düzeltme yapmak.
+        //
+        // IsSealed / MuhurTarihi / MuhurleyenKullaniciID DEĞİŞTİRİLMEZ:
+        // yeniden hesaplama bir DÜZELTMEDİR, mühür açma DEĞİLDİR.
+        // Notlar tablosuna hiçbir yazma yapılmaz.
+        public SonucModel YenidenHesapla(int dersId, int islemYapanKullaniciId, int rolId)
+        {
+            // ROL KAPISI — MuhruAc ile aynı katılıkta.
+            if (rolId != (int)RolTipi.Admin)
+            {
+                DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim,
+                    $"[BR-28] DersID={dersId} yeniden hesaplama denemesi reddedildi (rol yetersiz).");
+
+                return SonucModel.HataSonuc("[BR-28] Yeniden hesaplama işlemi yalnızca Admin tarafından yapılabilir.");
+            }
+
+            SonucModel hesapSonucu;
+
+            try
+            {
+                hesapSonucu = IslemCalistirici.TransactionIle(db =>
+                {
+                    var ders = db.Dersler
+                        .Include(d => d.Donemler)
+                        .FirstOrDefault(d => d.DersID == dersId && d.AktifMi == true);
+
+                    if (ders == null) return SonucModel.HataSonuc("Ders bulunamadı veya aktif değil.");
+
+                    var donem = ders.Donemler;
+                    if (donem == null) return SonucModel.HataSonuc("[BR-01] Dersin bağlı olduğu dönem bulunamadı.");
+
+                    // Dönem mührü bu tabloya yazan HER metotta geçerlidir (bkz. MuhruAc adım 3).
+                    if (donem.KapatildiMi)
+                        return SonucModel.HataSonuc("[BR-20] Bu dönem mühürlenmiştir; üzerinde değişiklik yapılamaz. Önce dönem mührü açılmalıdır.");
+
+                    // Hesap — SAF servis, aynı db ile çağrılır, hiçbir şey yazmaz.
+                    var hesap = _harfNotuServisi.DersIcinHesapla(dersId, db);
+                    if (!hesap.Basarili) return SonucModel.HataSonuc(hesap.Mesaj);
+
+                    var yeniSonuclar = hesap.Veri;
+                    if (yeniSonuclar == null || yeniSonuclar.Count == 0)
+                        return SonucModel.HataSonuc("Yeniden hesaplanacak sonuç üretilemedi.");
+
+                    // MEVCUT satırlar tazelenir; olmayan satır OLUŞTURULMAZ.
+                    // Gerekçe: yeni satır IsSealed=false doğar ve dersi kısmi mühürlü
+                    // hale getirirdi. Eksik satır varsa sayısı bildirilir, mühürleme gerekir.
+                    var mevcutSatirlar = db.DersNotSonuclari
+                        .Include(s => s.DersSecimleri.Ogrenciler)
+                        .Include(s => s.HarfNotlari)
+                        .Where(s => s.DersSecimleri.DersID == dersId)
+                        .ToList();
+
+                    if (!mevcutSatirlar.Any())
+                        return SonucModel.HataSonuc("Bu derste hesaplanmış not sonucu bulunmuyor; önce mühürleme yapılmalıdır.");
+
+                    DateTime simdi = DateTime.Now;
+                    int tazelenen = 0;
+
+                    var eskiKayitlar = new List<object>();
+                    var degisenler = new List<object>();
+
+                    foreach (var satir in mevcutSatirlar)
+                    {
+                        HesaplamaSonucu hs;
+                        if (!yeniSonuclar.TryGetValue(satir.SecimID, out hs) || hs == null) continue;
+
+                        // Karşılaştırma DEĞİŞTİRMEDEN ÖNCE yapılır.
+                        bool degistiMi = satir.HamBasariNotu != hs.HamBasariNotu
+                                         || satir.HarfNotuID != hs.HarfNotuID
+                                         || satir.Katsayi != hs.Katsayi;
+
+                        // İdempotanlık: hiçbir alan değişmediyse entity'ye dokunulmaz.
+                        if (!degistiMi) continue;
+
+                        string ogrenciNo = (satir.DersSecimleri != null && satir.DersSecimleri.Ogrenciler != null
+                                            && !string.IsNullOrWhiteSpace(satir.DersSecimleri.Ogrenciler.OgrenciNo))
+                            ? satir.DersSecimleri.Ogrenciler.OgrenciNo
+                            : "SecimID:" + satir.SecimID;
+
+                        string eskiHarf = (satir.HarfNotlari != null && !string.IsNullOrWhiteSpace(satir.HarfNotlari.Harf))
+                            ? satir.HarfNotlari.Harf
+                            : "-";
+
+                        string yeniHarf = string.IsNullOrWhiteSpace(hs.Harf) ? "-" : hs.Harf;
+
+                        eskiKayitlar.Add(new
+                        {
+                            OgrenciNo = ogrenciNo,
+                            Harf = eskiHarf,
+                            HamNot = satir.HamBasariNotu,
+                            Katsayi = satir.Katsayi
+                        });
+
+                        degisenler.Add(new
+                        {
+                            OgrenciNo = ogrenciNo,
+                            EskiHarf = eskiHarf,
+                            YeniHarf = yeniHarf,
+                            EskiHamNot = satir.HamBasariNotu,
+                            YeniHamNot = hs.HamBasariNotu
+                        });
+
+                        // SADECE hesaplanmış alanlar tazelenir.
+                        // IsSealed / MuhurTarihi / MuhurleyenKullaniciID / BasariliMi DEĞİŞTİRİLMEZ
+                        // (BasariliMi koşullu geçme kuralı gereği GnoServisi tarafından doldurulur).
+                        satir.HamBasariNotu = hs.HamBasariNotu;
+                        satir.HarfNotuID = hs.HarfNotuID;
+                        satir.Katsayi = hs.Katsayi;
+                        satir.HesaplamaTarihi = simdi;
+
+                        tazelenen++;
+                    }
+
+                    int sonucuOlmayan = yeniSonuclar.Count - mevcutSatirlar.Count(s => yeniSonuclar.ContainsKey(s.SecimID));
+
+                    if (tazelenen == 0)
+                        return SonucModel.BasariliSonuc("Değişiklik yok: yeniden hesaplama mevcut sonuçlarla aynı çıktı.");
+
+                    db.SaveChanges();
+
+                    // Denetim — HARF NOTU DEĞİŞENLER AÇIKÇA GÖRÜNÜR.
+                    int harfDegisenSayisi = degisenler.Count;
+
+                    string eskiDegerJson = eskiKayitlar.Count > 50
+                        ? JsonConvert.SerializeObject(new { OgrenciSayisi = eskiKayitlar.Count })
+                        : JsonConvert.SerializeObject(eskiKayitlar);
+
+                    string yeniDegerJson = degisenler.Count > 50
+                        ? JsonConvert.SerializeObject(new { DegisenSayisi = harfDegisenSayisi })
+                        : JsonConvert.SerializeObject(new { Degisenler = degisenler });
+
+                    string aciklama = $"DersID={dersId} ({ders.DersKodu}) not sonuçları yeniden hesaplandı: {tazelenen} kayıt tazelendi.";
+                    if (sonucuOlmayan > 0)
+                        aciklama += $" {sonucuOlmayan} öğrencinin sonuç kaydı yok, atlandı.";
+
+                    DenetimHelper.Yaz(db, islemYapanKullaniciId, IslemTipi.Guncelle, "DersNotSonuclari", dersId,
+                        aciklama, eskiDegerJson, yeniDegerJson);
+
+                    return SonucModel.BasariliSonuc($"{tazelenen} öğrencinin not sonucu yeniden hesaplandı.");
+                });
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"NotServisi.YenidenHesapla(DersID={dersId}) hatası.", ex);
+                return SonucModel.HataSonuc("Yeniden hesaplama sırasında beklenmeyen bir hata oluştu. Hiçbir sonuç değiştirilmedi.");
+            }
+
+            if (!hesapSonucu.Basarili) return hesapSonucu;
+
+            // GNO tazeleme transaction'ın DIŞINDA, öğrenci başına ayrı bloklarda çalışır
+            // (bkz. MuhurSonrasiGnoGuncelle). Başarısız olması yeniden hesaplamayı geri almaz.
+            var gnoSonucu = MuhurSonrasiGnoGuncelle(dersId, islemYapanKullaniciId);
+
+            // O metot mühürleme akışı için yazıldığından mesajı "Mühürleme tamamlandı."
+            // ile başlar; burada bağlam yeniden hesaplama olduğu için o önek atılır.
+            string gnoMesaji = gnoSonucu.Mesaj != null
+                ? gnoSonucu.Mesaj.Replace("Mühürleme tamamlandı. ", string.Empty)
+                : string.Empty;
+
+            return SonucModel.BasariliSonuc((hesapSonucu.Mesaj + " " + gnoMesaji).Trim());
         }
 
         // ---------------------------------------------------------------------
