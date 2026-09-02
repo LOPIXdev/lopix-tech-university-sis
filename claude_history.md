@@ -478,3 +478,68 @@ Onaylıyorsan uygulayayım.
 Kullanıcı arayüzündeki kurum adı, "YDÇÜ / Yıldız Demir Çelik Üniversitesi" ifadelerinden "YYÜ / Yıldızlar Yatırım Üniversitesi" ifadelerine güncellendi; görsel tasarım, stil, ikon, rota ve backend mantığına dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 09:16:30]
+## Ön Koşul Doğrulaması — SONUÇ: ✅ GEÇTİ
+
+`OBSbbs\Models\Entity\` okundu. 6 entity'nin **gerçek dosya + sınıf adları** (EF çoğullaması hepsini olduğu gibi bırakmış):
+
+| İstenen | Gerçek dosya | Gerçek sınıf | Anahtar alanlar |
+|---|---|---|---|
+| HarfNotlari | `HarfNotlari.cs` | `HarfNotlari` | HarfNotuID (byte), Harf, Katsayi/AltBarem/UstBarem (decimal?), BasariliMi, KosulluMu, GnoyaKatilirMi, Sira (byte), AktifMi |
+| SinavTipleri | `SinavTipleri.cs` | `SinavTipleri` | SinavTipiID (byte), SinavTipiAd, Sira (byte), AktifMi |
+| Sinavlar | `Sinavlar.cs` | `Sinavlar` | SinavID, DersID, SinavTipiID (byte), AgirlikYuzdesi (byte), Tarih (DateTime?), Derslik, AktifMi; nav: `Dersler`, `SinavTipleri` |
+| Notlar | `Notlar.cs` | `Notlar` | NotID, SecimID, SinavID, Puan (decimal?), GirenKullaniciID, AktifMi |
+| DersNotSonuclari | `DersNotSonuclari.cs` | `DersNotSonuclari` | SonucID, SecimID, HamBasariNotu, HarfNotuID (byte?), IsSealed, MuhurTarihi… |
+| OgrenciDonemOzetleri | `OgrenciDonemOzetleri.cs` | `OgrenciDonemOzetleri` | OzetID, OgrenciID, DonemID, Ano/Gno (decimal?), KumulatifAkts… |
+
+`Donemler.cs`: `NotGirisBaslangicTarihi` (DateTime?) ve `NotGirisBitisTarihi` (DateTime?) **her ikisi de mevcut** (satır 39-40). EDMX güncel.
+
+`IslemTipi` enum'ında şu an **14 değer** var (Giris → Guvenlik), prompttaki sayıyla uyumlu.
+
+⚠️ **Berk doğrulaması gerekli:** `SinavTipi` enum değerlerinin (Vize=1 … TekDers=8) `SinavTipleri` tablosundaki gerçek IDENTITY sırasıyla eşleştiğini SSMS'ten okuyamıyorum. Betikteki INSERT sırasını referans alacağım; canlıda doğrulanmalı.
+
+---
+
+## Dokunulacak dosyalar
+
+- `OBSbbs\Ortak\Enums.cs` — Güncellenecek (SinavTipi enum eklenir; IslemTipi'ye 4 değer SONA eklenir)
+- `OBSbbs\Ortak\Sabitler.cs` — Güncellenecek (yeni "5. Not Sistemi Eşikleri (FXB3)" bölgesi, 5 decimal/int sabit)
+- `OBSbbs\Services\NotServisi.cs` — Oluşturulacak (yalnızca 3 salt-okunur metot: `HarfNotlariniGetir`, `SinavTipleriniGetir`, `DersSinavlariniGetir(int dersId)`)
+- `OBSbbs\Models\ViewModels\NotSistemiViewModels.cs` — Oluşturulacak (3 ViewModel: HarfNotuViewModel, SinavTipiViewModel, DersSinavViewModel)
+
+Bu adımda **hiçbir hesaplama mantığı** yazılmayacak; `OgrenciDonemOzetleri` / `DersNotSonuclari` tablolarına dokunulmayacak. DB değişikliği yok.
+
+Onay verirsen kodu yazıp kapanış raporuyla bitiriyorum.
+
+### [2026-09-02 09:18:37]
+## [FXB 3.x] Not Sistemi — Salt-Okunur Temel Katman (İmza Yok, Hesaplama Yok)
+
+- **Değişen dosyalar:**
+  - `OBSbbs\Ortak\Enums.cs` — Güncellendi
+  - `OBSbbs\Ortak\Sabitler.cs` — Güncellendi
+  - `OBSbbs\Models\ViewModels\NotSistemiViewModels.cs` — Oluşturuldu
+  - `OBSbbs\Services\NotServisi.cs` — Oluşturuldu
+- **Amaç:** Not sistemi için enum/sabit altyapısını kurmak ve harf notu / sınav tipi / ders sınav bileşenlerini listeleyen salt-okunur servis metotlarını eklemek.
+- **Neden:** Sonraki fazlarda yapılacak harf notu atama, ham başarı notu ve GNO/ANO hesaplamalarının bu referans verilere ve sabit barajlara ihtiyacı var; bu adım yalnızca okuma zeminini hazırlar.
+- **Değişiklik Özeti:**
+  - `Enums.cs` → `IslemTipi`'ye 4 değer SONA eklendi (NotGirisi, NotGuncelleme, NotMuhurleme, MuhurAcma); mevcut 14 değerin sırası/adı korundu. Yeni `SinavTipi : byte` enum (Vize=1 … TekDers=8). Diğer enum'lara dokunulmadı.
+  - `Sabitler.cs` → yeni "5. Not Sistemi Eşikleri (FXB3)" bölgesi: `GECME_TABAN_KATSAYI`, `KOSULLU_GECME_GNO_BARAJI`, `MEZUNIYET_GNO_BARAJI` (decimal 2.00m), `MEZUNIYET_TOPLAM_AKTS`=240, `SINAV_AGIRLIK_TOPLAMI`=100. Mevcut üyeler (UYARI_KREDI_ASIMI dahil) değişmedi.
+  - `NotSistemiViewModels.cs` → `HarfNotuViewModel`, `SinavTipiViewModel`, `DersSinavViewModel`; `AgirlikYuzdesi` için `[Range(1,100)]`.
+  - `NotServisi.cs` → yalnızca 3 salt-okunur metot: `HarfNotlariniGetir()`, `SinavTipleriniGetir()`, `DersSinavlariniGetir(int dersId)`. Hepsi `AktifMi` filtreli, `Sira`'ya göre sıralı, `using(var db=...)`, hata → `HataSonuc`. `DersSinavlariniGetir` sınav tipi adını `s.SinavTipleri.SinavTipiAd` join'i ile tek sorguda çeker (N+1 yok).
+- **Sonuç ve Etki:** Çalışma zamanı davranışı değişmez (yeni kod henüz hiçbir controller/view tarafından çağrılmıyor). Hesaplama katmanı için sağlam bir sözleşme hazır.
+- **DB Değişikliği:** Yok. EDMX'in FXB3 için zaten güncel olduğu doğrulandı (6 entity + `Donemler.NotGirisBaslangicTarihi`/`NotGirisBitisTarihi` mevcut).
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı → FazHaritasi güncellenmedi. YazaAyar etkilenmedi. Barajlar bilerek `Sabitler.cs`'te (YAZA erişemez).
+- **LIVE TEST Önerileri:**
+  - [ ] SSMS'te `SELECT SinavTipiID, SinavTipiAd FROM SinavTipleri ORDER BY SinavTipiID` → `SinavTipi` enum sırasının (Vize=1 … TekDers=8) birebir eşleştiğini Berk doğrulasın.
+  - [ ] Proje derleniyor mu (Enums/Sabitler referansları).
+- **Risk ve Dikkat:** `SinavTipi` enum değerleri tablodaki gerçek IDENTITY ID'lerine göre doğrulanmadı — betikteki INSERT sırası referans alındı. Yanlışsa yalnızca enum değerleri düzeltilir, başka dosya etkilenmez.
+- **Yapılmayanlar:** Hiçbir hesaplama mantığı yazılmadı (harf notu atama, ham başarı notu, GNO/ANO, mühürleme, çan eğrisi — imzası bile açılmadı). `OgrenciDonemOzetleri` ve `DersNotSonuclari` tablolarına dokunulmadı. Yazma metodu / transaction / DenetimHelper çağrısı eklenmedi.
+
+**Yeni [BR-XX]:** Yok.
+
+**Include in Project:**
+- `OBSbbs\Models\ViewModels\NotSistemiViewModels.cs`
+- `OBSbbs\Services\NotServisi.cs`
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -42,7 +42,11 @@
         Pasiflestir,
         Aktiflestir,
         YetkisizErisim,
-        Guvenlik
+        Guvenlik,
+        NotGirisi,        // FXB3 — Sınav puanı girişi
+        NotGuncelleme,    // FXB3 — Mevcut sınav puanı güncelleme
+        NotMuhurleme,     // FXB3 — Ders not sonucunu mühürleme
+        MuhurAcma         // FXB3 — Mühürlenmiş sonucun mührünü açma
     }
 
     // FXB — Fakülte türü (Fakulteler.FakulteTipi kolonu ile eşleşir)
@@ -52,5 +56,19 @@
         Enstitu = 2,
         Yuksekokul = 3,
         MeslekYuksekokulu = 4
+    }
+
+    // FXB3 — Sınav tipi. Değerler SinavTipleri tablosunun IDENTITY sırasıyla eşleşmelidir.
+    // (Betikteki INSERT sırası referans alındı — canlıda Berk doğrulamalı.)
+    public enum SinavTipi : byte
+    {
+        Vize = 1,
+        Final = 2,
+        Butunleme = 3,
+        Odev = 4,
+        Proje = 5,
+        Uygulama = 6,
+        Mazeret = 7,
+        TekDers = 8
     }
 }

@@ -32,5 +32,18 @@
         public const string SESSION_BOLUM_ID = "BolumID";
         public const string SESSION_DANISMAN_ID = "DanismanID";
         public const string SESSION_AKTIF_DONEM = "AktifDonemID";
+
+        // 5. Not Sistemi Eşikleri (FXB3)
+        // Akademik yönetmelik barajları — YAZA ile çalışma zamanında değiştirilemez, bilerek Sabitler'de.
+        // Bir dersten geçmek için gereken en düşük harf notu katsayısı (DD = 2.00).
+        public const decimal GECME_TABAN_KATSAYI      = 2.00m;
+        // Koşullu (DD/DC) notların sayılabilmesi için gereken GNO alt sınırı.
+        public const decimal KOSULLU_GECME_GNO_BARAJI = 2.00m;
+        // Mezuniyet için gereken en düşük genel not ortalaması.
+        public const decimal MEZUNIYET_GNO_BARAJI     = 2.00m;
+        // Mezuniyet için tamamlanması gereken toplam AKTS kredisi.
+        public const int     MEZUNIYET_TOPLAM_AKTS    = 240;
+        // Bir dersin sınav bileşenlerinin ağırlık yüzdelerinin toplamı bu değere eşit olmalıdır.
+        public const int     SINAV_AGIRLIK_TOPLAMI    = 100;
     }
 }
