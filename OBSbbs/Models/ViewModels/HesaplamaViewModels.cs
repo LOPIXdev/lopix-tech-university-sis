@@ -119,4 +119,80 @@ namespace OBSbbs.Models.ViewModels
         [Display(Name = "Son Hesaplama")]
         public DateTime? SonHesaplama { get; set; }
     }
+
+    // -------------------------------------------------------------------------
+    // FXB4.6 — Mühür ön izleme modelleri.
+    // Ön izleme SALT OKUMADIR: mühürlemeden önce hocanın "ne mühürlenecek"
+    // sorusunu görmesi içindir. Hiçbir alanı veritabanına yazılmaz.
+    // -------------------------------------------------------------------------
+
+    // Ön izleme tablosunun tek satırı (bir öğrencinin mühürlenecek sonucu).
+    public class MuhurOnizlemeSatiri
+    {
+        public int SecimID { get; set; }
+        public int OgrenciID { get; set; }
+
+        [Display(Name = "Öğrenci No")]
+        public string OgrenciNo { get; set; }
+
+        [Display(Name = "Ad Soyad")]
+        public string AdSoyad { get; set; }
+
+        [Display(Name = "Ham Not")]
+        public decimal? HamNot { get; set; }
+
+        [Display(Name = "Harf")]
+        public string Harf { get; set; }
+
+        [Display(Name = "Katsayı")]
+        public decimal? Katsayi { get; set; }
+
+        // Bazı bileşenleri girilmemiş; mühürlenirse 0 kabul edilecek.
+        public bool EksikPuanVar { get; set; }
+
+        // Hiçbir bileşene girmemiş; GR olarak mühürlenecek.
+        public bool HicPuanYok { get; set; }
+
+        [Display(Name = "Açıklama")]
+        public string Aciklama { get; set; }
+    }
+
+    // Bir dersin mühür ön izlemesi.
+    public class MuhurOnizlemeViewModel
+    {
+        public MuhurOnizlemeViewModel()
+        {
+            this.Satirlar = new List<MuhurOnizlemeSatiri>();
+            this.Engeller = new List<string>();
+        }
+
+        public int DersID { get; set; }
+
+        [Display(Name = "Ders Kodu")]
+        public string DersKodu { get; set; }
+
+        [Display(Name = "Ders Adı")]
+        public string DersAd { get; set; }
+
+        [Display(Name = "Dönem")]
+        public string DonemAd { get; set; }
+
+        public List<MuhurOnizlemeSatiri> Satirlar { get; set; }
+
+        [Display(Name = "Toplam Öğrenci")]
+        public int ToplamOgrenci { get; set; }
+
+        [Display(Name = "Eksik Puanlı Öğrenci")]
+        public int EksikPuanliOgrenciSayisi { get; set; }
+
+        [Display(Name = "Hiç Puanı Olmayan")]
+        public int HicPuanYokSayisi { get; set; }
+
+        // Engeller listesi hem ENGEL hem UYARI satırı taşır ("UYARI:" önekli olanlar
+        // mühürlemeyi durdurmaz). Bu bayrak Engeller.Count'tan TÜRETİLMEZ.
+        [Display(Name = "Mühürlenebilir")]
+        public bool MuhurlenebilirMi { get; set; }
+
+        public List<string> Engeller { get; set; }
+    }
 }

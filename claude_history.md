@@ -918,3 +918,70 @@ Ham başarı notunu ağırlıklı ortalamayla hesaplayıp harf notunu tablodaki 
 Öğrencinin dönem (ANO) ve kümülatif (GNO) ortalamalarını kredi ağırlıklı olarak hesaplayan, tekrar edilen dersleri eleyip koşullu DC/DD derslerini tek geçişte başarılı/başarısız işaretleyen ve sonucu `OgrenciDonemOzetleri` özet tablosuna idempotent şekilde yazan hesaplama motoru kuruldu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 13:49:13]
+İki dosya güncellendi; mevcut metotların hiçbirine dokunulmadı.
+
+⚠️ **KOD ÇATIŞMASI (kod teslim edildi, sadece numara değişti):** İstenen `[BR-27]` kodu bir önceki adımda (FXB4.5, `GnoServisi.GnoSinirKontrol`) "GNO 0.00–4.00 aralığı dışında" hatası için zaten kullanılmıştı. Aynı kodun iki farklı anlam taşıması denetim loglarını okunamaz hale getireceği için eksik puan kapısına **`[BR-28]`** verildi. Mesaj metni birebir istendiği gibidir. `[BR-27]` tercih ediliyorsa tek satırlık değişikliktir — söyleyin, çevireyim.
+
+## [FXB 4.6] Ders Mühürleme
+
+- **Değişen dosyalar**
+  - `OBSbbs/Models/ViewModels/HesaplamaViewModels.cs` — Güncellendi (`MuhurOnizlemeSatiri`, `MuhurOnizlemeViewModel`)
+  - `OBSbbs/Services/NotServisi.cs` — Güncellendi (3 metot + 2 servis alanı eklendi; mevcut metotlar aynen korundu)
+
+- **Amaç:** Bir dersin notlarını önce ön izleyip sonra geri dönülemez şekilde mühürleyen, ardından etkilenen öğrencilerin GNO'sunu ayrı adımda tazeleyen zinciri kurmak.
+
+- **Neden:** Mühür hukuki sonucu olan bir ilandır. Bu yüzden (a) hoca neyi mühürlediğini önceden görmeli, (b) tüm kontroller ilk yazmadan önce bitmeli, (c) mühür kısmi kalmamalı, (d) ağır GNO hesabı mührün atomik sınırını şişirmemelidir.
+
+- **Değişiklik Özeti**
+  - `HesaplamaViewModels.cs` → ön izleme satırı + ekran modeli (`Engeller` listesi hem ENGEL hem `UYARI:` önekli satır taşır).
+  - `NotServisi.MuhurOnizleme` → salt okuma; IDOR → dönem mührü → öğrenci listesi → mevcut mühür → hesap; hiçbir şey yazmaz.
+  - `NotServisi.DersiMuhurle` → tek `TransactionIle`; 8 kapı sonrası `DersNotSonuclari` UPSERT + `DenetimHelper.Yaz`.
+  - `NotServisi.MuhurSonrasiGnoGuncelle` → öğrenci başına ayrı `TransactionIle` içinde `GnoServisi.HesaplaVeKaydet`.
+
+### Talep edilen teyitler
+
+- **Kısmi mühür engellendi — iki katmanlı.** (1) Dersin onaylı seçimlerinden *herhangi biri* `IsSealed == true` ise işlem `[BR-23]` ile reddedilir (`Any`, hepsi değil). (2) Yazma döngüsünde bir öğrencinin hesap sonucu eksik çıkarsa döngü ortasında `HataSonuc` dönülür → transaction rollback → hiç kimse mühürlenmez. Bir ders ya tamamen mühürlüdür ya hiç.
+- **GNO ayrı transaction'da.** `DersiMuhurle` bloğunda `GnoServisi`'ne tek bir çağrı yoktur. Hesap, blok başarıyla kapandıktan sonra `MuhurSonrasiGnoGuncelle` ile ve **öğrenci başına ayrı** `IslemCalistirici.TransactionIle` içinde çalışır; ilk hatada durmaz, hatalıları toplayıp bildirir. Bu metodun başarısızlığı mührü geri almaz.
+- **`BasariliMi` mühürleme sırasında doldurulmadı.** Her satıra açıkça `satir.BasariliMi = null;` yazılır. Gerekçe kodda: koşullu geçme (DC/DD) GNO'ya bağlıdır, GNO ise o an henüz hesaplanmamıştır — şimdi doldurmak yanlış bir başarı bilgisini mühürlemek olurdu. Alanı `GnoServisi.HesaplaVeKaydet` doldurur.
+
+- **Kullanılan yeni iş kuralı kodu:** `[BR-28]` — Eksik puanlı öğrenci var ve hoca onayı (`eksikPuanOnaylandi`) verilmemiş; puanlar 0 kabul edilecek, bilinçli onay isteniyor. (Yeniden kullanılanlar: BR-01, BR-20, BR-21, BR-23, BR-24, BR-26.)
+
+- **Sonuç ve Etki:** Not zinciri artık uçtan uca tamam: puan girişi (FXB3.4) → hesap (FXB4) → GNO motoru (FXB4.5) → mühür (FXB4.6). Ekran/controller hâlâ yok; bu üç metot şu an dışarıdan çağrılmıyor, mevcut davranış birebir aynı.
+
+- **DB Değişikliği:** Yok. Şema/kolon/EDMX dokunuşu yapılmadı. Yazılan tek tablo `DersNotSonuclari` (mevcut kolonlar) + denetim için `IslemLoglari` (yalnızca `DenetimHelper` üzerinden).
+
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı → `Yeda/Core/FazHaritasi.cs` güncellenmedi, `[TelemetriDisi]` gerekmiyor. `YazaAyar` etkilenmedi.
+
+- **LIVE TEST Önerileri**
+  - [ ] Başka hocanın dersinde `MuhurOnizleme` → `[BR-21]` + `IslemLoglari`'nda `YetkisizErisim` kaydı.
+  - [ ] Ağırlık toplamı 90 olan ders → ön izleme AÇILIR, `MuhurlenebilirMi=false`, Engeller'de `[BR-24]`.
+  - [ ] Bir öğrencinin vizesi boş → `MuhurlenebilirMi` **true** kalmalı, Engeller'de "UYARI:" satırı olmalı.
+  - [ ] `eksikPuanOnaylandi=false` ile mühürle → `[BR-28]`, `DersNotSonuclari`'nda **hiçbir** satır oluşmamalı.
+  - [ ] `true` ile tekrar → mühürlenmeli; sonra aynı çağrı → `[BR-23]`.
+  - [ ] Mühür sonrası tüm satırlarda `IsSealed=1`, `BasariliMi` **NULL**; `MuhurSonrasiGnoGuncelle` çalıştıktan sonra `BasariliMi` dolmalı.
+  - [ ] `IslemLoglari`'nda `NotMuhurleme` satırı: `YeniDeger` JSON'u ≤50 öğrencide satır listesi, >50'de `{OgrenciSayisi, HarfDagilimi}` özeti.
+  - [ ] Mühürlü derse `NotlariKaydet` → mevcut `[BR-23]` kontrolü hâlâ engellemeli.
+
+- **Risk ve Dikkat**
+  - **Adım sırası şartnameden bir yer farklı:** eksik puan kapısı (`[BR-28]`) `DersIcinHesapla`'dan **sonra** çalışır, çünkü "kaç öğrencide eksik puan var" bilgisi hesabın çıktısıdır. `DersIcinHesapla` saf/salt-okuma olduğu için bu güvenlidir — kapı hâlâ **ilk yazma işleminden önce**dir.
+  - **Yalnızca GR olan öğrenci kapıyı tetiklemez.** Kapı `EksikPuanVar` (kısmi puan) üzerinden çalışır; hiçbir sınava girmemiş öğrenci `HicPuanYok` sayılır ve "0 kabul edildi" mesajı ona uymaz. Ön izlemede ayrı bir UYARI satırıyla gösterilir. GR'lerin de onay istemesi tercih edilirse tek satırlık değişiklik.
+  - **Mühür açma metodu YOK.** `[BR-23]` mesajı "admin mühür açmalıdır" diyor ama `IslemTipi.MuhurAcma` kullanan bir metot henüz yazılmadı. Yanlış mühürlenen bir ders şu an **koddan geri alınamaz**; bir sonraki adımda mutlaka yazılmalı.
+  - **Zamanlama yarışı:** iki hoca aynı anda mühürlerse `UNIQUE(SecimID)` ihlali `DbUpdateException` (2601/2627) olarak yakalanır ve "sayfayı yenileyin" mesajı döner — veri bozulmaz, ama satır kilidi yerine kısıt ihlaline güvenilir.
+  - **`MuhurSonrasiGnoGuncelle`, dersi alan öğrencilerin TÜM akademik geçmişini** yeniden hesaplar; 200+ öğrencilik derste uzun sürebilir. Çağıran ekran bunu senkron POST'ta değil, ayrı bir AJAX adımında tetiklemelidir.
+  - **`basariliSayisi == 0` durumunda `HataSonuc` döner** — çağıran bunu "mühür başarısız" sanmamalı; mesaj metni bunu söylüyor ama ekran tasarımında dikkat edilmeli.
+
+- **Yapılmayanlar:** Ekran/controller/route, mühür açma (`MuhurAcma`), dönem mühürleme, transkript, `[TelemetriDisi]`/FazHaritasi kaydı (yeni controller olmadığı için gereksiz).
+
+**Include in Project (Visual Studio → Show All Files → Include In Project):** Bu adımda yeni dosya oluşturulmadı, ancak aşağıdakiler hâlâ `.csproj`'da kayıtlı değil ve **derleme öncesi mutlaka eklenmeli** (aksi halde bu adımın kodu derlenmez):
+- `Services/NotServisi.cs`
+- `Services/HarfNotuServisi.cs`
+- `Services/GnoServisi.cs`
+- `Models/ViewModels/HesaplamaViewModels.cs`
+- `Models/ViewModels/NotSistemiViewModels.cs`
+
+- [Models/ViewModels/HesaplamaViewModels.cs Güncellendi && Services/NotServisi.cs Güncellendi]
+Bir dersin notlarını mühürlemeden önce sonucu gösteren salt-okuma ön izlemesi, tüm kontrolleri ilk yazmadan önce yapan ve kısmi mühre asla izin vermeyen atomik mühürleme işlemi ve mühür sonrası öğrenci başına ayrı transaction'da çalışan GNO tazeleme adımı eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
