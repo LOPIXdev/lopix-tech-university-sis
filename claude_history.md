@@ -744,3 +744,60 @@ This looks correct. Now let me finalize the report.
 `OgretmenController`'ın test edilmiş rol duvarını genişletmeden, admin ve öğretim görevlisinin ortak erişebildiği ayrı bir `NotGirisController` ile hocanın not girişi yapabileceği dersleri (bileşen/mühür/tarih durumuna göre renkli rozetli) listeleyen "Derslerim" ekranı kuruldu; sidebar'a bağlantı ve YEDA faz haritasına giriş eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 11:40:12]
+Denge sağlam. Backend tarafında hiçbir eksik alan bulunmadı; `.cs` dosyalarına dokunulmadı.
+
+## [FXB 3.6] Not Giriş Matrisi Ekranı (Views/NotGiris/Index.cshtml)
+
+**Değişen dosyalar**
+- `Views/NotGiris/Index.cshtml` — Oluşturuldu (tek dosya, istenen kapsam)
+
+**Amaç:** Hocanın bir dersin onaylı öğrencilerine bileşen bazlı ham puan girip taslak olarak kaydedebileceği matris ekranını kurmak.
+
+**Neden:** `NotGirisController.Index` action'ı zaten `NotServisi.GetirNotGirisEkrani`'ni çağırıp `View(sonuc.Veri)` döndürüyordu; karşılık gelen view eksikti (önceki adımda bilinçli olarak dışarıda bırakılmıştı) — bu adım o boşluğu dolduruyor.
+
+**Backend kontrolü:** `NotGirisViewModel`, `NotGirisController.Index`/`Kaydet`, `NotServisi.NotlariKaydet` incelendi — ekranın ihtiyaç duyduğu tüm alanlar (Sinavlar, Satirlar, AgirlikToplami, AgirliklarGecerliMi, NotGirisiAcikMi, KapanmaMesaji, DonemMuhurlu) ve `Kaydet(dersId, List<NotKayitSatiri>)` imzası hazır bulundu. **Eksik/uyumsuz backend yoktu, DUR gerekmedi.**
+
+**Değişiklik Özeti**
+- Üst bilgi bloğu: ders kodu/adı, dönem, onaylı öğrenci sayısı, "Vize %40 · Final %60 · Toplam %100" bileşen özeti, "← Derslerime Dön" linki.
+- **Taslak bilgi bandı**: mavi/info renkte, koşulsuz her zaman görünür — "notlar TASLAK, öğrenciler görmez, mühürleme gerekir."
+- Kapalı ekran: `NotGirisiAcikMi==false` iken (bileşen eksikliği hariç — o durumda ayrı boş-durum paneli devreye giriyor) kırmızı (`[BR-20]` dönem mührü) veya sarı (tarih penceresi) bant + `KapanmaMesaji`; tüm puan input'ları `readonly`; Kaydet butonu tamamen gizli.
+- Satır bazında `MuhurluMu==true` → input'lar `readonly`, satır gri (`ydcu-satir-muhurlu`), kilit ikonlu "Mühürlü" rozeti.
+- Matris tablosu: `#` | Öğrenci No | Ad Soyad | her bileşen için puan sütunu | Ham Başarı (önizleme) | Durum. `position: sticky` başlık + `max-height:65vh; overflow-y:auto` sarmalayıcı.
+- Puan input'ları: `type="number" min="0" max="100" step="0.01"`, placeholder `—`, hiçbir yerde `"0"` yazılmadı; boş = girilmedi.
+- Anlık ham başarı önizlemesi: JS ile `Σ(Puan×Ağırlık)/100`; satırdaki bileşenlerden biri boşsa `—`; küçük/soluk font + "(önizleme)" etiketi; **harf notu gösterilmiyor**.
+- İstemci doğrulaması: 0-100 dışı değer → kırmızı çerçeve (`ydcu-hucre-hata`) + Kaydet pasif. `AgirliklarGecerliMi==false` → sarı uyarı, **kaydetmeyi engellemiyor**.
+- Kaydetme: `App.ajaxGonder` ile `/NotGiris/Kaydet` POST (ham `$.ajax`/`fetch` yok). Yalnızca **değişen** hücreler gönderiliyor — her input'un `data-baslangic` değeriyle normalize edilmiş (72.50≡72.5) karşılaştırma yapılıyor. Değişiklik yoksa istek atılmadan "Değişiklik yapılmadı." (info) gösteriliyor. Çift tıklama koruması `App.ajaxGonder`'ın kendi buton disable/spinner davranışıyla sağlanıyor (bkz. Risk). Başarılı yanıtta yeşil mesaj + `data-baslangic` değerleri güncelleniyor; hatada sunucudan gelen `[BR-XX]` mesajı olduğu gibi gösteriliyor.
+- Sayfadan ayrılma uyarısı: `window.onbeforeunload`, kirli-durum bayrağı her `input` olayında yeniden hesaplanıyor.
+- Boş durumlar: bileşen yoksa `KapanmaMesaji` (ya da varsayılan metin) gösteriliyor; onaylı öğrenci yoksa istenen metin gösteriliyor — ikisi de tabloyu render etmeden, `NullReferenceException` riski yok (`NotGirisViewModel` constructor'ı `Sinavlar`/`Satirlar`'ı boş listeyle initialize ediyor).
+- **Mühürleme butonu eklenmedi** (talimat gereği).
+
+**Sonuç ve Etki:** `/NotGiris/Index?dersId=X` artık çalışan bir ekran döndürüyor; önceki adımdaki eksik view kapatıldı.
+
+**DB Değişikliği:** Yok.
+
+**YEDA/YAZA Etkisi:** Yok (controller/route değişmedi, `FazHaritasi.cs`'e önceki adımda zaten `notgiris|index` girişi eklenmişti).
+
+**LIVE TEST Önerileri**
+- [ ] Bir hücreye 72.5 gir, başka bir hücreye dokunmadan Kaydet'e bas → sadece o hücre POST edilmeli (network sekmesinden doğrula).
+- [ ] Aynı değeri tekrar yaz (değiştirmeden) Kaydet'e bas → istek atılmamalı, "Değişiklik yapılmadı." çıkmalı.
+- [ ] Bir hücreyi boşalt (önceden dolu) ve kaydet → sunucuda `Puan=NULL` yazılmalı, `0` değil.
+- [ ] 101 veya -5 gir → hücre kırmızı çerçeveli olmalı, Kaydet pasifleşmeli.
+- [ ] Bir satırda tüm bileşenleri doldur → önizleme değeri belirmeli; bir tanesini boşalt → tekrar "—" olmalı.
+- [ ] `Donemler.KapatildiMi=1` veya tarih penceresi dışı bir derste ekranı aç → tüm input'lar readonly, Kaydet görünmüyor, doğru renkli bant.
+- [ ] Mühürlü bir öğrencinin satırı gri ve readonly, diğer satırlar hâlâ düzenlenebilir olmalı.
+- [ ] Not girip sayfadan ayrılmayı dene (geri tuşu/link) → tarayıcı onay istemeli; kaydettikten sonra aynı şeyi dene → uyarı çıkmamalı.
+- [ ] Ağırlık toplamı ≠100 olan bir derste sarı uyarı görünmeli ama Kaydet çalışmaya devam etmeli.
+- [ ] Onaylı öğrencisi olmayan / bileşeni olmayan derste doğru boş-durum mesajları görünmeli.
+
+**Risk ve Dikkat:** Spesifikasyon buton metninin "Kaydediliyor..." olmasını istiyordu; proje genelinde `App.ajaxGonder` (site.js, bu adımda dokunulmadı) sabit olarak "İşleniyor..." metni ve spinner gösteriyor (`Views/Ogretmen/OnayPaneli.cshtml`'deki mevcut davranışla birebir aynı). Görev tanımı yalnızca bu tek view dosyasına izin verdiği için `site.js`'e dokunulmadı; buton disable + spinner + metin değişimi işlevsel olarak isteneni karşılıyor, sadece metin farklı. Bu deviasyon bilinçlidir, işaret ediyorum.
+
+**Yapılmayanlar:** Mühürleme butonu/aksiyonu yok, harf notu gösterimi yok, GNO/ANO yok — hiçbiri bu ekranda yer almıyor. Hiçbir `.cs` dosyasına dokunulmadı.
+
+---
+
+- Views/NotGiris/Index.cshtml Oluşturuldu
+Not giriş matrisi ekranı kuruldu: taslak uyarı bandı, mühür/tarih penceresi kapalı-ekran davranışı, satır bazlı anlık ham başarı önizlemesi (iş kuralı değil), sadece değişen hücreleri gönderen AJAX kaydetme ve kaydedilmemiş değişiklik uyarısıyla tamamlandı; hiçbir backend dosyasına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

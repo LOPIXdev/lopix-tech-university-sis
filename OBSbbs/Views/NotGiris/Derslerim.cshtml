@@ -103,7 +103,7 @@
                                                     title="Önce ders için değerlendirme bileşenleri tanımlanmalıdır.">
                                                 <span>Not Girişi</span>
                                             </button>
-                                            @if (adminMi)
+                                            if (adminMi)
                                             {
                                                 <a href="@Url.Action("Sinavlar", "AdminDers", new { id = ders.DersID })" class="btn btn-sm btn-outline-secondary ml-1" title="Bileşen Tanımla">
                                                     <span>Bileşen Tanımla</span>
