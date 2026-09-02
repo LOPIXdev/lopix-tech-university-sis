@@ -418,3 +418,63 @@ SQL betiği hazır. Berk'in yedek alıp SSMS'te çalıştırması ve EDMX'i gün
 Not sistemi için 6 yeni tabloyu (harf notu matrisi, sınav tipleri, sınavlar, notlar, ders sonuçları, dönem özetleri) kuran ve `Donemler` tablosuna not girişi tarih penceresi için 2 NULL kolon ekleyen, tekrar çalıştırılabilir SQL şema betiği yazıldı; hiçbir kod veya hesaplama mantığı bu adımda yazılmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 08:46:31]
+Aşağıdaki dosyalarda **YDÇÜ → YYÜ** ve **Yıldız Demir Çelik → Yıldızlar Yatırım (Üniversitesi)** metin güncellemesi yapılması gerekiyor. Kod yazmadan önce onayını bekliyorum.
+
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Views/Shared/_Layout.cshtml` — Güncellenecek
+  - satır 31: `<title>` içindeki `YDÇÜ OBS` → `YYÜ OBS` (2 yerde)
+  - satır 134: footer `<strong>Yıldız Demir Çelik Üniversitesi</strong>` → `Yıldızlar Yatırım Üniversitesi`
+
+- `OBSbbs/Views/Shared/_NavbarPartial.cshtml` — Güncellenecek
+  - satır 19: `alt="YDÇÜ Logo"` → `alt="YYÜ Logo"`
+  - satır 24–25: görünen başlık `YILDIZ DEMİR ÇELİK` / `ÜNİVERSİTESİ` → `YILDIZLAR YATIRIM` / `ÜNİVERSİTESİ`
+  - satır 132: footer `&copy; ... YDÇÜ` → `YYÜ`
+
+- `OBSbbs/Views/Hesap/Giris.cshtml` — Güncellenecek
+  - satır 4: `ViewBag.Title = "YDÇÜ GİRİŞ - ..."` → `"YYÜ GİRİŞ - ..."`
+  - satır 11: `<title>OBS Giriş Portalı - Yıldız Demir Çelik Üniversitesi</title>` → `... Yıldızlar Yatırım Üniversitesi`
+  - satır 413: `alt="YDÇÜ Logo"` → `alt="YYÜ Logo"`
+  - satır 504: `alt="Yıldız Demir Çelik"` → `alt="Yıldızlar Yatırım Üniversitesi"`
+  - satır 518: `Yıldız Demir Çelik Üniversitesi Bilgi İşlem...` → `Yıldızlar Yatırım Üniversitesi Bilgi İşlem...`
+
+- `OBSbbs/Views/Home/Index.cshtml` — Güncellenecek
+  - satır 13: `Yıldız Demir Çelik Üniversitesi • OBS Portal` → `Yıldızlar Yatırım Üniversitesi • OBS Portal`
+
+- `OBSbbs/Views/Home/About.cshtml` — Güncellenecek
+  - satır 9, 21, 68: `Yıldız Demir Çelik Üniversitesi` → `Yıldızlar Yatırım Üniversitesi`
+  - satır 88: `YDÇÜ Bilgi İşlem Daire Başkanlığı` → `YYÜ Bilgi İşlem Daire Başkanlığı`
+
+- `OBSbbs/Views/Home/Contact.cshtml` — Güncellenecek
+  - satır 45, 75: `Yıldız Demir Çelik Üniversitesi Ana Kampüsü` → `Yıldızlar Yatırım Üniversitesi Ana Kampüsü`
+
+**Dokunulmayacak (kapsam dışı / kırmızı çizgi):**
+- `Yeda/` ve `Yaza/` altındaki dosyalar (persona md, Kapi.cshtml, YazaPersona.cs) — ayrı modüller, CLAUDE.md gereği.
+- `Content/Site.css` ve `Scripts/site.js` — yalnızca yorum satırında geçiyor; stil/JS motoru.
+- `ydcu-*` CSS sınıf adları, `--ydcu-*` CSS değişkenleri, `id` değerleri, ikon sınıfları.
+- Görsel dosya adları (`ydculogo.png`, `demirceliklogo.png` vb.) ve `destek@ydcu.edu.tr` e-posta adresi (asset/adres yolu).
+
+Onaylıyorsan uygulayayım.
+
+### [2026-09-02 08:49:55]
+`Views/` altındaki tüm kullanıcıya görünen kurum adı metinleri güncellendi; hiçbir CSS sınıfı, id, ikon, görsel dosya adı, backend kodu veya `Yeda/`-`Yaza/` modülüne dokunulmadı. Doğrulama: `Views/` altında artık "YDÇÜ" / "YDCU" / "Yıldız Demir Çelik" geçen tek bir metin kalmadı.
+
+**Değiştirilen dosyalar ve metinler:**
+
+| Dosya | Değişiklik |
+|---|---|
+| `Views/Shared/_Layout.cshtml` | `<title>`: `YDÇÜ OBS` → `YYÜ OBS` (2 yer); footer: `Yıldız Demir Çelik Üniversitesi` → `Yıldızlar Yatırım Üniversitesi` |
+| `Views/Shared/_NavbarPartial.cshtml` | logo `alt`: `YDÇÜ Logo` → `YYÜ Logo`; sidebar başlık: `YILDIZ DEMİR ÇELİK` → `YILDIZLAR YATIRIM`; footer: `YDÇÜ` → `YYÜ` |
+| `Views/Hesap/Giris.cshtml` | `ViewBag.Title`: `YDÇÜ GİRİŞ` → `YYÜ GİRİŞ`; `<title>` kurum adı; logo `alt` (`YDÇÜ Logo` → `YYÜ Logo`, `Yıldız Demir Çelik` → `Yıldızlar Yatırım Üniversitesi`); alt bilgi satırı kurum adı |
+| `Views/Home/Index.cshtml` | hero çip: `Yıldız Demir Çelik Üniversitesi • OBS Portal` → `Yıldızlar Yatırım Üniversitesi • OBS Portal` |
+| `Views/Home/About.cshtml` | alt başlık + 2 gövde paragrafı kurum adı; `YDÇÜ Bilgi İşlem Daire Başkanlığı` → `YYÜ ...` |
+| `Views/Home/Contact.cshtml` | kampüs adresi metinleri (2 yer): `Yıldız Demir Çelik Üniversitesi Ana Kampüsü` → `Yıldızlar Yatırım Üniversitesi Ana Kampüsü` |
+
+**Kapsam dışı bırakılanlar:** `Yeda/` ve `Yaza/` modül dosyaları (persona md, `Kapi.cshtml`, `YazaPersona.cs`); `Content/Site.css` ve `Scripts/site.js` (yalnızca yorum başlığı); `ydcu-*` CSS sınıfları / `--ydcu-*` değişkenleri; görsel dosya adları (`ydculogo.png`, `demirceliklogo.png`); `destek@ydcu.edu.tr` e-posta adresi.
+
+- Views/Shared/_Layout.cshtml & Views/Shared/_NavbarPartial.cshtml & Views/Hesap/Giris.cshtml & Views/Home/Index.cshtml & Views/Home/About.cshtml & Views/Home/Contact.cshtml Güncellendi
+Kullanıcı arayüzündeki kurum adı, "YDÇÜ / Yıldız Demir Çelik Üniversitesi" ifadelerinden "YYÜ / Yıldızlar Yatırım Üniversitesi" ifadelerine güncellendi; görsel tasarım, stil, ikon, rota ve backend mantığına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
