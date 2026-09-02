@@ -47,6 +47,17 @@ namespace OBSbbs.Models.ViewModels
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime SecimBitisTarihi { get; set; } = DateTime.Today.AddDays(14);
 
+        // FXB3 — Not girişi takvimi (DB'de NULL olabilir, forma zorunlu değil)
+        [Display(Name = "Not Girişi Başlangıç")]
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
+        public DateTime? NotGirisBaslangicTarihi { get; set; }
+
+        [Display(Name = "Not Girişi Bitiş")]
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
+        public DateTime? NotGirisBitisTarihi { get; set; }
+
         [Display(Name = "Aktif Dönem")]
         public bool AktifMi { get; set; }
 
@@ -114,6 +125,16 @@ namespace OBSbbs.Models.ViewModels
         "Ders seçim süreci (ekle/bırak dahil), akademik dönem tamamen sona ermeden bitirilmelidir.",
         new[] { nameof(SecimBitisTarihi) });
 }
+
+            // 4. FXB3 — Not girişi tarihleri: her ikisi de doluysa bitiş > başlangıç olmalı.
+            //    Biri boş biri dolu kabul edilir (yönetici henüz tamamlamamış olabilir).
+            if (NotGirisBaslangicTarihi.HasValue && NotGirisBitisTarihi.HasValue
+                && NotGirisBitisTarihi.Value <= NotGirisBaslangicTarihi.Value)
+            {
+                yield return new ValidationResult(
+                    "Not girişi bitiş tarihi, başlangıç tarihinden sonraki bir tarih olmalıdır.",
+                    new[] { nameof(NotGirisBitisTarihi) });
+            }
         }
     }
 }

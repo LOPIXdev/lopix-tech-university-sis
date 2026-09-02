@@ -36,6 +36,8 @@ namespace OBSbbs.Services
                             SecimBitisTarihi = Convert.ToDateTime(d.SecimBitisTarihi),
                             AktifMi = d.AktifMi == true,
                             SecimManuelKapali = d.SecimManuelKapali == true,
+                            NotGirisBaslangicTarihi = d.NotGirisBaslangicTarihi,
+                            NotGirisBitisTarihi = d.NotGirisBitisTarihi,
                             SecimYapanOgrenciSayisi = db.DersSecimleri.Where(s => s.AktifMi == true).Select(s => s.OgrenciID).Distinct().Count()
                         }).ToList();
 
@@ -68,7 +70,9 @@ namespace OBSbbs.Services
                         SecimBaslangicTarihi = donem.SecimBaslangicTarihi ?? donem.BaslangicTarihi.AddDays(-14),
                         SecimBitisTarihi = donem.SecimBitisTarihi ?? donem.BaslangicTarihi.AddDays(-1),
                         AktifMi = donem.AktifMi == true,
-                        SecimManuelKapali = donem.SecimManuelKapali == true
+                        SecimManuelKapali = donem.SecimManuelKapali == true,
+                        NotGirisBaslangicTarihi = donem.NotGirisBaslangicTarihi,
+                        NotGirisBitisTarihi = donem.NotGirisBitisTarihi
                     });
                 }
             }
@@ -107,6 +111,13 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("Ders seçimi, dönem başlangıç tarihinden kesinlikle önce tamamlanmış olmalıdır.");
                     }
 
+                    // FXB3 — Not girişi aralığı: ikisi de doluysa bitiş > başlangıç
+                    if (model.NotGirisBaslangicTarihi.HasValue && model.NotGirisBitisTarihi.HasValue
+                        && model.NotGirisBitisTarihi.Value <= model.NotGirisBaslangicTarihi.Value)
+                    {
+                        return SonucModel.HataSonuc("Not girişi bitiş tarihi, başlangıç tarihinden sonra olmalıdır.");
+                    }
+
                     var yeniDonem = new Donemler
                     {
                         DonemAd = model.DonemAd.Trim(),
@@ -116,6 +127,8 @@ namespace OBSbbs.Services
                         BitisTarihi = model.BitisTarihi,
                         SecimBaslangicTarihi = model.SecimBaslangicTarihi,
                         SecimBitisTarihi = model.SecimBitisTarihi,
+                        NotGirisBaslangicTarihi = model.NotGirisBaslangicTarihi,
+                        NotGirisBitisTarihi = model.NotGirisBitisTarihi,
                         AktifMi = false,
                         SecimManuelKapali = false
                     };
@@ -169,6 +182,14 @@ namespace OBSbbs.Services
                     {
                         return SonucModel.HataSonuc("Ders seçimi, dönem başlangıç tarihinden kesinlikle önce tamamlanmış olmalıdır.");
                     }
+
+                    // FXB3 — Not girişi aralığı: ikisi de doluysa bitiş > başlangıç
+                    if (model.NotGirisBaslangicTarihi.HasValue && model.NotGirisBitisTarihi.HasValue
+                        && model.NotGirisBitisTarihi.Value <= model.NotGirisBaslangicTarihi.Value)
+                    {
+                        return SonucModel.HataSonuc("Not girişi bitiş tarihi, başlangıç tarihinden sonra olmalıdır.");
+                    }
+
                     donem.DonemAd = model.DonemAd.Trim();
                     donem.AkademikYil = model.AkademikYil.Trim();
                     donem.DonemTipi = tipByte;
@@ -176,6 +197,8 @@ namespace OBSbbs.Services
                     donem.BitisTarihi = model.BitisTarihi;
                     donem.SecimBaslangicTarihi = model.SecimBaslangicTarihi;
                     donem.SecimBitisTarihi = model.SecimBitisTarihi;
+                    donem.NotGirisBaslangicTarihi = model.NotGirisBaslangicTarihi;
+                    donem.NotGirisBitisTarihi = model.NotGirisBitisTarihi;
                     donem.SecimManuelKapali = model.SecimManuelKapali;
 
                     db.SaveChanges();

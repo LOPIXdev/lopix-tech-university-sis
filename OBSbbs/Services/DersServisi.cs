@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using Newtonsoft.Json;
 using OBSbbs.Helpers;
 using OBSbbs.Models.Entity;
 using OBSbbs.Models.ViewModels;
@@ -458,6 +459,90 @@ namespace OBSbbs.Services
                 LogHelper.Hata("DersServisi.Aktiflestir hatası", ex);
                 return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
             }
+        }
+
+        // 7.1 FXB3 — Bir dersin sınav bileşenlerini (Vize/Final/Ödev + ağırlık %) topluca kaydeder.
+        // UPSERT + soft-delete; ağırlık toplamı Sabitler.SINAV_AGIRLIK_TOPLAMI olmalıdır.
+        // NOT: Mühürlü ders kontrolü (DersNotSonuclari) sonraki fazın konusudur, burada yapılmaz.
+        public SonucModel SinavlariKaydet(int dersId, List<DersSinavViewModel> sinavlar, int kullaniciId)
+        {
+            return IslemCalistirici.TransactionIle(db =>
+            {
+                // 1. Ders var mı, aktif mi
+                var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
+                if (ders == null || ders.AktifMi != true)
+                    return SonucModel.HataSonuc("İşlem yapılacak ders bulunamadı veya aktif değil.");
+
+                var gelen = sinavlar ?? new List<DersSinavViewModel>();
+
+                // 2. Aynı sınav tipi listede iki kez
+                if (gelen.GroupBy(s => s.SinavTipiID).Any(g => g.Count() > 1))
+                    return SonucModel.HataSonuc("Aynı sınav tipi birden fazla bileşen olarak eklenemez.");
+
+                // 3. Ağırlık aralığı
+                if (gelen.Any(s => s.AgirlikYuzdesi < 1 || s.AgirlikYuzdesi > 100))
+                    return SonucModel.HataSonuc("Her sınav bileşeninin ağırlık yüzdesi 1 ile 100 arasında olmalıdır.");
+
+                // 4. Ağırlık toplamı (en az bir bileşen varsa)
+                int toplam = gelen.Sum(s => (int)s.AgirlikYuzdesi);
+                if (gelen.Any() && toplam != Sabitler.SINAV_AGIRLIK_TOPLAMI)
+                    return SonucModel.HataSonuc($"[BR-24] Sınav bileşenlerinin ağırlık toplamı {Sabitler.SINAV_AGIRLIK_TOPLAMI} olmalıdır. Şu anki toplam: {toplam}.");
+
+                // Geçerli/aktif sınav tipi mi
+                var gecerliTipler = db.SinavTipleri.Where(t => t.AktifMi).Select(t => t.SinavTipiID).ToList();
+                if (gelen.Any(s => !gecerliTipler.Contains(s.SinavTipiID)))
+                    return SonucModel.HataSonuc("Geçersiz veya pasif bir sınav tipi seçildi.");
+
+                // 5-6. UPSERT + soft delete (retry idempotent: satırlar her çalışmada taze okunur)
+                var mevcutSatirlar = db.Sinavlar.Where(s => s.DersID == dersId).ToList();
+
+                var eskiJson = JsonConvert.SerializeObject(
+                    mevcutSatirlar.Where(s => s.AktifMi)
+                        .Select(s => new { s.SinavTipiID, s.AgirlikYuzdesi }).ToList());
+
+                var gelenTipler = gelen.Select(s => s.SinavTipiID).ToList();
+
+                // Listeden çıkarılanlar: fiziksel silme YOK, AktifMi = false
+                foreach (var satir in mevcutSatirlar.Where(s => s.AktifMi && !gelenTipler.Contains(s.SinavTipiID)))
+                    satir.AktifMi = false;
+
+                foreach (var g in gelen)
+                {
+                    // (DersID, SinavTipiID) ile pasif kayıt varsa onu geri aç (UQ_Sinavlar_Ders_Tip ihlalini önler)
+                    var mevcut = mevcutSatirlar.FirstOrDefault(s => s.SinavTipiID == g.SinavTipiID);
+                    if (mevcut != null)
+                    {
+                        mevcut.AktifMi = true;
+                        mevcut.AgirlikYuzdesi = g.AgirlikYuzdesi;
+                        mevcut.Tarih = g.Tarih;
+                        mevcut.Derslik = g.Derslik?.Trim() ?? "";
+                    }
+                    else
+                    {
+                        db.Sinavlar.Add(new Sinavlar
+                        {
+                            DersID = dersId,
+                            SinavTipiID = g.SinavTipiID,
+                            AgirlikYuzdesi = g.AgirlikYuzdesi,
+                            Tarih = g.Tarih,
+                            Derslik = g.Derslik?.Trim() ?? "",
+                            AktifMi = true,
+                            OlusturmaTarihi = DateTime.Now
+                        });
+                    }
+                }
+
+                db.SaveChanges();
+
+                // 7. Denetim: eski ve yeni bileşen dağılımı JSON
+                var yeniJson = JsonConvert.SerializeObject(
+                    gelen.Select(s => new { s.SinavTipiID, s.AgirlikYuzdesi }).ToList());
+
+                DenetimHelper.Yaz(db, kullaniciId, IslemTipi.Guncelle, "Sinavlar", dersId,
+                    $"[FXB3] '{ders.DersKodu}' dersinin sınav bileşenleri güncellendi.", eskiJson, yeniJson);
+
+                return SonucModel.BasariliSonuc("Sınav bileşenleri başarıyla kaydedildi.");
+            });
         }
 
         // 8. Dropdown Doldurucu

@@ -112,6 +112,34 @@ namespace OBSbbs.Controllers
             return View(model);
         }
 
+        // FXB3: Sınav Bileşenleri Tanımlama Ekranı (GET)
+        [HttpGet]
+        public ActionResult Sinavlar(int id)
+        {
+            var dersSonuc = _dersServisi.GetirById(id);
+            if (!dersSonuc.Basarili)
+            {
+                TempData["Hata"] = dersSonuc.Mesaj;
+                return RedirectToAction("Index");
+            }
+
+            var notServisi = new NotServisi();
+            ViewBag.SinavTipleri = notServisi.SinavTipleriniGetir().Veri ?? new List<SinavTipiViewModel>();
+            ViewBag.MevcutSinavlar = notServisi.DersSinavlariniGetir(id).Veri ?? new List<DersSinavViewModel>();
+
+            return View(dersSonuc.Veri);
+        }
+
+        // FXB3: Sınav Bileşenlerini Kaydet (POST / AJAX)
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult SinavlariKaydet(int dersId, List<DersSinavViewModel> sinavlar)
+        {
+            int islemYapanId = Convert.ToInt32(Session["KullaniciID"]);
+            var sonuc = _dersServisi.SinavlariKaydet(dersId, sinavlar, islemYapanId);
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+        }
+
         // 4.6.4: Pasife Al (Soft Delete / BR-11)
         [HttpPost]
         [ValidateAntiForgeryToken]

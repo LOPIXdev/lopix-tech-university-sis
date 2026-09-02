@@ -64,6 +64,21 @@
                         @Html.ValidationMessageFor(m => m.SecimBitisTarihi, "", new { @class = "text-danger small" })
                     </div>
                 </div>
+
+                <div class="ydcu-form-ayrac">Not Girişi Dönemi</div>
+
+                <div class="ydcu-form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.NotGirisBaslangicTarihi)
+                        @Html.TextBoxFor(m => m.NotGirisBaslangicTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "NotGirisBaslangicTarihi" })
+                        @Html.ValidationMessageFor(m => m.NotGirisBaslangicTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.NotGirisBitisTarihi)
+                        @Html.TextBoxFor(m => m.NotGirisBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "NotGirisBitisTarihi" })
+                        @Html.ValidationMessageFor(m => m.NotGirisBitisTarihi, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
             </div>
 
             <div class="ydcu-form-alt-cubuk">
@@ -157,3 +172,18 @@
         }
     }
 </style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('form').on('submit', function (e) {
+                var b = $('#NotGirisBaslangicTarihi').val();
+                var s = $('#NotGirisBitisTarihi').val();
+                if (b && s && new Date(s) <= new Date(b)) {
+                    e.preventDefault();
+                    App.bildirimGoster('Not girişi bitiş tarihi, başlangıç tarihinden sonra olmalıdır.', 'danger');
+                }
+            });
+        });
+    </script>
+}

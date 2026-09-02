@@ -543,3 +543,78 @@ Onay verirsen kodu yazıp kapanış raporuyla bitiriyorum.
 - `OBSbbs\Services\NotServisi.cs`
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 09:28:02]
+CLAUDE_FXB.md ve tüm referans dosyalar okundu. Ön koşullar sağlandı (EDMX güncel, `Sinavlar` entity'sinde `AgirlikYuzdesi/Tarih/Derslik/AktifMi` var, `Donemler`'de `NotGirisBaslangicTarihi/BitisTarihi` var, `SinavTipi` enum'ı önceki adımda eklendi).
+
+## Dokunulacak dosyalar
+
+**Bölüm A — Sınav Bileşenleri**
+- `OBSbbs\Services\DersServisi.cs` — Güncellenecek (yalnızca tek yeni metot: `SinavlariKaydet`; mevcut metotlara dokunulmaz)
+- `OBSbbs\Controllers\AdminDersController.cs` — Güncellenecek (2 yeni action: `Sinavlar` GET, `SinavlariKaydet` POST/AJAX; mevcut action'lar korunur)
+- `OBSbbs\Views\AdminDers\Sinavlar.cshtml` — Oluşturulacak
+- `OBSbbs\Views\AdminDers\Index.cshtml` — Güncellenecek (mevcut "İşlemler" hücresine — masaüstü + mobil — "Sınav Bileşenleri" ikon bağlantısı; yeni kolon yok, colspan ve filtre bozulmaz)
+
+**Bölüm B — Dönem Not Giriş Tarihleri**
+- `OBSbbs\Models\ViewModels\DonemViewModel.cs` — Güncellenecek (2 nullable alan + `Validate()` içine çapraz kontrol; mevcut alanlara dokunulmaz)
+- `OBSbbs\Services\DonemServisi.cs` — Güncellenecek (`Listele/GetirById/Ekle/Guncelle`'ye alan taşıma + "ikisi de doluysa bitiş > başlangıç" kuralı; transaction/aktifleştirme/mühür mantığına dokunulmaz)
+- `OBSbbs\Views\AdminDonem\Ekle.cshtml` — Güncellenecek ("Not Girişi Dönemi" alt başlığı + 2 tarih alanı + `@section Scripts` istemci kontrolü)
+- `OBSbbs\Views\AdminDonem\Duzenle.cshtml` — Güncellenecek (aynı)
+
+DB değişikliği yok. Yeni controller yok → FazHaritasi'na dokunulmayacak. Yeni kod kuralı [BR-24] kullanılacak.
+
+Onaylarsan uygulayıp kapanış raporuyla bitiriyorum.
+
+### [2026-09-02 09:33:05]
+Tüm değişiklikler uygulandı.
+
+## [FXB B.1] Sınav Bileşenleri Yönetimi + Dönem Not Giriş Tarihleri
+
+**Değişen dosyalar**
+- `Services/DersServisi.cs` — Güncellendi (tek yeni metot: `SinavlariKaydet`)
+- `Controllers/AdminDersController.cs` — Güncellendi (`Sinavlar` GET, `SinavlariKaydet` POST/AJAX)
+- `Views/AdminDers/Sinavlar.cshtml` — Oluşturuldu
+- `Views/AdminDers/Index.cshtml` — Güncellendi (masaüstü + mobil "İşlemler" hücresine "Sınav Bileşenleri" ikon bağlantısı)
+- `Models/ViewModels/DonemViewModel.cs` — Güncellendi (2 nullable alan + `Validate()` çapraz kontrol)
+- `Services/DonemServisi.cs` — Güncellendi (`Listele/GetirById/Ekle/Guncelle` alan taşıma + iş kuralı)
+- `Views/AdminDonem/Ekle.cshtml` & `Duzenle.cshtml` — Güncellendi ("Not Girişi Dönemi" bölümü + istemci kontrolü)
+
+**Amaç:** Bir dersin değerlendirme bileşenlerinin (Vize/Final/Ödev + ağırlık %) tanımlandığı yönetim ekranını ve dönem formlarına not girişi tarih aralığını eklemek.
+
+**Neden:** Sonraki fazda yapılacak not girişi ve ham başarı notu hesabı, dersin ağırlık dağılımına ve dönemin not girişi penceresine ihtiyaç duyar; bu adım o veriyi yönetici eliyle tanımlanabilir kılar.
+
+**Değişiklik Özeti**
+- `DersServisi.cs` → `SinavlariKaydet`: YENİ desen (`IslemCalistirici.TransactionIle` + `DenetimHelper.Yaz`). Kurallar sırayla: ders aktif mi → aynı tip mükerrer mi → her ağırlık 1–100 mü → **ağırlık toplamı `Sabitler.SINAV_AGIRLIK_TOPLAMI` mı** (`[BR-24]`, hardcode yok) → geçerli/aktif sınav tipi mi. Kayıt UPSERT; listeden çıkan tip fiziksel silinmez (`AktifMi=false`); `(DersID,SinavTipiID)` pasif kayıt varsa `UQ_Sinavlar_Ders_Tip` ihlalini önlemek için o satır yeniden aktifleştirilip güncellenir. Retry idempotent (satırlar her denemede taze okunur). Denetime eski/yeni bileşen dağılımı JSON yazılır. Mevcut metotlara ve kredi mantığına dokunulmadı.
+- `AdminDersController.cs` → `Sinavlar(id)` ekranı `NotServisi.SinavTipleriniGetir()` + `DersSinavlariniGetir(id)` ile besler; `SinavlariKaydet` `[AjaxValidateAntiForgeryToken]` + `JsonResult`. Controller'da LINQ/iş kuralı yok, KullaniciID Session'dan.
+- `Sinavlar.cshtml` → satır bazlı bileşen tablosu, "+ Bileşen Ekle", **anlık ağırlık toplamı** (100 → yeşil + Kaydet aktif; değilse kırmızı + pasif), aynı tipi ikinci satırda seçmeyi engelleme, çift tıklama koruması (`App.ajaxGonder` buton kilidi), kayıt `App.ajaxGonder` ile.
+- `AdminDers/Index.cshtml` → yeni kolon yok; mevcut işlem hücrelerine ikon bağlantı eklendi, `colspan` ve AJAX filtre/sayfalama bozulmadı.
+- `DonemViewModel.cs` → `NotGirisBaslangicTarihi`, `NotGirisBitisTarihi` (`DateTime?`, `[Required]` yok). `Validate()`: ikisi de doluysa bitiş > başlangıç. Mevcut alan/validation'lara dokunulmadı.
+- `DonemServisi.cs` → sadece alan taşıma + "ikisi de doluysa bitiş > başlangıç" kuralı (servis katmanında, CHECK constraint yok). Transaction/aktifleştirme/`KapatildiMi` mantığına dokunulmadı.
+- `AdminDonem/Ekle.cshtml` & `Duzenle.cshtml` → seçim tarihlerinin hemen altına "Not Girişi Dönemi" ayırıcısı + 2 tarih alanı; `@section Scripts` ile istemci tarafı bitiş > başlangıç kontrolü. Mevcut `SecimBaslangicTarihi`/`SecimBitisTarihi`/`SecimManuelKapali` alanlarının sırası, davranışı ve validation'ı değiştirilmedi.
+
+**Sonuç ve Etki:** Yönetici artık ders bazında değerlendirme şemasını tanımlayabilir ve dönemin not girişi penceresini belirleyebilir. Hesaplama yok, not giriş ekranı yok.
+
+**DB Değişikliği:** Yok. `Sinavlar` ve `Donemler.NotGirisBaslangicTarihi/BitisTarihi` EDMX'te mevcuttu.
+
+**YEDA/YAZA Etkisi:**
+- Yeni controller açılmadı → `Yeda/Core/FazHaritasi.cs` güncellenmedi (mevcut `AdminDers`/`AdminDonem` satırları yeterli).
+- `YazaAyar` etkilenmedi.
+- ⚠️ **Donemler form alanlarına dokunuldu.** YAZA modülü `SecimBitisTarihi` ve `SecimManuelKapali` kolonlarını çalışma zamanında güncelliyor; bu alanların form davranışı/sırası değiştirilmedi ama **YAZA'nın canlı `SecimBitisTarihi` senaryosu (öneri → sandbox → canlı) `AdminDonem/Duzenle` üzerinde tekrar test edilmelidir.**
+
+**LIVE TEST Önerileri**
+- [ ] Ders → "Sınav Bileşenleri": Vize 40 + Final 60 kaydet → başarı. Toplam 90 iken Kaydet pasif ve sunucu `[BR-24]` hatası veriyor mu.
+- [ ] Bir bileşeni silip kaydet, sonra aynı tipi tekrar ekleyip kaydet → `UNIQUE` hatası olmadan çalışıyor mu (pasif satır yeniden aktifleşiyor mu).
+- [ ] `IslemLoglari`'nda `NotGuncelleme` değil `Guncelle` tipiyle, `EskiDeger`/`YeniDeger` JSON dolu log oluştu mu.
+- [ ] Dönem Ekle/Düzenle: not girişi başlangıç = bitiş → hem istemci hem sunucu reddediyor mu; sadece biri dolu → kabul ediliyor mu.
+- [ ] YAZA sandbox/canlı `SecimBitisTarihi` override senaryosu hâlâ çalışıyor mu.
+
+**Yeni [BR-XX]:** `[BR-24]` — Bir dersin sınav bileşenlerinin ağırlık yüzdeleri toplamı `Sabitler.SINAV_AGIRLIK_TOPLAMI` (100) olmalıdır.
+
+**Risk ve Dikkat:** `Sinavlar.Derslik` kolonunun NOT NULL olma ihtimaline karşı boş değer `""` olarak yazılıyor (null yerine). `SinavlariKaydet` mühürlü ders kontrolü içermez — `DersNotSonuclari` boş olduğundan bu fazda güvenli, sonraki fazda eklenmeli.
+
+**Yapılmayanlar:** Not giriş (öğrenciye puan) ekranı, herhangi bir harf notu / GNO / ham başarı hesaplaması, mühür kontrolü, `DersServisi`/`DonemServisi` mevcut metot refactor'ları, DB/CHECK constraint değişikliği.
+
+**Include in Project**
+- `OBSbbs\Views\AdminDers\Sinavlar.cshtml`
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

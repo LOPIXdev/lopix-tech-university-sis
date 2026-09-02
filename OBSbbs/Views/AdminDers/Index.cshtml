@@ -203,6 +203,13 @@
 
                                         <!-- Mobil Aksiyon Grubu (Düzenle + Switch) -->
                                         <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                            <!-- FXB3: Sınav Bileşenleri -->
+                                            <a href="@Url.Action("Sinavlar", "AdminDers", new { id = d.DersID })"
+                                               class="btn-tablo-ikon"
+                                               style="width: 26px; height: 26px;"
+                                               title="Sınav Bileşenleri">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                            </a>
                                             <!-- Düzenle Butonu -->
                                             <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })"
                                                class="btn-tablo-ikon duzenle"
@@ -293,6 +300,12 @@
                                 <!-- Masaüstü İşlemler: Düzenle + On/Off Switch -->
                                 <td class="text-right pr-3 d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                        <!-- FXB3: Sınav Bileşenleri -->
+                                        <a href="@Url.Action("Sinavlar", "AdminDers", new { id = d.DersID })"
+                                           class="btn-tablo-ikon"
+                                           title="Sınav Bileşenleri">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                        </a>
                                         <!-- Düzenle Butonu -->
                                         <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })"
                                            class="btn-tablo-ikon duzenle"
