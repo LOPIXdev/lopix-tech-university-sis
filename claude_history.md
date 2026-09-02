@@ -1207,3 +1207,62 @@ Bootstrap 4'ün iç içe modalları resmen desteklemediği (kapanan modal, altı
 Admin için mühürlü dersleri listeleyen, gerekçe zorunlu mühür açma, mühür durumunu bozmadan yeniden hesaplama ve mühürleme sonrası GNO adımının başarısız kaldığı durumları düzeltecek dönem geneli toplu hesaplama içeren yeni bir yönetim ekranı eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 17:39:08]
+Denetim tamamlandı. Kod incelemesinde düzeltilmesi gereken bir ihlal çıkmadı; SQL dosyası yazıldı ve yazma komutu içermediği doğrulandı.
+
+## FXB5 Doğrulama Raporu
+
+### Kod İncelemesi
+
+| # | Madde | Sonuç |
+|---|---|---|
+| 1 | Harf notu eşiği koda gömülü mü? | **GEÇTİ** — `HarfNotuAta` eşleşmeyi yalnızca `harfMatrisi` üzerinden `AltBarem <= hamNot <= UstBarem` ile yapıyor (`HarfNotuServisi.cs:118-121`). Kodda tek bir barem sayısı yok; eşleşme bulunamazsa sessizce FF atamıyor, `[BR-25]` hatası veriyor. |
+| 2 | `MidpointRounding.AwayFromZero` var mı? | **GEÇTİ** — Projedeki iki `Math.Round` çağrısının ikisi de kullanıyor: `HarfNotuServisi.cs:72` (ham not) ve `GnoServisi.cs:459` (ANO/GNO). Başka yuvarlama noktası yok. |
+| 3 | `double` kullanımı var mı? | **GEÇTİ** — Üç serviste ve ilgili ViewModel'lerde tek bir `double`/`float` yok; yalnızca `HarfNotuServisi.cs:37`'deki açıklama satırında kelime olarak geçiyor. Ayrıca bölmelerin ikisi de decimal: `agirlikliToplam / 100m` ve `decimal / int` (tamsayı bölme tuzağı yok). |
+| 4 | GNO ağırlığı `Dersler.Kredi` mi? | **GEÇTİ** — `OrtalamaHesapla` içinde `int kredi = kayit.DersSecimleri.Dersler.Kredi` (`GnoServisi.cs:449`). AKTS ağırlık olarak kullanılmıyor; `Dersler.AktsKredi` kolonu zaten yok. |
+| 5 | `GnoyaKatilirMi == false` çıkarılmış mı? | **GEÇTİ** — `if (harf == null \|\| !harf.GnoyaKatilirMi) continue;` (`GnoServisi.cs:444`). MU/W/I hem paydan hem paydadan düşüyor. |
+| 6 | `DersSecimleri.AktifMi == false` filtrelenmiş mi? | **GEÇTİ** — `HesaplaVeKaydet` (`:55`), `TopluHesapla` (`:363`), `HarfNotuServisi.DersIcinHesapla` (`:180`), `NotServisi` mühürleme sorguları (`:691`, `:865`) — hepsinde `AktifMi == true` var. Bırakılan ders ortalamaya girmiyor. |
+| 7 | Tekrar filtresi SADECE GNO'ya mı? | **GEÇTİ** — GNO `gnoyaGirenler`/`kumulatifKume` (DersKodu'na göre son deneme) üzerinden; ANO ise filtresiz `donemKayitlari` üzerinden hesaplanıyor (`GnoServisi.cs:149` vs `:107/:160`). Elenen denemeler silinmiyor, transkriptte kalıyor. |
+| 8 | Koşullu geçmede iteratif/özyinelemeli çözüm var mı? | **GEÇTİ** — Döngü/özyineleme yok. GNO `BasariliMi`'ye hiç bakmadığı (yalnız `Katsayi` + `GnoyaKatilirMi` kullandığı) için tek geçiş matematiksel olarak yeterli: önce GNO (`:107`), sonra tek `foreach` ile işaretleme (`:121-130`). |
+| 9 | `TransactionIle` içinde `new DersSecimDBEntities()` var mı? | **GEÇTİ** — 6 `TransactionIle` bloğunun hiçbirinde yok. `MuhurSonrasiGnoGuncelle`'de kendi `using` bloğu satır 869'da **kapanıyor**, transaction döngüsü 890'da başlıyor. `DersIcinHesapla` ve `HesaplaVeKaydet` db'yi parametre alıyor, kendi bağlantısını açmıyor. |
+| 10 | `TopluHesapla` öğrenci başına ayrı transaction mı? | **GEÇTİ** — `foreach` içinde öğrenci başına `IslemCalistirici.TransactionIle` (`GnoServisi.cs:388`); `SaveChanges` transaction'ın içinde, bir öğrencinin hatası diğerlerini durdurmuyor. `MuhurSonrasiGnoGuncelle` de aynı deseni izliyor. |
+
+### Yapılan Düzeltmeler
+
+**Düzeltme gerekmedi.** 10 maddenin hiçbirinde ihlal bulunmadı, dolayısıyla hiçbir servis dosyasına dokunulmadı. Yalnızca kendi ürettiğim doğrulama sorgusunda bir isabet hatası düzelttim (kod dosyası değil):
+
+- FIX: `FXB5_DogrulamaSorgulari.sql` → S7'nin iki CTE'sine `ISNULL(s.Katsayi, h.Katsayi) IS NOT NULL` koşulu eklendi. Bu olmadan katsayısı hiç bulunamayan satır SQL'de paydaya girip paya girmiyordu; kod (`OrtalamaHesapla`) o satırı ikisinden de düşürüyor. Sorgu artık kodla birebir aynı sonucu üretiyor.
+
+### Berk'in Çalıştıracağı Sorgular
+
+**Dosya:** `/DbScripts/FXB5_DogrulamaSorgulari.sql` (10 sorgu, `GO` ile ayrılmış, SSMS'te tek tek çalıştırılabilir)
+
+**🔴 SIFIR SATIR DÖNMESİ GEREKENLER** — satır dönerse veri bozuk demektir:
+- **S2** Barem sınırı — ham not, atanmış harfin aralığı dışında
+- **S3** Yetim kayıt — ham not dolu ama `HarfNotuID` NULL (bu kayıtlar GNO'ya girmez, ortalama sessizce eksik çıkar)
+- **S4** GNO sınırı — `Gno`/`Ano` 0.00–4.00 dışında
+- **S5** Kısmi mühür — aynı derste hem mühürlü hem mühürsüz sonuç
+- **S6** Koşullu geçme — DC/DD dersleri güncel GNO ile tutarsız (satır dönerse: AdminNot → "Dönem Geneli Yeniden Hesapla")
+- **S10** GR denetimi — hiç puanı olmayanın harfi GR değil (veya tersi)
+
+**Bilgi/inceleme amaçlı (sıfır satır beklenmez):**
+- **S1** Harf dağılımı — beklenmedik yığılma var mı
+- **S7** GNO elle doğrulama — üstteki `@OgrenciID`'yi değiştirin; çıkan `HesaplananGno`, son sorgudaki `KayitliGno` ile **aynı** olmalı
+- **S8** Tekrar edilen dersler — her DersKodu için `EnSonMu = 1` olan **tek** satır olmalı ve gerçekten en son dönem olmalı
+- **S9** Mühür özeti — `KISMI_MUHURLU_DERS` sütunu **her dönemde 0** olmalı (S5'in dönem bazlı özeti)
+
+Dosya `/DbScripts/` altında olduğu için `.csproj` ağacının dışındadır; **Include in Project gerekmez**, README'de yazdığı gibi SSMS'ten elle çalıştırılır.
+
+### Bilinen Sınırlamalar
+
+- **Geçmişe dönük kümülatif GNO:** Tekrar filtresi (`gnoyaGirenler`) tüm geçmiş için "son deneme"yi seçtiğinden, 1. dönemin kümülatif GNO'su, o dersin daha sonra tekrar alınmış olması durumunda dersi tamamen dışarıda bırakır. Gerçek OBS'ler o dönemin GNO'sunu o günkü notla dondurur. Davranış değişikliği olduğu için bu adımda **dokunulmadı**; istenirse ayrı bir faz konusudur.
+- **AKTS = Kredi:** `Dersler.AktsKredi` kolonu henüz yok; `DonemAkts`/`KazanilanAkts`/`KumulatifAkts` şimdilik Kredi ile dolduruluyor (`GnoServisi.cs:181-189`). Müfredat fazında kolon eklenince bu dört atama güncellenmeli.
+- **`YenidenHesapla`'da `AktifMi` filtresi yok:** `mevcutSatirlar` sorgusu (`NotServisi.cs:1102-1106`) pasif (`AktifMi=false`) sonuç satırlarını da tazeler. `MuhruAc`'ta bu bilinçliydi (pasif satır kilitli kalırsa ders bir daha mühürlenemezdi); `YenidenHesapla` için etkisi zararsız ama simetrik değil. 10 maddenin kapsamında olmadığı için değiştirmedim.
+- **`"GR"` harfi kod içinde string olarak aranıyor** (`HarfNotuServisi.cs:99`). Barem eşiği değil, semantik işaretçi — ama `HarfNotlari` tablosunda `Harf` değeri 'GR' dışında bir şeye çevrilirse hiç-puanı-olmayan öğrenci hesabı `[BR-25]` ile durur. Tasarım gereği görünür bir hata verdiği için sessiz bozulma riski yok.
+- **Sorgular veri doğrular, kodu doğrulamaz:** S1–S10 mevcut kayıtların tutarlılığını ölçer. Kodun kendisi için birim test yoktur; S7 tek öğrenci üzerinde el hesabıyla karşılaştırma imkânı sunan en yakın araçtır.
+
+- [DbScripts/FXB5_DogrulamaSorgulari.sql Oluşturuldu]
+Not motorunun üç servisi (HarfNotuServisi, GnoServisi, NotServisi) istenen 10 madde üzerinden denetlendi ve hepsi geçti — hiçbir kod dosyasına dokunulmadı; veritabanındaki mevcut kayıtların tutarlılığını (barem, yetim kayıt, GNO sınırı, kısmi mühür, koşullu geçme, GR) ölçen ve tamamı SELECT olan 10 sorgu üretildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
