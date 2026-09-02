@@ -855,3 +855,66 @@ Not giriş matrisi ekranı kuruldu: taslak uyarı bandı, mühür/tarih penceres
 Ham başarı notunu ağırlıklı ortalamayla hesaplayıp harf notunu tablodaki barem matrisinden atayan, veritabanına hiçbir şey yazmayan izole bir hesaplama servisi kuruldu; eksik puan (0 kabul) ve hiç puan yok (GR) durumları açıkça ayrıştırıldı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 13:23:39]
+İki dosya yazıldı; başka hiçbir dosyaya dokunulmadı.
+
+## [FXB 4.5] ANO / GNO / AKTS Hesaplama Motoru
+
+- **Değişen dosyalar**
+  - `OBSbbs/Models/ViewModels/HesaplamaViewModels.cs` — Güncellendi (`DonemOzetSonucu`, `OgrenciAkademikDurum` eklendi)
+  - `OBSbbs/Services/GnoServisi.cs` — Oluşturuldu
+
+- **Amaç:** Öğrencinin dönem ortalamasını (ANO), kümülatif genel ortalamasını (GNO) ve AKTS toplamlarını hesaplayıp `OgrenciDonemOzetleri` türetilmiş veri deposuna idempotent şekilde yazan motoru kurmak.
+
+- **Neden:** GNO her ekranda yeniden hesaplanamayacak kadar pahalı bir işlemdir; türetilmiş özet tabloya bir kez yazılıp sonraki fazlarda hızlıca okunur. Ayrıca koşullu geçme (DC/DD) kuralı GNO'ya bağlı olduğu için tek merkezde çözülmelidir.
+
+- **Değişiklik Özeti**
+  - `HesaplamaViewModels.cs` → dönem özeti ve akademik durum taşıyıcı modelleri; `using System;` + `using System.Collections.Generic;` eklendi.
+  - `GnoServisi.HesaplaVeKaydet` → tek sorgu + tekrar filtresi + ANO/GNO + koşullu işaretleme + UPSERT (dış `db`, `SaveChanges` yok).
+  - `GnoServisi.GetirAkademikDurum` → salt okuma, hesap yapmaz.
+  - `GnoServisi.TopluHesapla` → öğrenci başına ayrı `TransactionIle`, hatalıyı atlar, `DenetimHelper.YazBagimsiz` ile özet loglar.
+
+### Açıkça belirtilmesi istenen iki nokta
+
+1. **DonemTipi sıralama ölçütü — varsayım DEĞİL, doğrulandı.** `Services/DonemServisi.cs:14-15` içindeki `TipToByte` / `ByteToTip` gövdeleri **1=Güz, 2=Bahar, 3=Yaz** eşlemesini açıkça yapıyor. Yani `DonemTipi` artan sırası kronolojik sıradır. Sıralama ölçütü: `AkademikYil` (ordinal string) → `DonemTipi` → `DonemID`. `DonemID` yalnızca eşitlik bozucu (tie-breaker) olarak eklendi.
+2. **AKTS kolonu MEVCUT DEĞİL.** `Models/Entity/Dersler.cs` okundu: yalnızca `Kredi` var, `AktsKredi` **yok**. Bu nedenle `DonemAkts`, `KazanilanAkts`, `KumulatifAkts` alanları şimdilik `Dersler.Kredi` ile dolduruldu. **AKTS kolonu eklendiğinde bu metot güncellenmelidir** (`GnoServisi.cs` içindeki ilgili dört atama ve yorum satırı işaretli). Veritabanına dokunulmadı, kolon eklemeye çalışılmadı.
+
+### Talep edilen teyitler
+
+- **İteratif/özyinelemeli çözüm kullanılmadı.** Akış tek yönlüdür: GNO hesabı yalnızca `Katsayi` + `GnoyaKatilirMi` kullanır, `BasariliMi`'ye hiç bakmaz; bu yüzden GNO bir kez hesaplanır, ardından tek `foreach` ile koşullu işaretleme yapılır. Yakınsama döngüsü yok.
+- **Ağırlık olarak `Dersler.Kredi` kullanıldı**, AKTS değil (`OrtalamaHesapla` yardımcısında tek noktada).
+- **Bırakılmış seçimler filtrelendi:** ana sorguda `s.DersSecimleri.AktifMi == true` koşulu var; `TopluHesapla`'nın öğrenci listesi sorgusunda da aynı filtre uygulanıyor.
+
+- **Kullanılan iş kuralı kodu:** `[BR-27]` — YENİ: hesaplanan ANO/GNO 0.00–4.00 aralığının dışında (değer kırpılmaz, `HataSonuc` döner, kayıt yapılmaz).
+
+- **DB Değişikliği:** Yok. Şema/kolon/EDMX dokunuşu yapılmadı. Yazılan tek tablo `OgrenciDonemOzetleri` (mevcut kolonlar), ayrıca `DersNotSonuclari.BasariliMi` alanı işaretlenir.
+
+- **YEDA/YAZA Etkisi:** Yok. Controller açılmadı → `FazHaritasi.cs` güncellenmedi; `YazaAyar` etkilenmedi.
+
+- **LIVE TEST Önerileri**
+  - [ ] Aynı `DersKodu`'nu iki dönemde alan öğrenci → GNO'ya sadece son dönemdeki not girmeli, eski deneme ANO'sunda görünmeye devam etmeli.
+  - [ ] Bırakılmış (`DersSecimleri.AktifMi=false`) bir seçim → ne ANO'ya ne GNO'ya girmeli.
+  - [ ] Sadece MU/W notu olan bir dönem → `Ano = NULL` (0 değil).
+  - [ ] GNO 2.00'ın hemen üstündeyken DC dersi `BasariliMi=true`; başka bir FF girilip GNO 2.00'ın altına düşünce aynı DC dersi `BasariliMi=false` olmalı.
+  - [ ] `HesaplaVeKaydet` aynı öğrenci için iki kez çalıştırıldığında `OgrenciDonemOzetleri`'nde mükerrer satır **oluşmamalı** (idempotanlık).
+  - [ ] `TopluHesapla` — kasten bozuk katsayılı bir öğrenci bırakılıp diğerlerinin hesaplanmaya devam ettiği doğrulanmalı; log satırında `[BR-27]` ve atlanan `OgrenciID` görünmeli.
+
+- **Risk ve Dikkat**
+  - **Kümülatif GNO trend değeri yaklaşıktır.** Şartnamedeki literal okuma uygulandı: kümülatif küme, ADIM 2 tekrar filtresinden geçmiş dersler arasından o döneme kadar olanlardır. Bunun sonucu: bir ders ileride tekrar alınırsa, geçmiş dönem satırlarındaki GNO değerinden o ders tamamen düşer. Nihai (son dönem) GNO her zaman doğrudur; ara dönem GNO'ları geriye dönük olarak değişebilir. Daha kesin bir "o anki GNO" isteniyorsa tekrar filtresinin her dönem öneki için yeniden çalıştırılması gerekir — bu bir sonraki adımda tek satırlık bir değişiklik, ama şartname dışına çıkmamak için yapılmadı.
+  - **Katsayı önceliği:** `DersNotSonuclari.Katsayi` (mühürleme anındaki anlık görüntü) varsa o kullanılır, yoksa `HarfNotlari.Katsayi`'ya düşülür. Gerekçe: mühürlenmiş bir sonuç, barem matrisi sonradan değiştirilse bile değişmemelidir. Bu bir tasarım kararıdır; farklı isteniyorsa tek satır (`OrtalamaHesapla` içinde).
+  - **`OgrenciDonemOzetleri` tablosunda `DonemKredi`, `KazanilanKredi`, `KumulatifKredi`, `DersSayisi` kolonları yok.** Bu alanlar ViewModel'de hesaplanıyor ve `HesaplaVeKaydet`'in dönüşünde doğru; ancak `GetirAkademikDurum` bunları tablodan okuyamıyor (AKTS = Kredi olduğu için kredi alanlarına AKTS yansıtıldı, `DersSayisi = 0` kalıyor). Bu alanlar ekranda gerekirse ya kolon eklenmeli ya da o ekranda yeniden hesaplanmalı.
+  - **Mühürlü kayıtlarda `BasariliMi` güncellenir.** `IsSealed` kontrolü bilinçli olarak konulmadı: koşullu geçme yönetmelik gereği GNO değiştikçe geriye dönük değişmek zorundadır ve `BasariliMi` türetilmiş bir bayraktır. Mühür ham not/harf notunu korur, bu alanı değil. Bu kabul edilemezse ADIM 6'ya filtre eklenmesi gerekir — **onay isterim**.
+
+- **Yapılmayanlar:** Mühürleme, ekran/controller, mezuniyet kontrolü (`MEZUNIYET_GNO_BARAJI` / `MEZUNIYET_TOPLAM_AKTS` okundu ama kullanılmadı — kapsam dışı), transkript çıktısı.
+
+**Include in Project (Visual Studio → Show All Files → Include In Project):**
+- `Services/GnoServisi.cs`
+- `Models/ViewModels/HesaplamaViewModels.cs` (önceki adımda oluşturuldu, `.csproj`'da hâlâ yok)
+- `Services/HarfNotuServisi.cs` (önceki adımda oluşturuldu, `.csproj`'da hâlâ yok)
+- ⚠️ Ek tespit: `Services/NotServisi.cs` de `.csproj`'da kayıtlı değil (FXB3.4'ten kalmış olabilir) — derleme öncesi kontrol edilmeli.
+
+- [Models/ViewModels/HesaplamaViewModels.cs Güncellendi && Services/GnoServisi.cs Oluşturuldu]
+Öğrencinin dönem (ANO) ve kümülatif (GNO) ortalamalarını kredi ağırlıklı olarak hesaplayan, tekrar edilen dersleri eleyip koşullu DC/DD derslerini tek geçişte başarılı/başarısız işaretleyen ve sonucu `OgrenciDonemOzetleri` özet tablosuna idempotent şekilde yazan hesaplama motoru kuruldu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
