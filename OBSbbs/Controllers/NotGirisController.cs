@@ -96,5 +96,56 @@ namespace OBSbbs.Controllers
 
             return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
         }
+
+        // FXB4.8 — Mühürlemeden ÖNCE ne olacağını gösterir. Salt okuma, GET yeterlidir.
+        [HttpGet]
+        public JsonResult MuhurOnizleme(int dersId)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _notServisi.MuhurOnizleme(dersId, kullaniciId, rolId);
+
+            if (!sonuc.Basarili && sonuc.Mesaj != null && sonuc.Mesaj.Contains("[BR-21]"))
+            {
+                Response.StatusCode = 403;
+                Response.TrySkipIisCustomErrors = true;
+            }
+
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, Veri = sonuc.Veri }, JsonRequestBehavior.AllowGet);
+        }
+
+        // Dersi mühürler (geri dönülemez). Başarılı mühür sonrası GNO güncellemesi AYRI adımda,
+        // aynı istekte çalışır ama BAŞARISIZLIĞI mühür sonucunu etkilemez (bkz. NotServisi.DersiMuhurle).
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult Muhurle(int dersId, bool eksikPuanOnaylandi)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _notServisi.DersiMuhurle(dersId, kullaniciId, rolId, eksikPuanOnaylandi);
+
+            if (!sonuc.Basarili)
+            {
+                if (sonuc.Mesaj != null && sonuc.Mesaj.Contains("[BR-21]"))
+                {
+                    Response.StatusCode = 403;
+                    Response.TrySkipIisCustomErrors = true;
+                }
+
+                return Json(new { Basarili = false, Mesaj = sonuc.Mesaj });
+            }
+
+            // Mühür başarıyla atıldı. GNO adımı burada başarısız olsa bile mühürleme
+            // BAŞARILI olarak bildirilir; kullanıcıya "başarısız" denmez, sadece uyarı eklenir.
+            string uyari = null;
+            var gnoSonucu = _notServisi.MuhurSonrasiGnoGuncelle(dersId, kullaniciId);
+
+            if (!gnoSonucu.Basarili)
+                uyari = "Notlar mühürlendi ancak bazı öğrencilerin ortalaması güncellenemedi. Admin panelinden yeniden hesaplama yapılabilir.";
+
+            return Json(new { Basarili = true, Mesaj = sonuc.Mesaj, Uyari = uyari });
+        }
     }
 }

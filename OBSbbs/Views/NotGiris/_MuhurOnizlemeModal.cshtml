@@ -1,0 +1,231 @@
+<!-- FXB4.8 — Mühür ön izleme modalı. İçerik AJAX ile JS tarafından doldurulur; bu partial sadece iskelettir. -->
+<div class="modal fade" id="muhurOnizlemeModal" tabindex="-1" role="dialog" aria-labelledby="muhurOnizlemeBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title text-white" id="muhurOnizlemeBaslik">Mühürleme Önizlemesi</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- ZORUNLU KIRMIZI UYARI BLOĞU — geri alınamazlık her zaman en üstte. -->
+                <div class="ydcu-muhur-geri-alinamaz">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    <div>Mühürleme geri alınamaz bir işlemdir. Mühürlendikten sonra bu dersin notları değiştirilemez ve öğrenciler tarafından görülmeye başlar. Hatalı mühür yalnızca Admin tarafından, gerekçe kaydıyla açılabilir.</div>
+                </div>
+
+                <div id="muhurOnizlemeYukleniyor" class="text-center text-muted py-4">
+                    <svg class="svg-ikon" viewBox="0 0 24 24" style="animation:spin .7s linear infinite;"><path d="M21 12a9 9 0 1 1-9-9" /></svg>
+                    Önizleme hazırlanıyor...
+                </div>
+
+                <div id="muhurOnizlemeIcerik" style="display:none;">
+
+                    <!-- Özet rozetleri -->
+                    <div class="ydcu-muhur-ozet-satir">
+                        <div class="ydcu-muhur-ozet-kutu"><span>Toplam Öğrenci</span><strong id="muhurOzetToplam">0</strong></div>
+                        <div class="ydcu-muhur-ozet-kutu"><span>Eksik Puanlı</span><strong id="muhurOzetEksik">0</strong></div>
+                        <div class="ydcu-muhur-ozet-kutu"><span>Hiç Puanı Olmayan</span><strong id="muhurOzetHicPuan">0</strong></div>
+                    </div>
+
+                    <!-- Harf notu dağılımı -->
+                    <div class="mb-3">
+                        <span class="ydcu-muhur-alt-baslik">Harf Notu Dağılımı</span>
+                        <div id="muhurHarfDagilimi" class="ydcu-muhur-rozet-satir"></div>
+                    </div>
+
+                    <!-- Engeller / uyarılar -->
+                    <div id="muhurEngellerAlan"></div>
+
+                    <!-- Tablo -->
+                    <div class="ydcu-muhur-tablo-govde">
+                        <table class="table table-sm ydcu-muhur-tablosu">
+                            <thead>
+                                <tr>
+                                    <th>Öğrenci No</th>
+                                    <th>Ad Soyad</th>
+                                    <th class="text-center">Ham Not</th>
+                                    <th class="text-center">Harf</th>
+                                    <th class="text-center">Katsayı</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="muhurOnizlemeTabloGovde"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Zorunlu onay kutusu — eksik puanlı öğrenci varsa görünür -->
+                    <div id="muhurEksikPuanOnayAlani" class="ydcu-muhur-onay-kutu" style="display:none;">
+                        <label class="ydcu-muhur-onay-label">
+                            <input type="checkbox" id="muhurEksikPuanOnayKutusu" />
+                            <span>Girilmemiş puanların 0 olarak değerlendirileceğini anladım ve onaylıyorum.</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-danger" id="muhurleBtn" disabled>
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    <span>Mühürle</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-muhur-geri-alinamaz {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .85rem 1.1rem;
+        font-size: .85rem;
+        font-weight: 600;
+        background: var(--ydcu-hata-zemin);
+        border: 1px solid var(--ydcu-hata-border);
+        color: var(--ydcu-hata-yazi);
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-muhur-ozet-satir {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .75rem;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-muhur-ozet-kutu {
+        background: #F8F9FA;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
+        padding: .6rem .85rem;
+        text-align: center;
+    }
+
+        .ydcu-muhur-ozet-kutu span {
+            display: block;
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--ydcu-celik);
+            margin-bottom: .15rem;
+        }
+
+        .ydcu-muhur-ozet-kutu strong {
+            font-size: 1.15rem;
+            color: var(--ydcu-antrasit);
+        }
+
+    .ydcu-muhur-alt-baslik {
+        display: block;
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: var(--ydcu-celik);
+        margin-bottom: .35rem;
+    }
+
+    .ydcu-muhur-rozet-satir {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+    }
+
+    .ydcu-muhur-harf-rozet {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        font-weight: 700;
+        font-size: .78rem;
+        padding: .28rem .6rem;
+        border-radius: 999px;
+        background: #EEF2FF;
+        color: #3730A3;
+        border: 1px solid #C7D2FE;
+    }
+
+    .ydcu-muhur-engel-liste {
+        border-radius: 10px;
+        padding: .75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: .84rem;
+    }
+
+        .ydcu-muhur-engel-liste.engel {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-muhur-engel-liste.uyari {
+            background: var(--ydcu-uyari-zemin);
+            border: 1px solid var(--ydcu-uyari-border);
+            color: #92400E;
+        }
+
+        .ydcu-muhur-engel-liste ul {
+            margin: .25rem 0 0;
+            padding-left: 1.15rem;
+        }
+
+    .ydcu-muhur-tablo-govde {
+        max-height: 40vh;
+        overflow-y: auto;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-muhur-tablosu {
+        margin-bottom: 0;
+    }
+
+        .ydcu-muhur-tablosu thead th {
+            position: sticky;
+            top: 0;
+            background: var(--ydcu-antrasit);
+            color: #fff;
+            font-size: .74rem;
+            text-transform: uppercase;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .ydcu-muhur-tablosu tbody tr.ydcu-satir-eksik {
+            background-color: #FFFBEB;
+        }
+
+        .ydcu-muhur-tablosu tbody tr.ydcu-satir-hicpuan {
+            background-color: #F3F4F6;
+            color: var(--ydcu-celik);
+        }
+
+    .ydcu-muhur-onay-kutu {
+        background: var(--ydcu-uyari-zemin);
+        border: 1px solid var(--ydcu-uyari-border);
+        border-radius: 10px;
+        padding: .85rem 1.1rem;
+    }
+
+    .ydcu-muhur-onay-label {
+        display: flex;
+        align-items: flex-start;
+        gap: .55rem;
+        font-weight: 600;
+        font-size: .85rem;
+        color: #92400E;
+        margin: 0;
+        cursor: pointer;
+    }
+
+        .ydcu-muhur-onay-label input {
+            margin-top: .2rem;
+        }
+</style>

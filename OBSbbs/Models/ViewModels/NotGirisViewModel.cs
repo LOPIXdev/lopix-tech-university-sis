@@ -76,6 +76,18 @@ namespace OBSbbs.Models.ViewModels
         // Donemler.KapatildiMi — dönem mührü. Admin dahil kimse baypas edemez.
         public bool DonemMuhurlu { get; set; }
 
+        // FXB4.8 — Dersin TÜM onaylı satırları mühürlüyse true (mühür kısmi olamaz, bkz. DersiMuhurle).
+        // Salt gösterim amaçlıdır; hiçbir iş kuralı buna dayanmaz.
+        [Display(Name = "Mühürlü")]
+        public bool DersMuhurluMu { get; set; }
+
+        [Display(Name = "Mühür Tarihi")]
+        [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
+        public DateTime? MuhurTarihi { get; set; }
+
+        [Display(Name = "Mühürleyen")]
+        public string MuhurleyenAdSoyad { get; set; }
+
         [Display(Name = "Not Girişi Başlangıç")]
         [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
         public DateTime? NotGirisBaslangicTarihi { get; set; }

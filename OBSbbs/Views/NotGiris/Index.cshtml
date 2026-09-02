@@ -21,17 +21,29 @@
     bool kapaliDanger = !string.IsNullOrEmpty(Model.KapanmaMesaji) && Model.KapanmaMesaji.Contains("[BR-20]");
 
     bool tabloGosterilsinMi = !bilesenYok && !ogrenciYok;
-    bool kaydetGosterilsinMi = tabloGosterilsinMi && Model.NotGirisiAcikMi;
+
+    // FXB4.8 — mühürlü dersin ham not/harf sütunları RESMİDİR, kaydet/mühürle akışları kapanır.
+    bool kaydetGosterilsinMi = tabloGosterilsinMi && Model.NotGirisiAcikMi && !Model.DersMuhurluMu;
+    bool muhurleBtnGosterilsinMi = tabloGosterilsinMi && Model.NotGirisiAcikMi && !Model.DersMuhurluMu;
 }
 
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik-satir">
         <h1>Not Girişi</h1>
-        <a href="@Url.Action("Derslerim", "NotGiris")" class="btn btn-outline-secondary">
-            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-            <span>Derslerime Dön</span>
-        </a>
+        <div class="d-flex" style="gap:.6rem;">
+            @if (muhurleBtnGosterilsinMi)
+            {
+                <button type="button" class="btn btn-danger" id="muhurleAcBtn" data-ders-id="@Model.DersID">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    <span>Mühürle ve İlan Et</span>
+                </button>
+            }
+            <a href="@Url.Action("Derslerim", "NotGiris")" class="btn btn-outline-secondary">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+                <span>Derslerime Dön</span>
+            </a>
+        </div>
     </div>
 
     <!-- ============ ÜST BİLGİ BLOĞU ============ -->
@@ -47,11 +59,32 @@
         </div>
     </div>
 
-    <!-- ============ TASLAK BİLGİ BANDI (ZORUNLU) ============ -->
-    <div class="ydcu-uyari-panel info mb-3">
-        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-        <div>Bu ekranda girdiğiniz notlar <strong>TASLAK</strong> olarak kaydedilir ve öğrenciler tarafından görülmez. Notların öğrencilere ilan edilmesi için mühürleme işlemi gerekir.</div>
-    </div>
+    @if (Model.DersMuhurluMu)
+    {
+        <!-- ============ MÜHÜRLÜ BANDI ============ -->
+        <div class="ydcu-uyari-panel muhurlu mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <div>
+                <strong>MÜHÜRLÜ</strong> — Bu dersin notları mühürlenmiştir ve öğrenciler tarafından görülebilir. Değişiklik için Admin ile iletişime geçin.
+                @if (Model.MuhurTarihi.HasValue)
+                {
+                    <span> Mühür tarihi: <strong>@Model.MuhurTarihi.Value.ToString("dd.MM.yyyy HH:mm")</strong>.</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.MuhurleyenAdSoyad))
+                {
+                    <span> Mühürleyen: <strong>@Model.MuhurleyenAdSoyad</strong>.</span>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- ============ TASLAK BİLGİ BANDI (ZORUNLU) ============ -->
+        <div class="ydcu-uyari-panel info mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+            <div>Bu ekranda girdiğiniz notlar <strong>TASLAK</strong> olarak kaydedilir ve öğrenciler tarafından görülmez. Notların öğrencilere ilan edilmesi için mühürleme işlemi gerekir.</div>
+        </div>
+    }
 
     @if (kapaliBandiGoster)
     {
@@ -107,7 +140,15 @@
                                 {
                                     <th class="text-center">@sinav.SinavTipiAd<br /><small class="text-muted">(%@sinav.AgirlikYuzdesi)</small></th>
                                 }
-                                <th class="text-center">Ham Başarı<br /><small class="text-muted">(önizleme)</small></th>
+                                @if (Model.DersMuhurluMu)
+                                {
+                                    <th class="text-center">Ham Not</th>
+                                    <th class="text-center">Harf</th>
+                                }
+                                else
+                                {
+                                    <th class="text-center">Ham Başarı<br /><small class="text-muted">(önizleme)</small></th>
+                                }
                                 <th class="text-center">Durum</th>
                             </tr>
                         </thead>
@@ -133,9 +174,17 @@
                                                    @(satirReadOnly ? "readonly" : "") />
                                         </td>
                                     }
-                                    <td class="text-center">
-                                        <span class="ydcu-onizleme-deger">—</span> <small class="text-muted">önizleme</small>
-                                    </td>
+                                    @if (Model.DersMuhurluMu)
+                                    {
+                                        <td class="text-center"><span class="ydcu-resmi-hamnot">—</span></td>
+                                        <td class="text-center"><span class="ydcu-resmi-harf">—</span></td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-center">
+                                            <span class="ydcu-onizleme-deger">—</span> <small class="text-muted">önizleme</small>
+                                        </td>
+                                    }
                                     <td class="text-center">
                                         @if (satir.MuhurluMu)
                                         {
@@ -159,6 +208,8 @@
         </div>
     </div>
 </div>
+
+@Html.Partial("_MuhurOnizlemeModal")
 
 <style>
     .ydcu-sayfa-baslik-satir {
@@ -249,6 +300,12 @@
             background: var(--ydcu-hata-zemin);
             border: 1px solid var(--ydcu-hata-border);
             color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-uyari-panel.muhurlu {
+            background: #ECFDF5;
+            border: 1px solid #6EE7B7;
+            color: #065F46;
         }
 
     .ydcu-not-tablo-header {
@@ -497,6 +554,208 @@
                         App.bildirimGoster(response.Mesaj, 'danger');
                     }
                 });
+            });
+
+            // =============================================================
+            // FXB4.8 — MÜHÜRLEME AKIŞI
+            // =============================================================
+
+            var DERS_MUHURLU_MU = @Html.Raw(Model.DersMuhurluMu ? "true" : "false");
+            var DERS_ID = @Model.DersID;
+            var muhurGonderiliyor = false;
+
+            function harfRozetSinifi() {
+                return 'ydcu-muhur-harf-rozet';
+            }
+
+            // ---- Mühürlü ders: Ham Not / Harf sütunlarını RESMİ veriyle doldur ----
+            // Bu ekranın kendi hesabı (Notlar tablosu) yoktur; aynı hesaplamayı üreten
+            // MuhurOnizleme uç noktası (salt okuma) kullanılır. Mühürlü bir derste bu
+            // sonuç, mühürlenmiş DersNotSonuclari ile birebir aynıdır.
+            if (DERS_MUHURLU_MU) {
+                $.get('@Url.Action("MuhurOnizleme", "NotGiris")', { dersId: DERS_ID })
+                    .done(function (response) {
+                        if (!response.Basarili || !response.Veri || !response.Veri.Satirlar) { return; }
+
+                        var satirHaritasi = {};
+                        $.each(response.Veri.Satirlar, function (i, s) { satirHaritasi[s.SecimID] = s; });
+
+                        $('#notTablosu tbody tr').each(function () {
+                            var secimId = $(this).data('secim-id');
+                            var s = satirHaritasi[secimId];
+                            if (!s) { return; }
+
+                            var hamNotMetin = (s.HamNot === null || s.HamNot === undefined) ? '—' : Number(s.HamNot).toFixed(2);
+                            $(this).find('.ydcu-resmi-hamnot').text(hamNotMetin);
+                            $(this).find('.ydcu-resmi-harf').text(s.Harf || '—');
+                        });
+                    })
+                    .fail(function () {
+                        App.bildirimGoster('Resmi not verileri yüklenirken bir hata oluştu.', 'warning');
+                    });
+            }
+
+            // ---- Mühür ön izleme modalını doldurur ----
+            function muhurOnizlemeDoldur(veri) {
+                $('#muhurOnizlemeBaslik').text('Mühürleme Önizlemesi — ' + veri.DersKodu);
+                $('#muhurOzetToplam').text(veri.ToplamOgrenci);
+                $('#muhurOzetEksik').text(veri.EksikPuanliOgrenciSayisi);
+                $('#muhurOzetHicPuan').text(veri.HicPuanYokSayisi);
+
+                // Harf notu dağılımı — satırlardan bellek içinde sayılır.
+                var dagilim = {};
+                $.each(veri.Satirlar || [], function (i, s) {
+                    var harf = s.Harf || '-';
+                    dagilim[harf] = (dagilim[harf] || 0) + 1;
+                });
+
+                var $harfKutu = $('#muhurHarfDagilimi').empty();
+                $.each(dagilim, function (harf, adet) {
+                    $harfKutu.append($('<span></span>').addClass(harfRozetSinifi()).text(harf + ': ' + adet));
+                });
+
+                // Engeller / uyarılar — "UYARI:" önekli olanlar engel SAYILMAZ.
+                var $engelAlan = $('#muhurEngellerAlan').empty();
+                var engeller = [];
+                var uyarilar = [];
+
+                $.each(veri.Engeller || [], function (i, e) {
+                    if (e.indexOf('UYARI:') === 0) { uyarilar.push(e); } else { engeller.push(e); }
+                });
+
+                if (engeller.length > 0) {
+                    var $engelKutu = $('<div></div>').addClass('ydcu-muhur-engel-liste engel')
+                        .append($('<strong></strong>').text('Mühürleme engellendi:'));
+                    var $ul = $('<ul></ul>');
+                    $.each(engeller, function (i, e) { $ul.append($('<li></li>').text(e)); });
+                    $engelKutu.append($ul);
+                    $engelAlan.append($engelKutu);
+                }
+
+                if (uyarilar.length > 0) {
+                    var $uyariKutu = $('<div></div>').addClass('ydcu-muhur-engel-liste uyari')
+                        .append($('<strong></strong>').text('Uyarılar:'));
+                    var $ul2 = $('<ul></ul>');
+                    $.each(uyarilar, function (i, e) { $ul2.append($('<li></li>').text(e.replace('UYARI: ', ''))); });
+                    $uyariKutu.append($ul2);
+                    $engelAlan.append($uyariKutu);
+                }
+
+                // Tablo
+                var $tbody = $('#muhurOnizlemeTabloGovde').empty();
+                $.each(veri.Satirlar || [], function (i, s) {
+                    var $tr = $('<tr></tr>');
+                    if (s.HicPuanYok) { $tr.addClass('ydcu-satir-hicpuan'); }
+                    else if (s.EksikPuanVar) { $tr.addClass('ydcu-satir-eksik'); }
+
+                    var hamNotMetin = (s.HamNot === null || s.HamNot === undefined) ? '—' : Number(s.HamNot).toFixed(2);
+                    var katsayiMetin = (s.Katsayi === null || s.Katsayi === undefined) ? '—' : Number(s.Katsayi).toFixed(2);
+
+                    $tr.append($('<td></td>').text(s.OgrenciNo));
+                    $tr.append($('<td></td>').text(s.AdSoyad));
+                    $tr.append($('<td></td>').addClass('text-center').text(hamNotMetin));
+                    $tr.append($('<td></td>').addClass('text-center').text(s.Harf || '—'));
+                    $tr.append($('<td></td>').addClass('text-center').text(katsayiMetin));
+
+                    var $durumTd = $('<td></td>');
+                    if (s.EksikPuanVar) {
+                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text('Bazı puanlar girilmemiş, 0 kabul edilecek'));
+                    } else if (s.HicPuanYok) {
+                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text('GR - hiç puan girilmemiş'));
+                    } else {
+                        $durumTd.append($('<span></span>').text('Tamam'));
+                    }
+                    $tr.append($durumTd);
+
+                    $tbody.append($tr);
+                });
+
+                // Zorunlu onay kutusu — eksik puanlı öğrenci varsa görünür.
+                var eksikVar = veri.EksikPuanliOgrenciSayisi > 0;
+                $('#muhurEksikPuanOnayAlani').toggle(eksikVar);
+                $('#muhurEksikPuanOnayKutusu').prop('checked', false);
+
+                muhurleButonDurumGuncelle(veri.MuhurlenebilirMi, eksikVar);
+            }
+
+            function muhurleButonDurumGuncelle(muhurlenebilirMi, eksikVar) {
+                var onayliMi = !eksikVar || $('#muhurEksikPuanOnayKutusu').is(':checked');
+                $('#muhurleBtn').prop('disabled', !muhurlenebilirMi || !onayliMi);
+            }
+
+            $(document).on('change', '#muhurEksikPuanOnayKutusu', function () {
+                var eksikVar = $('#muhurOzetEksik').text() !== '0';
+                var muhurlenebilirMi = !$('#muhurleBtn').data('server-engelli');
+                muhurleButonDurumGuncelle(muhurlenebilirMi, eksikVar);
+            });
+
+            // ---- [Mühürle ve İlan Et] üst buton: önizlemeyi açar ----
+            $('#muhurleAcBtn').on('click', function () {
+                if (sayfaKirliMi) {
+                    App.bildirimGoster('Önce notları kaydedin, sonra mühürleyin.', 'warning');
+                    return;
+                }
+
+                $('#muhurOnizlemeIcerik').hide();
+                $('#muhurOnizlemeYukleniyor').show();
+                $('#muhurleBtn').prop('disabled', true).data('server-engelli', true);
+                $('#muhurOnizlemeModal').modal('show');
+
+                $.get('@Url.Action("MuhurOnizleme", "NotGiris")', { dersId: DERS_ID })
+                    .done(function (response) {
+                        if (!response.Basarili) {
+                            App.bildirimGoster(response.Mesaj, 'danger');
+                            $('#muhurOnizlemeModal').modal('hide');
+                            return;
+                        }
+
+                        var veri = response.Veri;
+                        $('#muhurleBtn').data('server-engelli', !veri.MuhurlenebilirMi);
+                        muhurOnizlemeDoldur(veri);
+
+                        $('#muhurOnizlemeYukleniyor').hide();
+                        $('#muhurOnizlemeIcerik').show();
+                    })
+                    .fail(function () {
+                        App.bildirimGoster('Mühür önizlemesi yüklenirken bir hata oluştu.', 'danger');
+                        $('#muhurOnizlemeModal').modal('hide');
+                    });
+            });
+
+            // ---- Modal içindeki [Mühürle] butonu: İKİNCİ ONAY, sonra POST ----
+            $('#muhurleBtn').on('click', function () {
+                if (muhurGonderiliyor) { return; }
+
+                var eksikPuanOnaylandi = $('#muhurEksikPuanOnayKutusu').is(':checked');
+
+                App.onayModal(
+                    'Mühürleme Onayı',
+                    '@Model.DersKodu dersinin notlarını mühürlemek üzeresiniz. Bu işlem geri alınamaz. Devam edilsin mi?',
+                    function () {
+                        muhurGonderiliyor = true;
+                        var $btn = $('#muhurleBtn');
+
+                        App.ajaxGonder('@Url.Action("Muhurle", "NotGiris")',
+                            { dersId: DERS_ID, eksikPuanOnaylandi: eksikPuanOnaylandi },
+                            $btn,
+                            function (response) {
+                                muhurGonderiliyor = false;
+
+                                if (response.Basarili) {
+                                    App.bildirimGoster(response.Mesaj, 'success');
+                                    if (response.Uyari) {
+                                        App.bildirimGoster(response.Uyari, 'warning');
+                                    }
+                                    $('#muhurOnizlemeModal').modal('hide');
+                                    sayfaKirliMi = false;
+                                    window.onbeforeunload = null;
+                                    setTimeout(function () { window.location.reload(); }, 900);
+                                } else {
+                                    App.bildirimGoster(response.Mesaj, 'danger');
+                                }
+                            });
+                    }
+                );
             });
         });
     </script>

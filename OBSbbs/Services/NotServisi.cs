@@ -198,13 +198,37 @@ namespace OBSbbs.Services
 
                         var muhurler = db.DersNotSonuclari
                             .Where(s => secimIdler.Contains(s.SecimID) && s.AktifMi)
-                            .Select(s => new { s.SecimID, s.IsSealed })
+                            .Select(s => new { s.SecimID, s.IsSealed, s.MuhurTarihi, s.MuhurleyenKullaniciID })
                             .ToList();
 
                         foreach (var m in muhurler)
                             muhurHaritasi[m.SecimID] = muhurHaritasi.ContainsKey(m.SecimID)
                                 ? (muhurHaritasi[m.SecimID] || m.IsSealed)
                                 : m.IsSealed;
+
+                        // FXB4.8 — ders-seviyesi mühür meta bilgisi (bant için).
+                        // Mühür kısmi olamayacağı için (bkz. DersiMuhurle) tek bir mühürlü satırın
+                        // tarihi/mühürleyeni dersin tamamı için geçerlidir; en son mühürleneni alınır.
+                        var enSonMuhur = muhurler
+                            .Where(m => m.IsSealed && m.MuhurTarihi.HasValue)
+                            .OrderByDescending(m => m.MuhurTarihi.Value)
+                            .FirstOrDefault();
+
+                        if (enSonMuhur != null)
+                        {
+                            model.MuhurTarihi = enSonMuhur.MuhurTarihi;
+
+                            if (enSonMuhur.MuhurleyenKullaniciID.HasValue)
+                            {
+                                var muhurleyen = db.Kullanicilar
+                                    .Where(k => k.KullaniciID == enSonMuhur.MuhurleyenKullaniciID.Value)
+                                    .Select(k => new { k.Ad, k.Soyad })
+                                    .FirstOrDefault();
+
+                                if (muhurleyen != null)
+                                    model.MuhurleyenAdSoyad = $"{muhurleyen.Ad} {muhurleyen.Soyad}";
+                            }
+                        }
                     }
 
                     foreach (var secim in secimler)
@@ -233,6 +257,10 @@ namespace OBSbbs.Services
 
                         model.Satirlar.Add(satir);
                     }
+
+                    // FXB4.8 — ders-seviyesi mühür bayrağı: TÜM satırlar mühürlüyse ders mühürlüdür
+                    // (mühür kısmi olamaz, bkz. DersiMuhurle). Öğrenci yoksa mühürlü sayılmaz.
+                    model.DersMuhurluMu = model.Satirlar.Any() && model.Satirlar.All(s => s.MuhurluMu);
 
                     // ADIM 7: Not giriş penceresi durumu. Öncelik: dönem mührü > tarih penceresi > bileşen yokluğu.
                     if (model.DonemMuhurlu)

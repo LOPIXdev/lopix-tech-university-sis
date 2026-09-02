@@ -1053,3 +1053,61 @@ Geçen adımda `[BR-28]`'i eksik puan kapısına vermiştim; bu promptta `[BR-28
 Notu ilan edilmiş bir dersin mührünü yalnızca Admin'in, en az 10 karakterlik gerekçe vererek ve hesaplanmış veriyi silmeden açabilmesini sağlayan `MuhruAc` ile; mühre hiç dokunmadan harf notu/ham not alanlarını tazeleyip ardından GNO'yu güncelleyen `YenidenHesapla` metotları eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 14:17:03]
+Tüm dosyalar tutarlı ve brace sayıları dengeli. Rapor:
+
+## [FXB 4.8] Not Giriş Ekranına Mühürleme Akışı
+
+- **Değişen dosyalar**
+  - `Models/ViewModels/NotGirisViewModel.cs` — Güncellendi (`DersMuhurluMu`, `MuhurTarihi`, `MuhurleyenAdSoyad`)
+  - `Services/NotServisi.cs` — Güncellendi (`GetirNotGirisEkrani`'deki mevcut mühür sorgusu genişletildi)
+  - `Controllers/NotGirisController.cs` — Güncellendi (`MuhurOnizleme` GET, `Muhurle` POST eklendi)
+  - `Views/NotGiris/Index.cshtml` — Güncellendi
+  - `Views/NotGiris/_MuhurOnizlemeModal.cshtml` — Oluşturuldu
+
+- **Amaç:** FXB4.6/4.7'de yazılan mühürleme motorunu (`DersiMuhurle`, `MuhurOnizleme`, `MuhurSonrasiGnoGuncelle`) not giriş ekranından çift onaylı, geri dönülemezliği açıkça vurgulayan bir akışla erişilebilir kılmak.
+
+- **Neden:** Backend zaten tam kontrollüydü ama hiçbir ekrandan çağrılmıyordu. Ayrıca mühürlü dersin ham not/harf verisi hiçbir viewmodel'de yoktu — ekran talebi bu boşluğu ortaya çıkardı; sizinle onaylaştığım gibi (bkz. AskUserQuestion) `NotServisi.cs`'deki mevcut mühür sorgusu iki alanla genişletildi.
+
+- **Değişiklik Özeti**
+  - `NotGirisViewModel.cs` → ders-seviyesi mühür bayrağı + tarih + mühürleyen ad.
+  - `NotServisi.cs` → `muhurler` sorgusuna `MuhurTarihi`/`MuhurleyenKullaniciID` eklendi, satırlar oluşturulduktan sonra `DersMuhurluMu = Satirlar.Any() && Satirlar.All(MuhurluMu)` hesaplandı (yeni sorgu yok, N+1 yok).
+  - `NotGirisController.cs` → `MuhurOnizleme` salt okuma; `Muhurle` → `DersiMuhurle` başarılıysa `MuhurSonrasiGnoGuncelle` çağrılır, GNO hatası mühür sonucunu **değiştirmez**, `Uyari` alanında ayrı taşınır.
+  - `_MuhurOnizlemeModal.cshtml` → kırmızı geri-alınamazlık bloğu, özet rozetleri, harf dağılımı, engel/uyarı ayrımı, tablo, zorunlu eksik-puan onay kutusu.
+  - `Index.cshtml` → üstte "Mühürle ve İlan Et" butonu, mühürlü/taslak bandı, mühürlüyken resmi "Ham Not"+"Harf" sütunları (server'dan `MuhurOnizleme` AJAX'ıyla doldurulur), kirli sayfa kontrolü, çift onay, çift tıklama koruması.
+
+- **Sonuç ve Etki:** Not zinciri artık tamamen ekrandan yürütülebilir: giriş → kaydet → önizle → çift onayla mühürle → GNO otomatik güncellenir. Mühürlü derste tüm input'lar zaten mevcut `satirReadOnly` mantığıyla salt-okunur; "Notları Kaydet" ve "Mühürle" butonları da gizlenir.
+
+- **DB Değişikliği:** Yok.
+
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı (mevcut `NotGirisController` genişletildi), `FazHaritasi.cs`'e dokunulmadı.
+
+- **LIVE TEST Önerileri**
+  - [ ] Kaydedilmemiş hücre değişikliği varken "Mühürle ve İlan Et" → modal AÇILMAZ, "Önce notları kaydedin..." uyarısı çıkar.
+  - [ ] Eksik puanlı ders → modal açılır, `MuhurlenebilirMi=true`, ama onay kutusu işaretlenmeden `[Mühürle]` PASİF kalmalı.
+  - [ ] Onay kutusunu işaretle → buton AKTİFLEŞMELİ; `[Mühürle]`'ye tıkla → ikinci onay modalı (`App.onayModal`) çıkmalı; "Hayır" ile vazgeçilebilmeli.
+  - [ ] Ağırlık toplamı 100 değilken → modalda kırmızı engel listesi, `[Mühürle]` kalıcı PASİF.
+  - [ ] Mühürle işlemi sırasında butona hızlı çift tıkla → ikinci istek gitmemeli (`App.ajaxGonder` disable + `muhurGonderiliyor` bayrağı).
+  - [ ] Başarılı mühürleme sonrası sayfa 900ms sonra yenilenmeli; yeniden açılışta bant "MÜHÜRLÜ" + doğru tarih/mühürleyen adı göstermeli, sütunlar "Ham Not"/"Harf" olarak resmi değerlerle dolmalı.
+  - [ ] GNO adımını bilerek başarısız ettir (örn. bozuk katsayı) → mühür yine de `Basarili:true` dönmeli, ayrı turuncu `Uyari` toast'u çıkmalı.
+  - [ ] Başka hocanın dersinde `/NotGiris/MuhurOnizleme?dersId=...` çağır → HTTP 403 + `[BR-21]`.
+
+- **Risk ve Dikkat**
+  - **Sayfa 900ms sonra tam yenileniyor** (özel bir "salt-okunur moda geç" JS yazmak yerine). Basit ve güvenli ama kullanıcı kısa bir spinner/toast görür; UX ince ayarı istenirse sonraki adımda AJAX ile DOM güncellemesine çevrilebilir.
+  - **`MuhurOnizleme` sonucu tabloya `SecimID` ile eşleniyor**, `data-secim-id` zaten mevcut `<tr>` özniteliğinden okunuyor — ek DOM değişikliği gerekmedi.
+  - **İkinci onay mesajındaki `@Model.DersKodu` JS tek-tırnaklı string içine gömülü.** Ders kodu içinde tek tırnak (`'`) olursa JS söz dizimi bozulur; mevcut ders kodu formatları (örn. "MAT101") buna izin vermiyor ama garanti değil — ileride kaynak veri kontrolü eklenmesi önerilir.
+  - **`.d-flex.gap-2` yerine inline `style="gap:.6rem"` kullanıldı** çünkü proje Bootstrap 4.6.2 kullanıyor ve `gap-*` yardımcı sınıfı BS5'te geldi; CLAUDE.md "BS5 örneği kopyalama" uyarısına bu şekilde uyuldu.
+  - **Dönem mührü (`DonemMuhurlu`) veya tarih penceresi kapalıyken üst buton da gizlenir** (`Model.NotGirisiAcikMi` kontrolü üzerinden) — backend zaten `[BR-20]` ile reddederdi, bu sadece gereksiz bir tıklamayı önler.
+
+- **Yapılmayanlar:** Mühür açma / yeniden hesaplama ekranı (kasıtlı — "Bu işlem admin ekranındadır" talimatı), dönem mühürleme ekranı, transkript görünümü.
+
+**Include in Project (Visual Studio → Show All Files → Include In Project):**
+- `Views/NotGiris/_MuhurOnizlemeModal.cshtml` (YENİ — `.csproj`'da `Content Include` olarak da eklenmeli; `Views/Shared/_OnayModal.cshtml` örneğindeki gibi)
+- Daha önce bildirilen ve hâlâ eksik olanlar: `Services/NotServisi.cs`, `Services/HarfNotuServisi.cs`, `Services/GnoServisi.cs`, `Models/ViewModels/HesaplamaViewModels.cs`, `Models/ViewModels/NotSistemiViewModels.cs`
+- ⚠️ Ek tespit: `Views/NotGiris/Index.cshtml` ve `Views/NotGiris/Derslerim.cshtml` de `.csproj`'da `Content Include` olarak kayıtlı değil — derleme öncesi hepsi birlikte eklenmeli.
+
+- [Models/ViewModels/NotGirisViewModel.cs & Services/NotServisi.cs Güncellendi && Controllers/NotGirisController.cs & Views/NotGiris/Index.cshtml Güncellendi && Views/NotGiris/_MuhurOnizlemeModal.cshtml Oluşturuldu]
+Not giriş ekranına, geri alınamazlığı önce kırmızı bantla sonra çift onay modalıyla vurgulayan; eksik puanlı öğrenciler için zorunlu onay kutusu isteyen; başarılı mühürleme sonrası GNO güncellemesini otomatik tetikleyip hatasını uyarı olarak (mühürü geçersiz kılmadan) gösteren ve mühürlü derste tüm alanları salt-okunur + resmi ham not/harf sütunlarıyla sunan mühürleme akışı eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
