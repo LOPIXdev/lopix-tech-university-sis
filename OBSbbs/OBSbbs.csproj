@@ -145,6 +145,7 @@
     <Compile Include="Controllers\HataController.cs" />
     <Compile Include="Controllers\HesapController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\NotGirisController.cs" />
     <Compile Include="Controllers\OgrenciController.cs" />
     <Compile Include="Controllers\OgrenciDersController.cs" />
     <Compile Include="Controllers\OgretmenController.cs" />
@@ -244,6 +245,10 @@
     <Compile Include="Models\ViewModels\DonemViewModel.cs" />
     <Compile Include="Models\ViewModels\FakulteViewModel.cs" />
     <Compile Include="Models\ViewModels\GirisViewModel.cs" />
+    <Compile Include="Models\ViewModels\HesaplamaViewModels.cs" />
+    <Compile Include="Models\ViewModels\NotGirisDersViewModel.cs" />
+    <Compile Include="Models\ViewModels\NotGirisViewModel.cs" />
+    <Compile Include="Models\ViewModels\NotSistemiViewModels.cs" />
     <Compile Include="Models\ViewModels\OgrenciDashboardViewModel.cs" />
     <Compile Include="Models\ViewModels\OgrenciViewModel.cs" />
     <Compile Include="Models\ViewModels\OgretmenDashboardViewModel.cs" />
@@ -267,6 +272,9 @@
     <Compile Include="Services\DersServisi.cs" />
     <Compile Include="Services\DonemServisi.cs" />
     <Compile Include="Services\FakulteServisi.cs" />
+    <Compile Include="Services\GnoServisi.cs" />
+    <Compile Include="Services\HarfNotuServisi.cs" />
+    <Compile Include="Services\NotServisi.cs" />
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
@@ -572,6 +580,9 @@
     <Content Include="Views\AdminFakulte\Duzenle.cshtml" />
     <Content Include="Views\AdminFakulte\Ekle.cshtml" />
     <Content Include="Views\AdminFakulte\Index.cshtml" />
+    <Content Include="Views\NotGiris\Derslerim.cshtml" />
+    <Content Include="Views\NotGiris\Index.cshtml" />
+    <Content Include="Views\NotGiris\_MuhurOnizlemeModal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
