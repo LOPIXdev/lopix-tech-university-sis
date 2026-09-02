@@ -801,3 +801,57 @@ Denge sağlam. Backend tarafında hiçbir eksik alan bulunmadı; `.cs` dosyalar�
 Not giriş matrisi ekranı kuruldu: taslak uyarı bandı, mühür/tarih penceresi kapalı-ekran davranışı, satır bazlı anlık ham başarı önizlemesi (iş kuralı değil), sadece değişen hücreleri gönderen AJAX kaydetme ve kaydedilmemiş değişiklik uyarısıyla tamamlandı; hiçbir backend dosyasına dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 11:57:37]
+İmza doğru. İki yeni dosya oluşturuldu, mevcut hiçbir dosyaya dokunulmadı.
+
+## [FXB 4.4] Ham Başarı Notu ve Harf Notu Hesaplama Servisi (saf/izole)
+
+- **Değişen dosyalar**
+  - `OBSbbs/Models/ViewModels/HesaplamaViewModels.cs` — Oluşturuldu
+  - `OBSbbs/Services/HarfNotuServisi.cs` — Oluşturuldu
+
+- **Amaç:** Bir dersin onaylı öğrencileri için ham başarı notunu hesaplayıp harf notunu atayan, hiçbir yere yazmayan saf bir servis kurmak.
+
+- **Neden:** Mühürleme mantığından tamamen bağımsız, yan etkisiz bir hesap çekirdeği; sonraki fazlarda transaction içinden güvenle çağrılabilsin ve tek başına test edilebilsin.
+
+- **Değişiklik Özeti**
+  - `HesaplamaViewModels.cs` → `HamNotGirdisi` (SinavID/AgirlikYuzdesi/Puan) ve `HesaplamaSonucu` (ham not, harf alanları, `EksikPuanVar`, `HicPuanYok`, `Aciklama`) modelleri.
+  - `HarfNotuServisi.cs` → `HamBasariNotuHesapla` (Σ Puan×Ağırlık/100, out eksikPuanVar/hicPuanYok), `HarfNotuAta` (matris parametreli barem eşlemesi), `DersIcinHesapla` (dış `db` ile, SecimID→HesaplamaSonucu sözlüğü).
+
+- **Sonuç ve Etki:** Servis yalnızca okur ve döndürür; mevcut hiçbir akış değişmedi, çağıran da henüz yok. Not giriş ekranı ve `NotServisi` etkilenmedi.
+
+- **DB Değişikliği:** Yok. Tablo/kolon/EDMX dokunuşu yapılmadı; yalnızca mevcut `Sinavlar`, `SinavTipleri`, `DersSecimleri`, `Notlar`, `HarfNotlari` okundu.
+
+- **YEDA/YAZA Etkisi:** Yok. Yeni controller açılmadı → `FazHaritasi.cs` güncellenmedi; `YazaAyar` etkilenmedi; `[TelemetriDisi]` gerekmiyor.
+
+- **Kullanılan iş kuralı kodları**
+  - `[BR-24]` — ağırlık toplamı 100 değil (mevcut kural, bu serviste hesaplama öncesi savunma hattı olarak yeniden kullanıldı).
+  - `[BR-25]` — YENİ: harf notu barem tablosu eksik/hatalı (ham not aralığı bulunamadı, GR tanımsız, matris boş).
+  - `[BR-26]` — YENİ: derse değerlendirme bileşeni tanımlanmamış.
+
+- **Teyitler (talep edildiği gibi)**
+  - Serviste **veritabanı yazma işlemi yok**: `SaveChanges`, `Add`, `Remove`, `ExecuteSqlCommand`, `TransactionIle`, `DenetimHelper` çağrısı bulunmuyor. Tek log çağrısı beklenmeyen hata için `LogHelper.Hata`.
+  - **Harf notu eşiği koda gömülmedi**: hiçbir yerde sayısal barem/katsayı literali yok; tüm eşleme `harfMatrisi` üzerinden `AltBarem <= hamNot <= UstBarem` ile yapılıyor. Tek metinsel sabit `"GR"`, o da matristen kayıt aramak için.
+  - **`MidpointRounding.AwayFromZero` kullanıldı**: `Math.Round(hamNot, 2, MidpointRounding.AwayFromZero)`; tüm aritmetik `decimal`, `double` kullanılmadı.
+
+- **LIVE TEST Önerileri**
+  - [ ] Tüm bileşenleri boş bir öğrenci → `HicPuanYok=true`, Harf `GR`, ham not `null`.
+  - [ ] Vizesi boş, finali 70 olan öğrenci → `EksikPuanVar=true`, açıklama "Vize girilmemiş, 0 kabul edildi.", ham not 0 kabullü hesaplanmış.
+  - [ ] Sınır değeri: ham not tam `85.00` → `BA`, `89.99` → `BA`, `90.00` → `AA`.
+  - [ ] Ağırlık toplamı 90 olan ders → `[BR-24]` hatası, sözlük dönmemeli.
+  - [ ] Bileşeni olmayan ders → `[BR-26]`.
+  - [ ] `HarfNotlari`'nda `GR` satırı pasifken hesap → `[BR-25]` görünür hata (sessiz FF yok).
+
+- **Risk ve Dikkat:** `DersIcinHesapla`, tek bir öğrencide bile barem eşleşmezse tüm hesabı durdurup `[BR-25]` döndürür (yarım sözlük dönmez) — bu bilinçli bir karardır, mühürleme öncesi yapılandırma hatasının gizlenmemesi içindir.
+
+- **Yapılmayanlar:** Mühürleme, GNO/ANO hesabı, `DersNotSonuclari`/`OgrenciDonemOzetleri` yazımı, controller/view/ekran — hiçbiri yapılmadı (bu adımın kapsamı dışı).
+
+**Include in Project (Visual Studio → Show All Files → Include In Project):**
+- `Models/ViewModels/HesaplamaViewModels.cs`
+- `Services/HarfNotuServisi.cs`
+
+- [Models/ViewModels/HesaplamaViewModels.cs Oluşturuldu && Services/HarfNotuServisi.cs Oluşturuldu]
+Ham başarı notunu ağırlıklı ortalamayla hesaplayıp harf notunu tablodaki barem matrisinden atayan, veritabanına hiçbir şey yazmayan izole bir hesaplama servisi kuruldu; eksik puan (0 kabul) ve hiç puan yok (GR) durumları açıkça ayrıştırıldı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
