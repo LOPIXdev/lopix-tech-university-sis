@@ -41,6 +41,7 @@ namespace OBSbbs.Yeda.Core
                 { "ogretmen",      new[] { "6.1", "6.2", "6.3" } },
                 { "danisman",      new[] { "6.1", "6.2" } },
                 { "onay",          new[] { "6.3" } },
+                { "notgiris",      new[] { "6.1", "6.3" } },
                 { "hata",          new[] { "2.4", "8.2" } },
                 { "home",          new[] { "2.3" } },
                 { "adminlog",      new[] { "8.3" } },
@@ -106,6 +107,10 @@ namespace OBSbbs.Yeda.Core
                 { "ogretmen|index",               new[] { "danışman dashboard", "öğrenci listesi" } },
                 { "ogretmen|danisanlarim",        new[] { "danışan listesi", "danışmanlık" } },
                 { "ogretmen|onaypaneli",          new[] { "onay paneli", "ders onayı", "red gerekçesi" } },
+
+                { "notgiris|derslerim",           new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme", "ders listesi" } },
+                { "notgiris|index",               new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme" } },
+                { "notgiris|kaydet",              new[] { "not girişi", "sınav puanı", "not kaydetme" } },
 
                 // --- Altyapi ---
                 { "adminlog|index",               new[] { "sistem kayıtları", "denetim logu", "işlem geçmişi", "audit trail", "log görüntüleme" } },

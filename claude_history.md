@@ -680,3 +680,67 @@ Promptta tek dizide `Eski`/`Yeni` alanlı format önerilmişti; `DenetimHelper` 
 Not giriş ekranının backend'i kuruldu: dersin onaylı öğrencilerini bileşen sütunlarıyla getiren salt-okunur metot ile, IDOR ([BR-21]), dönem mührü ([BR-20]), tarih penceresi ([BR-22]) ve not mührü ([BR-23]) kontrollerinden geçtikten sonra ham puanları atomik UPSERT ile yazan, değişiklikleri eski/yeni JSON'uyla denetime kaydeden kayıt metodu eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 11:04:27]
+This looks correct. Now let me finalize the report.
+
+## [FXB 3.5] Not Girişi Controller'ı ve Hocanın Ders Listesi Ekranı
+
+**Değişen dosyalar**
+- `Models/ViewModels/NotGirisDersViewModel.cs` — Oluşturuldu *(isim değişikliği, aşağıda açıklandı)*
+- `Services/OgretmenServisi.cs` — Güncellendi (mevcut hiçbir metoda dokunulmadı, altına eklendi)
+- `Controllers/NotGirisController.cs` — Oluşturuldu
+- `Views/NotGiris/Derslerim.cshtml` — Oluşturuldu
+- `Views/Shared/_NavbarPartial.cshtml` — Güncellendi
+- `Yeda/Core/FazHaritasi.cs` — Güncellendi
+
+**Amaç:** Hocanın (ve admin'in) not girişi yapabileceği dersleri listeleyen bir ekran ve buna bağlı ayrı bir controller kurmak; `OgretmenController`'ın test edilmiş rol duvarını genişletmeden.
+
+**Mimari karar (uygulandı):** `OgretmenController.cs`'e **hiç dokunulmadı**. Not girişi `NotGirisController` adlı ayrı bir controller'da, `[RolYetki(RolTipi.OgretimGorevlisi, RolTipi.Admin)]` ile açıldı.
+
+**⚠️ İsim çakışması ve çözümü:** `Models/ViewModels/OgretmenViewModel.cs` içinde zaten `OgretmenDersViewModel` adlı bir sınıf mevcut (`OgretmenServisi.GetirDetay` → `VerdigiDersler` alanında kullanılıyor, farklı kolonlarla: Kontenjan/DoluKontenjan/AktifMi). İstenen dosya adıyla aynı isimde ikinci bir sınıf açmak derleme hatası verirdi. Bu yüzden yeni sınıf **`NotGirisDersViewModel`** adıyla, `Models/ViewModels/NotGirisDersViewModel.cs` dosyasında açıldı ve tüm dosyalarda (servis, controller, view) bu isim kullanıldı. Alan içeriği promptta istenen `OgretmenDersViewModel` tanımıyla birebir aynı.
+
+**Değişiklik Özeti**
+- `NotGirisDersViewModel.cs` → DersID/DersKodu/DersAd/Kredi/Sinif/DonemID/DonemAd/BolumAd + OnayliOgrenciSayisi/TanimliSinavSayisi/AgirlikToplami/BilesenlerHazirMi/MuhurluMu/NotGirisiAcikMi/DurumEtiketi.
+- `OgretmenServisi.cs` → `GetirDerslerim(kullaniciId, rolId, donemId?)`: admin → tüm aktif dersler (dönem filtreli); öğretim görevlisi → sadece `Dersler.OgretmenID` eşleşmesi; öğretmen kaydı yoksa `HataSonuc`. Onaylı öğrenci sayısı, sınav sayısı+ağırlık toplamı ve mühür durumu **3 ayrı `GroupBy` sorgusuyla** (N+1 yok) hesaplanıyor.
+- `NotGirisController.cs` → `Derslerim(int? donemId)` (dönem dropdown verisini `DonemServisi.Listele()` ile hazırlar), `Index(int dersId)` (matris ekranı — bkz. Risk), `Kaydet(...)` (AJAX POST, `[AjaxValidateAntiForgeryToken]`). Hiçbir LINQ/iş kuralı controller'da yazılmadı; `SessionHelper.KullaniciID`/`RolID` kullanıldı, istemciden alınmadı.
+- `Derslerim.cshtml` → `Danisanlarim.cshtml` görsel deseniyle uyumlu tablo; dönem dropdown'ı (`onchange` ile GET submit); Bileşenler sütunu özet metin/kırmızı rozet; Durum rozeti 4 renk (yeşil/gri/sarı/kırmızı); İşlem sütununda `NotGirisiAcikMi` false ve bileşen eksikse buton disabled + tooltip + (admin ise) `AdminDers/Sinavlar` linki; boş liste durumu `NullReferenceException` fırlatmadan metinle karşılanıyor.
+- `_NavbarPartial.cshtml` → "Not Girişi" linki hem öğretim görevlisi bloğuna (Danışanlarım altına) hem admin bloğuna (Dersler'in hemen altına, Sistem Kayıtları'ndan önce) eklendi. Başka hiçbir menü öğesi taşınmadı.
+- `FazHaritasi.cs` → `_bolumler`'e `{ "notgiris", new[] { "6.1", "6.3" } }` eklendi; `_anahtarKelimeler`'e `notgiris|derslerim`, `notgiris|index`, `notgiris|kaydet` için alan terimleri eklendi. Mevcut satırlara dokunulmadı.
+
+**BR-21 iletişimi:** `Index` action'ında `[BR-21]` hatası **sessiz boş ekran değil**, `RolYetkiAttribute`'ün kullandığı akışla birebir aynı şekilde `Hata/YetkisizErisim`'e (403) yönlendiriyor. `Kaydet` AJAX action'ında `[BR-21]` hatası `Response.StatusCode = 403` + JSON `{Basarili:false}` olarak dönüyor — `AjaxValidateAntiForgeryTokenAttribute`'ün 403 deseniyle tutarlı.
+
+**Sonuç ve Etki:** Hoca/admin `/NotGiris/Derslerim` üzerinden kendi (veya admin ise tüm) derslerini dönem bazlı görebilir; bileşen tanımsız veya mühürlü/dönem-dışı derslerde buton pasif kalır.
+
+**DB Değişikliği:** Yok.
+
+**YEDA/YAZA Etkisi:** `Yeda/Core/FazHaritasi.cs` güncellendi (yeni controller için zorunlu adım tamamlandı — CLAUDE_FXB.md §4'teki kural gereği). `YazaAyar` etkilenmedi. `OgretmenController.cs`'e kesinlikle dokunulmadı; onun 5 mevcut action'ının yetki yüzeyi değişmedi.
+
+**LIVE TEST Önerileri**
+- [ ] Öğretim görevlisi `/NotGiris/Derslerim`'e girer → sadece kendi dersleri, admin girer → tüm aktif dersler görünmeli.
+- [ ] Öğretmen kaydı olmayan bir `OgretimGorevlisi` rolündeki kullanıcı (veri tutarsızlığı senaryosu) → boş liste değil, hata mesajı.
+- [ ] Bileşen ağırlık toplamı ≠100 olan ders → "Tanımlanmamış" kırmızı rozet + buton pasif + tooltip; admin için "Bileşen Tanımla" linki `AdminDers/Sinavlar` sayfasına gitmeli.
+- [ ] Dönem `KapatildiMi=1` veya dersin tüm onaylı öğrencileri mühürlü → "Mühürlü" gri rozet.
+- [ ] `NotGirisBaslangicTarihi`/`BitisTarihi` aralığı dışında (admin değil) → "Not giriş dönemi dışında" sarı rozet.
+- [ ] Dönem dropdown'ından farklı bir dönem seçilince liste o döneme göre yenilenmeli, URL'de `donemId` görünmeli.
+- [ ] Başka hocanın dersine `dersId` ile doğrudan `/NotGiris/Index?dersId=X` denemesi → `Hata/YetkisizErisim` (403) sayfasına düşmeli, boş ekran değil.
+- [ ] Sidebar'da "Fakülteler" ve "Sistem Kayıtları" linklerinin sırası/konumu değişmemiş olmalı.
+
+**Risk ve Dikkat:**
+1. **`Views/NotGiris/Index.cshtml` (not giriş matrisi ekranı) bu adımın dosya listesinde YOKTU** — sadece `Derslerim.cshtml` istenmişti. `NotGirisController.Index` action'ı servis çağrısını doğru yapıp `View(sonuc.Veri)` döndürüyor, ancak karşılık gelen view dosyası henüz oluşturulmadı; bu action'a gidildiğinde runtime'da "view bulunamadı" hatası alınacaktır. Bu, protokol gereği listede olmayan bir dosyayı yetkisiz oluşturmamak için bilinçli bırakıldı — bir sonraki adımda matris ekranının view'ı (muhtemelen `NotGirisSatirViewModel`/`NotKayitSatiri` kullanarak, önceki FXB3.4 adımında hazırlanan) eklenmelidir.
+2. `NotGirisPenceresiAcikMi` mantığı hem `NotServisi` hem `OgretmenServisi`'nde küçük bir private metot olarak tekrarlanıyor (salt gösterim amaçlı); asıl yazma denetimi tek yerde, `NotServisi.NotlariKaydet`'te kalıyor — kod yorumunda gerekçelendirildi.
+
+**Yapılmayanlar:** Harf notu/GNO/mühürleme mantığı yok; `DersNotSonuclari`/`OgrenciDonemOzetleri`'ne yazma yok (yalnızca okuma). `Views/NotGiris/Index.cshtml` bu adımda oluşturulmadı (yukarıda gerekçelendirildi).
+
+**Include in Project (.csproj'a eklenmeli):**
+- `Models\ViewModels\NotGirisDersViewModel.cs`
+- `Controllers\NotGirisController.cs`
+- Views klasörü otomatik dahil edilmiyorsa: `Views\NotGiris\Derslerim.cshtml`
+- *(FXB3.4'ten kalan, hâlâ eklenmemiş)*: `Models\ViewModels\NotGirisViewModel.cs`, `Models\ViewModels\NotSistemiViewModels.cs`, `Services\NotServisi.cs`
+
+---
+
+- Models/ViewModels/NotGirisDersViewModel.cs Oluşturuldu && Services/OgretmenServisi.cs Güncellendi && Controllers/NotGirisController.cs Oluşturuldu && Views/NotGiris/Derslerim.cshtml Oluşturuldu && Views/Shared/_NavbarPartial.cshtml Güncellendi && Yeda/Core/FazHaritasi.cs Güncellendi
+`OgretmenController`'ın test edilmiş rol duvarını genişletmeden, admin ve öğretim görevlisinin ortak erişebildiği ayrı bir `NotGirisController` ile hocanın not girişi yapabileceği dersleri (bileşen/mühür/tarih durumuna göre renkli rozetli) listeleyen "Derslerim" ekranı kuruldu; sidebar'a bağlantı ve YEDA faz haritasına giriş eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

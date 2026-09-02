@@ -1,0 +1,222 @@
+@using OBSbbs.Helpers
+@using OBSbbs.Ortak
+@model List<OBSbbs.Models.ViewModels.NotGirisDersViewModel>
+@{
+    ViewBag.Title = "Not Girişi - Derslerim";
+
+    var donemler = ViewBag.Donemler as List<OBSbbs.Models.ViewModels.DonemViewModel>
+                   ?? new List<OBSbbs.Models.ViewModels.DonemViewModel>();
+    int? seciliDonemId = ViewBag.SeciliDonemId as int?;
+    bool adminMi = SessionHelper.AdminMi;
+}
+
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Not Girişi - Derslerim</h1>
+    </div>
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="ydcu-uyari-panel danger mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+            <div>@TempData["Hata"]</div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header ydcu-danisanlar-header">
+            <span>Derslerim</span>
+            <form method="get" action="@Url.Action("Derslerim", "NotGiris")" class="ydcu-donem-form">
+                <label for="donemSecici">Dönem:</label>
+                <select name="donemId" id="donemSecici" class="form-control form-control-sm" onchange="this.form.submit()">
+                    @foreach (var d in donemler)
+                    {
+                        if (seciliDonemId.HasValue && d.DonemID == seciliDonemId.Value)
+                        {
+                            <option value="@d.DonemID" selected>@d.DonemAd</option>
+                        }
+                        else
+                        {
+                            <option value="@d.DonemID">@d.DonemAd</option>
+                        }
+                    }
+                </select>
+            </form>
+        </div>
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover ydcu-veri-tablosu">
+                    <thead>
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th class="text-center">Sınıf</th>
+                            <th class="text-center">Onaylı Öğrenci</th>
+                            <th>Bileşenler</th>
+                            <th>Durum</th>
+                            <th class="text-center">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            foreach (var ders in Model)
+                            {
+                                <tr>
+                                    <td><strong>@ders.DersKodu</strong></td>
+                                    <td>@ders.DersAd</td>
+                                    <td class="text-center">@(ders.Sinif.HasValue ? ders.Sinif.Value.ToString() : "-")</td>
+                                    <td class="text-center">@ders.OnayliOgrenciSayisi</td>
+                                    <td>
+                                        @if (ders.BilesenlerHazirMi)
+                                        {
+                                            <span>@ders.TanimliSinavSayisi bileşen, %@ders.AgirlikToplami</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ydcu-rozet ydcu-rozet-kirmizi">Tanımlanmamış</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            string rozetSinif = "ydcu-rozet-gri";
+                                            if (ders.DurumEtiketi == "Not girişi açık") { rozetSinif = "ydcu-rozet-yesil"; }
+                                            else if (ders.DurumEtiketi == "Mühürlü") { rozetSinif = "ydcu-rozet-gri"; }
+                                            else if (ders.DurumEtiketi == "Not giriş dönemi dışında") { rozetSinif = "ydcu-rozet-sari"; }
+                                            else if (ders.DurumEtiketi == "Bileşen tanımlanmamış") { rozetSinif = "ydcu-rozet-kirmizi"; }
+                                        }
+                                        <span class="ydcu-rozet @rozetSinif">@ders.DurumEtiketi</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (ders.NotGirisiAcikMi)
+                                        {
+                                            <a href="@Url.Action("Index", "NotGiris", new { dersId = ders.DersID })" class="btn btn-sm btn-primary">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
+                                                <span>Not Girişi</span>
+                                            </a>
+                                        }
+                                        else if (!ders.BilesenlerHazirMi)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-secondary" disabled
+                                                    title="Önce ders için değerlendirme bileşenleri tanımlanmalıdır.">
+                                                <span>Not Girişi</span>
+                                            </button>
+                                            @if (adminMi)
+                                            {
+                                                <a href="@Url.Action("Sinavlar", "AdminDers", new { id = ders.DersID })" class="btn btn-sm btn-outline-secondary ml-1" title="Bileşen Tanımla">
+                                                    <span>Bileşen Tanımla</span>
+                                                </a>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-secondary" disabled title="@ders.DurumEtiketi">
+                                                <span>Not Girişi</span>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Bu dönemde size atanmış ders bulunmamaktadır.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1.1rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0;
+        }
+
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.danger {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+        }
+
+    .ydcu-danisanlar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .ydcu-donem-form {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+        font-size: .82rem;
+        color: var(--ydcu-celik);
+    }
+
+        .ydcu-donem-form select {
+            min-width: 200px;
+        }
+
+    .ydcu-rozet {
+        display: inline-block;
+        font-weight: 700;
+        font-size: .74rem;
+        padding: .3rem .6rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+    }
+
+    .ydcu-rozet-yesil {
+        background: var(--ydcu-basari-zemin);
+        color: var(--ydcu-basari-yazi);
+        border-color: var(--ydcu-basari-border);
+    }
+
+    .ydcu-rozet-gri {
+        background: #F1F2F3;
+        color: var(--ydcu-celik);
+        border-color: var(--ydcu-gumus);
+    }
+
+    .ydcu-rozet-sari {
+        background: var(--ydcu-uyari-zemin);
+        color: var(--ydcu-uyari-yazi);
+        border-color: var(--ydcu-uyari-border);
+    }
+
+    .ydcu-rozet-kirmizi {
+        background: var(--ydcu-hata-zemin);
+        color: var(--ydcu-hata-yazi);
+        border-color: var(--ydcu-hata-border);
+    }
+</style>

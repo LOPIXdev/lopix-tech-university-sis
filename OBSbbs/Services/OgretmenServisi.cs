@@ -615,5 +615,183 @@ namespace OBSbbs.Services
                 return SonucModel<List<DanisanOgrenciViewModel>>.HataSonuc("Danışan listesi yüklenirken hata oluştu.");
             }
         }
+
+        // =====================================================================
+        // FXB3.5 — NOT GİRİŞİ "DERSLERİM" LİSTESİ (salt okuma)
+        // =====================================================================
+
+        // Admin ise tüm aktif dersleri, öğretim görevlisi ise sadece kendi verdiği dersleri döndürür.
+        // Her ders için onaylı öğrenci sayısı, tanımlı sınav sayısı, ağırlık toplamı ve mühür durumu
+        // TEK'er sorguda (GroupBy) hesaplanır — N+1 yok.
+        public SonucModel<List<NotGirisDersViewModel>> GetirDerslerim(int islemYapanKullaniciId, int rolId, int? donemId = null)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool isAdmin = rolId == (int)RolTipi.Admin;
+
+                    int ogretmenId = 0;
+                    if (!isAdmin)
+                    {
+                        var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == islemYapanKullaniciId);
+                        if (ogretmen == null) return SonucModel<List<NotGirisDersViewModel>>.HataSonuc("Öğretmen kaydı bulunamadı.");
+                        ogretmenId = ogretmen.OgretmenID;
+                    }
+
+                    int hedefDonemId;
+                    if (donemId.HasValue)
+                    {
+                        hedefDonemId = donemId.Value;
+                    }
+                    else
+                    {
+                        var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                        if (aktifDonem == null) return SonucModel<List<NotGirisDersViewModel>>.BasariliSonuc(new List<NotGirisDersViewModel>());
+                        hedefDonemId = aktifDonem.DonemID;
+                    }
+
+                    var dersSorgu = db.Dersler
+                        .Include(d => d.Donemler)
+                        .Include(d => d.Bolumler)
+                        .Where(d => d.AktifMi == true && d.DonemID == hedefDonemId);
+
+                    if (!isAdmin)
+                        dersSorgu = dersSorgu.Where(d => d.OgretmenID == ogretmenId);
+
+                    var dersler = dersSorgu.OrderBy(d => d.DersKodu).ToList();
+
+                    if (!dersler.Any())
+                        return SonucModel<List<NotGirisDersViewModel>>.BasariliSonuc(new List<NotGirisDersViewModel>());
+
+                    var dersIdler = dersler.Select(d => d.DersID).ToList();
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+
+                    // Onaylı öğrenci sayısı + mühür durumu için gereken SecimID'ler — TEK sorgu.
+                    var onayliSecimler = db.DersSecimleri
+                        .Where(ds => dersIdler.Contains(ds.DersID) && ds.DurumID == onaylandi && ds.AktifMi == true)
+                        .Select(ds => new { ds.DersID, ds.SecimID })
+                        .ToList();
+
+                    var onayliSayilar = onayliSecimler
+                        .GroupBy(x => x.DersID)
+                        .ToDictionary(g => g.Key, g => g.Count());
+
+                    var secimIdToDersId = onayliSecimler.ToDictionary(x => x.SecimID, x => x.DersID);
+                    var secimIdler = onayliSecimler.Select(x => x.SecimID).ToList();
+
+                    // Mühür durumu — TEK sorgu, SADECE OKUMA.
+                    var muhurluSayilar = new Dictionary<int, int>();
+                    if (secimIdler.Any())
+                    {
+                        var muhurler = db.DersNotSonuclari
+                            .Where(s => secimIdler.Contains(s.SecimID) && s.AktifMi && s.IsSealed)
+                            .Select(s => s.SecimID)
+                            .ToList();
+
+                        muhurluSayilar = muhurler
+                            .GroupBy(secimId => secimIdToDersId[secimId])
+                            .ToDictionary(g => g.Key, g => g.Count());
+                    }
+
+                    // Sınav bileşenleri: sayı + ağırlık toplamı — TEK sorgu.
+                    var sinavOzet = db.Sinavlar
+                        .Where(s => dersIdler.Contains(s.DersID) && s.AktifMi)
+                        .GroupBy(s => s.DersID)
+                        .Select(g => new { DersID = g.Key, Sayi = g.Count(), Toplam = g.Sum(x => (int)x.AgirlikYuzdesi) })
+                        .ToList()
+                        .ToDictionary(x => x.DersID, x => x);
+
+                    var liste = new List<NotGirisDersViewModel>();
+
+                    foreach (var ders in dersler)
+                    {
+                        int onayliSayi = onayliSayilar.ContainsKey(ders.DersID) ? onayliSayilar[ders.DersID] : 0;
+                        int muhurluSayi = muhurluSayilar.ContainsKey(ders.DersID) ? muhurluSayilar[ders.DersID] : 0;
+
+                        int tanimliSinavSayisi = 0;
+                        int agirlikToplami = 0;
+                        if (sinavOzet.ContainsKey(ders.DersID))
+                        {
+                            tanimliSinavSayisi = sinavOzet[ders.DersID].Sayi;
+                            agirlikToplami = sinavOzet[ders.DersID].Toplam;
+                        }
+
+                        bool bilesenlerHazirMi = agirlikToplami == Sabitler.SINAV_AGIRLIK_TOPLAMI;
+                        // Bu dersin onaylı öğrencisi yoksa "mühürlü" denemez; onaylı öğrenci varsa hepsi mühürlü olmalı.
+                        bool muhurluMu = onayliSayi > 0 && muhurluSayi == onayliSayi;
+
+                        var donem = ders.Donemler;
+                        bool donemMuhurlu = donem != null && donem.KapatildiMi;
+                        bool tarihAcik = isAdmin || NotGirisPenceresiAcikMi(donem);
+
+                        string durumEtiketi;
+                        bool notGirisiAcikMi;
+
+                        if (!bilesenlerHazirMi)
+                        {
+                            durumEtiketi = "Bileşen tanımlanmamış";
+                            notGirisiAcikMi = false;
+                        }
+                        else if (donemMuhurlu || muhurluMu)
+                        {
+                            durumEtiketi = "Mühürlü";
+                            notGirisiAcikMi = false;
+                        }
+                        else if (!tarihAcik)
+                        {
+                            durumEtiketi = "Not giriş dönemi dışında";
+                            notGirisiAcikMi = false;
+                        }
+                        else
+                        {
+                            durumEtiketi = "Not girişi açık";
+                            notGirisiAcikMi = true;
+                        }
+
+                        liste.Add(new NotGirisDersViewModel
+                        {
+                            DersID = ders.DersID,
+                            DersKodu = ders.DersKodu,
+                            DersAd = ders.DersAd,
+                            Kredi = ders.Kredi,
+                            Sinif = ders.Sinif,
+                            DonemID = ders.DonemID,
+                            DonemAd = donem != null ? donem.DonemAd : "-",
+                            BolumAd = ders.Bolumler != null ? ders.Bolumler.BolumAd : "-",
+                            OnayliOgrenciSayisi = onayliSayi,
+                            TanimliSinavSayisi = tanimliSinavSayisi,
+                            AgirlikToplami = agirlikToplami,
+                            BilesenlerHazirMi = bilesenlerHazirMi,
+                            MuhurluMu = muhurluMu,
+                            NotGirisiAcikMi = notGirisiAcikMi,
+                            DurumEtiketi = durumEtiketi
+                        });
+                    }
+
+                    return SonucModel<List<NotGirisDersViewModel>>.BasariliSonuc(liste);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgretmenServisi.GetirDerslerim(KullaniciID={islemYapanKullaniciId}) hatası.", ex);
+                return SonucModel<List<NotGirisDersViewModel>>.HataSonuc("Ders listesi yüklenirken hata oluştu.");
+            }
+        }
+
+        // Tarihler NULL ise kısıt UYGULANMAZ. NotServisi.NotGirisPenceresiAcikMi ile birebir aynı
+        // mantık; bu ekran salt-okunur bir özet gösterdiği için servisler arası küçük bir kural
+        // kopyası olarak bilinçli tutuldu (asıl yazma denetimi NotServisi.NotlariKaydet'tedir).
+        private static bool NotGirisPenceresiAcikMi(Donemler donem)
+        {
+            if (donem == null) return true;
+
+            System.DateTime simdi = System.DateTime.Now;
+
+            if (donem.NotGirisBaslangicTarihi.HasValue && simdi < donem.NotGirisBaslangicTarihi.Value) return false;
+            if (donem.NotGirisBitisTarihi.HasValue && simdi > donem.NotGirisBitisTarihi.Value) return false;
+
+            return true;
+        }
     }
 }
