@@ -1119,3 +1119,34 @@ Diğer `App.*` fonksiyonlarına dokunulmadı.
 `App.onayModal` iç içe modal senaryosunda artık gösterildikten sonra kendi backdrop'ını üstteki modalın üzerine taşıyor, kapanınca o backdrop'ı temizleyip alttaki modal açık kaldıysa `modal-open`/backdrop durumunu yeniden kuruyor — bu merkezi düzeltme, mühürleme dahil `App.onayModal` kullanan tüm ekranları otomatik kapsıyor, ekran bazında değişiklik gerekmiyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 16:32:28]
+## [FXB — Modal/Backdrop Kök Neden Düzeltmesi]
+
+- **Değişen dosyalar:** `Scripts/site.js` (Güncellendi), `Views/Shared/_Layout.cshtml` (Güncellendi — sadece cache-bust versiyonu)
+
+- **Kök Neden:** Bootstrap 4.6.2 `modal.js`'in `_hideModal()` metodu, bir modal kapanırken `$(document.body).removeClass('modal-open')` ve kendi backdrop temizliğini **koşulsuz** çalıştırır — altta başka bir modal açık kalmış olsa bile bunu hesaba katmaz. `#muhurOnizlemeModal` açıkken üstüne `#ortakOnayModal` açılıp kapatıldığında (Evet/Hayır/X fark etmeksizin), Bootstrap alttaki modalın backdrop/`modal-open` durumunu koşulsuz bozuyor; sayfa tutarsız bir state'te kalıp tıklamalar kilitleniyor, yalnızca geri tuşu/sayfa yenilemesi (DOM+JS'i sıfırladığı için) "düzeltiyor". Bootstrap 4 gerçek iç içe modal senaryosunu resmen desteklemiyor — önceki z-index/backdrop senkronizasyon denemesi yanlış katmana müdahaleydi, bu yüzden etkisizdi.
+
+- **Nerede ne yanlıştı:** `Scripts/site.js` → `App.onayModal`, ikinci modalı üstteki modalla **aynı anda gerçekten açık** tutuyordu (gerçek nesting), sadece z-index/backdrop'ı kozmetik olarak düzeltmeye çalışıyordu; asıl çakışma (paylaşılan `modal-open`/backdrop state) çözülmüyordu.
+
+- **Nasıl düzeltildi:** `App.onayModal` artık gerçek nesting'den tamamen kaçınıyor — sıralı geçiş modeli: çağrıldığında açık bir modal varsa önce onu kapatıp `hidden.bs.modal` tamamlanmasını bekliyor, ancak sonra onay modalını açıyor; onay modalı onaysız kapanırsa (Hayır/X/ESC/backdrop) alttaki modalı otomatik geri açıyor, onaylanırsa `onayCallback` `hidden.bs.modal` anında (kapanış tam bitmiş halde) tetikleniyor. Ayrıca `_Layout.cshtml`'deki `site.js?v=2` → `v=3` yapıldı, çünkü önceki düzeltmenin tarayıcı önbelleğinden dolayı hiç yüklenmemiş olma ihtimali de gerçek bir risk faktörüydü.
+
+- **Sonuç ve Etki:** Merkezi olduğu için `App.onayModal` kullanan tüm ekranları kapsar (mühürleme önizleme + ikinci onay dahil), ekran bazlı değişiklik gerekmedi. `App.ajaxGonder` ve diğer `App.*` fonksiyonlarına dokunulmadı.
+
+- **DB Değişikliği:** Yok. **YEDA/YAZA Etkisi:** Yok.
+
+- **LIVE TEST Önerileri:**
+  - [ ] Mühürleme önizleme modalını aç → Mühürle'ye tıkla → onay modalı sorunsuz açılmalı, arka plan tek kat kararmalı, tüm butonlar tıklanabilir olmalı.
+  - [ ] Onay modalında "Hayır" → onay modalı kapanmalı, mühürleme önizleme modalı otomatik geri açılmalı, sayfa hâlâ tam etkileşimli olmalı.
+  - [ ] Onay modalında "Evet" → AJAX gönderilmeli, başarılıysa 900ms sonra sayfa yenilenmeli; ara adımda hiçbir kilitlenme olmamalı.
+  - [ ] Onay modalını X ile veya ESC ile kapatma senaryoları da alttaki modalı geri açmalı.
+  - [ ] `App.onayModal`'ın kullanıldığı diğer ekranlarda (nested olmayan tek başına kullanımlar) davranış öncekiyle aynı kalmalı — sadece callback artık kapanış animasyonu bittikten (~300ms) sonra çalışıyor.
+
+- **Risk ve Dikkat:** `onayCallback` artık senkron değil, `hidden.bs.modal` event'ine bağlı (~150-300ms gecikme) — mevcut hiçbir çağrı bu gecikmeye duyarlı değil (hepsi zaten AJAX/asenkron). Diğer `App.onayModal` kullanım yerlerini ayrıca aramadım ama fonksiyon imzası ve dışa dönük davranışı (senkron görünüm) korunduğu için ek değişiklik gerekmiyor.
+
+- **Yapılmayanlar:** Mühürleme iş mantığı, transaction'lar veya ilgisiz dosyalara dokunulmadı.
+
+- [Scripts/site.js Güncellendi && Views/Shared/_Layout.cshtml Güncellendi]
+Bootstrap 4'ün iç içe modalları resmen desteklemediği (kapanan modal, altındaki modalın backdrop/modal-open durumunu koşulsuz bozuyor) kök nedeni tespit edilip, `App.onayModal` gerçek nesting yerine sıralı kapat→aç modeline geçirildi; önceki düzeltmenin önbellekten hiç yüklenmemiş olma ihtimaline karşı script sürüm numarası da güncellendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

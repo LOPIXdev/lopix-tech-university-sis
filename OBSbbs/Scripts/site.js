@@ -103,13 +103,23 @@ var App = {
 
     // -------------------------------------------------------------
     // Ortak Onay Modalı
-    // Başka bir Bootstrap modalı zaten açıkken (iç içe/nested) çağrılırsa:
-    // - Bootstrap her modal.show()'da yeni bir .modal-backdrop ekler, birikirler.
-    // - Üstteki modalın backdrop'ı, altındaki modalın backdrop'ının ALTINDA kalır
-    //   (ikisi de aynı sabit z-index ile eklenir) → üst modal tıklama kilitlenir.
-    // Çözüm: shown.bs.modal'da en son eklenen backdrop'ı üst modalın üstüne taşı;
-    // hidden.bs.modal'da o backdrop'ı temizle ve alttaki modal açık kaldıysa
-    // body üzerindeki modal-open durumunu (scroll kilidi) yeniden doğru duruma getir.
+    //
+    // KÖK NEDEN (Bootstrap 4.6.2 modal.js): bir modal kapanırken _hideModal()
+    // her koşulda $(document.body).removeClass('modal-open') çalıştırır ve
+    // kendi backdrop'ını kaldırır — ALTTA başka bir modal açık kalmış olsa
+    // bile bunu bilmez/umursamaz. Yani iki modal GERÇEKTEN aynı anda (iç içe)
+    // açıkken üsttekini kapatmak, alttakinin modal-open/backdrop durumunu
+    // koşulsuz bozar ve tıklamalar kilitlenir (yalnız sayfa yenilemesi/geri
+    // tuşu DOM+JS state'ini sıfırladığı için "düzeltir"). Bootstrap 4 bu
+    // senaryoyu resmen desteklemiyor; z-index/backdrop'ı elle senkronize
+    // etmeye çalışmak (önceki deneme) yanlış katmana müdahaleydi.
+    //
+    // ÇÖZÜM: gerçek nesting'den TAMAMEN kaçın. Çağrıldığında zaten açık bir
+    // modal varsa önce onu kapat (hidden.bs.modal tamamlanmasını bekle),
+    // ancak ondan SONRA onay modalını aç. Onay modalı onaysız kapanırsa
+    // (Hayır / X / ESC / backdrop tıklama) alttaki modalı otomatik geri aç;
+    // onaylanırsa geri açma — onayCallback'in kendi akışı (genelde sayfa
+    // yeniden yüklemesi) devreye girer.
     // -------------------------------------------------------------
     onayModal: function (baslik, mesaj, onayCallback) {
         var $modal = $('#ortakOnayModal');
@@ -118,53 +128,45 @@ var App = {
         $('#onayModalBaslik').text(baslik || 'İşlem Onayı');
         $('#onayModalMesaj').text(mesaj || 'Bu işlemi gerçekleştirmek istediğinize emin misiniz?');
 
-        $('#btnOnayIslemi').off('click').on('click', function (e) {
-            e.preventDefault();
-            $modal.modal('hide');
-            if (onayCallback && typeof onayCallback === 'function') {
-                onayCallback();
-            }
-        });
+        var $altModal = $('.modal.show').not($modal);
+        var altModalVarMi = $altModal.length > 0;
 
-        var digerAcikModallar = $('.modal.show').not($modal);
-        var icIceMi = digerAcikModallar.length > 0;
+        var acOnayModali = function () {
+            $('#btnOnayIslemi').off('click').on('click', function (e) {
+                e.preventDefault();
+                // Asıl işlem burada ÇALIŞTIRILMAZ — sadece "onaylandı" işaretlenip
+                // modal kapatılır; gerçek callback hidden.bs.modal'da tetiklenir.
+                // Böylece Bootstrap'ın kendi kapanış/backdrop temizliği bitmeden
+                // (ör. AJAX + sayfa yenileme) bir sonraki adıma geçilmez.
+                $modal.data('ydcuOnaylandi', true);
+                $modal.modal('hide');
+            });
 
-        $modal.off('shown.bs.modal.ydcuNested').on('shown.bs.modal.ydcuNested', function () {
-            if (!icIceMi) { return; }
+            $modal.off('hidden.bs.modal.ydcuOnay').on('hidden.bs.modal.ydcuOnay', function () {
+                var onaylandiMi = $modal.data('ydcuOnaylandi') === true;
+                $modal.removeData('ydcuOnaylandi');
 
-            // Bootstrap bu modalı gösterirken body'ye sırayla yeni bir backdrop ekledi;
-            // DOM'daki SON .modal-backdrop bu modala ait olandır.
-            var $backdrop = $('.modal-backdrop').last();
-            if ($backdrop.length === 0) { return; }
-
-            var ustZIndex = parseInt($modal.css('z-index'), 10) || 1050;
-            $backdrop.css('z-index', ustZIndex - 1);
-            $modal.css('z-index', ustZIndex + 10);
-
-            // body tek modal-open sınıfı üzerinden scroll kilitler; iç içe modalda
-            // bu zaten doğru, sadece backdrop birikmesini görsel/tıklama açısından düzeltiyoruz.
-            $modal.data('ydcuNestedBackdrop', $backdrop);
-        });
-
-        $modal.off('hidden.bs.modal.ydcuNested').on('hidden.bs.modal.ydcuNested', function () {
-            var $backdrop = $modal.data('ydcuNestedBackdrop');
-            if ($backdrop && $backdrop.length) {
-                $backdrop.remove();
-                $modal.removeData('ydcuNestedBackdrop');
-            }
-
-            // Bu modal kapanırken altta hâlâ açık bir modal varsa, body'nin
-            // modal-open sınıfını ve kalan backdrop'ı o modala göre yeniden kur.
-            var $altModal = $('.modal.show').not($modal).last();
-            if ($altModal.length) {
-                $('body').addClass('modal-open');
-                if ($('.modal-backdrop').length === 0) {
-                    $('<div class="modal-backdrop fade show"></div>').appendTo('body');
+                if (onaylandiMi) {
+                    if (onayCallback && typeof onayCallback === 'function') {
+                        onayCallback();
+                    }
+                } else if (altModalVarMi) {
+                    // Vazgeçildi (Hayır/X/ESC/backdrop): altta bekleyen modalı geri göster.
+                    $altModal.modal('show');
                 }
-            }
-        });
+            });
 
-        $modal.modal('show');
+            $modal.modal('show');
+        };
+
+        if (altModalVarMi) {
+            // Gerçek nesting yerine sıralı geçiş: alttaki modal tam kapanmadan
+            // (backdrop/modal-open temizliği bitmeden) onay modalını açma.
+            $altModal.one('hidden.bs.modal', acOnayModali);
+            $altModal.modal('hide');
+        } else {
+            acOnayModali();
+        }
     },
 
     // -------------------------------------------------------------
