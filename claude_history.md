@@ -618,3 +618,65 @@ Tüm değişiklikler uygulandı.
 - `OBSbbs\Views\AdminDers\Sinavlar.cshtml`
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-02 10:20:55]
+## [FXB 3.4] Not Giriş Ekranı Backend'i (Ham Puan Toplama)
+
+**Değişen dosyalar**
+- `Models/ViewModels/NotGirisViewModel.cs` — Oluşturuldu
+- `Services/NotServisi.cs` — Güncellendi (mevcut 3 salt-okunur metoda dokunulmadı; sadece sınıf başlığındaki "yalnızca salt-okunur" yorumu gerçeğe uyduruldu)
+
+**Amaç:** Bir dersin öğrenci listesini bileşen sütunlarıyla birlikte getirip, hocanın girdiği ham sınav puanlarını atomik olarak `Notlar` tablosuna yazmak.
+
+**Neden:** Not sisteminin ilk yazan halkası; harf notu/GNO zinciri bu ham veriye dayanacak. Yetki (IDOR), dönem mührü ve pencere kontrolleri en baştan kurulmazsa sonraki fazlar güvensiz veri üstüne inşa edilir.
+
+**Değişiklik Özeti**
+- `NotGirisViewModel.cs` → 3 sınıf: `NotGirisSatirViewModel` (Puanlar = `Dictionary<int, decimal?>`, `MuhurluMu`), `NotGirisViewModel` (bileşenler + satırlar + ağırlık/pencere durumu), `NotKayitSatiri` (POST hücresi).
+- `NotServisi.cs` → `GetirNotGirisEkrani` (salt okuma, transaction yok), `NotlariKaydet` (`IslemCalistirici.TransactionIle` içinde UPSERT), 4 private yardımcı: `DersNotYetkiKontrol`, `NotGirisPenceresiAcikMi`, `NotGirisPenceresiMesaji`, `NotAnahtari`.
+
+**Kritik uygulama notları**
+- **IDOR tek noktada:** `DersNotYetkiKontrol` iki metotta da çağrılır, kopyalanmadı. Admin muaf; aksi halde `Ogretmenler.KullaniciID == islemYapanKullaniciId` → `ders.OgretmenID` eşleşmesi. İhlal `DenetimHelper.YazBagimsiz` ile yazılır (işlem rollback olsa bile güvenlik kaydı kalır). `OnayServisi` satır 34-41 deseni birebir.
+- **N+1 yok:** Notlar tek sorgu, mühürler tek sorgu, öğrenci+kullanıcı `Include` ile. Kayıt tarafında da mevcut notlar döngü öncesi tek sorguda çekilir.
+- **Öğrenci filtresi:** yalnızca `DurumID == Onaylandi && AktifMi == true`, `OgrenciNo` artan.
+- **NULL ≠ 0:** `Puan` null ise NULL yazılır. Aynı değer gelirse satıra hiç dokunulmaz (idempotan; ikinci POST 0 değişiklikle "Değişiklik yok" döner).
+- **UPSERT güvenliği:** aynı POST içinde mükerrer `(SecimID, SinavID)` çifti baştan reddedilir; yarış durumunda `DbUpdateException` 2601/2627 yakalanıp kullanıcıya anlaşılır mesaj döner.
+
+**Denetim JSON'u (KÇ-4):** `DenetimHelper.Yaz(db, ..., "Notlar", dersId, ...)` çağrısında `eskiDeger` ve `yeniDeger` **ikisi birden** doldurulur, sadece DEĞİŞEN satırlar yazılır:
+`eskiDeger = [{"SecimID":12,"SinavID":3,"Puan":65.00}]` / `yeniDeger = [{"SecimID":12,"SinavID":3,"Puan":72.50}]`.
+Promptta tek dizide `Eski`/`Yeni` alanlı format önerilmişti; `DenetimHelper` iki ayrı kolon istediği ve "ikisi de dolu olmak zorunda" kuralı ancak böyle sağlandığı için diff iki simetrik diziye bölündü — `AdminLog/Index.cshtml`'deki yan yana iki `<pre>` panelinde okunabilir şekilde eşleşir. Alanlar aynı, kayıp yok.
+
+**İş kuralı kodları**
+- Yeni: **[BR-21]** kendi dersi olmayan derse not erişimi/kaydı · **[BR-22]** not giriş tarih penceresi dışı · **[BR-23]** `DersNotSonuclari.IsSealed` mühürlü kayda yazma denemesi
+- Yeniden kullanılan: **[BR-20]** dönem mührü (`Donemler.KapatildiMi`, metin `OnayServisi.DonemIslemeAcikMi` ile birebir aynı) · **[BR-01]** dönem bulunamadı
+
+**Sonuç ve Etki:** Not giriş ekranı için servis katmanı hazır; controller/view bağlanınca hoca kendi dersinin onaylı öğrencilerine bileşen bazlı ham puan girebilir. Çekirdeğin başka hiçbir dosyası etkilenmedi.
+
+**DB Değişikliği:** Yok. `Notlar` yazılır/güncellenir; `DersNotSonuclari` **sadece okunur**; `OgrenciDonemOzetleri`'ne dokunulmadı. EDMX değişikliği yok.
+
+**YEDA/YAZA Etkisi:** Yok (yeni controller açılmadı → `FazHaritasi` güncellemesi bu adımda gerekmiyor; `YazaAyar` etkilenmiyor).
+
+**LIVE TEST Önerileri**
+- [ ] Hoca A, hoca B'nin dersinin `dersId`'siyle çağırır → `[BR-21]` hatası + `IslemLoglari`'nda `YetkisizErisim` satırı oluşmalı.
+- [ ] `Bekliyor` durumundaki ve `AktifMi=0` öğrenci listede **görünmemeli**.
+- [ ] `NotGirisBaslangicTarihi`/`BitisTarihi` NULL iken ekran **açık** gelmeli (kritik regresyon testi).
+- [ ] Tarih aralığı dışında: hoca `[BR-22]` alır, admin kaydeder ve log açıklamasında "(Admin, tarih kısıtı baypas edildi)" görünür.
+- [ ] `Donemler.KapatildiMi=1` iken admin dahil `[BR-20]`.
+- [ ] Bir puanı 65 → 72.5 yap, `AdminLog` [Detay] modalında Eski/Yeni JSON'larını karşılaştır.
+- [ ] Aynı POST'u iki kez gönder → ikincisi "Değişiklik yok" dönmeli, tabloda mükerrer satır oluşmamalı.
+- [ ] Puan `-5` veya `101` → kayıt tamamen reddedilmeli (hiçbir satır yazılmamalı).
+
+**Risk ve Dikkat:** `SinavTipleri.Sira`'ya göre sıralanan bileşen listesi ekran sütun sırasını belirler; view tarafı `Puanlar` sözlüğünü bu sırayla okumalı. Ayrıca `Notlar.AktifMi=false` bir satır varsa ekranda boş görünür ama kayıtta UNIQUE nedeniyle o satır güncellenip yeniden aktifleştirilir (kod içinde yorumlandı).
+
+**Yapılmayanlar (teyit):** Harf notu atama **yok**, ham başarı notu hesaplama **yok**, GNO/ANO hesaplama **yok**, mühürleme (`IsSealed=1`) **yok**, `DersNotSonuclari`'na yazma **yok** (yalnızca mühür okuması), `OgrenciDonemOzetleri`'ne dokunma **yok**. Bu metotların imzaları dahi açılmadı. Controller ve View de bu adımın kapsamı dışında bırakıldı.
+
+**Include in Project (.csproj'a eklenmeli):**
+- `Models\ViewModels\NotGirisViewModel.cs`
+- `Models\ViewModels\NotSistemiViewModels.cs` — *(önceki adımdan kalmış, hâlâ csproj'da değil)*
+- `Services\NotServisi.cs` — *(önceki adımdan kalmış, hâlâ csproj'da değil)*
+
+---
+
+- Models/ViewModels/NotGirisViewModel.cs Oluşturuldu && Services/NotServisi.cs Güncellendi
+Not giriş ekranının backend'i kuruldu: dersin onaylı öğrencilerini bileşen sütunlarıyla getiren salt-okunur metot ile, IDOR ([BR-21]), dönem mührü ([BR-20]), tarih penceresi ([BR-22]) ve not mührü ([BR-23]) kontrollerinden geçtikten sonra ham puanları atomik UPSERT ile yazan, değişiklikleri eski/yeni JSON'uyla denetime kaydeden kayıt metodu eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
