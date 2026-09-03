@@ -1266,3 +1266,45 @@ Dosya `/DbScripts/` altında olduğu için `.csproj` ağacının dışındadır;
 Not motorunun üç servisi (HarfNotuServisi, GnoServisi, NotServisi) istenen 10 madde üzerinden denetlendi ve hepsi geçti — hiçbir kod dosyasına dokunulmadı; veritabanındaki mevcut kayıtların tutarlılığını (barem, yetim kayıt, GNO sınırı, kısmi mühür, koşullu geçme, GR) ölçen ve tamamı SELECT olan 10 sorgu üretildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 10:55:43]
+**Dokunulan dosyalar:**
+- `OBSbbs/Models/ViewModels/TranskriptViewModels.cs` — Oluşturuldu
+- `OBSbbs/Services/TranskriptServisi.cs` — Oluşturuldu
+
+Her iki dosya Roslyn `csc /langversion:7.3` ile mevcut `bin\OBSbbs.dll` referansına karşı derlendi: **hatasız**.
+
+## [FXB 6.1] Öğrenci Not / Transkript Okuma Servisi
+
+- **Değişen dosyalar:** Models/ViewModels/TranskriptViewModels.cs (Oluşturuldu), Services/TranskriptServisi.cs (Oluşturuldu)
+- **Amaç:** Öğrencinin kendi notlarını, dönem özetini, transkriptini ve GNO trendini okuyan salt-okuma servisi.
+- **Neden:** Hocaya "mühürlenmemiş not öğrenciye görünmez" vaadi verildi; bu servis o vaadin teknik duvarı.
+- **Değişiklik Özeti:**
+  - `TranskriptViewModels.cs` → NotSatiri / SinavPuani / DonemNotlari / Transkript / GnoTrendNoktasi modelleri.
+  - `TranskriptServisi.cs` → 4 public metot + `OgrenciIdBul`, `MuhurluKayitlariGetir`, `GuncelDenemeleriBul`, `DonemleriSirala`, `SatirKur`, `OzetiUygula`.
+- **Teyitler (istenen 3 madde):**
+  1. **`IsSealed == true`** — not satırı üreten **3 metodun ÜÇÜNDE de ayrı ayrı** uygulandı: Metot 1 ve Metot 3 kendi `MuhurluKayitlariGetir` çağrılarıyla, Metot 2 kendi `FirstOrDefault(... && s.IsSealed == true)` sorgusuyla (üst metoda güvenilmedi). Metot 4 ders satırı döndürmez, yalnızca `OgrenciDonemOzetleri` okur.
+  2. **Tekrar ölçütü** GnoServisi ADIM 2 ile birebir aynı: `DersKodu` grubu → `AkademikYil` (StringComparer.Ordinal) → `DonemTipi` → `DonemID`, `Last()` geçerli deneme. Ölçüt tek yerde (`GuncelDenemeleriBul`) tutuluyor.
+  3. **Yazma yok:** `SaveChanges`, `IslemCalistirici`, entity alan ataması yok. Tek `DenetimHelper.YazBagimsiz` çağrısı Metot 2'deki IDOR reddidir (güvenlik kaydı). `sonuc.DersSecimleri` yalnızca null ise, aynı context'te yüklü nesneye bağlanır — DB'ye etkisi yok.
+- **IDOR:** Hiçbir public metot `OgrenciID` parametresi almaz; hepsi `kullaniciId` → `OgrenciIdBul`. Metot 2 ayrıca `secim.OgrenciID != ogrenciId` kontrolü yapar, `IslemTipi.YetkisizErisim` loglar ve `[BR-30]` döner.
+- **Sonuç ve Etki:** Not ekranları için hazır veri katmanı; ANO/GNO hesaplanmaz, `OgrenciDonemOzetleri`'nden okunur, kayıt yoksa `OzetHazirMi = false`.
+- **DB Değişikliği:** Yok. EDMX'e dokunulmadı.
+- **YEDA/YAZA Etkisi:** Yok (controller/view açılmadı, FazHaritasi'na satır gerekmedi; ekran fazında eklenecek).
+- **Yeni hata kodu:** `[BR-30]` — "Bu kayda erişim yetkiniz yok." (ders detayı IDOR reddi).
+- **LIVE TEST Önerileri:**
+  - [ ] Mühürsüz notu olan derste öğrenci ekranı: ders listede **görünmemeli**; `GetirDersDetayi` "henüz açıklanmamıştır" dönmeli.
+  - [ ] Başka öğrencinin `SecimID`'si ile `GetirDersDetayi` → `[BR-30]` + IslemLoglari'nda YetkisizErisim kaydı.
+  - [ ] Aynı dersi iki dönemde alan öğrenci: eski satır `TekrarEdildi = true`, HarfDagilimi'nde sayılmıyor, GNO ile tutarlı.
+  - [ ] Hiç notu olmayan öğrenci: `HicNotYok = true`, exception yok; GNO trendi boş liste.
+  - [ ] GnoServisi hiç çalışmamışken: dersler listeleniyor, `OzetHazirMi = false`, ANO/GNO boş.
+- **Risk ve Dikkat:** `OgrenciDonemOzetleri`'ndeki ANO/GNO değerleri GnoServisi tarafından **mühür filtresi olmadan** üretiliyor (GnoServisi yalnızca `AktifMi` + `HarfNotuID != null` bakar). Yani ders satırları mühür duvarının arkasında, ama **özet ortalama mühürsüz notları da yansıtabilir**. Ders bazında sızıntı yok; istenirse GnoServisi'ne `IsSealed` filtresi eklenmesi ayrı bir adım olarak konuşulmalı — bu servis o dosyaya dokunmadı.
+- **Yapılmayanlar:** Controller/View yok. `Akts`, `Dersler.AktsKredi` kolonu henüz olmadığından GnoServisi'ndeki geçici kabulle `Kredi`'den yansıtılıyor. Spesifikasyondaki "boş model dön" davranışı için `DonemNotlariViewModel`'e listede olmayan tek alan olarak `HicNotYok` eklendi.
+
+**Include in Project:**
+- `Models\ViewModels\TranskriptViewModels.cs`
+- `Services\TranskriptServisi.cs`
+
+- [Models/ViewModels/TranskriptViewModels.cs Oluşturuldu && Services/TranskriptServisi.cs Oluşturuldu]
+Öğrencinin yalnızca mühürlenmiş (açıklanmış) notlarını, dönem özetlerini, tam transkriptini ve GNO trendini okuyan; OgrenciID'yi daima oturumdan türeten, hiçbir yere yazmayan salt-okuma servisi kuruldu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
