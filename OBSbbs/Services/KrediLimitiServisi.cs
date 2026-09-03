@@ -50,21 +50,27 @@ namespace OBSbbs.Services
 
                 if (gno.Value < Sabitler.SINAMALI_GNO_BARAJI)
                 {
+                    // Kısıt miktarı YAZA ile çalışma zamanında değişebilir; tek okuma yapılıp
+                    // hem Duzeltme'de hem açıklama metninde AYNI değer kullanılır.
+                    int kisit = Ayarlar.KrediKisitSinamali;
+
                     model.Kademe = KrediKademesi.Sinamali;
                     model.KademeAd = "Sınamalı";
-                    model.Duzeltme = -Sabitler.KREDI_KISIT_SINAMALI;
+                    model.Duzeltme = -kisit;
                     model.Aciklama =
                         $"Genel not ortalamanız {Sabitler.SINAMALI_GNO_BARAJI:0.00}'ın altında olduğu için kredi " +
-                        $"limitiniz {Sabitler.KREDI_KISIT_SINAMALI} kredi düşürülmüştür. " +
+                        $"limitiniz {kisit} kredi düşürülmüştür. " +
                         "Ortalamanızı yükselterek standart limite dönebilirsiniz.";
                 }
                 else if (gno.Value >= Sabitler.USTUN_BASARI_GNO_BARAJI)
                 {
+                    int bonus = Ayarlar.KrediBonusUstun;
+
                     model.Kademe = KrediKademesi.UstunBasari;
                     model.KademeAd = "Üstün Başarı";
-                    model.Duzeltme = Sabitler.KREDI_BONUS_USTUN;
+                    model.Duzeltme = bonus;
                     model.Aciklama =
-                        $"Üstün başarı gösterdiğiniz için kredi limitiniz {Sabitler.KREDI_BONUS_USTUN} kredi artırılmıştır.";
+                        $"Üstün başarı gösterdiğiniz için kredi limitiniz {bonus} kredi artırılmıştır.";
                 }
                 else
                 {

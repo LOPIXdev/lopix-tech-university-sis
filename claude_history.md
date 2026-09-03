@@ -1782,3 +1782,48 @@ Onaylarsanız uygularım.
 "Seçilen Derslerim" ekranındaki sabit "/30" kredi göstergesi, `Sec.cshtml`'de FXB7.3'te kullanılan aynı `EtkinLimit` alanına bağlanarak öğrencinin gerçek GNO tabanlı limitini gösterecek şekilde düzeltildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 21:04:16]
+**Dokunulacak dosyalar:** (görevde birebir belirtilenler)
+- `DbScripts/FXB7_YazaKatalogGenisletme.sql` — Oluşturuldu
+- `OBSbbs/Ortak/Ayarlar.cs` — Güncellendi
+- `OBSbbs/Services/KrediLimitiServisi.cs` — Güncellendi
+
+`Yaza/` altındaki hiçbir C# dosyasına dokunulmadı (yalnızca okundu).
+
+## [FXB 7.4] YAZA Katalogu Kredi Kademeleriyle Genişletildi
+
+- **Değişen dosyalar:** `DbScripts/FXB7_YazaKatalogGenisletme.sql` (Oluşturuldu) && `Ortak/Ayarlar.cs`, `Services/KrediLimitiServisi.cs` (Güncellendi)
+- **Amaç:** Sınamalı kısıtı ve üstün başarı bonusunu derleme-zamanı sabitinden çıkarıp YAZA'nın çalışma zamanında yönetebildiği ayarlara dönüştürmek.
+- **Neden:** Kredi kademeleri akademik yönetmelik değeri değil, idari parametre. GNO barajları (`SINAMALI_GNO_BARAJI`, `USTUN_BASARI_GNO_BARAJI`) ise bilerek `Sabitler.cs`'te bırakıldı.
+- **Değişiklik Özeti:**
+  - `FXB7_YazaKatalogGenisletme.sql` → `KREDI_BONUS_USTUN` + `KREDI_KISIT_SINAMALI` (6 / 0-12 / int) INSERT'i `IF NOT EXISTS` ile; `MAKSIMUM_KREDI`'nin `Aciklama` + `EtkiAlaniJson`'ı UPDATE.
+  - `Ayarlar.cs` → `KrediBonusUstun` ve `KrediKisitSinamali` property'leri, `MaksimumKredi` ile aynı `Int(anahtar, varsayılan)` deseniyle.
+  - `KrediLimitiServisi.cs` → iki sabit yerine `Ayarlar.*`; değer tek kez okunup hem `Duzeltme`'de hem açıklama metninde kullanılıyor (aynı istekte iki farklı değer görünmesin diye).
+- **Sonuç ve Etki:** YAZA "sınamalı kısıtını 3'e indir" gibi bir isteği artık katalog doğrulamasından geçirip 3 kapılı akışla uygulayabilir. `Math.Max(..., Sabitler.KREDI_LIMITI_TABAN)` alt sınır koruması yerinde.
+- **DB Değişikliği:** Var → `DbScripts/FXB7_YazaKatalogGenisletme.sql`. **Betik çalıştırılmadı.** Yalnızca `dbo.YazaAyar`'a INSERT/UPDATE; şema değişikliği yok, **EDMX güncellemesi GEREKMİYOR** (`YazaAyar` zaten EDMX dışıdır ve öyle kalmalı).
+- **YEDA/YAZA Etkisi:**
+  - ✅ Katalog **5 → 7** anahtara çıktı (`MAKSIMUM_KREDI`, `CAKISMA_KONTROLU_AKTIF`, `GIRIS_MAKS_DENEME`, `SECIM_MANUEL_KAPALI`, `SECIM_BITIS_TARIHI` + 2 yeni).
+  - ✅ `MAKSIMUM_KREDI` açıklaması "tüm kademelerin tabanı, birlikte kayar" metniyle güncellendi; `EtkiAlaniJson`'a `KrediLimitiServisi.cs` ve `Ayarlar.cs` eklendi. Satır silinmedi, `Deger`/`VarsayilanDeger`/`Min`/`Max` ezilmedi.
+  - ✅ **SandboxCozucu kancası her iki yeni property'de aktif:** `Int()` → `Ham()` zinciri çözme sırasını `SandboxCozucu → cache → varsayılan` olarak zaten uyguluyor; `MaksimumKredi` ile birebir aynı yol. Ayrı kanca kodu eklemek gerekmedi, atlanmadı da. Kapı 2 (Sandbox) bu ayarlarda çalışır.
+  - FazHaritasi: yeni controller açılmadı → güncelleme gerekmedi.
+- **LIVE TEST Önerileri:**
+  - [ ] Betiği SSMS'te çalıştır, doğrulama sorgusu 7 satır dönsün; ikinci kez çalıştırıp mükerrer satır oluşmadığını gör.
+  - [ ] Betik ÇALIŞMADAN önce ders seçim ekranı: sınamalı öğrenci limiti 24 (30-6) olmalı (varsayılana düşüş testi).
+  - [ ] YAZA konsolu → "sınamalı kısıtını 10 yap" → Kapı 2 (Sandbox): DB yazılmadan ekranda limitin 20'ye düştüğünü gör.
+  - [ ] Kapı 3 (Canlı) → geri al → değerin 6'ya döndüğünü doğrula.
+  - [ ] Sınır testi: 13 iste → `SINIR_ASIMI` reddi (Max=12).
+  - [ ] `MAKSIMUM_KREDI` = 15 + sınamalı → `Math.Max` devreye girip limitin 12'de kaldığını gör.
+- **Risk ve Dikkat:**
+  1. `HedefTablo` kolonu **NOT NULL**'dur (`DF_YazaAyar_HedefTablo`), bu yüzden yeni satırlarda `NULL` yerine `MAKSIMUM_KREDI` ile birebir aynı şekilde `N'YazaAyar'` + `HedefKolon = NULL` verildi — istenen "uygulama ayarı, tabloya yazmıyor" davranışı bu.
+  2. Doğrulama sorgusundaki kolon adı promptta `YazaAyarID` yazıyordu; gerçek PK kolonu `AyarID`'dir → betikte `ORDER BY AyarID` kullanıldı.
+  3. Metinler mevcut katalog satırlarıyla tutarlı olsun ve BOM'suz dosya kodlaması bozmasın diye `N'...'` içerikleri `01_YazaSemaKurulum.sql`'deki gibi Türkçe karaktersiz yazıldı; anlam korundu.
+- **Yapılmayanlar:** Betik çalıştırılmadı. `Sabitler.cs`'e dokunulmadı (sabitler varsayılan olarak duruyor). `Yaza/` altındaki hiçbir dosya değiştirilmedi. GNO barajları taşınmadı.
+
+**Include in Project:**
+- `DbScripts/FXB7_YazaKatalogGenisletme.sql` (proje dışı klasör; VS'ye eklenecekse Build Action = None)
+
+- [DbScripts/FXB7_YazaKatalogGenisletme.sql Oluşturuldu && Ortak/Ayarlar.cs Güncellendi && Services/KrediLimitiServisi.cs Güncellendi]
+YAZA ayar katalogu iki yeni kredi kademesi anahtarıyla 7'ye çıkarıldı ve KrediLimitiServisi artık sabitler yerine sandbox destekli Ayarlar katmanından okuyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

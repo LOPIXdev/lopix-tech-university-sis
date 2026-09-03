@@ -48,6 +48,18 @@ namespace OBSbbs.Ortak
         /// </summary>
         public static int GirisMaksDeneme => Int("GIRIS_MAKS_DENEME", 15);
 
+        /// <summary>
+        /// Üstün başarılı öğrencilere (GNO &gt;= USTUN_BASARI_GNO_BARAJI) tanınan ek kredi hakkı.
+        /// Taban limite (<see cref="MaksimumKredi"/>) EKLENİR. Varsayılan Sabitler.KREDI_BONUS_USTUN.
+        /// </summary>
+        public static int KrediBonusUstun => Int("KREDI_BONUS_USTUN", Sabitler.KREDI_BONUS_USTUN);
+
+        /// <summary>
+        /// Sınamalı öğrencilerden (GNO &lt; SINAMALI_GNO_BARAJI) kısılan kredi miktarı.
+        /// Taban limitten (<see cref="MaksimumKredi"/>) DÜŞÜLÜR. Varsayılan Sabitler.KREDI_KISIT_SINAMALI.
+        /// </summary>
+        public static int KrediKisitSinamali => Int("KREDI_KISIT_SINAMALI", Sabitler.KREDI_KISIT_SINAMALI);
+
         #endregion
 
         #region Tipli Okuyucular
