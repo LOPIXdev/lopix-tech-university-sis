@@ -62,7 +62,13 @@
                     {
                         var durum = (SecimDurumu)ders.DurumID;
                         <tr>
-                            <td><strong>@ders.DersKodu</strong></td>
+                            <td>
+                                <strong>@ders.DersKodu</strong>
+                                @if (ders.AlttanDersMi)
+                                {
+                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">ALTTAN</span>
+                                }
+                            </td>
                             <td>@ders.DersAd</td>
                             <td class="text-muted">@ders.OgretmenAd</td>
                             <td>@ders.Kredi</td>
@@ -225,11 +231,30 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* FXB8.3 — Sec.cshtml'deki ALTTAN rozetiyle aynı görünüm */
+    .ydcu-alttan-rozet {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .64rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        padding: .12rem .45rem;
+        border-radius: 999px;
+        color: var(--ydcu-hata-yazi, #E11D48);
+        background: var(--ydcu-hata-zemin, #FEE2E2);
+        border: 1px solid var(--ydcu-hata-border, #FCA5A5);
+        cursor: default;
+        vertical-align: middle;
+    }
 </style>
 
 @section Scripts {
     <script>
         $(function () {
+            // FXB8.3 — ALTTAN rozetinin tooltip'i (Sec.cshtml'deki ile aynı desen).
+            $('[data-toggle="tooltip"]').tooltip();
+
             // ---- Ders Bırakma: tarayıcı confirm() YERİNE App.onayModal ----
             $(document).on('click', '.ydcu-birak-btn', function () {
                 var secimId = $(this).data('secim-id');

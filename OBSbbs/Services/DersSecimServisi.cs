@@ -37,6 +37,20 @@ namespace OBSbbs.Services
             return toplamKredi;
         }
 
+        // FXB8.3 — "ALTTAN" rozetinin tooltip metni. Görüntülenen deneme numarası,
+        // öğrencinin şu ana kadarki DenemeSayisi + 1'dir (bu seçim gerçekleşirse
+        // olacak yeni deneme); DersGecmisiServisi'ndeki DenemeSayisi geçmiş
+        // denemeleri sayar, henüz yapılmamış olanı SAYMAZ.
+        private static string TekrarTooltipKur(DersDurumuViewModel durum)
+        {
+            if (!durum.AlttanDersMi) return null;
+
+            string harf = string.IsNullOrEmpty(durum.SonHarf) ? "-" : durum.SonHarf;
+            int yeniDenemeNo = durum.DenemeSayisi + 1;
+
+            return $"Bu dersi daha önce aldınız ancak başarılı olamadınız. Son notunuz: {harf}. Bu {yeniDenemeNo}. denemeniz olacak.";
+        }
+
         // 5.2.1 & Faz 9.2: TOCTOU Korumalı, Atomik Kontenjan Kilitlemeli ve Transaction Güvenli Ders Seçim Motoru
         public SonucModel DersSec(int ogrenciId, int dersId, int oturumdakiKullaniciId)
         {
@@ -315,8 +329,19 @@ namespace OBSbbs.Services
                         .OrderBy(d => d.Sinif).ThenBy(d => d.DersKodu)
                         .ToList();
 
+                    // FXB8.3 — Öğrencinin ders geçmişi TEK KEZ çekilir (ders başına DEĞİL),
+                    // sonra her ders için saf DersDurumu() ile bellek içinde sorgulanır.
+                    var dersGecmisi = _dersGecmisiServisi.GetirGecmis(ogrenciId, db);
+
                     foreach (var ders in dersler)
                     {
+                        // [BR-32] ile tutarlı: daha önce başarıyla tamamlanmış ders LİSTEYE
+                        // HİÇ EKLENMEZ (öğrenciyi tıklayıp sunucudan hata almaya zorlamamak
+                        // için). Sunucu tarafı DersSec Adım 9 son savunma hattı olarak kalır.
+                        var dersDurumu = _dersGecmisiServisi.DersDurumu(dersGecmisi, ders.DersKodu);
+                        if (dersDurumu.BasariylaTamamlandi)
+                            continue;
+
                         var saatlerListesi = new List<string>();
                         foreach (var saat in ders.DersSaatleri.OrderBy(s => s.Gun).ThenBy(s => s.BaslangicSaati))
                         {
@@ -334,9 +359,20 @@ namespace OBSbbs.Services
                             Kontenjan = ders.Kontenjan,
                             DoluKontenjan = ders.DoluKontenjan,
                             GunSaatBilgisi = saatlerListesi.Any() ? string.Join(", ", saatlerListesi) : "Saat Tanımsız",
-                            ZatenSecildiMi = seciliDersIdler.Contains(ders.DersID)
+                            ZatenSecildiMi = seciliDersIdler.Contains(ders.DersID),
+                            AlttanDersMi = dersDurumu.AlttanDersMi,
+                            DenemeSayisi = dersDurumu.DenemeSayisi,
+                            OncekiHarf = dersDurumu.SonHarf,
+                            TekrarAciklama = TekrarTooltipKur(dersDurumu)
                         });
                     }
+
+                    // Alttan dersler listenin BAŞINA alınır. OrderByDescending KARARLI
+                    // (stable) sıralamadır: eşit AlttanDersMi değerine sahip satırlar
+                    // arasında yukarıdaki Sinif/DersKodu sırası KORUNUR.
+                    model.SecilebilirDersler = model.SecilebilirDersler
+                        .OrderByDescending(d => d.AlttanDersMi)
+                        .ToList();
 
                     return SonucModel<DersSecimViewModel>.BasariliSonuc(model);
                 }
@@ -382,6 +418,12 @@ namespace OBSbbs.Services
                     byte bekliyor = (byte)SecimDurumu.Bekliyor;
                     byte onaylandi = (byte)SecimDurumu.Onaylandi;
 
+                    // FXB8.3 — Sec.cshtml ile aynı desen: geçmiş TEK KEZ çekilir, ders
+                    // başına sorgu atılmaz. Burada mühürlü geçmiş sadece BİLGİLENDİRME
+                    // rozeti içindir; bu dönemki seçimin durumunu (Bekliyor/Onaylandı/
+                    // Reddedildi) hiçbir şekilde ETKİLEMEZ.
+                    var dersGecmisi = _dersGecmisiServisi.GetirGecmis(ogrenciId, db);
+
                     foreach (var secim in secimler)
                     {
                         var saatler = new List<string>();
@@ -390,6 +432,8 @@ namespace OBSbbs.Services
                             string gunAd = ((GunTipi)saat.Gun).ToString();
                             saatler.Add($"{gunAd} {saat.BaslangicSaati:hh\\:mm}-{saat.BitisSaati:hh\\:mm}");
                         }
+
+                        var dersDurumu = _dersGecmisiServisi.DersDurumu(dersGecmisi, secim.Dersler.DersKodu);
 
                         model.Dersler.Add(new SecilenDersDetayViewModel
                         {
@@ -403,7 +447,10 @@ namespace OBSbbs.Services
                             DurumID = secim.DurumID,
                             DurumMetni = ((SecimDurumu)secim.DurumID).ToAciklama(),
                             RedNedeni = secim.RedNedeni,
-                            BirakilabilirMi = model.SecimAcikMi && secim.DurumID == bekliyor
+                            BirakilabilirMi = model.SecimAcikMi && secim.DurumID == bekliyor,
+                            AlttanDersMi = dersDurumu.AlttanDersMi,
+                            OncekiHarf = dersDurumu.SonHarf,
+                            TekrarAciklama = TekrarTooltipKur(dersDurumu)
                         });
                     }
 

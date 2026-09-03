@@ -20,6 +20,15 @@
             default: kademeRozetSinifi = "ydcu-kademe-mavi"; break;
         }
     }
+
+    // FXB8.3 — Alttan ders bilgi bandı ve koşullu geçme açıklaması.
+    // Servis (DersSecimServisi.GetirSecilebilirDersler) BasariylaTamamlandi==true
+    // dersleri listeye hiç EKLEMEDİĞİ için burada ayrıca filtrelemeye gerek yok.
+    int alttanDersSayisi = Model.SecilebilirDersler.Count(d => d.AlttanDersMi);
+    // DC/DD = HarfNotlari.KosulluMu=1 olan tek iki harf (bkz. FXB3_NotAltyapisi.sql
+    // seed verisi). Bu sadece bilgilendirme bandının görünürlüğü içindir; herhangi
+    // bir başarı/seçim KARARI vermez.
+    bool kosulluAlttanVarMi = Model.SecilebilirDersler.Any(d => d.AlttanDersMi && (d.OncekiHarf == "DC" || d.OncekiHarf == "DD"));
 }
 
 <div class="container-fluid">
@@ -97,6 +106,29 @@
         </div>
     }
 
+    <!-- ============ FXB8.3: ALTTAN DERS BİLGİ BANDI ============ -->
+    @if (alttanDersSayisi > 0)
+    {
+        <div class="ydcu-uyari-panel warning mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+            <div>
+                <strong>Başarısız olduğunuz @alttanDersSayisi ders bulunmaktadır.</strong>
+                Alttan derslerinizi öncelikli olarak almanız önerilir.
+                @if (kosulluAlttanVarMi)
+                {
+                    <div class="ydcu-kosullu-not">
+                        Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="ydcu-alttan-filtre">
+            <input type="checkbox" id="sadeceAlttanFiltre" />
+            <label for="sadeceAlttanFiltre">Sadece alttan dersler</label>
+        </div>
+    }
+
     <!-- ============ DERS LİSTESİ TABLOSU ============ -->
     <div class="table-responsive">
         <table class="table table-sm table-hover ydcu-ders-tablosu">
@@ -118,14 +150,21 @@
                     foreach (var ders in Model.SecilebilirDersler)
                     {
                         string satirClass = ders.ZatenSecildiMi ? "ydcu-satir-eklendi" : (ders.KontenjanDoluMu ? "ydcu-satir-dolu" : "");
-                        <tr data-id="@ders.DersID" class="@satirClass">
+                        if (ders.AlttanDersMi) { satirClass += " ydcu-satir-alttan"; }
+                        <tr data-id="@ders.DersID" class="@satirClass.Trim()" data-alttan="@(ders.AlttanDersMi ? "1" : "0")">
                             <td>
                                 @if (ders.SecilebilirMi)
                                 {
                                     <input type="checkbox" class="ydcu-toplu-checkbox" data-id="@ders.DersID" data-kredi="@ders.Kredi" data-ders-kod="@ders.DersKodu" />
                                 }
                             </td>
-                            <td><strong>@ders.DersKodu</strong></td>
+                            <td>
+                                <strong>@ders.DersKodu</strong>
+                                @if (ders.AlttanDersMi)
+                                {
+                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">ALTTAN</span>
+                                }
+                            </td>
                             <td>@ders.DersAd</td>
                             <td class="text-muted">@ders.OgretmenAd</td>
                             <td>@ders.Kredi</td>
@@ -369,6 +408,54 @@
             border-color: #1741B0;
             color: #fff;
         }
+
+    /* FXB8.3 — Alttan ders şeridi, rozeti ve filtresi */
+    tr.ydcu-satir-alttan {
+        box-shadow: inset 4px 0 0 var(--ydcu-hata-yazi, #E11D48);
+    }
+
+    .ydcu-alttan-rozet {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .64rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        padding: .12rem .45rem;
+        border-radius: 999px;
+        color: var(--ydcu-hata-yazi, #E11D48);
+        background: var(--ydcu-hata-zemin, #FEE2E2);
+        border: 1px solid var(--ydcu-hata-border, #FCA5A5);
+        cursor: default;
+        vertical-align: middle;
+    }
+
+    .ydcu-kosullu-not {
+        margin-top: .4rem;
+        font-size: .74rem;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-alttan-filtre {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .75rem;
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ydcu-antrasit);
+    }
+
+        .ydcu-alttan-filtre input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+            accent-color: var(--ydcu-bordo);
+        }
+
+        .ydcu-alttan-filtre label {
+            margin: 0;
+            cursor: pointer;
+        }
 </style>
 
 @section Scripts {
@@ -377,7 +464,22 @@
             var MAKS_KREDI = @maksKredi;
 
             // FXB7.4: Kademe rozetinin tooltip'i (Bootstrap tooltip, projede zaten kullanılan desen).
+            // FXB8.3: ALTTAN rozetinin tooltip'i de aynı [data-toggle="tooltip"] deseniyle çalışır.
             $('[data-toggle="tooltip"]').tooltip();
+
+            // FXB8.3 — "Sadece alttan dersler" filtresi: SAF görünürlük anahtarıdır,
+            // hiçbir AJAX/seçim fonksiyonunu ÇAĞIRMAZ veya DEĞİŞTİRMEZ.
+            $('#sadeceAlttanFiltre').on('change', function () {
+                var sadeceAlttan = $(this).is(':checked');
+                $('#dersTabloGovdesi tr[data-alttan]').each(function () {
+                    var $tr = $(this);
+                    if (sadeceAlttan && $tr.data('alttan') != 1) {
+                        $tr.hide();
+                    } else {
+                        $tr.show();
+                    }
+                });
+            });
 
             // ---- Kredi Barı Güncelleme (animasyonlu) ----
             // FXB7.4: yeniLimit OPSİYONELDİR — verilmezse mevcut MAKS_KREDI korunur (sabit yazılmaz,

@@ -49,5 +49,16 @@ namespace OBSbbs.Models.ViewModels
 
         // Arayüzde Checkbox'ın aktif/pasif olmasını belirleyen kural
         public bool SecilebilirMi => !ZatenSecildiMi && !KontenjanDoluMu;
+
+        // FXB8.3 — Alttan ders (daha önce alınmış ama son denemede başarısız) işaretleri.
+        // Doldurma kaynağı: DersGecmisiServisi.DersDurumu (Services/DersSecimServisi.
+        // GetirSecilebilirDersler). BasariylaTamamlandi==true olan dersler zaten listeye
+        // hiç EKLENMEZ; bu yüzden burada ayrı bir "başarıyla tamamlandı" bayrağı YOKTUR.
+        public bool AlttanDersMi { get; set; }
+        public int DenemeSayisi { get; set; }
+        public string OncekiHarf { get; set; }
+
+        // Rozet tooltip'i için hazır Türkçe metin (servis tarafında kurulur).
+        public string TekrarAciklama { get; set; }
     }
 }

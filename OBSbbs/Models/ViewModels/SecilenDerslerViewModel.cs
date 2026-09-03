@@ -35,5 +35,12 @@ namespace OBSbbs.Models.ViewModels
 
         // Sadece "Bekliyor" durumundaysa ve seçim açıksa True olur (5.4.5.1 Kuralı)
         public bool BirakilabilirMi { get; set; }
+
+        // FXB8.3 — Sec.cshtml'deki AlttanDersMi/OncekiHarf/TekrarAciklama ile aynı
+        // kaynaktan (DersGecmisiServisi.DersDurumu) doldurulur; sadece rozet göstermek
+        // içindir, bırakma/onay akışını etkilemez.
+        public bool AlttanDersMi { get; set; }
+        public string OncekiHarf { get; set; }
+        public string TekrarAciklama { get; set; }
     }
 }

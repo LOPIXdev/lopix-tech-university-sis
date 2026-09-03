@@ -1922,3 +1922,42 @@ Değişiklik uygulandı ve Roslyn ile C# 7.3 modunda derlendi — **hatasız der
 Ders seçim zincirine, atomik kontenjan sınırının üstünde çalışan iki yeni blok eklendi: geçmiş dönemde başarıyla tamamlanmış bir ders artık `[BR-32]` ile reddediliyor (kontenjan harcanmadan), alttan ders seçimi ise engellenmeyip mevcut denetim kaydının açıklamasına tekrar bilgisi olarak işleniyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 21:49:07]
+Diff temiz, mevcut AJAX/JS fonksiyonlarına tek satır bile dokunulmadı. Tüm dosyalar C# 7.3 ile derlendi. Rapor:
+
+## [FXB 8.3] Alttan Ders Önceliklendirme — Ders Seçim Ekranı
+
+- **Değişen dosyalar:** `Models/ViewModels/DersSecimViewModel.cs` (Güncellendi), `Models/ViewModels/SecilenDerslerViewModel.cs` (Güncellendi), `Services/DersSecimServisi.cs` (Güncellendi), `Views/OgrenciDers/Sec.cshtml` (Güncellendi), `Views/OgrenciDers/Secilenler.cshtml` (Güncellendi)
+- **Amaç:** Öğrenciye tıklayıp `[BR-32]` hatası aldırmadan, geçilmiş dersleri listeden çıkarmak ve alttan dersleri görsel olarak öne çıkarmak.
+- **Neden:** Sunucu tarafı zaten `[BR-32]` ile korunuyor; ama seçilemeyecek bir dersi listede göstermek kullanıcıyı gereksiz hataya zorlar.
+
+**Sec.cshtml'de dokunulan JS fonksiyonları: HİÇBİRİ.** `krediBarGuncelle`, `satiriEklendiYap`, `topluBtnDurumGuncelle`, `.ydcu-toplu-checkbox` change handler'ı, `.ydcu-sec-btn` click handler'ı ve `#topluEkleBtn` click handler'ı **tek satır bile değişmedi** (diff'te görülmüyor). Eklenen tek yeni JS bloğu, `#sadeceAlttanFiltre` için bağımsız bir `change` handler'ı — sadece `.hide()`/`.show()` yapıyor, hiçbir AJAX/`App.ajaxGonder` çağrısı içermiyor.
+
+- **Değişiklik Özeti:**
+  - `DersSecimViewModel.cs` → `SecilebilirDersViewModel`'e `AlttanDersMi`, `DenemeSayisi`, `OncekiHarf`, `TekrarAciklama` eklendi; mevcut alan adları korundu.
+  - `SecilenDerslerViewModel.cs` → `SecilenDersDetayViewModel`'e (liste dışı, gerekçeli) `AlttanDersMi`, `OncekiHarf`, `TekrarAciklama` eklendi.
+  - `DersSecimServisi.cs` → `GetirSecilebilirDersler`: geçmiş **tek çağrıda** çekiliyor, `BasariylaTamamlandi` dersler `continue` ile listeye hiç eklenmiyor, alttan dersler `OrderByDescending` (kararlı sıralama) ile başa alınıyor; mevcut Include/Where filtreleri (bölüm, dönem, aktiflik) değişmedi. `GetirSecilenDersler`'e (liste dışı, gerekçeli) aynı desen — rozet için — eklendi. Yeni `TekrarTooltipKur` yardımcı metodu.
+  - `Sec.cshtml` → bilgi bandı (`alttanDersSayisi > 0` ise), koşullu geçme notu (`OncekiHarf` DC/DD ise), "Sadece alttan dersler" checkbox'ı, satırda turuncu/kırmızı sol şerit (`box-shadow: inset`) + ALTTAN rozeti + tooltip.
+  - `Secilenler.cshtml` → aynı rozet, aynı CSS sınıfı, tooltip init eklendi; bırakma akışına dokunulmadı.
+- **Sonuç ve Etki:** Öğrenci artık geçtiği bir dersi listede göremiyor (sunucu tarafı `[BR-32]` yine de son savunma hattı). Alttan dersler listenin başında, kırmızı şeritli ve "ALTTAN" rozetli görünüyor; tooltip `Bu {n+1}. denemeniz olacak.` formatını kullanıyor (mevcut deneme sayısına +1, çünkü seçim henüz gerçekleşmedi).
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** Yok — controller/route değişmedi, `FazHaritasi.cs`'e dokunulmadı.
+- **LIVE TEST Önerileri:**
+  - [ ] Geçilmiş dersi olan öğrenci ekranı açtığında o ders **hiç listede olmamalı**.
+  - [ ] Alttan dersi olan öğrenci: ders listenin başında, kırmızı şeritli, "ALTTAN" rozetli, tooltip'te doğru harf/deneme no.
+  - [ ] "Sadece alttan dersler" kutusu işaretlenince yalnızca alttan satırlar görünmeli, kaldırılınca hepsi geri gelmeli — sayfa yenilenmeden.
+  - [ ] Mevcut "Seç" / "Toplu Ekle" AJAX akışı, kredi barı, kontenjan rozeti, çakışma uyarısı **öncekiyle birebir aynı** çalışmalı (regresyon testi).
+  - [ ] Koşullu (DC/DD) notu yalnızca gerçekten DC/DD alttan dersi olan öğrencide görünmeli.
+  - [ ] `Secilenler.cshtml`'de bu dönem seçtiği bir dersin geçmişte alttan olması durumunda rozet görünmeli; bırakma akışı bozulmamalı.
+- **Risk ve Dikkat:** Koşullu geçme bandının görünürlüğü `OncekiHarf == "DC" || "DD"` string eşleşmesiyle belirleniyor (seed verisindeki tek iki `KosulluMu=1` harfi); barem tablosuna yeni bir koşullu harf eklenirse bu liste manuel güncellenmeli — `HarfNotlari.KosulluMu` bayrağı geçmiş kaydına taşınmadığı için servis katmanında otomatik değil.
+- **Yapılmayanlar:** `TekrarTooltipKur` ve rozet CSS'i iki view dosyasında ayrı ayrı tanımlı (ortak bir partial/CSS dosyasına çıkarılmadı) — talimat "mevcut yapıyı bozma" olduğu için minimal müdahale tercih edildi.
+
+**Include in Project:** Yok (tüm dosyalar mevcut projede zaten dahildi).
+
+---
+
+- [Models/ViewModels/DersSecimViewModel.cs & Models/ViewModels/SecilenDerslerViewModel.cs & Services/DersSecimServisi.cs Güncellendi && Views/OgrenciDers/Sec.cshtml & Views/OgrenciDers/Secilenler.cshtml Güncellendi]
+Ders seçim ekranında geçilmiş dersler listeden tamamen çıkarıldı, alttan dersler kırmızı şeritli/ALTTAN rozetli olarak listenin başına alındı, bilgi bandı ve isteğe bağlı "sadece alttan dersler" filtresi eklendi; mevcut AJAX seçim/bırakma akışına hiç dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
