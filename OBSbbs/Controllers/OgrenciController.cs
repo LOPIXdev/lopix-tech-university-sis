@@ -13,6 +13,7 @@ namespace OBSbbs.Controllers
         private readonly OgrenciServisi _ogrenciServisi = new OgrenciServisi();
         private readonly GnoServisi _gnoServisi = new GnoServisi();
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
+        private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -34,6 +35,14 @@ namespace OBSbbs.Controllers
             {
                 sonuc.Veri.GuncelGno = akademikDurum.Veri.GuncelGno;
                 sonuc.Veri.ToplamKazanilanAkts = akademikDurum.Veri.ToplamKazanilanAkts;
+            }
+
+            // FXB7.4 — Akademik Durum kartında kredi limiti/kademe göstermek için ek okuma.
+            // GuncelGno ile AYNI desen: salt-okunur, dashboard'un ana akışına dokunmaz.
+            var krediLimitiSonuc = _krediLimitiServisi.GetirOgrenciLimitiKendi(SessionHelper.KullaniciID);
+            if (krediLimitiSonuc.Basarili && krediLimitiSonuc.Veri != null)
+            {
+                sonuc.Veri.KrediLimiti = krediLimitiSonuc.Veri;
             }
 
             return View(sonuc.Veri);

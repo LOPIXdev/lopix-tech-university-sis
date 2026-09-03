@@ -237,7 +237,8 @@ namespace OBSbbs.Services
                     {
                         DonemBilgisi = aktifDonem.DonemAd,
                         MevcutToplamKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db),
-                        EtkinLimit = krediLimiti.EtkinLimit
+                        EtkinLimit = krediLimiti.EtkinLimit,
+                        KrediLimiti = krediLimiti
                     };
 
                     // 5.3.8: Seçim Penceresi Kontrolü
@@ -323,10 +324,13 @@ namespace OBSbbs.Services
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem == null) return SonucModel<SecilenDerslerViewModel>.HataSonuc("Aktif dönem bulunmuyor.");
 
+                    // FXB7.5: Sec.cshtml'de (FXB7.3) kullanılan aynı kaynak/alan — sabit
+                    // Ayarlar.MaksimumKredi değil, öğrencinin GNO kademesine göre EtkinLimit.
                     var model = new SecilenDerslerViewModel
                     {
                         DonemBilgisi = aktifDonem.DonemAd,
-                        ToplamKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db)
+                        ToplamKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db),
+                        EtkinLimit = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db).EtkinLimit
                     };
 
                     var simdi = DateTime.Now;

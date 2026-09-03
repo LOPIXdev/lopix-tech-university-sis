@@ -1657,3 +1657,128 @@ Bu dört dosyanın güncel içeriğini az önce okudum, elimde var. Onay verirse
 Ders seçim ekranındaki kredi sayacının sabit "30" göstermesinin nedeni GNO tabanlı limitin View'a hiç taşınmamış olmasıydı; `EtkinLimit` alanı ViewModel'e eklenip servis, view ve toplu-seçim AJAX yanıtı bu gerçek değeri kullanacak şekilde bağlandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 20:37:51]
+Dosyaları inceledim (ViewModel'ler, servisler, view'lar, ilgili controller'lar). Kod yazmadan önce ÖN BİLDİRİM PROTOKOLÜ gereği dokunulacak dosyaları veriyorum ve DURUYORUM.
+
+**Tasarım notları (mimari uyum için):**
+- GNO şu an `Views/Ogretmen/OnayPaneli.cshtml`'de **iki ayrı controller**'ın (`AdminOgrenciController`, `OgretmenController`) `ViewBag` ile doldurduğu bir desenle geliyor. Kredi limiti için aynı bilgiyi zaten `db` açık olan `OnayServisi.GetirOnayPaneli` içinde tek yerden doldurmayı öneriyorum (üstelik `_dersSecimServisi.KrediHesapla` de zaten orada aynı desenle çağrılıyor) — bu, iki controller'a dokunmaktan daha az invaziv ve "Controller'da LINQ/iş kuralı yazma" kuralına daha sıkı uyuyor.
+- `Views/Ogrenci/Index.cshtml`'deki Akademik Durum kartı için aynı mantık: `OgrenciController.Index`'te GNO'nun eklendiği yere (satır 30-37) **KrediLimitiServisi çağrısı** ekleyeceğim — bu, mevcut GNO desenini birebir taklit ediyor.
+
+**Dokunulacak dosyalar:**
+- `Models/ViewModels/DersSecimViewModel.cs` — Güncellenecek: `KrediLimiti` (KrediLimitiViewModel) alanı eklenecek (mevcut `EtkinLimit`/`KalanKredi` adları/davranışı DEĞİŞMEYECEK).
+- `Services/DersSecimServisi.cs` — Güncellenecek: `GetirSecilebilirDersler` içinde zaten hesaplanan `krediLimiti` nesnesi `model.KrediLimiti`'ye de atanacak (tek satır ek).
+- `Controllers/OgrenciDersController.cs` — Güncellenecek: `DersSecAjax` ve `TopluSecAjax` JSON yanıtlarına **yeni** `EtkinLimit` ve `KademeAd` alanları eklenecek; mevcut alan adları/davranışı korunacak.
+- `Views/OgrenciDers/Sec.cshtml` — Güncellenecek: kredi sayacı yanına kademe rozeti (tooltip'li), sınamalı için sarı bilgi bandı, üstün başarı için yeşil bilgi notu; `krediBarGuncelle` fonksiyonuna **opsiyonel** payda parametresi eklenecek (mevcut çağrılar/davranış bozulmayacak, sadece genişletilecek).
+- `Models/ViewModels/OgrenciDashboardViewModel.cs` — Güncellenecek: `KrediLimiti` alanı eklenecek.
+- `Controllers/OgrenciController.cs` — Güncellenecek: `Index` action'ında GNO'nun dolduruluğu yere `KrediLimitiServisi` çağrısı eklenecek (mevcut akış bozulmayacak).
+- `Views/Ogrenci/Index.cshtml` — Güncellenecek: Akademik Durum kartına "Bu dönem kredi limitiniz: X (Kademe)" satırı eklenecek; kart içeriğinin geri kalanı korunacak.
+- `Models/ViewModels/OnayPaneliViewModel.cs` — Güncellenecek: `KrediLimiti` alanı eklenecek.
+- `Services/OnayServisi.cs` — Güncellenecek: `GetirOnayPaneli` içinde (transaction/onay/red akışlarına DOKUNULMADAN) aynı açık `db` ile `KrediLimitiServisi.GetirOgrenciLimiti` çağrılıp `model.KrediLimiti` doldurulacak.
+- `Views/Ogretmen/OnayPaneli.cshtml` — Güncellenecek: GNO satırının yanına "Kademe: X · Limit: Y kredi" eklenecek; onay/red butonlarına, [BR-13]'e, tablo yapısına dokunulmayacak.
+
+Onaylarsanız aynı adımda uygularım.
+
+### [2026-09-03 20:52:01]
+## [FXB 7.4] Ders Seçim Ekranını (ve İlgili Ekranları) Dinamik Kredi Limitine Uyarlama
+
+**Değişen dosyalar (10, hepsi Güncellendi):** `DersSecimViewModel.cs`, `DersSecimServisi.cs`, `OgrenciDersController.cs`, `Sec.cshtml`, `OgrenciDashboardViewModel.cs`, `OgrenciController.cs`, `Ogrenci/Index.cshtml`, `OnayPaneliViewModel.cs`, `OnayServisi.cs`, `Ogretmen/OnayPaneli.cshtml`
+
+**Amaç:** GNO tabanlı kredi limitini (24/30/36) ders seçim ekranına, öğrenci dashboard'una ve danışman onay paneline kademe bilgisiyle birlikte taşımak.
+
+**Sec.cshtml'de dokunulan JS fonksiyonları**
+- `krediBarGuncelle(yeniKredi, yeniLimit)` → **imzası genişletildi** (2. parametre opsiyonel, `typeof` kontrolüyle geriye dönük uyumlu); gövdesi yalnızca payda güncelleme satırı için genişletildi, geri kalan mantık aynı.
+- `$(document).on('click', '.ydcu-sec-btn', ...)` ve `$('#topluEkleBtn').on('click', ...)` callback'leri içindeki **tek satırlık** `krediBarGuncelle(...)` çağrılarına `response.EtkinLimit` argümanı eklendi.
+- `satiriEklendiYap`, `topluBtnDurumGuncelle`, checkbox/change handler'ı: **dokunulmadı**.
+- Yeni eklenen tek satır: `$('[data-toggle="tooltip"]').tooltip();` (projede zaten kullanılan Bootstrap tooltip deseni, `Notlarim.cshtml`'den).
+
+**Değişiklik Özeti**
+- `DersSecimViewModel.cs` / `OgrenciDashboardViewModel.cs` / `OnayPaneliViewModel.cs` → her birine `KrediLimiti` (KrediLimitiViewModel) alanı eklendi; mevcut alanlara dokunulmadı.
+- `DersSecimServisi.GetirSecilebilirDersler` → zaten hesaplanan `krediLimiti` nesnesi `model.KrediLimiti`'ye de atandı (ek DB sorgusu yok).
+- `OnayServisi.GetirOnayPaneli` → aynı açık `db` ile `KrediLimitiServisi.GetirOgrenciLimiti` çağrıldı; onay/red/toplu-onay akışlarına, [BR-13]'e, transaction'lara **dokunulmadı**.
+- `OgrenciDersController.cs` → `DersSecAjax` ve `TopluSecAjax` JSON yanıtlarına **yalnızca** `EtkinLimit` ve `KademeAd` eklendi; mevcut alanlar (`GuncelKredi`, `DoluKontenjan`, `ToplamKredi`, `Sonuclar`...) korunuklarına dokunulmadı.
+- `OgrenciController.Index` → GNO'nun dolduruluğu yere (satır ~30-37), **aynı desende**, `KrediLimitiServisi.GetirOgrenciLimitiKendi` çağrısı eklendi.
+- `Sec.cshtml` → kademe rozeti (tooltip'li), sınamalı için sarı zorunlu bilgi bandı, üstün başarı için yeşil bilgi notu, JS payda desteği.
+- `Ogrenci/Index.cshtml` → Akademik Durum kartına "Bu dönem kredi limitiniz: X (Kademe)" satırı eklendi (GNO yoksa `Kademe="Yeni Kayıt"`, `EtkinLimit=30` — taban limit doğal olarak gösteriliyor).
+- `Ogretmen/OnayPaneli.cshtml` → GNO satırının yanına "Kademe: X · Limit: Y kredi" eklendi.
+
+**Mimari not (kapsam dışı sapma, gerekçeli):** `OnayPaneli` ve `Ogrenci/Index` için veriyi controller'da LINQ ile değil, mevcut servis çağrılarına (`OnayServisi`, `KrediLimitiServisi`) ekleyerek doldurdum — "Controller'da LINQ ve iş kuralı yazma" kuralına ve mevcut `db` bağlantısını tekrar açmama ilkesine daha sıkı uyuyor.
+
+**Sonuç ve Etki:** `MSBuild /t:Rebuild` → 0 hata, 0 uyarı. (Not: `MvcBuildViews=false` olduğu için `.cshtml` dosyaları derleme zamanında syntax kontrolünden geçmiyor; değişiklikleri satır satır elle gözden geçirdim.)
+
+**DB Değişikliği:** Yok.
+
+**YEDA/YAZA Etkisi:** Yok.
+
+**LIVE TEST Önerileri**
+- [ ] 🔴 **AJAX SEÇİM AKIŞI REGRESYON TESTİ ZORUNLU:** Sec.cshtml'de tekil "Seç" ve "Toplu Seç" akışlarının hâlâ sorunsuz çalıştığı, kredi barının doğru renk/yüzde/payda ile güncellendiği, kontenjan rozetinin ve saat çakışması hata mesajının bozulmadığı doğrulanmalı (JS fonksiyon imzası değişti).
+- [ ] Sınamalı öğrenci: sarı bant + sarı rozet + tooltip metni doğru görünüyor mu.
+- [ ] Üstün başarılı öğrenci: yeşil not + yeşil rozet doğru görünüyor mu.
+- [ ] Yeni kayıt (GNO yok): mavi rozet, "Yeni Kayıt" etiketi, taban limit (30) gösteriliyor mu.
+- [ ] Danışman/Admin OnayPaneli: GNO satırının yanında Kademe/Limit doğru görünüyor, onay/red/toplu onay butonları öncekiyle birebir çalışıyor mu.
+- [ ] Öğrenci Dashboard: Akademik Durum kartında yeni satır, mevcut GNO/AKTS satırlarını bozmadan görünüyor mu.
+
+**Risk ve Dikkat:** 🔴 Bu adım `Sec.cshtml`'in JS'ine (fonksiyon imzası) dokunduğu için **AJAX seçim akışının regresyon testi zorunludur** — imza değişikliği geriye dönük uyumlu olsa da (opsiyonel parametre), FAZ 5/UX'te test edilmiş ana ekran olduğu için elle doğrulama şart.
+
+**Yapılmayanlar:** `Views/OgrenciDers/Secilenler.cshtml` ve grep ile önceden tespit edilen diğer `/30` hardcode'ları (kapsam dışı, ayrı adım).
+
+---
+
+- Models/ViewModels/{DersSecimViewModel,OgrenciDashboardViewModel,OnayPaneliViewModel}.cs & Services/{DersSecimServisi,OnayServisi}.cs & Controllers/{OgrenciDersController,OgrenciController}.cs && Views/{OgrenciDers/Sec,Ogrenci/Index,Ogretmen/OnayPaneli}.cshtml Güncellendi
+Ders seçim ekranı, öğrenci dashboard'u ve danışman onay paneli artık öğrencinin GNO kademesine göre hesaplanan gerçek kredi limitini (kademe rozeti, tooltip ve sınamalı/üstün başarı bilgi bantlarıyla) gösteriyor; mevcut AJAX seçim/bırakma, çakışma ve onay/red akışları bozulmadan korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 20:57:49]
+CLAUDE_FXB.md zaten bu oturumda okundu (değişmedi). Ekranı buldum: **"Seçilen Derslerim"** = `Views/OgrenciDers/Secilenler.cshtml`, `OgrenciDersController.Secilenler()` action'ı, `DersSecimServisi.GetirSecilenDersler()` servis metodu, `SecilenDerslerViewModel`.
+
+**Tespit:**
+- `Secilenler.cshtml:5` → `int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / 30);`
+- `Secilenler.cshtml:33` → `<span class="ydcu-ozet-deger">@Model.ToplamKredi / 30 Kredi</span>`
+- `SecilenDerslerViewModel.cs` → FXB7.3'te Sec ekranına eklenen `EtkinLimit` alanının **eşleniği yok**.
+- `DersSecimServisi.GetirSecilenDersler` (satır 318-331) → `KrediLimitiServisi` hiç çağrılmıyor.
+
+Bu, `Sec.cshtml`'de FXB7.3'te kullanılan **aynı** `EtkinLimit` alanını (`KrediLimitiServisi.GetirOgrenciLimiti(...).EtkinLimit`) burada da kurmakla çözülür.
+
+**Dokunulacak dosyalar:**
+- `Models/ViewModels/SecilenDerslerViewModel.cs` — Güncellenecek: `EtkinLimit` alanı eklenecek (Sec ekranındaki adla aynı).
+- `Services/DersSecimServisi.cs` — Güncellenecek: `GetirSecilenDersler` içinde zaten sınıfta var olan `_krediLimitiServisi` ile `EtkinLimit` doldurulacak (aynı desen, `GetirSecilebilirDersler`'daki gibi).
+- `Views/OgrenciDers/Secilenler.cshtml` — Güncellenecek: satır 5 ve 33'teki sabit `30` → `Model.EtkinLimit`.
+
+Onaylarsanız uygularım.
+
+### [2026-09-03 20:58:40]
+## [FXB 7.5] "Seçilen Derslerim" Ekranındaki Sabit Kredi Limitini Düzeltme
+
+**Değişen dosyalar (Güncellendi):** `Models/ViewModels/SecilenDerslerViewModel.cs`, `Services/DersSecimServisi.cs`, `Views/OgrenciDers/Secilenler.cshtml`
+
+**Amaç:** "Seçilen Derslerim" ekranındaki "Toplam Onaylı / Bekleyen Kredi" göstergesini FXB7.3'te `Sec.cshtml`'de kullanılan aynı dinamik `EtkinLimit` alanına bağlamak.
+
+**Değişiklik Özeti**
+- `SecilenDerslerViewModel.cs` → `EtkinLimit` alanı eklendi (adı ve kaynağı `DersSecimViewModel.EtkinLimit` ile birebir aynı).
+- `DersSecimServisi.cs` → `GetirSecilenDersler` metodunda (satır ~327-333), sınıfta zaten var olan `_krediLimitiServisi` ile `model.EtkinLimit = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db).EtkinLimit` satırı eklendi.
+- `Secilenler.cshtml`:
+  - **Satır 5:** `int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / 30);` → `... / Model.EtkinLimit);`
+  - **Satır 33:** `<span class="ydcu-ozet-deger">@Model.ToplamKredi / 30 Kredi</span>` → `... / @Model.EtkinLimit Kredi</span>`
+
+**Sonuç ve Etki:** Ekran artık her öğrenci için doğru payda (sınamalı 24 / normal 30 / üstün başarı 36) gösteriyor; ilerleme çubuğunun yüzdesi de buna göre hesaplanıyor. Onay durumu listesi, "Bırak" akışı, diğer sütunlar ve `OgrenciDersController.cs` **dokunulmadı**. `MSBuild /t:Rebuild` → 0 hata, 0 uyarı.
+
+**DB Değişikliği:** Yok.
+
+**YEDA/YAZA Etkisi:** Yok.
+
+**LIVE TEST Önerileri**
+- [ ] Sınamalı öğrenci ile "Seçilen Derslerim" ekranı → "X/24" görünmeli.
+- [ ] Üstün başarılı öğrenci ile → "X/36" görünmeli.
+- [ ] "Bırak" butonu ve onay modalı öncekiyle aynı çalışıyor mu (regresyon).
+
+**Risk ve Dikkat:** Yok — salt gösterim değişikliği, iş kuralı/transaction'a dokunulmadı.
+
+**Yapılmayanlar:** Yok — kapsamdaki tüm sabit "30" referansları (2 view satırı + 1 ViewModel + 1 servis) düzeltildi.
+
+---
+
+- Models/ViewModels/SecilenDerslerViewModel.cs & Services/DersSecimServisi.cs && Views/OgrenciDers/Secilenler.cshtml Güncellendi
+"Seçilen Derslerim" ekranındaki sabit "/30" kredi göstergesi, `Sec.cshtml`'de FXB7.3'te kullanılan aynı `EtkinLimit` alanına bağlanarak öğrencinin gerçek GNO tabanlı limitini gösterecek şekilde düzeltildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

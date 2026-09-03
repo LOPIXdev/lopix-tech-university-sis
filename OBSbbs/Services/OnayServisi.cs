@@ -13,6 +13,7 @@ namespace OBSbbs.Services
     public class OnayServisi
     {
         private readonly DersSecimServisi _dersSecimServisi = new DersSecimServisi();
+        private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
 
         // 6.3.1 & 6.3.2: Paneli Yükleme ve Yetki Kontrolü
         public SonucModel<OnayPaneliViewModel> GetirOnayPaneli(int ogrenciId, int islemYapanKullaniciId, int rolId)
@@ -57,7 +58,9 @@ namespace OBSbbs.Services
                         Sinif = ogr.Sinif,
                         DanismanAdSoyad = ogr.Ogretmenler != null ? $"{ogr.Ogretmenler.Unvan} {ogr.Ogretmenler.Kullanicilar.Ad} {ogr.Ogretmenler.Kullanicilar.Soyad}" : "Atanmamış",
                         AktifDonem = aktifDonem.DonemAd,
-                        ToplamKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db)
+                        ToplamKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db),
+                        // FXB7.4: Aynı açık db ile — ikinci bağlantı açılmaz.
+                        KrediLimiti = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db)
                     };
 
                     var secimler = db.DersSecimleri

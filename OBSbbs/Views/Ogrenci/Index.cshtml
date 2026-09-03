@@ -99,6 +99,14 @@
                     {
                         <p class="text-muted mb-2" style="font-size:.82rem;">Henüz not bulunmuyor.</p>
                     }
+                    @* FXB7.4 — Bu dönemki kredi limiti. GNO'ya bakılmaksızın (kayıt yoksa da) gösterilir. *@
+                    @if (Model.KrediLimiti != null)
+                    {
+                        <div class="ydcu-akademik-satir">
+                            <span class="ydcu-akademik-etiket">Bu dönem kredi limitiniz</span>
+                            <span class="ydcu-akademik-deger">@Model.KrediLimiti.EtkinLimit (@Model.KrediLimiti.KademeAd)</span>
+                        </div>
+                    }
                     <a href="@Url.Action("Notlarim", "Ogrenci")" class="btn btn-outline-primary btn-sm ydcu-akademik-link">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                         <span>Notlarım</span>

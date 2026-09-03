@@ -17,6 +17,9 @@ namespace OBSbbs.Models.ViewModels
         public int ToplamKredi { get; set; }
         public int ToplamDersSayisi { get; set; }
 
+        // FXB7.4 — Danışman/admin, öğrencinin neden az/çok ders alabildiğini görebilsin diye.
+        public KrediLimitiViewModel KrediLimiti { get; set; }
+
         public List<OnayBekleyenDersViewModel> Dersler { get; set; } = new List<OnayBekleyenDersViewModel>();
     }
 

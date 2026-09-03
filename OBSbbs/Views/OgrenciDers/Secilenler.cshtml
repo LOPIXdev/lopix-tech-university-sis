@@ -2,7 +2,8 @@
 @using OBSbbs.Ortak
 @{
     ViewBag.Title = "Seçilen Derslerim";
-    int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / 30);
+    // FXB7.5: Sabit 30 yerine, Sec.cshtml'deki (FXB7.3) ile aynı dinamik alan.
+    int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / Model.EtkinLimit);
     string barRenk = Model.ToplamKredi <= 20 ? "bg-success" : (Model.ToplamKredi <= 28 ? "bg-info" : "bg-warning");
 }
 
@@ -30,7 +31,7 @@
             <div class="ydcu-ozet-blok ydcu-ozet-kredi-blok">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="ydcu-ozet-etiket">Toplam Onaylı / Bekleyen Kredi</span>
-                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / 30 Kredi</span>
+                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / @Model.EtkinLimit Kredi</span>
                 </div>
                 <div class="ydcu-kredi-bar-disi">
                     <div class="ydcu-kredi-bar-ici @barRenk" style="width:@(yuzde)%;"></div>

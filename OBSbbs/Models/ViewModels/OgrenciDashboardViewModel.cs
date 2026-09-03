@@ -32,5 +32,9 @@ namespace OBSbbs.Models.ViewModels
         // 0 İLE KARIŞTIRILMAZ — ekran "—" gösterir.
         public decimal? GuncelGno { get; set; }
         public int ToplamKazanilanAkts { get; set; }
+
+        // FXB7.4 — Öğrencinin GNO kademesine göre hesaplanmış kredi limiti.
+        // GuncelGno ile AYNI desende (Controller ek okumayla doldurur), kayıt yoksa null kalır.
+        public KrediLimitiViewModel KrediLimiti { get; set; }
     }
 }

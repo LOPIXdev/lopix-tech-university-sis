@@ -62,6 +62,15 @@
                     <span class="text-muted">|</span>
                     <strong>Kazanılan AKTS:</strong>
                     <span>@(ogrenciKazanilanAkts.HasValue ? ogrenciKazanilanAkts.Value.ToString() : "—")</span>
+                    @if (Model.KrediLimiti != null)
+                    {
+                        <span class="text-muted">|</span>
+                        <strong>Kademe:</strong>
+                        <span>@Model.KrediLimiti.KademeAd</span>
+                        <span class="text-muted">|</span>
+                        <strong>Limit:</strong>
+                        <span>@Model.KrediLimiti.EtkinLimit kredi</span>
+                    }
                     <a href="@akademikUrl" class="ydcu-akademik-link">Akademik Durum</a>
                 </p>
             </div>

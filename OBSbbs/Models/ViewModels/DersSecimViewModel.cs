@@ -16,6 +16,12 @@ namespace OBSbbs.Models.ViewModels
         // Servis tarafından doldurulur; burada bilerek sabit bir hesap YAPILMAZ.
         public int EtkinLimit { get; set; }
 
+        // FXB7.4 — Kademe rozeti/tooltip ve bilgi bantları için tam limit nesnesi
+        // (KademeAd, Aciklama, Gno, Duzeltme, TabanLimit vb.). EtkinLimit alanıyla
+        // AYNI kaynaktan doldurulur; iki alan bilerek çakışmalı bırakılmıştır çünkü
+        // EtkinLimit zaten View/JS'te (KalanKredi, MAKS_KREDI) kullanılıyor.
+        public KrediLimitiViewModel KrediLimiti { get; set; }
+
         // İfade gövdesi (=>) bilinçli olarak korunmuştur: değer her okumada yeniden hesaplanır.
         // FXB7.3: Kaynak artık sabit Ayarlar.MaksimumKredi değil, öğrenciye özel EtkinLimit'tir.
         public int KalanKredi => EtkinLimit - MevcutToplamKredi;

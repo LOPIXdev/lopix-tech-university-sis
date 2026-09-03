@@ -6,6 +6,20 @@
     int maksKredi = Model.EtkinLimit;
     int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / maksKredi);
     string baslangicRenk = Model.MevcutToplamKredi <= 20 ? "bg-success" : (Model.MevcutToplamKredi <= 28 ? "bg-info" : "bg-warning");
+
+    // FXB7.4: Kademe rozeti rengi ve bilgi bantları.
+    var krediLimiti = Model.KrediLimiti;
+    string kademeRozetSinifi = "ydcu-kademe-mavi";
+    if (krediLimiti != null)
+    {
+        switch (krediLimiti.Kademe)
+        {
+            case OBSbbs.Ortak.KrediKademesi.UstunBasari: kademeRozetSinifi = "ydcu-kademe-yesil"; break;
+            case OBSbbs.Ortak.KrediKademesi.Normal: kademeRozetSinifi = "ydcu-kademe-gri"; break;
+            case OBSbbs.Ortak.KrediKademesi.Sinamali: kademeRozetSinifi = "ydcu-kademe-sari"; break;
+            default: kademeRozetSinifi = "ydcu-kademe-mavi"; break;
+        }
+    }
 }
 
 <div class="container-fluid">
@@ -22,7 +36,13 @@
 
         <div class="ydcu-canli-kredi-kutu">
             <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="ydcu-kredi-etiket">Canlı Kredi Durumu</span>
+                <span class="ydcu-kredi-etiket">
+                    Canlı Kredi Durumu
+                    @if (krediLimiti != null)
+                    {
+                        <span class="ydcu-kademe-rozet @kademeRozetSinifi" id="kademeRozeti" data-toggle="tooltip" title="@krediLimiti.Aciklama">@krediLimiti.KademeAd</span>
+                    }
+                </span>
                 <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / @maksKredi Kredi</span>
             </div>
             <div class="ydcu-kredi-bar-disi">
@@ -35,6 +55,28 @@
             <span>Seçilenleri Toplu Ekle</span>
         </button>
     </div>
+
+    <!-- ============ FXB7.4: KADEME BİLGİ BANTLARI ============ -->
+    @if (krediLimiti != null && krediLimiti.Kademe == OBSbbs.Ortak.KrediKademesi.Sinamali)
+    {
+        <div class="ydcu-uyari-panel warning mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+            <div>
+                <strong>Kredi Limitiniz Kısıtlı</strong>
+                <div>
+                    Genel not ortalamanız @(krediLimiti.Gno.HasValue ? krediLimiti.Gno.Value.ToString("0.00") : "—") olduğu için bu dönem en fazla @krediLimiti.EtkinLimit kredi ders alabilirsiniz.
+                    Ortalamanız 2.00'a ulaştığında standart limite döneceksiniz.
+                </div>
+            </div>
+        </div>
+    }
+    else if (krediLimiti != null && krediLimiti.Kademe == OBSbbs.Ortak.KrediKademesi.UstunBasari)
+    {
+        <div class="ydcu-uyari-panel success mb-3">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+            <div>Üstün başarınız sayesinde bu dönem kredi limitiniz @krediLimiti.EtkinLimit krediye yükseltildi.</div>
+        </div>
+    }
 
     <!-- ============ SEÇİM KAPALI UYARISI ============ -->
     @if (!Model.SecimAcikMi)
@@ -223,6 +265,54 @@
             color: var(--ydcu-bilgi-yazi);
         }
 
+        .ydcu-uyari-panel.warning {
+            background: var(--ydcu-uyari-zemin);
+            border: 1px solid var(--ydcu-uyari-border);
+            color: #92400E;
+        }
+
+        .ydcu-uyari-panel.success {
+            background: var(--ydcu-basari-zemin);
+            border: 1px solid var(--ydcu-basari-border);
+            color: var(--ydcu-basari-yazi);
+        }
+
+    /* FXB7.4: Kredi kademesi rozeti (Canlı Kredi Durumu etiketinin yanında) */
+    .ydcu-kademe-rozet {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .68rem;
+        font-weight: 700;
+        padding: .15rem .55rem;
+        border-radius: 999px;
+        cursor: default;
+        vertical-align: middle;
+    }
+
+        .ydcu-kademe-rozet.ydcu-kademe-yesil {
+            color: var(--ydcu-basari-yazi);
+            background: var(--ydcu-basari-zemin);
+            border: 1px solid var(--ydcu-basari-border);
+        }
+
+        .ydcu-kademe-rozet.ydcu-kademe-sari {
+            color: #92400E;
+            background: var(--ydcu-uyari-zemin);
+            border: 1px solid var(--ydcu-uyari-border);
+        }
+
+        .ydcu-kademe-rozet.ydcu-kademe-mavi {
+            color: var(--ydcu-bilgi-yazi);
+            background: var(--ydcu-bilgi-zemin);
+            border: 1px solid var(--ydcu-bilgi-border);
+        }
+
+        .ydcu-kademe-rozet.ydcu-kademe-gri {
+            color: var(--ydcu-celik);
+            background: #F1F5F9;
+            border: 1px solid var(--ydcu-gumus);
+        }
+
     .ydcu-ders-tablosu {
         background: #fff;
     }
@@ -286,8 +376,17 @@
         $(function () {
             var MAKS_KREDI = @maksKredi;
 
+            // FXB7.4: Kademe rozetinin tooltip'i (Bootstrap tooltip, projede zaten kullanılan desen).
+            $('[data-toggle="tooltip"]').tooltip();
+
             // ---- Kredi Barı Güncelleme (animasyonlu) ----
-            function krediBarGuncelle(yeniKredi) {
+            // FXB7.4: yeniLimit OPSİYONELDİR — verilmezse mevcut MAKS_KREDI korunur (sabit yazılmaz,
+            // sunucudan gelen payda kullanılır; şu an her iki çağrı da bu değeri gönderiyor).
+            function krediBarGuncelle(yeniKredi, yeniLimit) {
+                if (typeof yeniLimit !== 'undefined' && yeniLimit) {
+                    MAKS_KREDI = yeniLimit;
+                }
+
                 var yuzde = Math.min(100, Math.round((yeniKredi * 100) / MAKS_KREDI));
                 var renk = yeniKredi <= 20 ? 'bg-success' : (yeniKredi <= 28 ? 'bg-info' : 'bg-warning');
                 var $bar = $('#canliKrediBar');
@@ -332,7 +431,7 @@
                 App.ajaxGonder('/OgrenciDers/DersSecAjax', { dersId: dersId }, $btn, function (response) {
                     if (response.Basarili) {
                         satiriEklendiYap($tr, response.DoluKontenjan);
-                        krediBarGuncelle(response.GuncelKredi);
+                        krediBarGuncelle(response.GuncelKredi, response.EtkinLimit);
                         App.bildirimGoster(response.Mesaj, 'success');
                     } else {
                         App.bildirimGoster(response.Mesaj, 'danger');
@@ -374,7 +473,7 @@
                         }
                     });
 
-                    krediBarGuncelle(response.GuncelKredi);
+                    krediBarGuncelle(response.GuncelKredi, response.EtkinLimit);
                     topluBtnDurumGuncelle();
 
                     if (basariliSayisi > 0 && hataSayisi === 0) {

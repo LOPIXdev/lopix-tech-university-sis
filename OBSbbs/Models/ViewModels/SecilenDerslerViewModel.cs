@@ -10,6 +10,11 @@ namespace OBSbbs.Models.ViewModels
         public bool SecimAcikMi { get; set; } // Ders bırakma butonlarını kitlemek için
         public int ToplamKredi { get; set; }
         public int ToplamDersSayisi { get; set; }
+
+        // FXB7.5 — Öğrencinin GNO kademesine göre hesaplanmış nihai kredi limiti
+        // (Services/KrediLimitiServisi.GetirOgrenciLimiti(...).EtkinLimit).
+        // DersSecimViewModel.EtkinLimit ile AYNI alan/kaynak (Sec.cshtml, FXB7.3).
+        public int EtkinLimit { get; set; }
         public List<SecilenDersDetayViewModel> Dersler { get; set; } = new List<SecilenDersDetayViewModel>();
     }
 

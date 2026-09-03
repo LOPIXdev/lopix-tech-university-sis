@@ -132,6 +132,11 @@ namespace OBSbbs.Controllers
             int guncelKredi = 0;
             int guncelKontenjan = 0;
 
+            // FXB7.4: EtkinLimit ve KademeAd — sayaç payda güncellemesi ve kademe rozeti için.
+            // Mevcut alanların hiçbiri değiştirilmedi, sadece bu ikisi EKLENDİ.
+            int etkinLimit = 0;
+            string kademeAd = null;
+
             using (var db = new DersSecimDBEntities())
             {
                 var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
@@ -141,9 +146,13 @@ namespace OBSbbs.Controllers
                 }
                 var ders = db.Dersler.FirstOrDefault(d => d.DersID == dersId);
                 if (ders != null) guncelKontenjan = ders.DoluKontenjan;
+
+                var krediLimiti = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db);
+                etkinLimit = krediLimiti.EtkinLimit;
+                kademeAd = krediLimiti.KademeAd;
             }
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, DersID = dersId, GuncelKredi = guncelKredi, DoluKontenjan = guncelKontenjan });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, DersID = dersId, GuncelKredi = guncelKredi, DoluKontenjan = guncelKontenjan, EtkinLimit = etkinLimit, KademeAd = kademeAd });
         }
 
         // 7.2.4: Toplu Ders Seçimi (AJAX)
@@ -182,13 +191,15 @@ namespace OBSbbs.Controllers
 
             // FXB7.3: ToplamKredi artık sabit Ayarlar.MaksimumKredi değil, öğrencinin GNO
             // kademesine göre hesaplanan EtkinLimit'tir (Sec.cshtml'deki sayaçla tutarlı).
-            int etkinLimit;
+            // FXB7.4: EtkinLimit ve KademeAd — sayaç payda güncellemesi ve kademe rozeti için
+            // AYRICA eklendi (ToplamKredi alanı ve diğer alanlar DEĞİŞMEDİ).
+            KrediLimitiViewModel krediLimiti;
             using (var db = new DersSecimDBEntities())
             {
-                etkinLimit = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db).EtkinLimit;
+                krediLimiti = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db);
             }
 
-            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = etkinLimit });
+            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = krediLimiti.EtkinLimit, EtkinLimit = krediLimiti.EtkinLimit, KademeAd = krediLimiti.KademeAd });
         }
 
         // 7.4.5: Canlı Kontenjan Güncelleme (Stale Data Polling)

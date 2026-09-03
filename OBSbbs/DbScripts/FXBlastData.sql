@@ -5398,5 +5398,117 @@ SELECT COUNT(*) AS UyumsuzSonuc FROM dbo.DersNotSonuclari r JOIN dbo.DersSecimle
 SELECT COUNT(*) AS HataliAnoGno FROM dbo.OgrenciDonemOzetleri WHERE Ano < 0 OR Ano > 4 OR Gno < 0 OR Gno > 4;
 SELECT COUNT(*) AS KontenjanAsimi FROM dbo.Dersler WHERE DoluKontenjan > Kontenjan;
 
-/* ADIM 20 */
 
+
+/* CHECKPOINT */
+
+/* UPDATE STEPS FOR GNO */
+
+
+USE [DersSecimDB];
+GO
+
+SET NOCOUNT ON;
+
+BEGIN TRANSACTION;
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- 1. ADIM: GNO < 2.00 OLAN SINAMALI ÖĞRENCİLERİ VE FAZLA DERSLERİ BELİRLE
+-- ═════════════════════════════════════════════════════════════════════════════
+IF OBJECT_ID('tempdb..#BırakılacakSecimler') IS NOT NULL DROP TABLE #BırakılacakSecimler;
+
+WITH SonGno AS (
+    -- Öğrencilerin Dönem 19 öncesindeki en güncel transkript GNO'sunu al
+    SELECT 
+        o.OgrenciID,
+        o.Gno,
+        ROW_NUMBER() OVER (PARTITION BY o.OgrenciID ORDER BY o.DonemID DESC) AS rn
+    FROM dbo.OgrenciDonemOzetleri o
+    WHERE o.DonemID < 19
+),
+SinamaliOgrenciler AS (
+    SELECT OgrenciID, Gno
+    FROM SonGno
+    WHERE rn = 1 AND Gno < 2.00
+),
+AktifSecimlerD19 AS (
+    -- Sadece Sınamalı öğrencilerin Dönem 19'daki aktif dersleri
+    SELECT 
+        ds.SecimID,
+        ds.OgrenciID,
+        ds.DersID,
+        d.DersKodu,
+        d.DersAd,
+        d.Kredi,
+        d.ZorunluMu,
+        d.OrtakMi,
+        so.Gno
+    FROM dbo.DersSecimleri ds
+    JOIN dbo.Dersler d ON d.DersID = ds.DersID
+    JOIN SinamaliOgrenciler so ON so.OgrenciID = ds.OgrenciID
+    WHERE ds.DonemID = 19 
+      AND ds.AktifMi = 1 
+      AND ds.DurumID IN (1, 2)
+),
+KrediOnceliklendirme AS (
+    -- Öncelik: Zorunlu dersler ve bölüm dersleri korunur, seçmeliler/ortaklar önce elenir
+    SELECT 
+        s.*,
+        SUM(s.Kredi) OVER (PARTITION BY s.OgrenciID) AS EskiToplamKredi,
+        SUM(s.Kredi) OVER (
+            PARTITION BY s.OgrenciID 
+            ORDER BY s.ZorunluMu DESC, s.OrtakMi ASC, s.Kredi ASC, s.SecimID ASC
+            ROWS UNBOUNDED PRECEDING
+        ) AS KümülatifKredi
+    FROM AktifSecimlerD19 s
+)
+-- 24 AKTS sınırını aşan (24'ün üzerine binen) seçimleri ayıkla
+SELECT 
+    SecimID,
+    OgrenciID,
+    DersID,
+    DersKodu,
+    DersAd,
+    Kredi,
+    Gno,
+    EskiToplamKredi
+INTO #BırakılacakSecimler
+FROM KrediOnceliklendirme
+WHERE KümülatifKredi > 24;
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- 2. ADIM: FAZLA DERSLERİ SEÇİMLERDEN TEMİZLE (HİÇ ALINMAMIŞ HALE GETİR)
+-- ═════════════════════════════════════════════════════════════════════════════
+
+-- Varsa bu seçimlere ait log referanslarını temizle
+DELETE l
+FROM dbo.IslemLoglari l
+JOIN #BırakılacakSecimler b ON b.SecimID = l.KayitID
+WHERE l.TabloAdi = 'DersSecimleri';
+
+-- Ders seçim tablosundan kaldır
+DELETE ds
+FROM dbo.DersSecimleri ds
+JOIN #BırakılacakSecimler b ON b.SecimID = ds.SecimID;
+
+PRINT N'Sınamalı öğrencilerden kaldırılan toplam ders seçimi sayısı: ' + CAST(@@ROWCOUNT AS nvarchar(10));
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- 3. ADIM: DERSLERİN DoluKontenjan DEĞERLERİNİ SENKRONİZE ET
+-- ═════════════════════════════════════════════════════════════════════════════
+UPDATE d
+SET d.DoluKontenjan = ISNULL(g.GercekDolu, 0)
+FROM dbo.Dersler d
+LEFT JOIN (
+    SELECT DersID, COUNT(*) AS GercekDolu
+    FROM dbo.DersSecimleri
+    WHERE AktifMi = 1 AND DurumID IN (1, 2)
+    GROUP BY DersID
+) g ON g.DersID = d.DersID
+WHERE d.DonemID = 19;
+
+COMMIT TRANSACTION;
+GO
+
+
+/* ADIM 20 */
