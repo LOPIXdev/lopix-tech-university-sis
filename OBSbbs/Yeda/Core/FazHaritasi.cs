@@ -88,6 +88,7 @@ namespace OBSbbs.Yeda.Core
                 { "adminogrenci|duzenle",         new[] { "öğrenci tanımlamaları", "kayıt güncelleme" } },
                 { "adminogrenci|detay",           new[] { "öğrenci tanımlamaları", "detay ekranı" } },
                 { "adminogrenci|onaypaneli",      new[] { "öğrenci tanımlamaları", "onay paneli" } },
+                { "adminogrenci|akademik",        new[] { "transkript", "akademik durum", "GNO", "harf notu" } },
 
                 { "adminders|index",              new[] { "ders tanımlamaları", "liste ekranı" } },
                 { "adminders|ekle",               new[] { "ders tanımlamaları", "kredi", "kontenjan", "ders saatleri" } },
@@ -111,6 +112,7 @@ namespace OBSbbs.Yeda.Core
                 { "ogretmen|index",               new[] { "danışman dashboard", "öğrenci listesi" } },
                 { "ogretmen|danisanlarim",        new[] { "danışan listesi", "danışmanlık" } },
                 { "ogretmen|onaypaneli",          new[] { "onay paneli", "ders onayı", "red gerekçesi" } },
+                { "ogretmen|ogrenciakademik",     new[] { "transkript", "akademik durum", "GNO", "danışan" } },
 
                 { "notgiris|derslerim",           new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme", "ders listesi" } },
                 { "notgiris|index",               new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme" } },

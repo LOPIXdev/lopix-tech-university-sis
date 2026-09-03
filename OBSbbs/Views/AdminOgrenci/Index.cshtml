@@ -201,6 +201,14 @@
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                                             </a>
 
+                                            <!-- FXB14.4 — Akademik Durum Butonu -->
+                                            <a href="@Url.Action("Akademik", "AdminOgrenci", new { id = o.OgrenciID })"
+                                               class="btn-tablo-ikon detay"
+                                               style="width: 26px; height: 26px;"
+                                               title="Akademik Durum (Transkript)">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
+                                            </a>
+
                                             <!-- Düzenle Butonu -->
                                             <a href="@Url.Action("Duzenle", "AdminOgrenci", new { id = o.OgrenciID })"
                                                class="btn-tablo-ikon duzenle"
@@ -268,6 +276,13 @@
                                            class="btn-tablo-ikon detay"
                                            title="Öğrenci Detayı ve Ders Seçimleri">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                        </a>
+
+                                        <!-- FXB14.4 — Akademik Durum Butonu -->
+                                        <a href="@Url.Action("Akademik", "AdminOgrenci", new { id = o.OgrenciID })"
+                                           class="btn-tablo-ikon detay"
+                                           title="Akademik Durum (Transkript)">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
                                         </a>
 
                                         <!-- Düzenle Butonu -->

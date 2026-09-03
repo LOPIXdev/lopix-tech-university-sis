@@ -11,6 +11,25 @@
     string aktifController = ViewContext.RouteData.Values["controller"].ToString();
     bool adminErisimi = string.Equals(aktifController, "AdminOgrenci", System.StringComparison.OrdinalIgnoreCase);
     string listeyeDonUrl = adminErisimi ? Url.Action("Index", "AdminOgrenci") : Url.Action("Danisanlarim", "Ogretmen");
+
+    // FXB14.4 — Onay kararının temel girdisi olan akademik durum.
+    // Controller ViewBag ile doldurur; kayıt yoksa null kalır ve "—" gösterilir.
+    object gnoKutusu = ViewData["OgrenciGno"];
+    object aktsKutusu = ViewData["OgrenciKazanilanAkts"];
+    decimal? ogrenciGno = gnoKutusu is decimal ? (decimal?)gnoKutusu : null;
+    int? ogrenciKazanilanAkts = aktsKutusu is int ? (int?)aktsKutusu : null;
+
+    string gnoSinifi = "ydcu-gno-notr";
+    if (ogrenciGno.HasValue)
+    {
+        if (ogrenciGno.Value >= OBSbbs.Ortak.Sabitler.MEZUNIYET_GNO_BARAJI) { gnoSinifi = "ydcu-gno-yesil"; }
+        else if (ogrenciGno.Value >= OBSbbs.Ortak.Sabitler.GNO_UYARI_ESIGI) { gnoSinifi = "ydcu-gno-sari"; }
+        else { gnoSinifi = "ydcu-gno-kirmizi"; }
+    }
+
+    string akademikUrl = adminErisimi
+        ? Url.Action("Akademik", "AdminOgrenci", new { id = Model.OgrenciID })
+        : Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = Model.OgrenciID });
 }
 
 <div class="container-fluid">
@@ -35,6 +54,16 @@
                 <p><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
                 <p><strong>Bölüm / Sınıf:</strong> @Model.BolumAd / @Model.Sinif. Sınıf</p>
                 <p class="mb-0"><strong>Danışman:</strong> @Model.DanismanAdSoyad</p>
+
+                <!-- FXB14.4 — Akademik durum özeti (salt okunur) -->
+                <p class="ydcu-akademik-ozet mb-0">
+                    <strong>GNO:</strong>
+                    <span class="ydcu-akademik-gno @gnoSinifi">@(ogrenciGno.HasValue ? ogrenciGno.Value.ToString("0.00") : "—")</span>
+                    <span class="text-muted">|</span>
+                    <strong>Kazanılan AKTS:</strong>
+                    <span>@(ogrenciKazanilanAkts.HasValue ? ogrenciKazanilanAkts.Value.ToString() : "—")</span>
+                    <a href="@akademikUrl" class="ydcu-akademik-link">Akademik Durum</a>
+                </p>
             </div>
             <div class="ydcu-serit-orta">
                 <span class="ydcu-donem-rozet">
@@ -173,6 +202,43 @@
 </div>
 
 <style>
+    /* FXB14.4 — Akademik durum özeti (öğrenci bilgi şeridi) */
+    .ydcu-akademik-ozet {
+        margin-top: .35rem;
+        padding-top: .35rem;
+        border-top: 1px dashed var(--ydcu-gumus);
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .4rem;
+    }
+
+    .ydcu-akademik-gno {
+        font-weight: 800;
+    }
+
+    .ydcu-akademik-link {
+        margin-left: .3rem;
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--ydcu-bordo);
+    }
+
+    .ydcu-gno-yesil {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .ydcu-gno-sari {
+        color: var(--ydcu-uyari-yazi);
+    }
+
+    .ydcu-gno-kirmizi {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-gno-notr {
+        color: var(--ydcu-celik);
+    }
     .ydcu-sayfa-baslik-satir {
         display: flex;
         justify-content: space-between;

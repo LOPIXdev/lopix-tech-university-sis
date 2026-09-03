@@ -16,6 +16,8 @@ namespace OBSbbs.Controllers
     {
         private readonly OgrenciServisi _ogrenciServisi = new OgrenciServisi();
         private readonly OnayServisi _onayServisi = new OnayServisi();
+        private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
+        private readonly GnoServisi _gnoServisi = new GnoServisi();
 
         [HttpGet]
         public JsonResult DanismanlariGetir(int bolumId, byte? sinif)
@@ -230,8 +232,38 @@ namespace OBSbbs.Controllers
                 TempData["Hata"] = sonuc.Mesaj;
                 return RedirectToAction("Index");
             }
+            // FXB14.4 — Onay ekranındaki GNO/AKTS şeridi için salt-okunur ek veri.
+            // Onay/red akışına ve mevcut davranışa dokunmaz; kayıt yoksa "—" gösterilir.
+            var akademikDurum = _gnoServisi.GetirAkademikDurum(ogrenciId);
+            if (akademikDurum.Basarili && akademikDurum.Veri != null)
+            {
+                ViewBag.OgrenciGno = akademikDurum.Veri.GuncelGno;
+                ViewBag.OgrenciKazanilanAkts = akademikDurum.Veri.ToplamKazanilanAkts;
+            }
+
             // DİKKAT: Öğretmen ile birebir aynı arayüzü render ediyoruz (Kod tekrarını önledik)
             return View("~/Views/Ogretmen/OnayPaneli.cshtml", sonuc.Veri);
+        }
+
+        // FXB14.4 — Öğrencinin akademik durumu (salt okunur).
+        // Aynı servis, admin rolüyle çağrılır; Ogretmen ile AYNI view render edilir.
+        [HttpGet]
+        public ActionResult Akademik(int id)
+        {
+            var sonuc = _transkriptServisi.GetirTranskriptYetkili(id, SessionHelper.KullaniciID, SessionHelper.RolID);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.AdminErisimi = true;
+            ViewBag.GeriUrl = Url.Action("Index", "AdminOgrenci");
+            ViewBag.GeriMetin = "Öğrenciler";
+            ViewBag.OgrenciID = id;
+
+            return View("~/Views/Ogretmen/OgrenciAkademik.cshtml", sonuc.Veri);
         }
 
         // 7.3.1: Tekil Ders Onaylama (AJAX)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -332,123 +332,12 @@ namespace OBSbbs.Services
             {
                 using (var db = new DersSecimDBEntities())
                 {
-                    var ogrenci = db.Ogrenciler
-                        .Include(o => o.Kullanicilar)
-                        .Include(o => o.Bolumler.Fakulteler)
-                        .Include(o => o.Ogretmenler.Kullanicilar)
-                        .FirstOrDefault(o => o.KullaniciID == kullaniciId);
+                    var ogrenci = OgrenciKunyeGetir(db).FirstOrDefault(o => o.KullaniciID == kullaniciId);
 
                     if (ogrenci == null)
                         return SonucModel<TranskriptViewModel>.HataSonuc("Öğrenci kaydı bulunamadı.");
 
-                    int ogrenciId = ogrenci.OgrenciID;
-
-                    var model = new TranskriptViewModel
-                    {
-                        OgrenciNo = ogrenci.OgrenciNo,
-                        AdSoyad = ogrenci.Kullanicilar != null
-                            ? ogrenci.Kullanicilar.Ad + " " + ogrenci.Kullanicilar.Soyad
-                            : "-",
-                        BolumAd = ogrenci.Bolumler != null ? ogrenci.Bolumler.BolumAd : "-",
-                        FakulteAd = ogrenci.Bolumler != null && ogrenci.Bolumler.Fakulteler != null
-                            ? ogrenci.Bolumler.Fakulteler.FakulteAd
-                            : "-",
-                        Sinif = ogrenci.Sinif,
-                        KayitYili = ogrenci.KayitYili,
-                        DanismanAdSoyad = ogrenci.Ogretmenler != null && ogrenci.Ogretmenler.Kullanicilar != null
-                            ? ogrenci.Ogretmenler.Unvan + " " + ogrenci.Ogretmenler.Kullanicilar.Ad + " " + ogrenci.Ogretmenler.Kullanicilar.Soyad
-                            : "Atanmamış"
-                    };
-
-                    // MÜHÜR DUVARI bu metotta AYRICA uygulanır.
-                    var kayitlar = MuhurluKayitlariGetir(db, ogrenciId);
-
-                    if (!kayitlar.Any())
-                    {
-                        model.HicNotYok = true;
-                        return SonucModel<TranskriptViewModel>.BasariliSonuc(
-                            model, "Henüz açıklanmış notunuz bulunmuyor.");
-                    }
-
-                    var guncelDenemeler = GuncelDenemeleriBul(kayitlar);
-                    var satirlar = kayitlar.Select(s => SatirKur(s, guncelDenemeler)).ToList();
-
-                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
-
-                    // Dönem özetleri TEK sorguda; dönem başına sorgu atılmaz.
-                    var ozetler = db.OgrenciDonemOzetleri
-                        .Where(o => o.OgrenciID == ogrenciId && o.AktifMi)
-                        .ToList();
-
-                    var ozetHarita = new Dictionary<int, OgrenciDonemOzetleri>();
-                    foreach (var o in ozetler)
-                        ozetHarita[o.DonemID] = o;
-
-                    var siraliDonemler = DonemleriSirala(kayitlar.Select(s => s.DersSecimleri.Donemler));
-
-                    foreach (var donem in siraliDonemler)
-                    {
-                        var donemModel = new DonemNotlariViewModel
-                        {
-                            DonemID = donem.DonemID,
-                            DonemAd = donem.DonemAd,
-                            AkademikYil = donem.AkademikYil,
-                            AktifDonemMi = aktifDonem != null && aktifDonem.DonemID == donem.DonemID,
-                            Dersler = satirlar
-                                .Where(s => s.DonemID == donem.DonemID)
-                                .OrderBy(s => s.DersKodu, StringComparer.Ordinal)
-                                .ToList()
-                        };
-
-                        OgrenciDonemOzetleri ozet;
-                        if (ozetHarita.TryGetValue(donem.DonemID, out ozet))
-                        {
-                            donemModel.OzetHazirMi = true;
-                            donemModel.Ano = ozet.Ano;
-                            donemModel.Gno = ozet.Gno;
-                            donemModel.DonemAkts = ozet.DonemAkts ?? 0;
-                            donemModel.KazanilanAkts = ozet.KazanilanAkts ?? 0;
-                            donemModel.DonemKredi = ozet.DonemAkts ?? 0;
-                            donemModel.KazanilanKredi = ozet.KazanilanAkts ?? 0;
-                        }
-
-                        model.Donemler.Add(donemModel);
-                    }
-
-                    // GNO BURADA HESAPLANMAZ: en son dönemin KAYITLI değeri okunur.
-                    var ozetliDonemler = siraliDonemler
-                        .Where(d => ozetHarita.ContainsKey(d.DonemID))
-                        .ToList();
-
-                    if (ozetliDonemler.Any())
-                    {
-                        var sonOzet = ozetHarita[ozetliDonemler.Last().DonemID];
-                        model.GuncelGno = sonOzet.Gno;
-                        model.ToplamKazanilanAkts = sonOzet.KumulatifAkts ?? 0;
-                        // Ayrı kümülatif kredi kolonu yok; AKTS ile aynı değer yansıtılır.
-                        model.ToplamKazanilanKredi = sonOzet.KumulatifAkts ?? 0;
-                    }
-
-                    model.ToplamDersSayisi = satirlar.Count;
-                    model.BasariliDersSayisi = satirlar.Count(s => s.BasariliMi == true);
-                    model.BasarisizDersSayisi = satirlar.Count(s => s.BasariliMi == false);
-
-                    // Harf dağılımı: tekrar edilen (eski) denemeler HARİÇ.
-                    foreach (var satir in satirlar.Where(s => !s.TekrarEdildi && !string.IsNullOrEmpty(s.Harf)))
-                    {
-                        if (model.HarfDagilimi.ContainsKey(satir.Harf))
-                            model.HarfDagilimi[satir.Harf] = model.HarfDagilimi[satir.Harf] + 1;
-                        else
-                            model.HarfDagilimi[satir.Harf] = 1;
-                    }
-
-                    var tarihler = new List<DateTime>();
-                    tarihler.AddRange(kayitlar.Where(s => s.MuhurTarihi.HasValue).Select(s => s.MuhurTarihi.Value));
-                    tarihler.AddRange(ozetler.Where(o => o.HesaplamaTarihi.HasValue).Select(o => o.HesaplamaTarihi.Value));
-
-                    model.SonGuncelleme = tarihler.Any() ? (DateTime?)tarihler.Max() : null;
-
-                    return SonucModel<TranskriptViewModel>.BasariliSonuc(model);
+                    return TranskriptKur(db, ogrenci);
                 }
             }
             catch (Exception ex)
@@ -456,6 +345,195 @@ namespace OBSbbs.Services
                 LogHelper.Hata(string.Format("TranskriptServisi.GetirTranskript(KullaniciID={0}) hatası.", kullaniciId), ex);
                 return SonucModel<TranskriptViewModel>.HataSonuc("Transkript okunurken bir hata oluştu.");
             }
+        }
+
+        // =====================================================================
+        // METOT 3-B — Danışman / admin için YETKİLİ transkript görüntüleme
+        // =====================================================================
+        //
+        // DİKKAT: Bu metot OgrenciID'yi DIŞARIDAN alır. Sınıfın diğer public
+        // metotlarından farklı olarak IDOR riski burada gerçektir; bu yüzden
+        // yetki zinciri gövdeden ÖNCE, koşulsuz çalışır.
+        //
+        // [BR-31] Öğretim görevlisi YALNIZCA kendi danışanlarının akademik
+        // durumunu görüntüleyebilir. Kendi dersini seçen ama danışanı OLMAYAN
+        // öğrencinin transkripti görünmez. Admin herkesi görür.
+        //
+        // MÜHÜR DUVARI burada da geçerlidir: gövde ortak TranskriptKur'dur ve
+        // veriyi MuhurluKayitlariGetir'den alır; mühürsüz sonuç bu ekrana da sızmaz.
+        public SonucModel<TranskriptViewModel> GetirTranskriptYetkili(int hedefOgrenciId, int islemYapanKullaniciId, int rolId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool isAdmin = rolId == (int)RolTipi.Admin;
+
+                    // Öğrenci rolü bu metoda ASLA erişemez. Controller seviyesinde de
+                    // engellidir; burada ikinci kez reddedilir (savunma katmanı).
+                    if (!isAdmin && rolId != (int)RolTipi.OgretimGorevlisi)
+                    {
+                        DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim,
+                            string.Format("[BR-31] OgrenciID={0} akademik durumuna yetkisiz erişim denemesi reddedildi (rol uygun değil).", hedefOgrenciId));
+
+                        return SonucModel<TranskriptViewModel>.HataSonuc(
+                            "[BR-31] Bu sayfayı görüntüleme yetkiniz bulunmuyor.");
+                    }
+
+                    var ogrenci = OgrenciKunyeGetir(db).FirstOrDefault(o => o.OgrenciID == hedefOgrenciId);
+
+                    if (ogrenci == null)
+                        return SonucModel<TranskriptViewModel>.HataSonuc("Öğrenci bulunamadı.");
+
+                    // [BR-31] IDOR koruması — OnayServisi.GetirOnayPaneli'ndeki
+                    // [BR-13] deseniyle birebir aynı kontrol.
+                    if (!isAdmin)
+                    {
+                        var islemYapanOgretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == islemYapanKullaniciId);
+
+                        if (islemYapanOgretmen == null || ogrenci.DanismanID != islemYapanOgretmen.OgretmenID)
+                        {
+                            DenetimHelper.YazBagimsiz(islemYapanKullaniciId, IslemTipi.YetkisizErisim,
+                                string.Format("[BR-31] OgrenciID={0} akademik durumuna yetkisiz erişim denemesi reddedildi.", hedefOgrenciId));
+
+                            return SonucModel<TranskriptViewModel>.HataSonuc(
+                                "[BR-31] Sadece kendi danışanlarınızın akademik durumunu görüntüleyebilirsiniz.");
+                        }
+                    }
+
+                    return TranskriptKur(db, ogrenci);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(string.Format("TranskriptServisi.GetirTranskriptYetkili(OgrenciID={0}, IslemYapan={1}) hatası.", hedefOgrenciId, islemYapanKullaniciId), ex);
+                return SonucModel<TranskriptViewModel>.HataSonuc("Akademik durum okunurken bir hata oluştu.");
+            }
+        }
+
+        // Künye alanları için ortak Include zinciri. İki public metot da aynı
+        // navigasyonları kullanır; filtre (KullaniciID / OgrenciID) çağırana aittir.
+        private IQueryable<Ogrenciler> OgrenciKunyeGetir(DersSecimDBEntities db)
+        {
+            return db.Ogrenciler
+                .Include(o => o.Kullanicilar)
+                .Include(o => o.Bolumler.Fakulteler)
+                .Include(o => o.Ogretmenler.Kullanicilar);
+        }
+
+        // ORTAK GÖVDE — kod tekrarı yapılmaz, MÜHÜR FİLTRESİ TEK YERDE kalır.
+        // Yetki kontrolü çağıranın sorumluluğundadır; bu metot doğrudan çağrılmaz.
+        // Kendi try/catch'i YOKTUR: hata, çağıran public metodun catch'ine düşer.
+        private SonucModel<TranskriptViewModel> TranskriptKur(DersSecimDBEntities db, Ogrenciler ogrenci)
+        {
+            int ogrenciId = ogrenci.OgrenciID;
+
+            var model = new TranskriptViewModel
+            {
+                OgrenciNo = ogrenci.OgrenciNo,
+                AdSoyad = ogrenci.Kullanicilar != null
+                    ? ogrenci.Kullanicilar.Ad + " " + ogrenci.Kullanicilar.Soyad
+                    : "-",
+                BolumAd = ogrenci.Bolumler != null ? ogrenci.Bolumler.BolumAd : "-",
+                FakulteAd = ogrenci.Bolumler != null && ogrenci.Bolumler.Fakulteler != null
+                    ? ogrenci.Bolumler.Fakulteler.FakulteAd
+                    : "-",
+                Sinif = ogrenci.Sinif,
+                KayitYili = ogrenci.KayitYili,
+                DanismanAdSoyad = ogrenci.Ogretmenler != null && ogrenci.Ogretmenler.Kullanicilar != null
+                    ? ogrenci.Ogretmenler.Unvan + " " + ogrenci.Ogretmenler.Kullanicilar.Ad + " " + ogrenci.Ogretmenler.Kullanicilar.Soyad
+                    : "Atanmamış"
+            };
+
+            // MÜHÜR DUVARI bu metotta AYRICA uygulanır.
+            var kayitlar = MuhurluKayitlariGetir(db, ogrenciId);
+
+            if (!kayitlar.Any())
+            {
+                model.HicNotYok = true;
+                return SonucModel<TranskriptViewModel>.BasariliSonuc(
+                    model, "Henüz açıklanmış notunuz bulunmuyor.");
+            }
+
+            var guncelDenemeler = GuncelDenemeleriBul(kayitlar);
+            var satirlar = kayitlar.Select(s => SatirKur(s, guncelDenemeler)).ToList();
+
+            var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+
+            // Dönem özetleri TEK sorguda; dönem başına sorgu atılmaz.
+            var ozetler = db.OgrenciDonemOzetleri
+                .Where(o => o.OgrenciID == ogrenciId && o.AktifMi)
+                .ToList();
+
+            var ozetHarita = new Dictionary<int, OgrenciDonemOzetleri>();
+            foreach (var o in ozetler)
+                ozetHarita[o.DonemID] = o;
+
+            var siraliDonemler = DonemleriSirala(kayitlar.Select(s => s.DersSecimleri.Donemler));
+
+            foreach (var donem in siraliDonemler)
+            {
+                var donemModel = new DonemNotlariViewModel
+                {
+                    DonemID = donem.DonemID,
+                    DonemAd = donem.DonemAd,
+                    AkademikYil = donem.AkademikYil,
+                    AktifDonemMi = aktifDonem != null && aktifDonem.DonemID == donem.DonemID,
+                    Dersler = satirlar
+                        .Where(s => s.DonemID == donem.DonemID)
+                        .OrderBy(s => s.DersKodu, StringComparer.Ordinal)
+                        .ToList()
+                };
+
+                OgrenciDonemOzetleri ozet;
+                if (ozetHarita.TryGetValue(donem.DonemID, out ozet))
+                {
+                    donemModel.OzetHazirMi = true;
+                    donemModel.Ano = ozet.Ano;
+                    donemModel.Gno = ozet.Gno;
+                    donemModel.DonemAkts = ozet.DonemAkts ?? 0;
+                    donemModel.KazanilanAkts = ozet.KazanilanAkts ?? 0;
+                    donemModel.DonemKredi = ozet.DonemAkts ?? 0;
+                    donemModel.KazanilanKredi = ozet.KazanilanAkts ?? 0;
+                }
+
+                model.Donemler.Add(donemModel);
+            }
+
+            // GNO BURADA HESAPLANMAZ: en son dönemin KAYITLI değeri okunur.
+            var ozetliDonemler = siraliDonemler
+                .Where(d => ozetHarita.ContainsKey(d.DonemID))
+                .ToList();
+
+            if (ozetliDonemler.Any())
+            {
+                var sonOzet = ozetHarita[ozetliDonemler.Last().DonemID];
+                model.GuncelGno = sonOzet.Gno;
+                model.ToplamKazanilanAkts = sonOzet.KumulatifAkts ?? 0;
+                // Ayrı kümülatif kredi kolonu yok; AKTS ile aynı değer yansıtılır.
+                model.ToplamKazanilanKredi = sonOzet.KumulatifAkts ?? 0;
+            }
+
+            model.ToplamDersSayisi = satirlar.Count;
+            model.BasariliDersSayisi = satirlar.Count(s => s.BasariliMi == true);
+            model.BasarisizDersSayisi = satirlar.Count(s => s.BasariliMi == false);
+
+            // Harf dağılımı: tekrar edilen (eski) denemeler HARİÇ.
+            foreach (var satir in satirlar.Where(s => !s.TekrarEdildi && !string.IsNullOrEmpty(s.Harf)))
+            {
+                if (model.HarfDagilimi.ContainsKey(satir.Harf))
+                    model.HarfDagilimi[satir.Harf] = model.HarfDagilimi[satir.Harf] + 1;
+                else
+                    model.HarfDagilimi[satir.Harf] = 1;
+            }
+
+            var tarihler = new List<DateTime>();
+            tarihler.AddRange(kayitlar.Where(s => s.MuhurTarihi.HasValue).Select(s => s.MuhurTarihi.Value));
+            tarihler.AddRange(ozetler.Where(o => o.HesaplamaTarihi.HasValue).Select(o => o.HesaplamaTarihi.Value));
+
+            model.SonGuncelleme = tarihler.Any() ? (DateTime?)tarihler.Max() : null;
+
+            return SonucModel<TranskriptViewModel>.BasariliSonuc(model);
         }
 
         // =====================================================================

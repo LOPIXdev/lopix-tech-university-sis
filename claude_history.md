@@ -1408,3 +1408,67 @@ Balance checks pass across all touched views. Everything is in place.
 - `Views/Ogrenci/Transkript.cshtml`
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 15:47:38]
+## [FXB 14.4] Danışman/Admin Akademik Durum Ekranı ve [BR-31] Yetki Zinciri
+
+- **Değişen dosyalar**
+  - `Services/TranskriptServisi.cs` — Güncellendi
+  - `Controllers/OgretmenController.cs` — Güncellendi
+  - `Controllers/AdminOgrenciController.cs` — Güncellendi
+  - `Views/Ogretmen/OgrenciAkademik.cshtml` — Oluşturuldu
+  - `Views/Ogretmen/Danisanlarim.cshtml` — Güncellendi
+  - `Views/Ogretmen/OnayPaneli.cshtml` — Güncellendi
+  - `Views/AdminOgrenci/Index.cshtml` — Güncellendi
+  - `Yeda/Core/FazHaritasi.cs` — Güncellendi
+
+- **Amaç:** Danışman ve admin'in bir öğrencinin mühürlü akademik geçmişini görebildiği salt-okunur ekranı kurmak ve onay kararına GNO girdisini eklemek.
+
+- **Neden:** Danışman şu ana kadar öğrencinin akademik durumunu görmeden ders onaylıyordu; ayrıca öğrenci dışındaki roller için transkript erişimi hiç yoktu.
+
+- **Değişiklik Özeti**
+  - `TranskriptServisi.cs` → `GetirTranskriptYetkili(hedefOgrenciId, islemYapanKullaniciId, rolId)` eklendi; `GetirTranskript`'in gövdesi ortak `private TranskriptKur(db, ogrenci)` metoduna çıkarıldı, künye Include zinciri `OgrenciKunyeGetir` içinde tekleştirildi. **Mühür filtresi tek yerde** (`MuhurluKayitlariGetir`) kaldı, kod tekrarı yok.
+  - `OgretmenController.cs` → `OgrenciAkademik(int ogrenciId)` GET action'ı eklendi; sınıf seviyesindeki `[RolYetki(RolTipi.OgretimGorevlisi)]` duvarına dokunulmadı.
+  - `AdminOgrenciController.cs` → `Akademik(int id)` GET action'ı eklendi, aynı servisi admin rolüyle çağırıp `~/Views/Ogretmen/OgrenciAkademik.cshtml` render eder.
+  - `OgrenciAkademik.cshtml` → künye, 5'li özet şeridi, dönem dönem not tabloları, mühür bilgi bandı, boş durum. Rol farkı yalnızca geri-dönüş bağlantısında (ViewBag).
+  - `Danisanlarim.cshtml` → İşlem sütununa [Akademik Durum] butonu; mevcut sütunlar, arama/sıralama/sayfalama ve [Onay Paneli] butonu aynen duruyor.
+  - `OnayPaneli.cshtml` → Öğrenci bilgi şeridine GNO + Kazanılan AKTS satırı ve [Akademik Durum] bağlantısı; AJAX onay/red mantığı, tablo yapısı ve `[BR-13]` akışına dokunulmadı.
+  - `AdminOgrenci/Index.cshtml` → Mobil ve masaüstü işlem gruplarına [Akademik] ikon butonu; AJAX filtreleme/sayfalama JS'i değiştirilmedi.
+  - `FazHaritasi.cs` → `ogretmen|ogrenciakademik` ve `adminogrenci|akademik` satırları eklendi.
+
+- **Sonuç ve Etki:** Danışman kendi danışanının, admin herkesin akademik durumunu görebiliyor. `msbuild` ile derleme **başarılı** (`OBSbbs -> bin\OBSbbs.dll`). Razor view'ları çalışma zamanında derlendiği için `MvcBuildViews=true` denendi ancak bu makinede aspnet_compiler `EntityDesignerBuildProvider` yüklenemediği için ortam kaynaklı hata verdi — view'lar canlı testte doğrulanmalı.
+
+- **DB Değişikliği:** Yok. EDMX'e dokunulmadı, `.sql` üretilmedi.
+
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs`'e 2 satır eklendi. YazaAyar etkilenmedi.
+
+### [BR-31] — Akademik Durum Görüntüleme Yetkisi
+> Öğretim görevlisi **yalnızca kendi danışanlarının** akademik durumunu görüntüleyebilir. Kendi dersini seçen ama danışanı olmayan öğrencinin transkripti görünmez; admin herkesi görür. Öğrenci rolü bu metoda erişemez.
+
+Uygulanışı (`GetirTranskriptYetkili`), `OnayServisi.GetirOnayPaneli`'ndeki `[BR-13]` deseniyle birebir:
+1. `isAdmin` ise geç.
+2. Rol ne admin ne öğretim görevlisi ise → denetim kaydı + red (savunma katmanı; controller'da da `[RolYetki]` ile engelli).
+3. `db.Ogretmenler`'den `KullaniciID` ile öğretmen bulunur; bulunamazsa **veya** `ogrenci.DanismanID != islemYapanOgretmen.OgretmenID` ise → `DenetimHelper.YazBagimsiz(..., IslemTipi.YetkisizErisim, "[BR-31] OgrenciID={0} akademik durumuna yetkisiz erişim denemesi reddedildi.")` + `HataSonuc`.
+4. Yetki geçtikten sonra ortak `TranskriptKur` gövdesi çalışır — **mühür duvarı bu yolda da aynen geçerlidir**, mühürsüz sonuç sızmaz.
+
+Reddedilen erişimde boş ekran gösterilmez: `TempData["Hata"]` ile Danışanlarım / Öğrenciler listesine dönülür.
+
+- **LIVE TEST Önerileri**
+  - [ ] Danışman A, danışanı olan öğrencinin [Akademik Durum] ekranını açar → veri gelir.
+  - [ ] Danışman A, URL'i elle `?ogrenciId=<başka danışmanın öğrencisi>` yapar → listeye döner, "[BR-31] Sadece kendi danışanlarınızın…" mesajı, `IslemLoglari`'nda `YetkisizErisim` kaydı oluşur.
+  - [ ] Kendi dersini seçen ama danışanı olmayan öğrenci ile aynı deneme → yine reddedilir.
+  - [ ] Admin, `AdminOgrenci/Akademik/<id>` ile aynı öğrenciyi açar → veri gelir, geri bağlantısı "Öğrenciler" der.
+  - [ ] Öğrenci oturumuyla `/Ogretmen/OgrenciAkademik?ogrenciId=1` → `[RolYetki]` engeller.
+  - [ ] Hiç mühürlü notu olmayan öğrenci → "Bu öğrencinin henüz ilan edilmiş notu bulunmamaktadır."
+  - [ ] Onay Paneli: onay/red/toplu onay AJAX butonları ve kredi sayacı eskisi gibi çalışıyor mu; GNO yoksa "—" görünüyor mu.
+  - [ ] AdminOgrenci/Index: filtre paneli, arama, sayfalama ve aktif/pasif switch'i bozulmamış mı.
+
+- **Risk ve Dikkat / Kapsam Sapması:** Görev "AdminOgrenciController'da mevcut action'lara dokunma" diyordu; ancak Onay Paneli'ne GNO eklenmesi için veri view'a taşınmalıydı. Her iki controller'ın **yalnızca `OnayPaneli` GET** action'ına salt-okunur 2 satırlık `ViewBag` ataması eklendi (`GnoServisi.GetirAkademikDurum`). Onay/red/toplu onay AJAX action'larına, `[BR-13]` kontrolüne ve `OnayServisi`'ne dokunulmadı; davranış değişmedi, yalnızca gösterim verisi eklendi. Alternatif (view'dan servis çağırmak veya `OnayPaneliViewModel`'i değiştirmek) katman kuralına daha aykırıydı.
+
+- **Yapılmayanlar:** Chart.js grafiği (talimat gereği yok; yerine "Son 3 dönem GNO: 2.85 → 3.01 → 3.12" metin özeti). Yazdır butonu yok. `OnayPaneliViewModel`'e alan eklenmedi. Mezuniyet ilerleme çubuğu bu ekrana taşınmadı.
+
+**Include in Project:**
+- `Views/Ogretmen/OgrenciAkademik.cshtml`
+- `Views/Ogrenci/Transkript.cshtml` *(FXB14.3'ten devreden; `.csproj`'da hâlâ görünmüyor)*
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -14,6 +14,8 @@ namespace OBSbbs.Controllers
     {
         private readonly OgretmenServisi _ogretmenServisi = new OgretmenServisi();
         private readonly OnayServisi _onayServisi = new OnayServisi();
+        private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
+        private readonly GnoServisi _gnoServisi = new GnoServisi();
 
         // 6.1.1 & 6.1.3: Danışman Dashboard ve Liste A (Dersimi Seçenler)
         [HttpGet]
@@ -64,6 +66,42 @@ namespace OBSbbs.Controllers
                 TempData["Hata"] = sonuc.Mesaj;
                 return RedirectToAction("Danisanlarim");
             }
+
+            // FXB14.4 — Danışman onay kararını akademik durumu görmeden veriyordu.
+            // Yalnızca GÖSTERİM amaçlı ek okuma; onay/red akışına ve [BR-13] kontrolüne
+            // dokunmaz. Kayıt yoksa null kalır, ekranda "—" gösterilir.
+            var akademikDurum = _gnoServisi.GetirAkademikDurum(ogrenciId);
+            if (akademikDurum.Basarili && akademikDurum.Veri != null)
+            {
+                ViewBag.OgrenciGno = akademikDurum.Veri.GuncelGno;
+                ViewBag.OgrenciKazanilanAkts = akademikDurum.Veri.ToplamKazanilanAkts;
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB14.4 — Danışanın akademik durumu (salt okunur).
+        // Yetki [BR-31] ile SERVİSTE denetlenir; sınıf seviyesindeki
+        // [RolYetki(RolTipi.OgretimGorevlisi)] duvarı olduğu gibi korunur.
+        [HttpGet]
+        public ActionResult OgrenciAkademik(int ogrenciId)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+
+            var sonuc = _transkriptServisi.GetirTranskriptYetkili(ogrenciId, kullaniciId, rolId);
+
+            // Yetkisiz erişimde BOŞ EKRAN GÖSTERİLMEZ: mesajla birlikte listeye dönülür.
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return RedirectToAction("Danisanlarim");
+            }
+
+            ViewBag.AdminErisimi = false;
+            ViewBag.GeriUrl = Url.Action("Danisanlarim", "Ogretmen");
+            ViewBag.GeriMetin = "Danışanlarım";
+            ViewBag.OgrenciID = ogrenciId;
 
             return View(sonuc.Veri);
         }
