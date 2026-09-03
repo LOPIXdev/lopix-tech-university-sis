@@ -257,6 +257,7 @@
     <Compile Include="Models\ViewModels\OnayPaneliViewModel.cs" />
     <Compile Include="Models\ViewModels\SecilenDerslerViewModel.cs" />
     <Compile Include="Models\ViewModels\SonucModel.cs" />
+    <Compile Include="Models\ViewModels\TranskriptViewModels.cs" />
     <Compile Include="Ortak\Ayarlar.cs" />
     <Compile Include="Ortak\Enums.cs" />
     <Compile Include="Ortak\EnumUzantilari.cs" />
@@ -279,6 +280,7 @@
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
     <Compile Include="Services\OnayServisi.cs" />
+    <Compile Include="Services\TranskriptServisi.cs" />
     <Compile Include="Yaza\Controllers\YazaAgentController.cs" />
     <Compile Include="Yaza\Controllers\YazaGatewayController.cs" />
     <Compile Include="Yaza\Core\YazaBridge.cs" />
@@ -356,6 +358,7 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="DbScripts\FXB1_Fakulteler.sql" />
+    <Content Include="DbScripts\FXBlastData.sql" />
     <Content Include="DbScripts\FXB3_NotAltyapisi.sql" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
@@ -385,7 +388,7 @@
     <Content Include="Models\Entity\Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </Content>
-    <Content Include="Scripts\chart.umd.min.js" />
+    <Content Include="Scripts\chart.min.js" />
     <Content Include="Scripts\esm\popper-utils.js" />
     <Content Include="Scripts\esm\popper-utils.min.js" />
     <Content Include="Scripts\esm\popper.js" />
@@ -586,6 +589,8 @@
     <Content Include="Views\NotGiris\Index.cshtml" />
     <Content Include="Views\NotGiris\_MuhurOnizlemeModal.cshtml" />
     <Content Include="Views\AdminNot\Index.cshtml" />
+    <Content Include="Views\Ogrenci\Notlarim.cshtml" />
+    <Content Include="Views\Ogrenci\_DersDetayModal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
