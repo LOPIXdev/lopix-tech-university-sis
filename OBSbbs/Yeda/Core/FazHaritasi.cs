@@ -97,6 +97,9 @@ namespace OBSbbs.Yeda.Core
 
                 // --- Ogrenci ---
                 { "ogrenci|index",                new[] { "öğrenci dashboard", "kredi özeti" } },
+                { "ogrenci|notlarim",             new[] { "not görüntüleme", "transkript", "GNO", "harf notu", "ortalama" } },
+                { "ogrenci|dersdetay",            new[] { "not görüntüleme", "sınav puanı", "ham başarı notu" } },
+                { "ogrenci|transkript",           new[] { "transkript", "GNO", "akademik geçmiş", "harf notu" } },
 
                 { "ogrenciders|sec",              new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları" } },
                 { "ogrenciders|dersec",           new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları" } },

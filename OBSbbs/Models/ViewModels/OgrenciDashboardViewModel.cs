@@ -26,5 +26,11 @@ namespace OBSbbs.Models.ViewModels
         public int OnayBekleyenSayisi { get; set; }
         public int OnaylananSayisi { get; set; }
         public int ReddedilenSayisi { get; set; }
+
+        // --- Akademik Durum Kartı (FXB — Notlarım ekranı) ---
+        // GnoServisi.GetirAkademikDurum'dan doldurulur. Null ise "henüz not yok" demektir,
+        // 0 İLE KARIŞTIRILMAZ — ekran "—" gösterir.
+        public decimal? GuncelGno { get; set; }
+        public int ToplamKazanilanAkts { get; set; }
     }
 }

@@ -112,6 +112,10 @@ namespace OBSbbs.Models.ViewModels
         // Öğrencinin hiç mühürlenmiş notu yok — hata değil, boş durum.
         public bool HicNotYok { get; set; }
 
+        // Dönem seçici dropdown'ı için gösterim metni ("2025-2026 Güz Dönemi").
+        // Salt sunum amaçlıdır, servis tarafından doldurulmaz.
+        public string GosterimAdi => AkademikYil + " " + DonemAd;
+
         public DonemNotlariViewModel()
         {
             Dersler = new List<NotSatiriViewModel>();

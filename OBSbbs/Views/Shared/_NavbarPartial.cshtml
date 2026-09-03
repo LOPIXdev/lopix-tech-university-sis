@@ -42,7 +42,7 @@
         {
             <div class="sidebar-baslik">Öğrenci İşlemleri</div>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") ? "aktif" : "")" href="@Url.Action("Index", "Ogrenci")" title="Öğrenci Paneli">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "aktif" : "")" href="@Url.Action("Index", "Ogrenci")" title="Öğrenci Paneli">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
                 <span>Öğrenci Paneli</span>
             </a>
@@ -55,6 +55,11 @@
             <a class="sidebar-link @(aktifMi("OgrenciDers") && ViewContext.RouteData.Values["action"]?.ToString() == "Secilenler" ? "aktif" : "")" href="@Url.Action("Secilenler", "OgrenciDers")" title="Seçilen Dersler">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                 <span>Seçilen Dersler</span>
+            </a>
+
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Notlarim" ? "aktif" : "")" href="@Url.Action("Notlarim", "Ogrenci")" title="Notlarım">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                <span>Notlarım</span>
             </a>
         }
         else if (SessionHelper.Rol == RolTipi.OgretimGorevlisi)

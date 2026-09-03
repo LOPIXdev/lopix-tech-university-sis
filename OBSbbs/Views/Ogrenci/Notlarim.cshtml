@@ -1,0 +1,394 @@
+@model OBSbbs.Models.ViewModels.DonemNotlariViewModel
+@using OBSbbs.Ortak
+@{
+    ViewBag.Title = "Notlarım";
+
+    Func<string, string> harfRozetSinifi = (harf) =>
+    {
+        switch (harf)
+        {
+            case "AA": case "BA": case "BB": case "CB": case "CC":
+                return "badge badge-success";
+            case "DC": case "DD":
+                return "badge badge-warning";
+            case "FD": case "FF": case "DZ": case "GR":
+                return "badge badge-danger";
+            case "MU": case "W": case "I":
+                return "badge badge-secondary";
+            default:
+                return "badge badge-secondary";
+        }
+    };
+
+    Func<decimal?, string> gnoRozetSinifi = (gno) =>
+    {
+        if (!gno.HasValue) return "ydcu-gno-notr";
+        if (gno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI) return "ydcu-gno-yesil";
+        if (gno.Value >= Sabitler.GNO_UYARI_ESIGI) return "ydcu-gno-sari";
+        return "ydcu-gno-kirmizi";
+    };
+
+    bool donemdeNotYok = !Model.HicNotYok && (Model.Dersler == null || Model.Dersler.Count == 0);
+}
+
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik">
+        <h1>Notlarım</h1>
+        <p>Açıklanmış (mühürlenmiş) notlarınızı, dönem ortalamalarınızı ve genel not ortalamanızı buradan takip edebilirsiniz.</p>
+    </div>
+
+    @if (Model.HicNotYok)
+    {
+        <div class="ydcu-bos-durum">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <p>Henüz açıklanmış notunuz bulunmamaktadır. Notlar, öğretim görevlisi tarafından ilan edildikten sonra bu sayfada görünecektir.</p>
+        </div>
+    }
+    else
+    {
+        <!-- ============ ÜST ÖZET KARTLARI ============ -->
+        <div class="ydcu-notlar-ozet-grid">
+            <div class="ydcu-notlar-ozet-karti">
+                <span class="ydcu-notlar-ozet-etiket">Güncel GNO</span>
+                @if (Model.Gno.HasValue)
+                {
+                    <span class="ydcu-notlar-ozet-deger @gnoRozetSinifi(Model.Gno)">@Model.Gno.Value.ToString("0.00")</span>
+                }
+                else
+                {
+                    <span class="ydcu-notlar-ozet-deger ydcu-gno-notr">—</span>
+                    <small class="text-muted d-block">Ortalama henüz hesaplanmadı.</small>
+                }
+            </div>
+            <div class="ydcu-notlar-ozet-karti">
+                <span class="ydcu-notlar-ozet-etiket">Dönem ANO</span>
+                @if (Model.Ano.HasValue)
+                {
+                    <span class="ydcu-notlar-ozet-deger">@Model.Ano.Value.ToString("0.00")</span>
+                }
+                else
+                {
+                    <span class="ydcu-notlar-ozet-deger ydcu-gno-notr">—</span>
+                    <small class="text-muted d-block">Ortalama henüz hesaplanmadı.</small>
+                }
+            </div>
+            <div class="ydcu-notlar-ozet-karti">
+                <span class="ydcu-notlar-ozet-etiket">Kazanılan Kredi</span>
+                <span class="ydcu-notlar-ozet-deger">@Model.KazanilanKredi</span>
+            </div>
+            <div class="ydcu-notlar-ozet-karti">
+                <span class="ydcu-notlar-ozet-etiket">Alınan Ders</span>
+                <span class="ydcu-notlar-ozet-deger">@(Model.Dersler != null ? Model.Dersler.Count : 0)</span>
+            </div>
+        </div>
+
+        @if (!Model.OzetHazirMi && !donemdeNotYok)
+        {
+            <div class="ydcu-uyari-satir">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+                <span>Dönem ortalamanız henüz hesaplanmamıştır.</span>
+            </div>
+        }
+
+        <!-- ============ DÖNEM SEÇİCİ ============ -->
+        <div class="ydcu-donem-secici">
+            <label for="donemSeciciSelect">Dönem</label>
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
+        </div>
+
+        @if (donemdeNotYok)
+        {
+            <div class="ydcu-bos-durum">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                <p>Bu döneme ait açıklanmış not bulunmamaktadır.</p>
+            </div>
+        }
+        else
+        {
+            <!-- ============ NOT TABLOSU ============ -->
+            <div class="table-responsive">
+                <table class="table table-sm table-hover ydcu-not-tablosu">
+                    <thead>
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>Kredi</th>
+                            <th>AKTS</th>
+                            <th>Ham Not</th>
+                            <th>Harf</th>
+                            <th>Katsayı</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ders in Model.Dersler)
+                        {
+                            string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
+                            bool kosulluGecti = (ders.Harf == "DC" || ders.Harf == "DD") && ders.BasariliMi == true;
+                            <tr class="ydcu-not-satiri @(ders.TekrarEdildi ? "ydcu-tekrar-edilen" : "")" data-secim-id="@ders.SecimID">
+                                <td><strong>@ders.DersKodu</strong></td>
+                                <td>@ders.DersAd</td>
+                                <td>@ders.Kredi</td>
+                                <td>@ders.Akts</td>
+                                <td>@(ders.HamBasariNotu.HasValue ? ders.HamBasariNotu.Value.ToString("0.00") : "—")</td>
+                                <td><span class="@harfRozetSinifi(ders.Harf)">@ders.Harf</span></td>
+                                <td>@(ders.Katsayi.HasValue ? ders.Katsayi.Value.ToString("0.00") : "—")</td>
+                                <td>
+                                    @durumMetni
+                                    @if (kosulluGecti)
+                                    {
+                                        <svg class="svg-ikon ydcu-kosullu-ikon" viewBox="0 0 24 24" data-toggle="tooltip"
+                                             title="Koşullu geçti — genel not ortalamanız 2.00 ve üzerinde olduğu için bu ders başarılı sayılmıştır.">
+                                            <circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" />
+                                        </svg>
+                                    }
+                                    @if (ders.TekrarEdildi)
+                                    {
+                                        <span class="ydcu-tekrar-etiket">Tekrar</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="ydcu-donem-ozet-satiri">
+                            <td colspan="8">
+                                <strong>Dönem Özeti:</strong>
+                                ANO: @(Model.Ano.HasValue ? Model.Ano.Value.ToString("0.00") : "—")
+                                &nbsp;|&nbsp; Dönem Kredi/AKTS: @Model.DonemKredi / @Model.DonemAkts
+                                &nbsp;|&nbsp; Kazanılan Kredi/AKTS: @Model.KazanilanKredi / @Model.KazanilanAkts
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    }
+
+</div>
+
+@Html.Partial("_DersDetayModal")
+
+<style>
+    .ydcu-bos-durum {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .6rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        color: var(--ydcu-celik);
+    }
+
+        .ydcu-bos-durum .svg-ikon {
+            width: 34px;
+            height: 34px;
+            color: var(--ydcu-celik);
+        }
+
+        .ydcu-bos-durum p {
+            max-width: 480px;
+            margin: 0;
+            font-size: .88rem;
+        }
+
+    .ydcu-notlar-ozet-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .85rem;
+        margin-bottom: .9rem;
+    }
+
+    .ydcu-notlar-ozet-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .ydcu-notlar-ozet-etiket {
+        font-size: .74rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .ydcu-notlar-ozet-deger {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-gno-yesil {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .ydcu-gno-sari {
+        color: var(--ydcu-uyari-yazi);
+    }
+
+    .ydcu-gno-kirmizi {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-gno-notr {
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-uyari-satir {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: var(--ydcu-uyari-zemin);
+        border: 1px solid var(--ydcu-uyari-border);
+        color: var(--ydcu-uyari-yazi);
+        border-radius: 10px;
+        padding: .6rem .9rem;
+        font-size: .82rem;
+        font-weight: 600;
+        margin-bottom: .9rem;
+    }
+
+        .ydcu-uyari-satir .svg-ikon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+    .ydcu-donem-secici {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin-bottom: 1rem;
+        max-width: 340px;
+    }
+
+        .ydcu-donem-secici label {
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--ydcu-antrasit);
+            margin: 0;
+            white-space: nowrap;
+        }
+
+    .ydcu-not-tablosu {
+        background: #fff;
+    }
+
+    .ydcu-not-satiri {
+        cursor: pointer;
+    }
+
+    .ydcu-tekrar-edilen {
+        opacity: .55;
+        text-decoration: line-through;
+    }
+
+    .ydcu-tekrar-etiket {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .68rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        background: #F1F5F9;
+        border-radius: 999px;
+        padding: .1rem .5rem;
+    }
+
+    .ydcu-kosullu-ikon {
+        width: 15px;
+        height: 15px;
+        margin-left: .3rem;
+        color: var(--ydcu-uyari-yazi);
+        vertical-align: middle;
+    }
+
+    .ydcu-donem-ozet-satiri {
+        background: #F8FAFC;
+        font-size: .82rem;
+        color: var(--ydcu-celik);
+    }
+
+    @@media (max-width: 800px) {
+        .ydcu-notlar-ozet-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip();
+
+            // Dönem değişince aynı ekranı yeni dönemle yeniden yükle.
+            $('#donemSeciciSelect').on('change', function () {
+                window.location.href = '@Url.Action("Notlarim", "Ogrenci")' + '?donemId=' + $(this).val();
+            });
+
+            // Satıra tıklanınca ders detay modalı açılır.
+            $(document).on('click', '.ydcu-not-satiri', function () {
+                var secimId = $(this).data('secim-id');
+                var $satir = $(this);
+
+                App.ajaxGonder('@Url.Action("DersDetay", "Ogrenci")', { secimId: secimId }, null, function (res) {
+                    if (!res || !res.Basarili) {
+                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : 'Ders detayı alınamadı.', 'danger');
+                        return;
+                    }
+
+                    // 🔴 Tüm alanlar .text() ile yazılır - HAM innerHTML KULLANILMAZ (XSS).
+                    $('#ddModalBaslik').text((res.DersKodu || '-') + ' — ' + (res.DersAd || '-'));
+                    $('#ddHarf').text(res.Harf || '-').attr('class', $satir.find('.badge').attr('class') || 'badge badge-secondary');
+                    $('#ddMuhurTarihi').text(res.MuhurTarihi ? ('Mühür Tarihi: ' + res.MuhurTarihi) : '');
+
+                    var $tbody = $('#ddSinavTablosu tbody').empty();
+                    var formulParcalari = [];
+                    var toplamAgirlikli = 0;
+
+                    $.each(res.SinavPuanlari || [], function (i, sp) {
+                        var puanMetni, puanNot;
+                        if (sp.Puan === null || typeof sp.Puan === 'undefined') {
+                            puanMetni = '—';
+                            puanNot = '(girilmedi)';
+                        } else {
+                            puanMetni = sp.Puan;
+                            puanNot = '';
+                            formulParcalari.push(sp.Puan + ' × ' + sp.AgirlikYuzdesi);
+                            toplamAgirlikli += sp.Puan * sp.AgirlikYuzdesi;
+                        }
+
+                        var $tr = $('<tr></tr>');
+                        $('<td></td>').text(sp.SinavTipiAd || '-').appendTo($tr);
+                        $('<td></td>').text(sp.AgirlikYuzdesi + '%').appendTo($tr);
+                        var $puanTd = $('<td></td>').text(puanMetni);
+                        if (puanNot) {
+                            $puanTd.append($('<small class="text-muted"></small>').text(' ' + puanNot));
+                        }
+                        $puanTd.appendTo($tr);
+                        $tr.appendTo($tbody);
+                    });
+
+                    if (formulParcalari.length > 0) {
+                        var hamNotMetni = res.HamBasariNotu !== null && typeof res.HamBasariNotu !== 'undefined'
+                            ? Number(res.HamBasariNotu).toFixed(2)
+                            : (toplamAgirlikli / 100).toFixed(2);
+                        $('#ddFormul').text('Ham Başarı Notu = (' + formulParcalari.join(' + ') + ') / 100 = ' + hamNotMetni);
+                    } else {
+                        $('#ddFormul').text('Bu ders için henüz puan girilmemiştir.');
+                    }
+
+                    $('#dersDetayModal').modal('show');
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,53 @@
+﻿<!-- FXB — Ders detay modalı. İçerik OgrenciController.DersDetay'dan App.ajaxGonder ile
+     çekilir ve tüm alanlar .text() ile yazılır (innerHTML KULLANILMAZ - XSS). -->
+<div class="modal fade" id="dersDetayModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ddModalBaslik">Ders Detayı</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="ydcu-dd-ust">
+                    <span id="ddHarf" class="badge badge-secondary">-</span>
+                    <small id="ddMuhurTarihi" class="text-muted"></small>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm" id="ddSinavTablosu">
+                        <thead>
+                            <tr>
+                                <th>Sınav Tipi</th>
+                                <th>Ağırlık %</th>
+                                <th>Puan</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="ydcu-dd-formul">
+                    <small id="ddFormul" class="text-muted"></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-dd-ust {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: .9rem;
+    }
+
+    .ydcu-dd-formul {
+        margin-top: .75rem;
+        padding-top: .6rem;
+        border-top: 1px dashed var(--ydcu-gumus);
+    }
+</style>

@@ -1308,3 +1308,61 @@ Her iki dosya Roslyn `csc /langversion:7.3` ile mevcut `bin\OBSbbs.dll` referans
 Öğrencinin yalnızca mühürlenmiş (açıklanmış) notlarını, dönem özetlerini, tam transkriptini ve GNO trendini okuyan; OgrenciID'yi daima oturumdan türeten, hiçbir yere yazmayan salt-okuma servisi kuruldu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 11:05:26]
+Sıkıntı yok — sayım doğru, ama kelimeyi arayarak değil çağrıyı izleyerek sayman gerekiyor.
+
+- Satır 53: `MuhurluKayitlariGetir` içindeki `IsSealed == true` filtresi.
+- Satır 168: **Metot 1** bu yardımcıyı kendi içinde çağırıyor → filtre uygulanıyor.
+- Satır 261: **Metot 2** kendi sorgusunda ayrıca `IsSealed == true` yazıyor.
+- Satır 364: **Metot 3** yardımcıyı yine kendisi çağırıyor → filtre uygulanıyor.
+
+Yani not satırı üreten 3 metodun üçünde de mühür filtresi var; sadece Metot 1 ve 3 aynı tek noktadan (kopyala-yapıştır yerine ortak private yardımcı) geçiyor. Kural "her metotta ayrı ayrı uygulanır, üst metot filtreledi varsayılmaz" diyordu — burada üst metot değil, her metodun kendi çağırdığı filtreli sorgu var; bu kuralı bozmuyor, aksine filtrenin yanlışlıkla atlanmasını imkânsızlaştırıyor.
+
+Metot 4 (`GetirGnoTrendi`) ders satırı döndürmez, sadece `OgrenciDonemOzetleri` okur; orada `IsSealed` alanı zaten yoktur.
+
+İstersen Metot 1 ve 3'e de görünürlük için filtreyi tekrar yazdırırım (davranış değişmez, sadece grep 4 sonuç verir) — ama kod tekrarı olur ve tek noktadan yönetim avantajı kaybolur.
+
+### [2026-09-03 11:15:51]
+Balance checks pass across all touched views. Everything is in place.
+
+## [FXB 6.2] Öğrenci Not Görüntüleme Ekranı
+
+- **Değişen/yeni dosyalar:**
+  - `Controllers/OgrenciController.cs` (Güncellendi) — `Notlarim`, `DersDetay`, `Transkript` eklendi; mevcut `Index`'e GNO/AKTS eklemesi (bkz. Risk ve Dikkat).
+  - `Views/Ogrenci/Notlarim.cshtml` (Oluşturuldu), `Views/Ogrenci/_DersDetayModal.cshtml` (Oluşturuldu)
+  - `Views/Ogrenci/Index.cshtml` (Güncellendi) — Akademik Durum kartı eklendi.
+  - `Views/Shared/_NavbarPartial.cshtml` (Güncellendi) — "Notlarım" bağlantısı + Öğrenci Paneli/Notlarım arası action ayrımı.
+  - `Models/ViewModels/OgrenciDashboardViewModel.cs` (Güncellendi) — `GuncelGno`, `ToplamKazanilanAkts` eklendi.
+  - `Models/ViewModels/TranskriptViewModels.cs` (Güncellendi) — dönem dropdown'ı için salt-sunum `GosterimAdi` özelliği eklendi.
+  - `Ortak/Sabitler.cs` (Güncellendi) — `GNO_UYARI_ESIGI = 1.80m` eklendi.
+  - `Yeda/Core/FazHaritasi.cs` (Güncellendi) — `ogrenci|notlarim`, `ogrenci|dersdetay`, `ogrenci|transkript` anahtar kelimeleri eklendi.
+- **Amaç:** Öğrencinin mühürlenmiş notlarını, dönem özetini ve ders detayını (sınav kırılımı) gördüğü ekranı, TranskriptServisi üzerinden salt okuma olarak kurmak.
+- **Çözülen 3 çelişki (Belirsizlik Protokolü — durdurmadan çözüldü, aşağıda gerekçeli):**
+  1. **GET+App.ajaxGonder çelişkisi:** Talimat `DersDetay`'i GET JsonResult istiyordu, ama `App.ajaxGonder` her zaman POST atar ve proje kuralı "ham $.ajax YASAK". `AdminLogController.Detay`'daki belgelenmiş desen (POST + `[AjaxValidateAntiForgeryToken]`) birebir taklit edildi.
+  2. **Index action / GNO kartı çelişkisi:** "Mevcut Index action'ına dokunma" ile "Dashboard'a GNO+AKTS kartı ekle" çelişiyordu (kart için veri, action'da üretilmeden view'a gelemez). Mevcut satırlar değiştirilmeden, sadece `GnoServisi.GetirAkademikDurum` çağrısı ve 2 alan ataması **eklendi**; hiçbir mevcut davranış silinmedi/değiştirilmedi.
+  3. **Dropdown metni:** "GosterimAdi" hesaplanmış alanı `TranskriptViewModels.cs`'e eklendi (Controller'da LINQ/string birleştirme yerine ViewModel'de salt-sunum property).
+- **Mühür Duvarı / IDOR:** Ekran hiçbir yeni sorgu açmıyor; tamamen [[TranskriptServisi]]'nin zaten filtrelenmiş çıktısını gösteriyor. `DersDetay` de `[BR-30]` reddini olduğu gibi "Mesaj" olarak toast'a taşıyor, boş ekran göstermiyor.
+- **XSS:** Modal içeriği tamamen `.text()` ile yazılıyor (AdminLog Detay ile aynı desen), `innerHTML` yok.
+- **Boş durumlar:** 3 senaryo da ayrı ayrı ele alındı — (a) `HicNotYok` tam boş ekran, (b) seçili dönemde not yok mesajı (dropdown + kart görünür kalır), (c) `OzetHazirMi==false` uyarı satırı + tablo normal gösterilir.
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** FazHaritasi güncellendi (3 yeni anahtar). YazaAyar etkilenmedi.
+- **Derleme doğrulaması:** Tüm değişen `.cs` dosyaları Roslyn `csc /langversion:7.3` ile derlendi — **0 hata** (yalnızca aynı tipleri hem kaynak hem eski `bin\OBSbbs.dll`'den görmekten kaynaklanan beklenen CS0436 uyarıları, gerçek derlemede oluşmaz). `.cshtml` dosyalarında div/brace dengesi kontrol edildi.
+- **LIVE TEST Önerileri:**
+  - [ ] Mühürsüz notu olan bir öğrenci: o ders listede görünmemeli.
+  - [ ] Başka öğrencinin `secimId`'siyle DersDetay: "[BR-30] Bu kayda erişim yetkiniz yok." toast'ı + IslemLoglari kaydı.
+  - [ ] GNO 2.00 üstü/1.80-1.99/1.80 altı: kart rengi sırasıyla yeşil/sarı/kırmızı.
+  - [ ] DC/DD + BasariliMi=true: durum hücresinde tooltip ikonu.
+  - [ ] Tekrar edilen ders: soluk/üzeri çizili + "Tekrar" etiketi, harf dağılımına girmez (transkript adımında).
+  - [ ] Hiç notu olmayan öğrenci → (a) mesajı; notu olup seçili dönemde olmayan → (b) mesajı; GnoServisi hiç çalışmamış dönem → (c) uyarısı.
+- **Risk ve Dikkat:** Yukarıdaki 3 madde dışında risk yok. `Transkript()` action'ının view'ı henüz yok — ziyaret edilirse global `HataYakala` filtresi devreye girer (istendiği gibi, "sonraki adımda yazılacak").
+- **Yapılmayanlar:** `Views/Ogrenci/Transkript.cshtml` (bir sonraki adım). Dönem seçici için ayrı bir TranskriptServisi metodu yerine mevcut `GetirTranskript` yeniden kullanıldı (ekstra bir DB gidiş-gelişi var, ölçek sorunuysa ayrı bir "dönem listesi" metodu önerilir).
+
+**Include in Project:** (yeni dosyalar zaten csproj'da mevcut değil)
+- `Views\Ogrenci\Notlarim.cshtml`
+- `Views\Ogrenci\_DersDetayModal.cshtml`
+
+- [Controllers/OgrenciController.cs, Views/Ogrenci/Notlarim.cshtml, Views/Ogrenci/_DersDetayModal.cshtml Oluşturuldu/Güncellendi && Views/Ogrenci/Index.cshtml, Views/Shared/_NavbarPartial.cshtml, Models/ViewModels/OgrenciDashboardViewModel.cs, Models/ViewModels/TranskriptViewModels.cs, Ortak/Sabitler.cs, Yeda/Core/FazHaritasi.cs Güncellendi]
+Öğrencinin mühürlenmiş notlarını dönem bazında gördüğü, renkli harf/GNO rozetleri ve koşullu geçme tooltip'i taşıyan, ders detayına tıklayınca XSS-güvenli modal açan "Notlarım" ekranı kuruldu; dashboard'a küçük bir GNO/AKTS özet kartı eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

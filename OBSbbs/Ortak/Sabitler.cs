@@ -45,5 +45,12 @@
         public const int     MEZUNIYET_TOPLAM_AKTS    = 240;
         // Bir dersin sınav bileşenlerinin ağırlık yüzdelerinin toplamı bu değere eşit olmalıdır.
         public const int     SINAV_AGIRLIK_TOPLAMI    = 100;
+
+        // 6. Not Sistemi Ekran Eşiği (FXB — Notlarım ekranı)
+        // Öğrenciye gösterilen GNO rozetinin sarı/kırmızı ayrımı için. Yalnızca EKRAN
+        // renklendirmesidir, akademik bir yönetmelik barajı DEĞİLDİR (o MEZUNIYET_GNO_BARAJI'dır).
+        // >= MEZUNIYET_GNO_BARAJI (2.00) yeşil, [GNO_UYARI_ESIGI, MEZUNIYET_GNO_BARAJI) sarı,
+        // < GNO_UYARI_ESIGI kırmızı.
+        public const decimal GNO_UYARI_ESIGI          = 1.80m;
     }
 }
