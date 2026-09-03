@@ -71,4 +71,13 @@
         Mazeret = 7,
         TekDers = 8
     }
+
+    // FXB7 — GNO'ya göre kredi limiti kademesi.
+    public enum KrediKademesi : byte
+    {
+        YeniKayit = 1,
+        Sinamali = 2,
+        Normal = 3,
+        UstunBasari = 4
+    }
 }

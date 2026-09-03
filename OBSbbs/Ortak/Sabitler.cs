@@ -52,5 +52,24 @@
         // >= MEZUNIYET_GNO_BARAJI (2.00) yeşil, [GNO_UYARI_ESIGI, MEZUNIYET_GNO_BARAJI) sarı,
         // < GNO_UYARI_ESIGI kırmızı.
         public const decimal GNO_UYARI_ESIGI          = 1.80m;
+
+        // 7. Kredi Limiti Kademeleri (FXB7)
+        // Bölge numarası promptta "6" olarak verilmişti; 6 numaralı bölge (Not Sistemi Ekran
+        // Eşiği) zaten mevcut olduğu için çakışmayı önlemek adına 7 kullanıldı.
+        //
+        // GNO barajları akademik yönetmelik değerleridir; YAZA ile çalışma zamanında
+        // DEĞİŞTİRİLEMEZ, bu yüzden bilerek Sabitler'de tutulur (Ayarlar.cs'e taşınmaz).
+        // Sınamalı öğrenci sınırı: GNO < 2.00 sınamalı, GNO == 2.00 normaldir.
+        public const decimal SINAMALI_GNO_BARAJI      = 2.00m;
+        // Üstün başarı sınırı: GNO >= 3.00 üstün başarıdır.
+        public const decimal USTUN_BASARI_GNO_BARAJI  = 3.00m;
+        // Sınamalı öğrencinin taban limitinden düşülecek kredi miktarı.
+        public const int     KREDI_KISIT_SINAMALI     = 6;
+        // Üstün başarılı öğrencinin taban limitine eklenecek kredi miktarı.
+        public const int     KREDI_BONUS_USTUN        = 6;
+        // GÜVENLİK AĞI: hesaplanan etkin limit hiçbir koşulda bu değerin altına düşemez.
+        // YAZA MaksimumKredi'yi 15'e çekerse sınamalı öğrencinin limiti 9'a inip tek ders
+        // bile alamaz hale gelirdi; alt sınır bunu engeller.
+        public const int     KREDI_LIMITI_TABAN       = 12;
     }
 }

@@ -1472,3 +1472,77 @@ Reddedilen erişimde boş ekran gösterilmez: `TempData["Hata"]` ile Danışanla
 - `Views/Ogrenci/Transkript.cshtml` *(FXB14.3'ten devreden; `.csproj`'da hâlâ görünmüyor)*
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 16:48:51]
+## [FXB7] GNO Bazlı Kredi Limiti Servisi
+
+- **Değişen dosyalar**
+  - `Ortak/Sabitler.cs` — Güncellendi
+  - `Ortak/Enums.cs` — Güncellendi
+  - `Models/ViewModels/KrediLimitiViewModel.cs` — Oluşturuldu
+  - `Services/KrediLimitiServisi.cs` — Oluşturuldu
+
+- **Amaç:** Öğrencinin kayıtlı GNO'suna göre dört kademeli kredi limitini hesaplayan, yan etkisi olmayan izole bir servis kurmak.
+
+- **Neden:** Sabit tek kredi limiti akademik gerçeği yansıtmıyor; sınamalı öğrenci kısıtlanmalı, üstün başarılı öğrenciye alan açılmalı. Servis, `DersSecimServisi`'nin transaction bloğundan çağrılabilecek şekilde saf tutuldu.
+
+- **Değişiklik Özeti**
+  - `Sabitler.cs` → "7. Kredi Limiti Kademeleri (FXB7)" bölgesi: `SINAMALI_GNO_BARAJI`, `USTUN_BASARI_GNO_BARAJI`, `KREDI_KISIT_SINAMALI`, `KREDI_BONUS_USTUN`, `KREDI_LIMITI_TABAN`.
+  - `Enums.cs` → dosya sonuna `KrediKademesi : byte` eklendi.
+  - `KrediLimitiViewModel.cs` → 9 alanlı saf taşıyıcı model, iş kuralı içermez.
+  - `KrediLimitiServisi.cs` → `Hesapla(decimal?)`, `GetirOgrenciLimiti(int, db)`, `GetirOgrenciLimitiKendi(int)`.
+
+- **Sonuç ve Etki:** Servis yazıldı ancak **henüz hiçbir yerden çağrılmıyor** — mevcut ders seçim davranışı birebir aynı. Bağlama sonraki adımda yapılacak.
+
+- **DB Değişikliği:** Yok. EDMX'e dokunulmadı, `.sql` üretilmedi.
+
+- **YEDA/YAZA Etkisi:** Yeni controller/ekran açılmadı → `FazHaritasi.cs` güncellenmedi, `[TelemetriDisi]` gerekmiyor. YAZA açısından **etki büyüdü**: `MAKSIMUM_KREDI` artık dört kademenin tabanı, tek ayar değişikliği dört limiti birden kaydırıyor. `YazaAyar` katalog satırlarına dokunulmadı.
+
+- **Talep edilenden sapmalar (2 adet, bilerek)**
+  1. Sabitler bölgesi **"6" değil "7"** numaralandırıldı — 6 numaralı bölge ("Not Sistemi Ekran Eşiği", FXB) zaten mevcuttu; çakışan iki "6" bırakmak yerine 7 kullanıldı, dosyada gerekçe yorum olarak duruyor.
+  2. Prompt "şimdilik Sabitler.cs'teki karşılıklarını kullan" dediği gibi yapıldı: servis `Ayarlar.KrediKisitSinamali` / `Ayarlar.KrediBonusUstun` **değil**, `Sabitler.KREDI_KISIT_SINAMALI` / `Sabitler.KREDI_BONUS_USTUN` okuyor. O iki property eklendiğinde `KrediLimitiServisi.Hesapla` içindeki iki satır değişecek.
+
+- **Zorunlu Teyitler**
+  1. ✅ `Ayarlar.MaksimumKredi` **silinmedi, devre dışı bırakılmadı**. `Ortak/Ayarlar.cs` hiç değiştirilmedi; `TabanLimit` her kademede doğrudan `Ayarlar.MaksimumKredi` ham değerini alıyor. `Sabitler.UYARI_KREDI_ASIMI` property'sine de dokunulmadı.
+  2. ✅ Alt sınır koruması var: `EtkinLimit = Math.Max(TabanLimit + Duzeltme, Sabitler.KREDI_LIMITI_TABAN)`.
+  3. ✅ Serviste `SaveChanges` / `Add` / `ExecuteSqlCommand` / `DenetimHelper` / `IslemCalistirici` **yok**. `Hesapla` saf aritmetik; `GetirOgrenciLimiti` dış `db` ile salt-okuma yapar, `try/catch` ile standart limite düşer, exception **fırlatmaz**; `GetirOgrenciLimitiKendi` kendi `using`'ini açar ve `SonucModel` döner.
+  4. ✅ `Services/DersSecimServisi.cs` **dokunulmadı** — `git status` yalnızca `Enums.cs`, `Sabitler.cs` (M) ve iki yeni dosya (??) gösteriyor.
+
+- **Kademe Sınır Tablosu** (taban `Ayarlar.MaksimumKredi = 30` varsayımıyla)
+
+| GNO | Kademe | Düzeltme | EtkinLimit | GnoBazliMi |
+|---|---|---|---|---|
+| `null` | YeniKayit | 0 | 30 | false |
+| 0.00 – 1.99 | Sinamali | −6 | 24 | true |
+| **2.00 tam** | **Normal** | 0 | 30 | true |
+| 2.01 – 2.99 | Normal | 0 | 30 | true |
+| **3.00 tam** | **UstunBasari** | +6 | 36 | true |
+| 3.01 – 4.00 | UstunBasari | +6 | 36 | true |
+
+Alt sınır örneği: YAZA `MAKSIMUM_KREDI = 15` yaparsa sınamalı hesabı 9 çıkar → `Math.Max(9, 12)` = **12**.
+
+- **LIVE TEST Önerileri**
+  - [ ] `Hesapla(null)` → YeniKayit, Duzeltme 0, GnoBazliMi false
+  - [ ] `Hesapla(1.99m)` Sinamali / `Hesapla(2.00m)` Normal — sınırın Normal'e düştüğü teyit edilsin
+  - [ ] `Hesapla(2.99m)` Normal / `Hesapla(3.00m)` UstunBasari
+  - [ ] `MAKSIMUM_KREDI`'yi YAZA ile 15'e çek → sınamalı `EtkinLimit == 12` (alt sınır devrede)
+  - [ ] `MAKSIMUM_KREDI`'yi 40 yap → dört kademe 40/34/40/46 olarak kaymalı
+  - [ ] Hiç dönem özeti olmayan öğrenci ID'si ile `GetirOgrenciLimiti` → yeni kayıt kademesi, hata yok
+  - [ ] `Gno` kolonu NULL olan tek dönem özeti → yeni kayıt kademesi
+  - [ ] Çok dönemli öğrenci → okunan GNO, `GnoServisi.GetirAkademikDurum().GuncelGno` ile aynı olmalı
+  - [ ] `GetirOgrenciLimitiKendi` öğretmen/admin KullaniciID'si ile → `Basarili == false`, exception yok
+
+- **Risk ve Dikkat:** `AkademikYil` string olduğu ve `StringComparer.Ordinal` SQL'e çevrilemediği için `GetirOgrenciLimiti` öğrencinin dönem özetlerini belleğe alıp orada sıralıyor (GnoServisi ile birebir ölçüt). Öğrenci başına satır sayısı küçük olduğundan maliyet ihmal edilebilir, ama bu metot ders seçim akışına bağlandığında sorgu sayısı bir artacak.
+
+- **Yapılmayanlar:** `DersSecimServisi` Adım 7'nin `Ayarlar.MaksimumKredi` yerine `EtkinLimit` kullanacak şekilde bağlanması; `Ayarlar.KrediKisitSinamali` / `Ayarlar.KrediBonusUstun` property'leri; öğrenci ekranında kademe rozeti gösterimi; yeni BR kodu tanımlanmadı (BR-21+ kullanılmadı).
+
+**Include in Project** (SDK-style değil, `.csproj`'a elle eklenmeli):
+- `Models\ViewModels\KrediLimitiViewModel.cs`
+- `Services\KrediLimitiServisi.cs`
+
+---
+
+- Ortak/Sabitler.cs Güncellendi && Ortak/Enums.cs Güncellendi && Models/ViewModels/KrediLimitiViewModel.cs Oluşturuldu && Services/KrediLimitiServisi.cs Oluşturuldu
+Öğrencinin kayıtlı GNO'suna göre kredi limitini dört kademede (yeni kayıt / sınamalı / normal / üstün başarı) hesaplayan, `Ayarlar.MaksimumKredi`'yi taban alan ve alt sınır güvenlik ağı taşıyan; veritabanına yazmayan, exception fırlatmayan izole bir servis kuruldu — ders seçim akışına bağlanması sonraki adıma bırakıldı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
