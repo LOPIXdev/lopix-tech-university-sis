@@ -36,6 +36,7 @@
     <div class="ydcu-sayfa-baslik">
         <h1>Notlarım</h1>
         <p>Açıklanmış (mühürlenmiş) notlarınızı, dönem ortalamalarınızı ve genel not ortalamanızı buradan takip edebilirsiniz.</p>
+        <a href="@Url.Action("Transkript", "Ogrenci")" class="ydcu-transkript-link">Transkript &#8594;</a>
     </div>
 
     @if (Model.HicNotYok)
@@ -171,6 +172,13 @@
 @Html.Partial("_DersDetayModal")
 
 <style>
+    .ydcu-transkript-link {
+        display: inline-block;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--ydcu-bordo);
+    }
+
     .ydcu-bos-durum {
         display: flex;
         flex-direction: column;

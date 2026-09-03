@@ -1366,3 +1366,45 @@ Balance checks pass across all touched views. Everything is in place.
 Öğrencinin mühürlenmiş notlarını dönem bazında gördüğü, renkli harf/GNO rozetleri ve koşullu geçme tooltip'i taşıyan, ders detayına tıklayınca XSS-güvenli modal açan "Notlarım" ekranı kuruldu; dashboard'a küçük bir GNO/AKTS özet kartı eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 15:28:34]
+## [FXB 14.3] Transkript Ekranı — Tam Akademik Geçmiş ve GNO Trend Grafiği
+
+**Ön koşul doğrulaması:** `Scripts/chart.min.js` **MEVCUT** — Chart.js v4.4.1 UMD build, 205.399 byte, `.csproj` satır 391'de zaten `<Content Include>` edilmiş. Kod yazmaya devam edildi.
+
+- **Değişen dosyalar**
+  - `Views/Ogrenci/Transkript.cshtml` — Oluşturuldu
+  - `Views/Ogrenci/Notlarim.cshtml` — Güncellendi (yalnızca [Transkript →] bağlantısı + tek CSS kuralı)
+
+- **Amaç:** Öğrencinin tüm mühürlü akademik geçmişini dönem dönem gösteren, ANO/GNO gelişimini tek grafikte sunan ve yazdırılabilir transkript ekranını kurmak.
+
+- **Neden:** FXB14.2'de `OgrenciController.Transkript` action'ı ve `TranskriptServisi.GetirTranskript` hazırdı ama view yoktu; ekran açılmıyordu.
+
+- **Değişiklik Özeti**
+  - `Transkript.cshtml` → künye kartı + Chart.js line chart (ANO/GNO/baraj) + dönem kartları + genel özet + @media print bloğu; tüm veri `TranskriptViewModel`'den okunur, view'da hesaplama yoktur.
+  - `Notlarim.cshtml` → başlık bloğuna `Transkript →` bağlantısı; mevcut düzen, dönem seçici ve modal mantığı değişmedi.
+
+- **Sonuç ve Etki:** `/Ogrenci/Transkript` artık çalışır durumda. Grafik veri kaynağı olarak `Model.Donemler` (servisin kronolojik sıraladığı, kayıtlı `Ano`/`Gno` taşıyan liste) kullanıldı; bu sayede **ikinci bir DB sorgusu ve controller değişikliği gerekmedi**. `TranskriptServisi.GetirGnoTrendi` metodu hâlâ bağlanmamış durumda duruyor (aşağıda "Yapılmayanlar").
+
+- **DB Değişikliği:** Yok. EDMX'e dokunulmadı, `.sql` üretilmedi.
+
+- **YEDA/YAZA Etkisi:** Yok. `FazHaritasi.cs`'te `ogrenci|transkript` satırı FXB14.2'de eklenmişti, doğrulandı — yeni satır gerekmedi. YazaAyar etkilenmedi.
+
+- **🔴 _Layout.cshtml TEYİDİ:** `Views/Shared/_Layout.cshtml` dosyasına **DOKUNULMADI**. `git status` çıktısı yalnızca iki dosya gösteriyor: `M Views/Ogrenci/Notlarim.cshtml`, `?? Views/Ogrenci/Transkript.cshtml`. Chart.js **sadece** `@section Scripts` içinde `<script src="~/Scripts/chart.min.js">` ile yükleniyor; **CDN kullanılmadı**, global script eklenmedi.
+
+- **LIVE TEST Önerileri**
+  - [ ] Notu olmayan öğrenci → künye görünür, "Henüz açıklanmış notunuz bulunmamaktadır."
+  - [ ] Tek dönemi olan öğrenci → grafik çizilmez, "Trend grafiği için en az iki dönem verisi gerekiyor."
+  - [ ] `chart.min.js`'i geçici olarak yeniden adlandır → sayfa açılır, "Grafik yüklenemedi", tablolar görünür.
+  - [ ] Tekrar edilen dersi olan öğrenci → satır **silinmez**, soluk + ders kodu üzeri çizili + "Tekrar edildi" rozeti/tooltip.
+  - [ ] `OgrenciDonemOzetleri` kaydı olmayan dönem → ANO/GNO "—", grafikte o nokta boşluk (0'a düşmez).
+  - [ ] Ctrl+P → sidebar/topbar/butonlar/grafik gizli, künye+tablolar+özet+alt not görünür.
+
+- **Risk ve Dikkat:** Grafik ekseni 0–4 arasında **sabit** (`min:0, max:4`); otomatik ölçek bilinçli olarak kapalıdır, değiştirilmemelidir. Mezuniyet barajı ayrı bir annotation eklentisi yerine üçüncü bir kesikli dataset olarak çizildi — ek NuGet/JS bağımlılığı yok.
+
+- **Yapılmayanlar:** PDF indirme (kapsam dışı, `window.print()` yeterli). İkinci Chart.js grafiği (harf dağılımı CSS bar). "Mezun olabilir/olamaz" hükmü (ayrı modül). `TranskriptServisi.GetirGnoTrendi` controller'a bağlanmadı — bağlanması `OgrenciController.cs` değişikliği gerektirir, bu adımın dosya listesi dışındaydı.
+
+**Include in Project:**
+- `Views/Ogrenci/Transkript.cshtml`
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
