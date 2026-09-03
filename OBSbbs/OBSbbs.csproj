@@ -137,6 +137,7 @@
     <Compile Include="Controllers\AdminDersController.cs" />
     <Compile Include="Controllers\AdminDonemController.cs" />
     <Compile Include="Controllers\AdminFakulteController.cs" />
+    <Compile Include="Controllers\AdminNotController.cs" />
     <Compile Include="Controllers\AdminOgrenciController.cs" />
     <Compile Include="Controllers\AdminOgretmenController.cs" />
     <Compile Include="Controllers\AdminLogController.cs" />
@@ -583,6 +584,7 @@
     <Content Include="Views\NotGiris\Derslerim.cshtml" />
     <Content Include="Views\NotGiris\Index.cshtml" />
     <Content Include="Views\NotGiris\_MuhurOnizlemeModal.cshtml" />
+    <Content Include="Views\AdminNot\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
