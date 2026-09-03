@@ -1998,3 +1998,144 @@ Tüm dosyalar sadece eklemelerle güncellendi (silme neredeyse yok). Rapor:
 Alttan ders bilgisi öğrenci dashboard'u, notlarım ekranı, danışman akademik durum ekranı ve onay paneline yayıldı; her ekran zaten geçmiş bir yetki kontrolünden (oturum/[BR-13]/[BR-31]) geçtiği için yeni bir IDOR riski açılmadı ve mevcut onay/red/AJAX akışlarına dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 22:28:12]
+## Ön okuma tamamlandı
+
+Okudum: `CLAUDE_FXB.md` (tamamı), `GnoServisi.cs`, `DersGecmisiServisi.cs`, `TranskriptServisi.cs`, `Ortak/Sabitler.cs`, `Ortak/Enums.cs`, `Models/Entity/Ogrenciler.cs`, `HesaplamaViewModels.cs`, `DersGecmisiViewModel.cs`, `SonucModel.cs`, `DenetimHelper.cs` ve `Models/Entity/` klasörünün tamamı.
+
+### Tespitler
+
+- **Müfredat entity'si YOK.** `Models/Entity/` içinde müfredat/curriculum/zorunlu-ders tablosu bulunmuyor (14 tablo: 12 çekirdek + YazaAyar/YazaIslemGecmisi). `Dersler.ZorunluMu` var ama bu dönemsel ders teklifi bayrağı — müfredat modülü değil. → **K4 (Zorunlu Dersler) kriteri `Saglandi = null` (Denetlenemedi)** olarak işaretlenecek, exception yok, sessiz atlama yok.
+- **AKTS kolonu yok:** `Dersler` tablosunda `AktsKredi` yok, `Kredi` kullanılıyor. `OgrenciDonemOzetleri.KumulatifAkts` de aslında kümülatif kredi. K1 açıklamasına bu not düşülecek.
+- Kaynak metotlar: `GnoServisi.GetirAkademikDurum(ogrenciId)` → `SonucModel<OgrenciAkademikDurum>` (kendi using'i açar, `GuncelGno` + `ToplamKazanilanAkts`). `DersGecmisiServisi.GetirGecmis(ogrenciId, db)` → `OgrenciDersGecmisi` (db dışarıdan, `AlttanDersKodlari`/`BasariliDersKodlari`). Yetki deseni: `TranskriptServisi.GetirTranskriptYetkili` [BR-31] — private değil, kopyalanacak mantık; ortak yardımcıya çıkaracağım.
+- `GnoServisi.GetirAkademikDurum` kendi using'ini açtığı için Metot 1'e verilen `db` ile ANO/GNO okuması ayrı context'ten gelir — sorun değil (salt okuma).
+
+---
+
+## Dokunulacak dosyalar
+
+- **Models/ViewModels/MezuniyetViewModel.cs** — Oluşturulacak
+  (`MezuniyetKriteri`, `MezuniyetDurumuViewModel` — prompttaki alan listesiyle birebir)
+- **Services/MezuniyetServisi.cs** — Oluşturulacak
+  (Salt okuma servisi. 4 metot: `Denetle(ogrenciId, db)`, `DenetleKendi(kullaniciId)`, `DenetleYetkili(hedefOgrenciId, islemYapanKullaniciId, rolId)`, `BolumDenetle(bolumId, rolId)`. K1–K4 kriter değerlendirmesi mevcut servisleri çağırarak; K4 müfredat yokluğunda `null`. `BolumDenetle` için toplu sorgu + sayfalama (varsayılan 50). Yetki ihlalinde `DenetimHelper.YazBagimsiz(..., IslemTipi.YetkisizErisim, ...)`. Ortak private yetki yardımcısı.)
+
+Her ikisi de yeni dosya; cevap sonunda "Include in Project" listesi verilecek.
+
+Bu iki dosya dışına çıkmayacağım. Onaylıyor musunuz? İhtiyaç duyduğum güncel dosya içeriklerini (yukarıda okuduklarım) aldım; **onay verirseniz kodu yazıp ZORUNLU KAPANIŞ formatıyla bitiririm.**
+
+### [2026-09-03 22:33:54]
+**Dokunulacak dosyalar:** (bildirildiği gibi)
+- Models/ViewModels/MezuniyetViewModel.cs — Oluşturuldu
+- Services/MezuniyetServisi.cs — Oluşturuldu
+
+Derleme doğrulaması: her iki dosya geçici olarak `.csproj`'a eklenip `MSBuild` ile derlendi → **başarılı** (`OBSbbs -> bin\OBSbbs.dll`), sonra `.csproj` geri alındı.
+
+---
+
+## [FXB] Mezuniyet Denetim Servisi
+
+- **Değişen dosyalar:** `Models/ViewModels/MezuniyetViewModel.cs` (Oluşturuldu), `Services/MezuniyetServisi.cs` (Oluşturuldu)
+- **Amaç:** Bir öğrencinin mezuniyet koşullarını, mevcut servisleri birleştirerek denetleyen salt-okuma servisi.
+- **Neden:** GNO/AKTS/alttan ders hesabı zaten `GnoServisi` ve `DersGecmisiServisi`'nde var; ikinci kez farklı biçimde hesaplamak ekranlar arası tutarsızlık üretirdi. Bu servis o değerleri sadece kriter cümlelerine çevirir.
+- **Değişiklik Özeti:**
+  - `MezuniyetViewModel.cs` → `MezuniyetKriteri` (Saglandi `bool?`, null = denetlenemedi) + `MezuniyetDurumuViewModel` (künye + 4 kriter + özet sayısallar), prompttaki alan listesiyle birebir.
+  - `MezuniyetServisi.cs` → 4 metot:
+    - `Denetle(ogrenciId, db)` — db dışarıdan; `GnoServisi.GetirAkademikDurum` + `DersGecmisiServisi.GetirGecmis` çağırır, 4 kriteri (K1 AKTS, K2 GNO, K3 alttan ders, K4 zorunlu ders) değerlendirir.
+    - `DenetleKendi(kullaniciId)` — kendi using bloğu, OgrenciID KullaniciID'den türetilir (IDOR).
+    - `DenetleYetkili(hedefOgrenciId, islemYapanKullaniciId, rolId)` — ortak `YetkiKontrol` yardımcısı; `[BR-31]` zinciri `TranskriptServisi.GetirTranskriptYetkili` ile birebir aynı, ihlalde `DenetimHelper.YazBagimsiz(..., IslemTipi.YetkisizErisim, ...)`.
+    - `BolumDenetle(bolumId, rolId, sayfa=1, sayfaBoyutu=50)` — `[BR-33]` sadece Admin; GNO/kümülatif AKTS/alttan ders 3 **toplu** sorguyla çekilip bellekte değerlendirilir (N+1 yok), sayfalama varsayılan 50, kriter detayı taşınmaz.
+  - Ortak `KriterleriKur` / `DegerlendirmeyiUygula` → `Denetle` ve `BolumDenetle` aynı mantığı paylaşır.
+- **Sonuç ve Etki:** `MezunOlabilirMi = Kriterler.All(Saglandi == true)`; `null` kriter varsa false. `DenetlenemeyenVar = Any(Saglandi == null)`. Notu olmayan öğrenci → K2 `false` (denetlenemedi değil), boş ama geçerli model, exception yok.
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** Yok (yeni controller/route açılmadı, FazHaritasi'na eklenecek satır yok; servis henüz bir controller'a bağlanmadı). YazaAyar etkilenmedi.
+- **Yeni [BR] kodları:**
+  - `[BR-33]` — Toplu (bölüm bazlı) mezuniyet denetimi yalnızca Admin tarafından yapılabilir; aksi halde reddedilir + yetkisiz erişim loglanır.
+  - (`[BR-31]` yeniden kullanıldı — `TranskriptServisi` ile aynı yetki kuralı.)
+- **LIVE TEST Önerileri:**
+  - [ ] `DenetleKendi` — 240+ AKTS, GNO ≥ 2.00, alttanı olmayan öğrenci → K1/K2/K3 yeşil, K4 "Denetlenemedi", `MezunOlabilirMi = false`, GenelDurum "Kısmen denetlenebildi".
+  - [ ] Hiç notu olmayan öğrenci → hata yok, tüm kriterler false, GenelDurum "3 kriter eksik".
+  - [ ] `DenetleYetkili` — başka danışmanın öğrencisi ile OgretimGorevlisi → `[BR-31]` reddi + `IslemLoglari`'nda `YetkisizErisim` kaydı.
+  - [ ] `BolumDenetle` — Admin dışı rol → `[BR-33]` reddi. Admin ile 100+ öğrencili bölüm → tek sayfada 50 kayıt, SQL profiler'da öğrenci başına sorgu YOK.
+  - [ ] `BolumDenetle` alttan ders sayısı, aynı öğrencinin transkript ekranındaki alttan ders listesiyle birebir aynı mı.
+- **Risk ve Dikkat:**
+  - **K4 (Zorunlu Dersler) her zaman "Denetlenemedi"** — `Models/Entity/` içinde müfredat/zorunlu-ders entity'si YOK (14 tablo doğrulandı; `Dersler.ZorunluMu` dönemsel ders bayrağıdır, müfredat değil). Dolayısıyla şu an **hiçbir öğrenci `MezunOlabilirMi = true` alamaz** — bu kasıtlıdır ("denetlenemedi"yi "sağlandı" saymak yanlış bilgi olur). Müfredat modülü gelince `KriterleriKur` içindeki K4 bloğu gerçek karşılaştırmayla değiştirilmeli.
+  - AKTS: `Dersler`'de `AktsKredi` kolonu yok → `GnoServisi` gibi `Kredi` kullanılıyor; K1 açıklamasında belirtildi.
+  - `KalanDersTahmini` kaba bir göstergedir (kalan AKTS ÷ öğrencinin ortalama ders kredisi), akademik hesap değildir.
+- **Yapılmayanlar:** Controller/View/route eklenmedi. Dosyalar `.csproj`'a kalıcı eklenmedi (aşağıdaki liste).
+
+### Include in Project
+- `Models/ViewModels/MezuniyetViewModel.cs`
+- `Services/MezuniyetServisi.cs`
+
+- [Models/ViewModels/MezuniyetViewModel.cs Oluşturuldu && Services/MezuniyetServisi.cs Oluşturuldu]
+Öğrencinin mezuniyet koşullarını (AKTS, GNO, alttan ders, zorunlu ders) mevcut hesaplama servislerini çağırarak denetleyen, kendi/danışman/admin ve bölüm-toplu erişim seviyeleri olan salt-okuma servisi eklendi; müfredat modülü olmadığından zorunlu ders kriteri açıkça "Denetlenemedi" olarak işaretleniyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 22:36:48]
+## Ön okuma tamamlandı
+
+Okudum: `CLAUDE_FXB.md` (tamamı), `Views/Ogrenci/Transkript.cshtml`, `Views/Ogrenci/Notlarim.cshtml`, `Views/Ogrenci/Index.cshtml`, `Controllers/OgrenciController.cs`, `Services/MezuniyetServisi.cs`, `Views/Shared/_NavbarPartial.cshtml`, `Yeda/Core/FazHaritasi.cs`.
+
+### Tespitler
+- `MezuniyetServisi.DenetleKendi(int kullaniciId)` → `SonucModel<MezuniyetDurumuViewModel>`. Model'de alttan ders **detay listesi yok**, yalnızca `AlttanDersSayisi` var. FXB8 formatındaki "Tekrar Alınması Gereken Dersler" tablosu için, `Notlarim` action'ındaki desenin aynısıyla `DersGecmisiServisi.GetirGecmisKendi` çağırıp `ViewBag.AlttanDersler` (List<DersDurumuViewModel>) dolduracağım. Bu, MezuniyetServisi'ne dokunmadan mevcut servisle çözülür.
+- Görsel desen: `ydcu-kart`, `ydcu-kunye-karti`, `ydcu-notlar-ozet-grid`, `progress ydcu-mezuniyet-bar`, `ydcu-alttan-tablosu`, `ydcu-bos-durum` sınıfları hazır; bunları kullanacağım. Chart.js **yüklenmeyecek**.
+- `_NavbarPartial.cshtml` öğrenci bloğu: "Notlarım" linki mevcut, hemen altına "Mezuniyet Durumu" eklenecek. `aktifMi("Ogrenci") && action=="Mezuniyet"` ile aktif işaretleme.
+- `Index.cshtml` "Akademik Durum" kartı: mevcut satırlara dokunmadan, kartın içine AKTS ilerleme çubuğu + "Mezuniyet Durumu" linki eklenecek. `OgrenciDashboardViewModel`'de `ToplamKazanilanAkts` zaten var; `Sabitler.MEZUNIYET_TOPLAM_AKTS` ile yüzde view'da hesaplanır (VM değişmez).
+- `FazHaritasi.cs`: `_anahtarKelimeler` sözlüğüne `{ "ogrenci|mezuniyet", new[] { "mezuniyet", "mezuniyet denetimi", "AKTS", "kriter", "zorunlu ders", "GNO", "alttan ders" } }` satırı eklenecek (Öğrenci bloğunun sonuna).
+- Yeni anonim controller yok → `[TelemetriDisi]` / FilterConfig teması **gerekmiyor**. DB değişikliği yok.
+
+---
+
+## Dokunulacak dosyalar
+
+- **Controllers/OgrenciController.cs** — Güncellenecek
+  (Tek yeni action: `[HttpGet] Mezuniyet()`. `MezuniyetServisi` alanı eklenir, `DenetleKendi(SessionHelper.KullaniciID)` çağrılır, `ViewBag.AlttanDersler` doldurulur. Mevcut action'lara dokunulmaz.)
+- **Views/Ogrenci/Mezuniyet.cshtml** — Oluşturulacak
+  (Model: `MezuniyetDurumuViewModel`. Üst durum bandı + "resmi karar değil" notu, kriter kartları, büyük AKTS ilerleme çubuğu, alttan dersler tablosu (FXB8 formatı), K4 için "denetlenemedi" bloğu, boş durum. Chart.js yok, `_Layout` değişmez.)
+- **Views/Shared/_NavbarPartial.cshtml** — Güncellenecek
+  (Öğrenci bloğunda "Notlarım"ın altına "Mezuniyet Durumu" linki. Başka öğeye dokunulmaz.)
+- **Views/Ogrenci/Index.cshtml** — Güncellenecek
+  ("Akademik Durum" kartına AKTS ilerleme satırı + "Mezuniyet Durumu" linki. Kartın mevcut içeriği korunur.)
+- **Yeda/Core/FazHaritasi.cs** — Güncellenecek
+  (`_anahtarKelimeler`'e `"ogrenci|mezuniyet"` satırı.)
+
+Bu 5 dosya dışına çıkmayacağım. `MezuniyetViewModel.cs` / `MezuniyetServisi.cs` **değiştirilmeyecek** (önceki adımda tamamlandı).
+
+Onaylıyor musunuz?
+
+### [2026-09-03 22:41:14]
+## [FXB] Mezuniyet Durumu Ekranı
+
+- **Değişen dosyalar:** `Controllers/OgrenciController.cs` (Güncellendi), `Views/Ogrenci/Mezuniyet.cshtml` (Oluşturuldu), `Views/Shared/_NavbarPartial.cshtml` (Güncellendi), `Views/Ogrenci/Index.cshtml` (Güncellendi), `Yeda/Core/FazHaritasi.cs` (Güncellendi)
+- **Amaç:** Öğrencinin kendi mezuniyet ön denetimini gördüğü salt-okuma ekranını kurmak.
+- **Neden:** `MezuniyetServisi` mevcut servisleri birleştiriyordu ama bir arayüzü yoktu; öğrencinin AKTS/GNO/alttan ders/zorunlu ders durumunu tek ekranda görmesi gerekiyordu.
+- **Değişiklik Özeti:**
+  - `OgrenciController.cs` → `_mezuniyetServisi` alanı + tek yeni `[HttpGet] Mezuniyet()` action'ı; `DenetleKendi(SessionHelper.KullaniciID)` çağırır, alttan ders tablosu için `DersGecmisiServisi.GetirGecmisKendi` ile `ViewBag.AlttanDersler` doldurur (Notlarım'daki desenin aynısı). Mevcut action'lara dokunulmadı.
+  - `Mezuniyet.cshtml` → künye kartı, üst durum bandı (yeşil/gri/sarı) + "resmi karar değildir" notu, 4 kriter kartı (tik/çarpı/soru işareti + ilerleme çubuğu), büyük AKTS ilerleme çubuğu, "Eksik Dersler" bölümü (FXB8 alttan ders tablosu formatı) + K4 "denetlenemedi" notu, boş durum mesajı. Chart.js yok, `_Layout` değişmedi.
+  - `_NavbarPartial.cshtml` → Öğrenci bloğunda "Notlarım"ın hemen altına "Mezuniyet Durumu" linki + aktif işaretleme. Başka öğe değişmedi.
+  - `Index.cshtml` → "Akademik Durum" kartına mezuniyet AKTS ilerleme çubuğu + "%X / hedef" satırı ve "Mezuniyet Durumu" butonu. Kartın mevcut satırları korundu; VM değişmedi (yüzde view'da `Sabitler.MEZUNIYET_TOPLAM_AKTS` ile hesaplanıyor).
+  - `FazHaritasi.cs` → `_anahtarKelimeler`'e `"ogrenci|mezuniyet"` satırı ("mezuniyet, AKTS, kriter, zorunlu ders, GNO, alttan ders").
+- **Sonuç ve Etki:** `/Ogrenci/Mezuniyet` erişilebilir. Durum bandı: `MezunOlabilirMi` → yeşil; eksik kriter yok ama denetlenemeyen var → gri "kısmen"; eksik kriter var → sarı "N koşul eksik". K4 (Zorunlu Dersler) müfredat modülü olmadığından her zaman gri "Denetlenemedi" gösterilir, asla yeşil değil.
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs` güncellendi (yeni action için anahtar kelime satırı). YazaAyar etkilenmedi. Yeni controller değil (mevcut `OgrenciController`), `[RolYetki(RolTipi.Ogrenci)]` zaten sınıf düzeyinde → `[TelemetriDisi]` gerekmiyor.
+- **LIVE TEST Önerileri:**
+  - [ ] 240+ AKTS, GNO ≥ 2.00, alttanı olmayan öğrenci → gri bant "Denetim kısmen yapılabildi", K1/K2/K3 yeşil, K4 gri.
+  - [ ] Alttanı olan öğrenci → sarı bant, K3 kırmızı, "Eksik Dersler" tablosu Notlarım'daki tabloyla birebir aynı satırlar.
+  - [ ] Hiç notu olmayan öğrenci → boş durum mesajı görünür, kriterler yine listelenir (hepsi eksik), sayfa çökmez.
+  - [ ] Navbar'da "Mezuniyet Durumu" linki yalnızca öğrenci rolünde ve "Notlarım" altında; sayfadayken "aktif".
+  - [ ] Öğrenci panelinde (Index) Akademik Durum kartında AKTS çubuğu ve buton; kartın eski içeriği bozulmamış.
+  - [ ] Mobil (≤800px) kriter kartları tek sütun.
+- **Risk ve Dikkat:**
+  - Komut satırı `MvcBuildViews=true` derlemesi bu makinede `web.config` `EntityDesignerBuildProvider` ortam hatası verdiği için Razor **VS/tarayıcıda doğrulanmalı**; normal C# derlemesi (`OBSbbs -> bin\OBSbbs.dll`) ve controller değişikliği **başarılı**. Razor sözdizimi `Transkript.cshtml` / `Notlarim.cshtml` desenlerine göre elle kontrol edildi.
+  - `Mezuniyet.cshtml` yeni dosya → `.csproj`'a `Content` olarak eklenmeli (aşağıda). `MezuniyetServisi.cs` ve `MezuniyetViewModel.cs` proje dosyasına önceki adımda eklenmiş durumda (derleme onları görüyor).
+- **Yapılmayanlar:** Danışman/admin için mezuniyet ekranı (yalnızca `DenetleKendi` bağlandı; `DenetleYetkili`/`BolumDenetle` için ekran yok). Yazdır butonu eklenmedi.
+
+### Include in Project
+- `Views/Ogrenci/Mezuniyet.cshtml` (Content)
+
+- [Controllers/OgrenciController.cs Güncellendi && Views/Ogrenci/Mezuniyet.cshtml Oluşturuldu && Views/Shared/_NavbarPartial.cshtml Güncellendi && Views/Ogrenci/Index.cshtml Güncellendi && Yeda/Core/FazHaritasi.cs Güncellendi]
+Öğrencinin mezuniyet koşullarının ön denetimini (durum bandı, 4 kriter kartı, AKTS ilerlemesi, eksik dersler) gördüğü ekran kuruldu; navbar ve öğrenci paneline erişim bağlantıları eklendi, zorunlu ders kriteri müfredat modülü olmadığından açıkça "Denetlenemedi" olarak gösteriliyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

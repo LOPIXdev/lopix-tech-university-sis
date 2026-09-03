@@ -94,6 +94,16 @@
                             <span class="ydcu-akademik-etiket">Kazanılan AKTS</span>
                             <span class="ydcu-akademik-deger">@Model.ToplamKazanilanAkts</span>
                         </div>
+                        @* FXB — Mezuniyet AKTS ilerlemesi (yalnızca ilerleme; mezuniyet hükmü verilmez). *@
+                        int mezHedefAkts = OBSbbs.Ortak.Sabitler.MEZUNIYET_TOPLAM_AKTS;
+                        int mezYuzde = mezHedefAkts > 0
+                            ? (int)System.Math.Min(100, System.Math.Round((Model.ToplamKazanilanAkts * 100.0) / mezHedefAkts))
+                            : 0;
+                        <div class="progress ydcu-mezuniyet-bar mt-1" style="height:12px;border-radius:999px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width:@(mezYuzde)%;"
+                                 aria-valuenow="@Model.ToplamKazanilanAkts" aria-valuemin="0" aria-valuemax="@mezHedefAkts"></div>
+                        </div>
+                        <small class="text-muted d-block mb-2" style="font-size:.75rem;">Mezuniyet: @Model.ToplamKazanilanAkts / @mezHedefAkts AKTS (%@mezYuzde)</small>
                     }
                     else
                     {
@@ -118,6 +128,10 @@
                     <a href="@Url.Action("Notlarim", "Ogrenci")" class="btn btn-outline-primary btn-sm ydcu-akademik-link">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                         <span>Notlarım</span>
+                    </a>
+                    <a href="@Url.Action("Mezuniyet", "Ogrenci")" class="btn btn-outline-primary btn-sm ydcu-akademik-link">
+                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
+                        <span>Mezuniyet Durumu</span>
                     </a>
                 </div>
             </div>

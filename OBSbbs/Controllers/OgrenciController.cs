@@ -16,6 +16,7 @@ namespace OBSbbs.Controllers
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
         private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
+        private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -139,6 +140,33 @@ namespace OBSbbs.Controllers
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new TranskriptViewModel { HicNotYok = true });
             }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Öğrencinin mezuniyet ön denetimini gördüğü ekran. Yeni hesaplama
+        // YAPILMAZ; MezuniyetServisi mevcut servisleri birleştirir. Salt okuma.
+        [HttpGet]
+        public ActionResult Mezuniyet()
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+
+            var sonuc = _mezuniyetServisi.DenetleKendi(kullaniciId);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new MezuniyetDurumuViewModel());
+            }
+
+            // "Eksik Dersler" bölümündeki alttan ders tablosu FXB8'deki (Notlarım)
+            // formatla AYNIDIR; aynı kaynaktan (DersGecmisiServisi) beslenir.
+            // Geçmiş sorgusu başarısız olsa bile sayfa normal döner (boş liste).
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisKendi(kullaniciId);
+            ViewBag.AlttanDersler = gecmisSonuc.Basarili && gecmisSonuc.Veri != null
+                ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
+                    .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
+                : new System.Collections.Generic.List<DersDurumuViewModel>();
 
             return View(sonuc.Veri);
         }

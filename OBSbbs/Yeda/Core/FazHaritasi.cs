@@ -101,6 +101,7 @@ namespace OBSbbs.Yeda.Core
                 { "ogrenci|notlarim",             new[] { "not görüntüleme", "transkript", "GNO", "harf notu", "ortalama", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
                 { "ogrenci|dersdetay",            new[] { "not görüntüleme", "sınav puanı", "ham başarı notu" } },
                 { "ogrenci|transkript",           new[] { "transkript", "GNO", "akademik geçmiş", "harf notu" } },
+                { "ogrenci|mezuniyet",            new[] { "mezuniyet", "mezuniyet denetimi", "AKTS", "kriter", "zorunlu ders", "GNO", "alttan ders" } },
 
                 { "ogrenciders|sec",              new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
                 { "ogrenciders|dersec",           new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
