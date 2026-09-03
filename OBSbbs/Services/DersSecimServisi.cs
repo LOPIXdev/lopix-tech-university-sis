@@ -17,6 +17,12 @@ namespace OBSbbs.Services
         // Servis SAFTIR (yazmaz, kendi bağlantısını açmaz); transaction içinden çağrılabilir.
         private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
 
+        // FXB8.2 — Geçilmiş/alttan ders tespiti. Bu servis de SAFTIR (yazmaz, kendi
+        // bağlantısını açmaz, denetim yazmaz); transaction içinden çağrılabilir.
+        // Constructor imzası DEĞİŞTİRİLMEDİ: mevcut bağımlılık deseniyle aynı şekilde
+        // alan olarak tutulur, böylece bu sınıfı new'leyen hiçbir çağıran etkilenmez.
+        private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
+
         // 5.2.3: Kredi Hesaplama Kuralları (BR-06)
         public int KrediHesapla(int ogrenciId, int donemId, DersSecimDBEntities db)
         {
@@ -138,6 +144,34 @@ namespace OBSbbs.Services
                         }
                     }
 
+                    // Adım 9: Mükerrer GEÇİLMİŞ Ders Kontrolü (BR-32)
+                    // Adım 6'daki [BR-04]'ten FARKLIDIR ve onun yerine GEÇMEZ:
+                    //   [BR-04] aynı DersID  → "bu dersi BU DÖNEM zaten seçtin".
+                    //   [BR-32] aynı DersKodu → "bu dersi GEÇMİŞ bir dönemde geçtin".
+                    // Ders kimliği DersKodu'dur; aynı ders her dönem yeni DersID ile açılır.
+                    // Aynı db nesnesi geçirilir (yeni bağlantı açılmaz) ki okuma
+                    // transaction'ın ve Adım 0'daki UPDLOCK'un içinde kalsın.
+                    // Not yükseltme senaryosu KAPSAM DIŞIDIR: geçilmiş ders yeniden alınamaz.
+                    var dersGecmisi = _dersGecmisiServisi.GetirGecmis(ogrenciId, db);
+                    var dersDurumu = _dersGecmisiServisi.DersDurumu(dersGecmisi, secilecekDers.DersKodu);
+
+                    if (dersDurumu.BasariylaTamamlandi)
+                    {
+                        return SonucModel.HataSonuc(
+                            $"[BR-32] '{secilecekDers.DersKodu}' dersini daha önce {dersDurumu.SonHarf} notuyla başarıyla tamamladınız. Bu ders yeniden seçilemez.");
+                    }
+
+                    // Adım 10: Tekrar (alttan ders) Bilgilendirmesi.
+                    // HİÇBİR ŞEYİ REDDETMEZ — alttan ders seçimi serbesttir.
+                    // Bilgi yalnızca aşağıdaki MEVCUT DenetimHelper.Yaz çağrılarının
+                    // açıklama metnine eklenir; YENİ bir denetim çağrısı EKLENMEZ
+                    // (transaction retry'ında mükerrer log kaydı üretirdi).
+                    string tekrarNotu = string.Empty;
+                    if (dersDurumu.AlttanDersMi)
+                    {
+                        tekrarNotu = $" (Tekrar: {dersDurumu.DenemeSayisi}. deneme, önceki not: {dersDurumu.SonHarf})";
+                    }
+
                     // 9.2.2 & 9.2.3: ATOMİK KONTENJAN ARTIŞI (Row-Level Lock)
                     // DoluKontenjan < Kontenjan şartı sağlandığı anda 1 artırılır; yer yoksa 0 satır etkilenir.
                     int etkilenen = db.Database.ExecuteSqlCommand(
@@ -174,7 +208,7 @@ namespace OBSbbs.Services
 
                             db.SaveChanges();
 
-                            DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", mevcutSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini tekrar seçti (Red durumu sıfırlandı).");
+                            DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", mevcutSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini tekrar seçti (Red durumu sıfırlandı).{tekrarNotu}");
                             return SonucModel.BasariliSonuc($"'{secilecekDers.DersKodu} - {secilecekDers.DersAd}' dersi başarıyla seçildi.");
                         }
                     }
@@ -193,7 +227,7 @@ namespace OBSbbs.Services
                     db.DersSecimleri.Add(yeniSecim);
                     db.SaveChanges();
 
-                    DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", yeniSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini seçti.");
+                    DenetimHelper.Yaz(db, oturumdakiKullaniciId, IslemTipi.DersSecimi, "DersSecimleri", yeniSecim.SecimID, $"Öğrenci '{secilecekDers.DersKodu}' dersini seçti.{tekrarNotu}");
                     return SonucModel.BasariliSonuc($"'{secilecekDers.DersKodu} - {secilecekDers.DersAd}' dersi başarıyla seçildi.");
                 });
             }

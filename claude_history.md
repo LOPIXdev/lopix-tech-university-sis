@@ -1870,3 +1870,55 @@ YAZA ayar katalogu iki yeni kredi kademesi anahtarıyla 7'ye çıkarıldı ve Kr
 Öğrencinin mühürlü not geçmişini DersKodu bazında tek sorguda çözen, GNO ve transkript ile birebir aynı "son deneme" ölçütünü kullanan, veritabanına yazmayan ve exception fırlatmayan izole bir servis kuruldu; böylece ileride ders seçim akışı içinden güvenle "bu ders alttan mı" sorusu sorulabilecek.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 21:33:38]
+Dokunulacak dosyalar:
+- `OBSbbs/Services/DersSecimServisi.cs` — Güncellenecek
+
+(Tek dosya; `DersGecmisiServisi.cs` ve `DersGecmisiViewModel.cs` önceki adımdan olduğu gibi kullanıldı, değiştirilmedi.)
+
+Değişiklik uygulandı ve Roslyn ile C# 7.3 modunda derlendi — **hatasız derlendi** (BUILD OK). `git diff --stat`: tek dosya, **36 ekleme / 2 değişiklik**, hiçbir satır silinmedi.
+
+## [FXB 8.2] DersSec Zincirine [BR-32] Geçilmiş Ders Kilidi
+
+- **Değişen dosyalar:** `Services/DersSecimServisi.cs` (Güncellendi)
+- **Amaç:** Öğrencinin geçmiş bir dönemde başarıyla tamamladığı bir dersi (aynı DersKodu, farklı DersID) yeniden seçmesini engellemek; alttan ders seçimini ise engellemeden denetim kaydına işaretlemek.
+- **Neden:** Ders kimliği `DersKodu`'dur ve Adım 6'daki `[BR-04]` yalnızca aynı dönem/aynı DersID mükerrerliğini yakalar; geçmiş dönemde geçilen ders zincirde hiçbir kontrole takılmıyordu.
+
+**(1) Değişen satır aralıkları (DersSec ve sınıf gövdesi):**
+- `20-25` → yeni alan + yorumu: `private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();` (mevcut `_krediLimitiServisi` deseninin aynısı, 18. satırın hemen altı).
+- `147-173` → **tamamen yeni** Adım 9 ve Adım 10 blokları (27 satır eklendi, hiçbir mevcut satır kaydırılmaktan başka etkilenmedi).
+- `211` ve `230` → mevcut iki `DenetimHelper.Yaz` çağrısının **yalnızca açıklama metni** sonuna `{tekrarNotu}` eklendi. Çağrının kendisi, parametre sırası, `IslemTipi`, tablo adı, kayıt ID'si değişmedi; yeni denetim çağrısı eklenmedi.
+
+**(2) Adım 0-8 teyidi:** Adım 1 `[BR-13]`, Adım 2 `[BR-01]`, Adım 3 `[BR-02]`, Adım 4 `[BR-03]`, Adım 5 `[BR-05]`, Adım 6 `[BR-04]`, Adım 7 `[BR-06]`, Adım 8 `[BR-07]` bloklarının **tek karakteri değişmedi**; sıraları da aynı. `[BR-04]` kaldırılmadı, gevşetilmedi. `KrediHesapla` ve `DersBirak` metotlarına dokunulmadı.
+
+**(3) UPDLOCK / atomik UPDATE teyidi:** `SELECT OgrenciID FROM dbo.Ogrenciler WITH (UPDLOCK, HOLDLOCK)` satırları (48-52) ve `UPDATE dbo.Dersler SET DoluKontenjan = DoluKontenjan + 1 WHERE DersID = @p0 AND DoluKontenjan < Kontenjan` ham SQL'i (179-181) ile `[BR-08]` `etkilenen == 0` kontrolü (182-184) **değişmedi** — diff'te bu satırlar hiç yer almıyor. Seçim kaydı oluşturma / reddedilmiş kaydı `Bekliyor`'a sıfırlama mantığı da aynen duruyor.
+
+**(4) Atomik sınır teyidi:** Yeni kontroller `147-173` aralığında; `ATOMİK KONTENJAN ARTIŞI` yorumu ve UPDATE artık `175`'ten başlıyor. Yani her iki blok da **atomik sınırın ÜSTÜNDEDİR** — `[BR-32]` reddi kontenjan tüketilmeden önce döner, reddedilen seçim kontenjan harcamaz.
+
+**(5) Yeni hata kodu:** `[BR-32]` — "Bu dersi daha önce başarıyla tamamladınız, yeniden seçilemez." (R3'e göre kullanılmamış ilk kod; BR-30/BR-31 TranskriptServisi'nde kullanılmıştı.)
+
+- **Değişiklik Özeti:** `DersSecimServisi.cs` → Adım 9 `[BR-32]` geçilmiş ders reddi + Adım 10 tekrar bilgilendirmesi (`tekrarNotu`) eklendi; geçmiş, **aynı `db` nesnesiyle** tek çağrıda okunuyor.
+- **Sonuç ve Etki:** `GetirGecmis` transaction'ın ve UPDLOCK'un içinde, tek `Include`'lu sorguyla çalışır (ders başına sorgu yok). `BasariylaTamamlandi` yalnızca **son denemeye** bakar, yani alttan dersi olan öğrenci dersi seçebilir; seçince denetim açıklamasına `(Tekrar: N. deneme, önceki not: X)` eklenir. Constructor imzası değişmediği için `new DersSecimServisi()` diyen 4 çağıranın (OgrenciDersController, OnayServisi, DersServisi, AdminOgrenciController) hiçbiri etkilenmedi.
+- **DB Değişikliği:** Yok. Şema, EDMX, .sql yok.
+- **YEDA/YAZA Etkisi:** Yok — yeni controller/ekran açılmadı, `FazHaritasi.cs` güncellemesi gerekmiyor, `YazaAyar` etkilenmiyor, `[TelemetriDisi]` gerekmiyor.
+- **LIVE TEST Önerileri:**
+  - [ ] **ÇİFT SEKME:** Geçmişte BA ile geçilmiş bir dersi iki sekmeden aynı anda seçmeye çalış → ikisi de `[BR-32]` ile reddedilmeli, `DoluKontenjan` **hiç artmamalı**.
+  - [ ] **ÇİFT SEKME (alttan ders):** FF'li dersi iki sekmeden aynı anda seç → biri başarılı, diğeri `[BR-04]`/unique index ile reddedilmeli; kontenjan yalnızca **1** artmalı, log'da tek `(Tekrar: ...)` satırı olmalı.
+  - [ ] **KONTENJAN YARIŞI:** Kontenjanı 1 kalmış derse, biri o dersi geçmiş biri geçmemiş iki öğrenci aynı anda girsin → geçmiş olan `[BR-32]` ile sınırın üstünde elenmeli, kontenjanı **tüketmemeli**; diğeri seçimi almalı.
+  - [ ] **KONTENJAN YARIŞI (2):** Aynı derse 3 alttan ders öğrencisi eşzamanlı → `DoluKontenjan <= Kontenjan`, fazlalar `[BR-08]` almalı.
+  - [ ] Ders bırak → tekrar seç akışında kontenjanın 1 azalıp 1 artması ve `[BR-32]`'nin devreye girmemesi.
+  - [ ] Notu mühürlenmemiş dersi olan öğrenci aynı ders kodunu seçebilmeli (mühür şartı).
+- **Risk ve Dikkat:**
+  1. `(Tekrar: {DenemeSayisi}. deneme, ...)` metnini promptta yazdığınız şekliyle **birebir** bıraktım. `DenemeSayisi` geçmişteki deneme sayısıdır; şu anki seçim aslında `DenemeSayisi + 1`. inci denemedir — log'da "1. deneme" ikinci alışı ifade eder. Değiştirilmesi isteniyorsa tek satırlık düzeltmedir.
+  2. `BasariliMi == null` (mühürlü ama GNO henüz koşmamış) kayıtta `AlttanDersMi` true olur; seçim engellenmez, sadece log notu düşer. `[BR-32]` bu durumda **devreye girmez** (kilit yalnızca `BasariliMi == true` içindir) — güvenli taraf.
+  3. Transaction içine ders geçmişi için **bir sorgu daha** eklendi; UPDLOCK'un tutulduğu süre bir sorgu kadar uzadı. Ölçülebilir bir etki beklenmiyor ama kontenjan yarışı testinde gözlenmeli.
+  4. `DersGecmisiServisi.cs` ve `DersGecmisiViewModel.cs` **hâlâ projeye dahil edilmemiş olabilir** — VS'te "Include in Project" yapılmadan bu dosya derlenmez.
+- **Yapılmayanlar:** `GetirSecilebilirDersler` ekranında geçilmiş dersler hâlâ listede görünüyor (seçilince `[BR-32]` ile reddediliyor); UI'da gri/kilitli gösterim bu adımın kapsamı dışında bırakıldı. Not yükseltme senaryosu bilinçli olarak desteklenmiyor. `[BR-04]`, `DersBirak`, `KrediHesapla` ve atomik blok değiştirilmedi.
+
+---
+
+- [Services/DersSecimServisi.cs Güncellendi]
+Ders seçim zincirine, atomik kontenjan sınırının üstünde çalışan iki yeni blok eklendi: geçmiş dönemde başarıyla tamamlanmış bir ders artık `[BR-32]` ile reddediliyor (kontenjan harcanmadan), alttan ders seçimi ise engellenmeyip mevcut denetim kaydının açıklamasına tekrar bilgisi olarak işleniyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
