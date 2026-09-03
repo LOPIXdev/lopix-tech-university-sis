@@ -5330,5 +5330,5 @@ FROM dbo.IslemLoglari
 WHERE TabloAdi = 'Test';
 
 
-/* ADIM 20 SOON */
+/* ADIM 20 */
 

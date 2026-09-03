@@ -247,6 +247,7 @@
     <Compile Include="Models\ViewModels\FakulteViewModel.cs" />
     <Compile Include="Models\ViewModels\GirisViewModel.cs" />
     <Compile Include="Models\ViewModels\HesaplamaViewModels.cs" />
+    <Compile Include="Models\ViewModels\KrediLimitiViewModel.cs" />
     <Compile Include="Models\ViewModels\NotGirisDersViewModel.cs" />
     <Compile Include="Models\ViewModels\NotGirisViewModel.cs" />
     <Compile Include="Models\ViewModels\NotSistemiViewModels.cs" />
@@ -276,6 +277,7 @@
     <Compile Include="Services\FakulteServisi.cs" />
     <Compile Include="Services\GnoServisi.cs" />
     <Compile Include="Services\HarfNotuServisi.cs" />
+    <Compile Include="Services\KrediLimitiServisi.cs" />
     <Compile Include="Services\NotServisi.cs" />
     <Compile Include="Services\OgrenciServisi.cs" />
     <Compile Include="Services\OgretmenServisi.cs" />
@@ -591,6 +593,8 @@
     <Content Include="Views\AdminNot\Index.cshtml" />
     <Content Include="Views\Ogrenci\Notlarim.cshtml" />
     <Content Include="Views\Ogrenci\_DersDetayModal.cshtml" />
+    <Content Include="Views\Ogrenci\Transkript.cshtml" />
+    <Content Include="Views\Ogretmen\OgrenciAkademik.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
