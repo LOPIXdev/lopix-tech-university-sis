@@ -87,8 +87,8 @@ namespace OBSbbs.Yeda.Core
                 { "adminogrenci|ekle",            new[] { "öğrenci tanımlamaları", "kayıt ekleme", "danışman ataması" } },
                 { "adminogrenci|duzenle",         new[] { "öğrenci tanımlamaları", "kayıt güncelleme" } },
                 { "adminogrenci|detay",           new[] { "öğrenci tanımlamaları", "detay ekranı" } },
-                { "adminogrenci|onaypaneli",      new[] { "öğrenci tanımlamaları", "onay paneli" } },
-                { "adminogrenci|akademik",        new[] { "transkript", "akademik durum", "GNO", "harf notu" } },
+                { "adminogrenci|onaypaneli",      new[] { "öğrenci tanımlamaları", "onay paneli", "alttan ders" } },
+                { "adminogrenci|akademik",        new[] { "transkript", "akademik durum", "GNO", "harf notu", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
 
                 { "adminders|index",              new[] { "ders tanımlamaları", "liste ekranı" } },
                 { "adminders|ekle",               new[] { "ders tanımlamaları", "kredi", "kontenjan", "ders saatleri" } },
@@ -98,21 +98,21 @@ namespace OBSbbs.Yeda.Core
 
                 // --- Ogrenci ---
                 { "ogrenci|index",                new[] { "öğrenci dashboard", "kredi özeti" } },
-                { "ogrenci|notlarim",             new[] { "not görüntüleme", "transkript", "GNO", "harf notu", "ortalama" } },
+                { "ogrenci|notlarim",             new[] { "not görüntüleme", "transkript", "GNO", "harf notu", "ortalama", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
                 { "ogrenci|dersdetay",            new[] { "not görüntüleme", "sınav puanı", "ham başarı notu" } },
                 { "ogrenci|transkript",           new[] { "transkript", "GNO", "akademik geçmiş", "harf notu" } },
 
-                { "ogrenciders|sec",              new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları" } },
-                { "ogrenciders|dersec",           new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları" } },
+                { "ogrenciders|sec",              new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
+                { "ogrenciders|dersec",           new[] { "ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
                 { "ogrenciders|toplusec",         new[] { "toplu ders seçimi", "kredi limiti", "çakışma kontrolü", "iş kuralları" } },
-                { "ogrenciders|secilenler",       new[] { "seçilen dersler", "ders bırakma", "kredi limiti" } },
+                { "ogrenciders|secilenler",       new[] { "seçilen dersler", "ders bırakma", "kredi limiti", "alttan ders", "tekrar" } },
                 { "ogrenciders|birak",            new[] { "ders bırakma", "kredi limiti", "iş kuralları" } },
 
                 // --- Ogretmen / danisman ---
                 { "ogretmen|index",               new[] { "danışman dashboard", "öğrenci listesi" } },
                 { "ogretmen|danisanlarim",        new[] { "danışan listesi", "danışmanlık" } },
-                { "ogretmen|onaypaneli",          new[] { "onay paneli", "ders onayı", "red gerekçesi" } },
-                { "ogretmen|ogrenciakademik",     new[] { "transkript", "akademik durum", "GNO", "danışan" } },
+                { "ogretmen|onaypaneli",          new[] { "onay paneli", "ders onayı", "red gerekçesi", "alttan ders" } },
+                { "ogretmen|ogrenciakademik",     new[] { "transkript", "akademik durum", "GNO", "danışan", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
 
                 { "notgiris|derslerim",           new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme", "ders listesi" } },
                 { "notgiris|index",               new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme" } },

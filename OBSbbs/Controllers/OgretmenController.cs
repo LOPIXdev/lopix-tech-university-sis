@@ -16,6 +16,7 @@ namespace OBSbbs.Controllers
         private readonly OnayServisi _onayServisi = new OnayServisi();
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly GnoServisi _gnoServisi = new GnoServisi();
+        private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
 
         // 6.1.1 & 6.1.3: Danışman Dashboard ve Liste A (Dersimi Seçenler)
         [HttpGet]
@@ -77,6 +78,19 @@ namespace OBSbbs.Controllers
                 ViewBag.OgrenciKazanilanAkts = akademikDurum.Veri.ToplamKazanilanAkts;
             }
 
+            // FXB8.4 — Alttan ders bilgisi. GetirOnayPaneli içinde [BR-13] zaten
+            // geçildiği (aksi halde yukarıda RedirectToAction ile dönülür) için
+            // GetirGecmisById burada AYNI güven sınırında, ek yetki kontrolü YOKTUR.
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisById(ogrenciId);
+            if (gecmisSonuc.Basarili && gecmisSonuc.Veri != null)
+            {
+                ViewBag.AlttanDersSayisi = gecmisSonuc.Veri.DersKoduBazliDurum.Values.Count(d => d.AlttanDersMi);
+                ViewBag.AlttanDersKodlari = gecmisSonuc.Veri.DersKoduBazliDurum.Values
+                    .Where(d => d.AlttanDersMi)
+                    .Select(d => d.DersKodu)
+                    .ToList();
+            }
+
             return View(sonuc.Veri);
         }
 
@@ -102,6 +116,16 @@ namespace OBSbbs.Controllers
             ViewBag.GeriUrl = Url.Action("Danisanlarim", "Ogretmen");
             ViewBag.GeriMetin = "Danışanlarım";
             ViewBag.OgrenciID = ogrenciId;
+
+            // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. GetirTranskriptYetkili
+            // [BR-31] kontrolünden BAŞARIYLA geçtiği için (aksi halde yukarıda
+            // RedirectToAction ile dönülür), GetirGecmisById AYNI güven sınırında
+            // AYRI bir yetki kontrolü olmadan çağrılabilir.
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisById(ogrenciId);
+            ViewBag.AlttanDersler = gecmisSonuc.Basarili && gecmisSonuc.Veri != null
+                ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
+                    .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
+                : new System.Collections.Generic.List<DersDurumuViewModel>();
 
             return View(sonuc.Veri);
         }

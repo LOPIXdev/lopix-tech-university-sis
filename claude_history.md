@@ -1961,3 +1961,40 @@ Diff temiz, mevcut AJAX/JS fonksiyonlarına tek satır bile dokunulmadı. Tüm d
 Ders seçim ekranında geçilmiş dersler listeden tamamen çıkarıldı, alttan dersler kırmızı şeritli/ALTTAN rozetli olarak listenin başına alındı, bilgi bandı ve isteğe bağlı "sadece alttan dersler" filtresi eklendi; mevcut AJAX seçim/bırakma akışına hiç dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 22:16:04]
+Tüm dosyalar sadece eklemelerle güncellendi (silme neredeyse yok). Rapor:
+
+## [FXB 8.4] Alttan Ders Bilgisinin Akademik Durum Ekranlarına Yayılması
+
+- **Değişen dosyalar:** `Services/DersGecmisiServisi.cs`, `Models/ViewModels/OgrenciDashboardViewModel.cs`, `Controllers/OgrenciController.cs`, `Controllers/OgretmenController.cs`, `Views/Ogrenci/Index.cshtml`, `Views/Ogrenci/Notlarim.cshtml`, `Views/Ogretmen/OgrenciAkademik.cshtml`, `Views/Ogretmen/OnayPaneli.cshtml`, `Yeda/Core/FazHaritasi.cs` (hepsi Güncellendi)
+- **Amaç:** Öğrencinin ve danışmanının, alttan ders bilgisini ayrı bir ekrana gitmeden mevcut akademik durum ekranlarında görmesi.
+- **Neden:** Danışman onay anında, öğretmen akademik durum sayfasında ve öğrenci notlar/dashboard ekranında bu bilgi eksikti.
+
+- **Değişiklik Özeti:**
+  - `DersGecmisiServisi.cs` → yeni `GetirGecmisById(ogrenciId)`: **IDOR kontrolü yok**, açıkça belgelendi — yalnızca çağıran taraf zaten yetki kontrolünden geçmişse kullanılır (aynı güven deseni: `GnoServisi.GetirAkademikDurum(ogrenciId)`).
+  - `OgrenciController.cs` → `Index`: `GetirGecmisKendi` ile alttan ders sayısı/kredisi model alanlarına yazıldı. `Notlarim`: `ViewBag.AlttanDersler` dolduruldu, mevcut `sonuc`/`donemSecenekleri` akışına dokunulmadı.
+  - `OgretmenController.cs` → `OnayPaneli`: `GetirOnayPaneli` ([BR-13]) **başarıyla döndükten sonra** `GetirGecmisById` çağrıldı (ayrı yetki kontrolü yok, aynı güven sınırı). `OgrenciAkademik`: `GetirTranskriptYetkili` ([BR-31]) başarılı olduktan sonra aynı şekilde.
+  - View'lar: her ekrana "Tekrar Alınması Gereken Dersler" bölümü/rozeti/satırı eklendi; boşsa yeşil "bulunmamaktadır" mesajı (Notlarim, OgrenciAkademik) veya satır tamamen gizlendi (Index, OnayPaneli bilgi satırı).
+  - `FazHaritasi.cs` → yalnızca `ogrenci|notlarim`, `ogrenciders|sec`, `ogrenciders|dersec`, `ogrenciders|secilenler`, `ogretmen|onaypaneli`, `ogretmen|ogrenciakademik`, `adminogrenci|onaypaneli`, `adminogrenci|akademik` satırlarına terim eklendi; başka satır değişmedi.
+- **Sonuç ve Etki:** `OnayPaneli.cshtml` ve `OgrenciAkademik.cshtml` `AdminOgrenciController` tarafından da paylaşılıyor; o controller'a dokunmadım (görev listesinde yoktu) — `ViewBag`/`ViewData` boş geldiğinde view'lar `0`/boş liste varsayımıyla güvenli davranıyor, admin yolu kırılmıyor (sadece rozet/satır görünmüyor).
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs` yalnızca belirtilen 8 satıra terim eklendi, başka satır değişmedi. `YazaAyar` etkilenmedi.
+- **LIVE TEST Önerileri:**
+  - [ ] Alttan dersi olan öğrenci: Notlarim'de alttan tablo + kredi özeti; Index'te "Alttan ders: N (K kredi)" satırı; ikisi de doğru sayıda.
+  - [ ] Alttan dersi olmayan öğrenci: Notlarim'de yeşil boş mesaj, Index'te satır hiç görünmemeli.
+  - [ ] Danışman OnayPaneli'nde alttan dersli öğrencinin bilgi satırında "Alttan ders: N" ve tablo satırında ALTTAN rozeti; onay/red/toplu onay AJAX akışı **öncekiyle birebir aynı** çalışmalı (regresyon).
+  - [ ] Danışman OgrenciAkademik ekranında "Tekrar Alınması Gereken Dersler" kartı, dönem kartlarının altında; Chart.js hâlâ yok.
+  - [ ] AdminOgrenci üzerinden aynı ekranlara erişim (OnayPaneli/Akademik) hâlâ hatasız açılmalı (rozet/satır sadece görünmeyecek).
+  - [ ] `[BR-31]`/`[BR-13]` reddi durumunda alttan ders verisi hiç çekilmemeli (redirect zaten önce gerçekleşiyor).
+- **Risk ve Dikkat:** `OnayPaneliViewModel`/`OnayBekleyenDersViewModel`'e dokunulmadı — alttan ders eşleşmesi view içinde `alttanDersKodlari.Contains(ders.DersKodu)` ile yapılıyor; performans etkisi ihmal edilebilir (öğrenci başına birkaç ders).
+- **Yapılmayanlar:** `AdminOgrenciController.cs` güncellenmedi (görev kapsamı dışı) — admin girişinde rozet/bilgi satırı görünmeyecek, istenirse ayrı adımda eklenebilir.
+
+**Include in Project:** Yok (tüm dosyalar mevcut projede zaten dahildi).
+
+---
+
+- [Services/DersGecmisiServisi.cs & Controllers/OgrenciController.cs & Controllers/OgretmenController.cs & Models/ViewModels/OgrenciDashboardViewModel.cs & Yeda/Core/FazHaritasi.cs Güncellendi && Views/Ogrenci/Index.cshtml & Views/Ogrenci/Notlarim.cshtml & Views/Ogretmen/OgrenciAkademik.cshtml & Views/Ogretmen/OnayPaneli.cshtml Güncellendi]
+Alttan ders bilgisi öğrenci dashboard'u, notlarım ekranı, danışman akademik durum ekranı ve onay paneline yayıldı; her ekran zaten geçmiş bir yetki kontrolünden (oturum/[BR-13]/[BR-31]) geçtiği için yeni bir IDOR riski açılmadı ve mevcut onay/red/AJAX akışlarına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

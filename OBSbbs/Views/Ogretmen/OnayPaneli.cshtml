@@ -30,6 +30,12 @@
     string akademikUrl = adminErisimi
         ? Url.Action("Akademik", "AdminOgrenci", new { id = Model.OgrenciID })
         : Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = Model.OgrenciID });
+
+    // FXB8.4 — Alttan ders bilgisi. Controller ViewBag ile doldurur
+    // (DersGecmisiServisi.GetirGecmisById, [BR-13] SONRASI); boşsa 0/boş liste.
+    int alttanDersSayisi = ViewData["AlttanDersSayisi"] is int ? (int)ViewData["AlttanDersSayisi"] : 0;
+    var alttanDersKodlari = (ViewData["AlttanDersKodlari"] as System.Collections.Generic.List<string>)
+        ?? new System.Collections.Generic.List<string>();
 }
 
 <div class="container-fluid">
@@ -70,6 +76,12 @@
                         <span class="text-muted">|</span>
                         <strong>Limit:</strong>
                         <span>@Model.KrediLimiti.EtkinLimit kredi</span>
+                    }
+                    @if (alttanDersSayisi > 0)
+                    {
+                        <span class="text-muted">|</span>
+                        <strong>Alttan ders:</strong>
+                        <span class="ydcu-gno-kirmizi">@alttanDersSayisi</span>
                     }
                     <a href="@akademikUrl" class="ydcu-akademik-link">Akademik Durum</a>
                 </p>
@@ -132,7 +144,13 @@
                             foreach (var ders in Model.Dersler)
                             {
                                 <tr data-secim-id="@ders.SecimID" data-kredi="@ders.Kredi">
-                                    <td><strong>@ders.DersKodu</strong></td>
+                                    <td>
+                                        <strong>@ders.DersKodu</strong>
+                                        @if (alttanDersKodlari.Contains(ders.DersKodu))
+                                        {
+                                            <span class="ydcu-alttan-rozet">ALTTAN</span>
+                                        }
+                                    </td>
                                     <td class="ydcu-ders-ad-hucre">
                                         @ders.DersAd
                                         @if (ders.DurumID == reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
@@ -426,6 +444,22 @@
         .ydcu-ogrenci-serit-body {
             grid-template-columns: 1fr;
         }
+    }
+
+    /* FXB8.4 — Alttan ders rozeti (Sec.cshtml'deki ile aynı görünüm) */
+    .ydcu-alttan-rozet {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .64rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        padding: .12rem .45rem;
+        border-radius: 999px;
+        color: var(--ydcu-hata-yazi, #E11D48);
+        background: var(--ydcu-hata-zemin, #FEE2E2);
+        border: 1px solid var(--ydcu-hata-border, #FCA5A5);
+        cursor: default;
+        vertical-align: middle;
     }
 </style>
 

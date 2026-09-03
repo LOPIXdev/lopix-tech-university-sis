@@ -107,6 +107,14 @@
                             <span class="ydcu-akademik-deger">@Model.KrediLimiti.EtkinLimit (@Model.KrediLimiti.KademeAd)</span>
                         </div>
                     }
+                    @* FXB8.4 — Alttan ders yoksa satır hiç GÖSTERİLMEZ. *@
+                    @if (Model.AlttanDersSayisi > 0)
+                    {
+                        <div class="ydcu-akademik-satir">
+                            <span class="ydcu-akademik-etiket">Alttan ders</span>
+                            <span class="ydcu-akademik-deger ydcu-gno-kirmizi">@Model.AlttanDersSayisi (@Model.AlttanDersKredi kredi)</span>
+                        </div>
+                    }
                     <a href="@Url.Action("Notlarim", "Ogrenci")" class="btn btn-outline-primary btn-sm ydcu-akademik-link">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                         <span>Notlarım</span>
@@ -450,6 +458,11 @@
     .ydcu-akademik-deger {
         font-weight: 800;
         color: var(--ydcu-antrasit);
+    }
+
+    /* FXB8.4 — Alttan ders satırı */
+    .ydcu-gno-kirmizi {
+        color: var(--ydcu-hata-yazi);
     }
 
     .ydcu-akademik-link {

@@ -225,6 +225,32 @@ namespace OBSbbs.Services
             }
         }
 
+        // =====================================================================
+        // METOT 4 — Ekranlar için: yetki kontrolü ÇAĞIRANDA olan okuma
+        // =====================================================================
+
+        // 🔴 IDOR: OgrenciID doğrudan DIŞARIDAN kabul edilir, burada YETKİ
+        // KONTROLÜ YOKTUR. Yalnızca çağıran taraf zaten bir yetki kontrolünden
+        // geçmişse kullanılmalıdır (örn. TranskriptServisi.GetirTranskriptYetkili
+        // [BR-31] sonrası, ya da OnayServisi.GetirOnayPaneli [BR-13] sonrası).
+        // Aynı güven deseni: GnoServisi.GetirAkademikDurum(ogrenciId).
+        public SonucModel<OgrenciDersGecmisi> GetirGecmisById(int ogrenciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var gecmis = GetirGecmis(ogrenciId, db);
+                    return SonucModel<OgrenciDersGecmisi>.BasariliSonuc(gecmis);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"DersGecmisiServisi.GetirGecmisById(OgrenciID={ogrenciId}) hatası.", ex);
+                return SonucModel<OgrenciDersGecmisi>.HataSonuc("Ders geçmişi okunurken bir hata oluştu.");
+            }
+        }
+
         // ---------------------------------------------------------------------
         // Yardımcılar
         // ---------------------------------------------------------------------

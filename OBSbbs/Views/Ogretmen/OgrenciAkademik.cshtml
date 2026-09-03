@@ -46,6 +46,14 @@
     string gnoTrendMetni = sonUcDonem.Count > 0
         ? string.Join(" → ", sonUcDonem.Select(d => d.Gno.Value.ToString("0.00")))
         : null;
+
+    // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. Controller ViewBag ile
+    // doldurur (DersGecmisiServisi.GetirGecmisById, [BR-31] SONRASI). Chart.js
+    // EKLENMEZ — bu ekranda halihazırda yok.
+    var alttanDersler = (ViewBag.AlttanDersler as System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>)
+        ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
+    int alttanKredi = alttanDersler.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
+    bool kosulluAlttanVarMi = alttanDersler.Any(d => d.SonHarf == "DC" || d.SonHarf == "DD");
 }
 
 <div class="container-fluid">
@@ -220,6 +228,59 @@
                     }
                 </div>
             </div>
+        }
+
+        <!-- ============ FXB8.4: TEKRAR ALINMASI GEREKEN DERSLER ============ -->
+        @if (alttanDersler.Count == 0)
+        {
+            <div class="ydcu-bos-durum">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                <p>Tekrar alınması gereken dersi bulunmamaktadır.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card mb-3">
+                <div class="card-header ydcu-donem-header">
+                    <span>Tekrar Alınması Gereken Dersler</span>
+                    <span class="ydcu-donem-ortalama">Toplam @alttanDersler.Count ders, @alttanKredi kredi</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ders Kodu</th>
+                                    <th>Ders Adı</th>
+                                    <th class="text-center">Kredi</th>
+                                    <th class="text-center">Son Not</th>
+                                    <th class="text-center">Deneme Sayısı</th>
+                                    <th>Son Alındığı Dönem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var durum in alttanDersler)
+                                {
+                                    <tr>
+                                        <td><strong>@durum.DersKodu</strong></td>
+                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DersAd : "-")</td>
+                                        <td class="text-center">@(durum.SonDeneme != null ? durum.SonDeneme.Kredi.ToString() : "-")</td>
+                                        <td class="text-center">@durum.SonHarf</td>
+                                        <td class="text-center">@durum.DenemeSayisi</td>
+                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DonemAd : "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            @if (kosulluAlttanVarMi)
+            {
+                <div class="text-muted mb-3" style="font-size:.78rem;">
+                    Not: Koşullu geçtiği (DC/DD) dersler, genel not ortalaması 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                </div>
+            }
         }
     }
 

@@ -29,6 +29,13 @@
     };
 
     bool donemdeNotYok = !Model.HicNotYok && (Model.Dersler == null || Model.Dersler.Count == 0);
+
+    // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. Controller ViewBag ile
+    // doldurur (DersGecmisiServisi.GetirGecmisKendi); kayıt yoksa boş liste gelir.
+    var alttanDersler = (ViewBag.AlttanDersler as System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>)
+        ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
+    int alttanKredi = alttanDersler.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
+    bool kosulluAlttanVarMi = alttanDersler.Any(d => d.SonHarf == "DC" || d.SonHarf == "DD");
 }
 
 <div class="container-fluid">
@@ -163,6 +170,55 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+        }
+
+        <!-- ============ FXB8.4: TEKRAR ALINMASI GEREKEN DERSLER ============ -->
+        if (alttanDersler.Count == 0)
+        {
+            <div class="ydcu-alttan-bos">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                <span>Tekrar alınması gereken dersiniz bulunmamaktadır.</span>
+            </div>
+        }
+        else
+        {
+            <div class="ydcu-alttan-bolum">
+                <h2>Tekrar Alınması Gereken Dersler</h2>
+                <p class="ydcu-alttan-ozet">Toplam @alttanDersler.Count ders, @alttanKredi kredi</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover ydcu-alttan-tablosu">
+                        <thead>
+                            <tr>
+                                <th>Ders Kodu</th>
+                                <th>Ders Adı</th>
+                                <th>Kredi</th>
+                                <th>Son Not</th>
+                                <th>Deneme Sayısı</th>
+                                <th>Son Alındığı Dönem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var durum in alttanDersler)
+                            {
+                                <tr class="ydcu-alttan-satir">
+                                    <td><strong>@durum.DersKodu</strong></td>
+                                    <td>@(durum.SonDeneme != null ? durum.SonDeneme.DersAd : "-")</td>
+                                    <td>@(durum.SonDeneme != null ? durum.SonDeneme.Kredi.ToString() : "-")</td>
+                                    <td>@durum.SonHarf</td>
+                                    <td>@durum.DenemeSayisi</td>
+                                    <td>@(durum.SonDeneme != null ? durum.SonDeneme.DonemAd : "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (kosulluAlttanVarMi)
+                {
+                    <div class="ydcu-kosullu-not">
+                        Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                    </div>
+                }
             </div>
         }
     }
@@ -329,6 +385,47 @@
         .ydcu-notlar-ozet-grid {
             grid-template-columns: repeat(2, 1fr);
         }
+    }
+
+    /* FXB8.4 — Tekrar alınması gereken dersler bölümü */
+    .ydcu-alttan-bos {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: var(--ydcu-basari-zemin);
+        border: 1px solid var(--ydcu-basari-border);
+        color: var(--ydcu-basari-yazi);
+        border-radius: 10px;
+        padding: .8rem 1rem;
+        font-size: .84rem;
+        font-weight: 600;
+        margin-top: 1.25rem;
+    }
+
+    .ydcu-alttan-bolum {
+        margin-top: 1.5rem;
+    }
+
+        .ydcu-alttan-bolum h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin-bottom: .2rem;
+        }
+
+    .ydcu-alttan-ozet {
+        font-size: .84rem;
+        font-weight: 700;
+        color: var(--ydcu-hata-yazi);
+        margin-bottom: .6rem;
+    }
+
+    .ydcu-alttan-tablosu {
+        background: #fff;
+    }
+
+    tr.ydcu-alttan-satir {
+        box-shadow: inset 4px 0 0 var(--ydcu-hata-yazi, #E11D48);
     }
 </style>
 

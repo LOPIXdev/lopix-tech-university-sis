@@ -3,6 +3,7 @@ using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace OBSbbs.Controllers
@@ -14,6 +15,7 @@ namespace OBSbbs.Controllers
         private readonly GnoServisi _gnoServisi = new GnoServisi();
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
+        private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -45,6 +47,16 @@ namespace OBSbbs.Controllers
                 sonuc.Veri.KrediLimiti = krediLimitiSonuc.Veri;
             }
 
+            // FXB8.4 — Akademik Durum kartında alttan ders özeti. GuncelGno ile AYNI
+            // desen: salt-okunur, dashboard'un ana akışına dokunmaz.
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisKendi(SessionHelper.KullaniciID);
+            if (gecmisSonuc.Basarili && gecmisSonuc.Veri != null)
+            {
+                var alttanDurumlar = gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi).ToList();
+                sonuc.Veri.AlttanDersSayisi = alttanDurumlar.Count;
+                sonuc.Veri.AlttanDersKredi = alttanDurumlar.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
+            }
+
             return View(sonuc.Veri);
         }
 
@@ -70,6 +82,15 @@ namespace OBSbbs.Controllers
                 : new System.Collections.Generic.List<DonemNotlariViewModel>();
 
             ViewBag.DonemSecenekleri = new SelectList(donemSecenekleri, "DonemID", "GosterimAdi", sonuc.Veri.DonemID);
+
+            // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. Mevcut Notlarim
+            // akışına (dönem notları) EKLENİR, davranışını DEĞİŞTİRMEZ — geçmiş
+            // sonucu başarısız olsa bile sayfa normal şekilde döner (boş liste).
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisKendi(kullaniciId);
+            ViewBag.AlttanDersler = gecmisSonuc.Basarili && gecmisSonuc.Veri != null
+                ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
+                    .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
+                : new System.Collections.Generic.List<DersDurumuViewModel>();
 
             return View(sonuc.Veri);
         }

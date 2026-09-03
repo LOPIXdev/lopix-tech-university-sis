@@ -36,5 +36,10 @@ namespace OBSbbs.Models.ViewModels
         // FXB7.4 — Öğrencinin GNO kademesine göre hesaplanmış kredi limiti.
         // GuncelGno ile AYNI desende (Controller ek okumayla doldurur), kayıt yoksa null kalır.
         public KrediLimitiViewModel KrediLimiti { get; set; }
+
+        // FXB8.4 — DersGecmisiServisi.GetirGecmisKendi ile AYNI desende (Controller
+        // ek okumayla doldurur). Alttan dersi yoksa 0 kalır; ekran satırı gizler.
+        public int AlttanDersSayisi { get; set; }
+        public int AlttanDersKredi { get; set; }
     }
 }
