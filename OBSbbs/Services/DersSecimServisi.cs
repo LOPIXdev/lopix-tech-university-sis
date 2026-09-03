@@ -13,6 +13,10 @@ namespace OBSbbs.Services
 {
     public class DersSecimServisi
     {
+        // FXB7.2 — Kredi limiti artık sabit değil, GNO kademesine göre hesaplanır.
+        // Servis SAFTIR (yazmaz, kendi bağlantısını açmaz); transaction içinden çağrılabilir.
+        private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
+
         // 5.2.3: Kredi Hesaplama Kuralları (BR-06)
         public int KrediHesapla(int ogrenciId, int donemId, DersSecimDBEntities db)
         {
@@ -97,11 +101,15 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc($"[BR-04] '{secilecekDers.DersKodu}' kodlu dersi bu dönem zaten seçtiniz.");
 
                     // Adım 7: Kredi Limiti Kontrolü (BR-06)
+                    // FXB7.2: Limit kaynağı Ayarlar.MaksimumKredi (sabit) yerine öğrencinin
+                    // GNO kademesinden gelen EtkinLimit'tir. Aynı db nesnesi geçirilir ki
+                    // okuma transaction'ın ve UPDLOCK'un içinde kalsın.
                     int mevcutKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
-                    if (mevcutKredi + secilecekDers.Kredi > Ayarlar.MaksimumKredi)
+                    var krediLimiti = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db);
+                    if (mevcutKredi + secilecekDers.Kredi > krediLimiti.EtkinLimit)
                     {
                         return SonucModel.HataSonuc(
-                            $"[BR-06] Kredi limitini ({Ayarlar.MaksimumKredi} Kredi) aşıyorsunuz! Mevcut: {mevcutKredi} Kredi, Ders: {secilecekDers.Kredi} Kredi.");
+                            $"[BR-06] Kredi limitiniz aşılıyor. Mevcut: {mevcutKredi} Kredi, eklenmek istenen: {secilecekDers.Kredi} Kredi, limitiniz: {krediLimiti.EtkinLimit} Kredi ({krediLimiti.KademeAd}). {krediLimiti.Aciklama}");
                     }
 
                     // Adım 8: Saat Çakışması Kontrolü (BR-07)

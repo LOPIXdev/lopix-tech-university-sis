@@ -1723,6 +1723,27 @@ FROM dbo.Ogrenciler o
 JOIN dbo.Ogretmenler t ON t.OgretmenID = o.DanismanID
 WHERE t.BolumID <> o.BolumID; -- Beklenen: 0 
 
+
+/* ADIM 7.1 - MEZUN ÖĞRENCİLER (GÜVENLİ TEMİZLEME) */
+DELETE FROM dbo.Ogrenciler WHERE OgrenciID BETWEEN 601 AND 696;
+DELETE FROM dbo.Kullanicilar WHERE KullaniciID BETWEEN 3001 AND 3096;
+
+/* ADIM 8 - SEED DERS KATALOĞU TABLO OLUŞTURMA */
+IF OBJECT_ID('dbo.SeedDersKatalog', 'U') IS NOT NULL 
+    DROP TABLE dbo.SeedDersKatalog;
+
+CREATE TABLE dbo.SeedDersKatalog (
+    KatalogID int PRIMARY KEY,
+    BolumID tinyint NOT NULL,
+    DersKodu varchar(20) NOT NULL,
+    DersAd nvarchar(150) NOT NULL,
+    Kredi tinyint NOT NULL,
+    ProgramYariyili tinyint NOT NULL,
+    ZorunluMu bit NOT NULL,
+    OrtakMi bit NOT NULL
+);
+
+
 /* ADIM 8..1 */ 
 
 SET NOCOUNT ON;
@@ -3342,9 +3363,10 @@ SELECT COUNT(*) AS CakismaK3 FROM (
     HAVING COUNT(*) > 1
 ) x;
 
-
+GO
 
 /* ADIM 11 */
+
 
 
 SET NOCOUNT ON;
@@ -3461,6 +3483,8 @@ SELECT COUNT(*) AS AgirligiBozukDers FROM (
     HAVING SUM(AgirlikYuzdesi) <> 100
 ) x;
 
+
+GO
 
 /* ADIM 12 */
 
@@ -4031,7 +4055,7 @@ SELECT
 FROM dbo.DersSecimleri 
 WHERE DonemID = 19;
 
-
+GO
 
 /* ADIM 14 */
 
@@ -4256,6 +4280,8 @@ FROM (
         OR (sh.BasarisizMu = 0 AND SUM(n.Puan * s.AgirlikYuzdesi) / 100.0 < 50.0 AND MAX(sh.OzelHash) NOT BETWEEN 0 AND 7)
 ) x; 
 
+
+GO
 /* ADIM 14-FIX */
 
 SET NOCOUNT ON;
@@ -4693,7 +4719,7 @@ SELECT
 FROM dbo.OgrenciDonemOzetleri 
 WHERE DonemID <= 15;
 
-
+GO
 /* ADIM 17 */
 
 SET NOCOUNT ON;
@@ -5329,6 +5355,48 @@ SELECT TOP 2 TabloAdi, IslemTipi, Aciklama
 FROM dbo.IslemLoglari 
 WHERE TabloAdi = 'Test';
 
+
+/* ADIM 19.1 - KULLANICI ŞİFRE VE E-POSTA DÜZENLEME */
+SET NOCOUNT ON;
+
+-- 1. Tüm kullanıcıların şifresini 'yyu1234' yap
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Kullanicilar') AND name = 'ParolaHash')
+BEGIN
+    UPDATE dbo.Kullanicilar 
+    SET ParolaHash = LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', 'yyu1234'), 2));
+END;
+
+-- 2. Admin e-posta domainini @loxilabs.me yap
+UPDATE dbo.Kullanicilar
+SET Eposta = LEFT(Eposta, CHARINDEX('@', Eposta) - 1) + '@loxilabs.me'
+WHERE KullaniciID = 1 OR Eposta LIKE '%admin%';
+
+-- 3. Öğrenci e-posta domainini @ogr.yyu.edu.tr yap
+UPDATE dbo.Kullanicilar
+SET Eposta = LEFT(Eposta, CHARINDEX('@', Eposta) - 1) + '@ogr.yyu.edu.tr'
+WHERE RolID = 3 AND CHARINDEX('@', Eposta) > 0;
+
+-- 4. Öğretmen / Personel e-posta domainini @yyu.edu.tr yap
+UPDATE dbo.Kullanicilar
+SET Eposta = LEFT(Eposta, CHARINDEX('@', Eposta) - 1) + '@yyu.edu.tr'
+WHERE RolID <> 3 AND KullaniciID <> 1 AND CHARINDEX('@', Eposta) > 0;
+
+/* ADIM 19.2 - PARÇA 3 KAPANIŞ VE SAĞLIK DOĞRULAMASI */
+-- Tablo Sayımları:
+SELECT 'Dersler' t, COUNT(*) n FROM dbo.Dersler
+UNION ALL SELECT 'DersSaatleri', COUNT(*) FROM dbo.DersSaatleri
+UNION ALL SELECT 'Sinavlar', COUNT(*) FROM dbo.Sinavlar
+UNION ALL SELECT 'DersSecimleri', COUNT(*) FROM dbo.DersSecimleri
+UNION ALL SELECT 'Notlar', COUNT(*) FROM dbo.Notlar
+UNION ALL SELECT 'DersNotSonuclari', COUNT(*) FROM dbo.DersNotSonuclari
+UNION ALL SELECT 'OgrenciDonemOzetleri', COUNT(*) FROM dbo.OgrenciDonemOzetleri
+UNION ALL SELECT 'IslemLoglari', COUNT(*) FROM dbo.IslemLoglari;
+
+-- Bütünlük Kontrolleri (Hepsi 0 dönmeli):
+SELECT COUNT(*) AS UyumsuzNot FROM dbo.Notlar n LEFT JOIN dbo.DersSecimleri s ON s.SecimID = n.SecimID WHERE s.SecimID IS NULL;
+SELECT COUNT(*) AS UyumsuzSonuc FROM dbo.DersNotSonuclari r JOIN dbo.DersSecimleri s ON s.SecimID = r.SecimID WHERE s.AktifMi = 0;
+SELECT COUNT(*) AS HataliAnoGno FROM dbo.OgrenciDonemOzetleri WHERE Ano < 0 OR Ano > 4 OR Gno < 0 OR Gno > 4;
+SELECT COUNT(*) AS KontenjanAsimi FROM dbo.Dersler WHERE DoluKontenjan > Kontenjan;
 
 /* ADIM 20 */
 

@@ -329,11 +329,48 @@ namespace OBSbbs.Services
                                     .Select(ds => ds.OgrenciID).Distinct().ToList();
 
                                 var secimServisi = new DersSecimServisi();
+
+                                // FXB7.2: Limit artık öğrenci bazlıdır; sabit Ayarlar.MaksimumKredi ile
+                                // karşılaştırmak sınamalı öğrenci için sessiz tutarsızlık üretiyordu.
+                                // N+1 ÖNLEMİ: GetirOgrenciLimiti öğrenci başına çağrılmaz; etkilenen tüm
+                                // öğrencilerin dönem özetleri TEK sorguda çekilip son dönem GNO'su
+                                // bellekte bulunur, kademe saf Hesapla(gno) metoduyla hesaplanır.
+                                // Sıralama ölçütü KrediLimitiServisi/GnoServisi ile BİREBİR aynıdır.
+                                var donemOzetleri = db.OgrenciDonemOzetleri
+                                    .Where(o => etkilenenOgrenciler.Contains(o.OgrenciID) && o.AktifMi)
+                                    .Select(o => new
+                                    {
+                                        o.OgrenciID,
+                                        o.DonemID,
+                                        o.Donemler.AkademikYil,
+                                        o.Donemler.DonemTipi,
+                                        o.Gno
+                                    })
+                                    .ToList();
+
+                                var sonGnolar = donemOzetleri
+                                    .GroupBy(o => o.OgrenciID)
+                                    .ToDictionary(
+                                        g => g.Key,
+                                        g => g.OrderBy(o => o.AkademikYil, StringComparer.Ordinal)
+                                              .ThenBy(o => o.DonemTipi)
+                                              .ThenBy(o => o.DonemID)
+                                              .Last().Gno);
+
+                                var krediLimitiServisi = new KrediLimitiServisi();
+
                                 foreach (var ogrId in etkilenenOgrenciler)
                                 {
                                     int mevcut = secimServisi.KrediHesapla(ogrId, ders.DonemID, db);
-                                    if (mevcut + fark > Ayarlar.MaksimumKredi)
-                                        return SonucModel.HataSonuc($"[BR-06] Kredi artırılamaz: Bu dersi seçmiş en az bir öğrencinin toplam kredisi {Ayarlar.MaksimumKredi} sınırını aşacaktır.");
+
+                                    decimal? ogrGno;
+                                    if (!sonGnolar.TryGetValue(ogrId, out ogrGno))
+                                        ogrGno = null; // özeti yok → yeni kayıt kademesi (taban limit)
+
+                                    int etkinLimit = krediLimitiServisi.Hesapla(ogrGno).EtkinLimit;
+
+                                    if (mevcut + fark > etkinLimit)
+                                        return SonucModel.HataSonuc($"[BR-06] Kredi artırılamaz: Bu dersi seçmiş en az bir öğrencinin toplam kredisi kendi kredi limitini ({etkinLimit} Kredi) aşacaktır.");
                                 }
                             }
                         }

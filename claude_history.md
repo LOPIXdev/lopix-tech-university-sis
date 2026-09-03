@@ -1546,3 +1546,78 @@ Alt sınır örneği: YAZA `MAKSIMUM_KREDI = 15` yaparsa sınamalı hesabı 9 ç
 Öğrencinin kayıtlı GNO'suna göre kredi limitini dört kademede (yeni kayıt / sınamalı / normal / üstün başarı) hesaplayan, `Ayarlar.MaksimumKredi`'yi taban alan ve alt sınır güvenlik ağı taşıyan; veritabanına yazmayan, exception fırlatmayan izole bir servis kuruldu — ders seçim akışına bağlanması sonraki adıma bırakıldı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 18:47:58]
+## [FXB 7.2] Kredi Limitini GNO Tabanlı Dinamik Değere Geçirme
+
+**Değişen dosyalar:** `Services/DersSecimServisi.cs`, `Ortak/Sabitler.cs`, `Services/DersServisi.cs`, `Controllers/HomeController.cs` (dördü de Güncellendi)
+
+**Amaç:** Kredi limiti kontrolünün kaynağını sabit `Ayarlar.MaksimumKredi`'den öğrencinin GNO kademesine göre hesaplanan `KrediLimitiServisi.EtkinLimit`'e taşımak.
+
+**Neden:** Sınamalı (24) ve üstün başarılı (36) öğrenciler için 30'luk sabit limit hem ders seçiminde hem admin kredi artırımında yanlış sonuç veriyordu.
+
+**Değişiklik Özeti**
+- `DersSecimServisi.cs` → Adım 7'nin limit kaynağı `GetirOgrenciLimiti(ogrenciId, db)`'ye çevrildi; [BR-06] kodu ve mesaj kademe açıklamasıyla zenginleştirildi.
+- `Sabitler.cs` → FIX: `UYARI_KREDI_ASIMI` artık sabit sayı içermiyor, kademe-bağımsız metne dönüştü (property tipi korundu).
+- `DersServisi.cs` → FIX: Admin kredi artırımındaki sessiz tutarsızlık giderildi; kontrol öğrenci bazlı limitle yapılıyor.
+- `HomeController.cs` → Teşhis etiketi "TABAN limit" olarak güncellendi (işlev aynı).
+
+### (1) DersSecimServisi.cs satır bazlı diff özeti
+| Satır | Durum |
+|---|---|
+| 16–19 | **+4 satır:** `_krediLimitiServisi` alan bildirimi + yorum (sınıf başı; davranış değişikliği yok) |
+| 103–113 | **Adım 7 bloğu:** `-2 / +6` satır — `Ayarlar.MaksimumKredi` → `krediLimiti.EtkinLimit`, mesaj güncellendi |
+
+Bunun dışında **hiçbir satıra dokunulmadı** (`git diff --stat`: 12 satır, +10/−2). Adım 7 hâlâ Adım 6 (satır 89) ile Adım 8 (satır 115) arasında, kendi yerinde. `KrediHesapla` metodu değişmedi. Tek istisna: promptta `_krediLimitiServisi` adıyla verilen alan Adım 7 dışında, sınıf başında bildirildi (proje deseni: `OnayServisi.cs:15`).
+
+### (2) Adım 0–6 ve Adım 8 teyidi
+Adım 0 (UPDLOCK), Adım 1 (BR-13 IDOR), Adım 2 (BR-01), Adım 3 (BR-02), Adım 4 (BR-03), Adım 5 (BR-05), Adım 6 (BR-04) ve Adım 8 (BR-07 saat çakışması) bloklarının tamamı diff'te **yer almıyor** — bayt bayt aynı. Adım sıralaması ve `DersBirak`/`GetirSecilebilirDersler`/`GetirSecilenDersler` metotları da değişmedi.
+
+### (3) UPDLOCK/HOLDLOCK ve atomik UPDATE teyidi
+Satır 42 ve 46'daki `WITH (UPDLOCK, HOLDLOCK)` sorguları ve satır 144'teki `UPDATE dbo.Dersler SET DoluKontenjan = DoluKontenjan + 1 WHERE DersID = @p0 AND DoluKontenjan < Kontenjan` ifadesi ile [BR-08] kontrolü **değişmedi**; atomik sınırın konumu aynı. Yeni limit okuması atomik sınırın ÜSTÜNDE ve aynı `db` nesnesi üzerinden yapıldığı için transaction/kilit kapsamı dışına çıkmıyor.
+
+### (4) UYARI_KREDI_ASIMI kullanım yerleri
+`grep -rn "UYARI_KREDI_ASIMI"` (`.cs`/`.cshtml`/`.js`) → **tek sonuç: `Ortak/Sabitler.cs:26` (tanımın kendisi).** Projede hiçbir çağrı yeri yok; yine de silinmedi, metni genelleştirildi.
+
+**Sonuç ve Etki:** Ders seçiminde ve admin kredi artırımında limit artık öğrencinin son dönem GNO'suna göre uygulanıyor. `Ayarlar.MaksimumKredi` taban olarak yaşıyor, YAZA onu değiştirince dört kademe birlikte kayıyor. `MSBuild /t:Rebuild` → 0 hata, 0 uyarı.
+
+**DB Değişikliği:** Yok. Yeni tablo/kolon/EDMX güncellemesi yok.
+
+**YEDA/YAZA Etkisi:** Yeni controller açılmadı → `FazHaritasi.cs` güncellemesi gerekmez. `MAKSIMUM_KREDI` YazaAyar anahtarı hâlâ etkin (taban olarak), katalog değişmedi. Yeni [BR-XX] kodu kullanılmadı ([BR-06] korundu).
+
+**LIVE TEST Önerileri**
+- [ ] **ÇİFT SEKME TESTİ:** Aynı öğrenciyle iki sekmede limitin tam sınırına gelen iki farklı dersi eşzamanlı "Seç" → yalnızca biri geçmeli, ikincisi [BR-06] almalı; toplam kredi `EtkinLimit`'i aşmamalı.
+- [ ] **KONTENJAN YARIŞI TESTİ:** Kontenjanı 1 kalan derse iki öğrenciyle eşzamanlı seçim → biri başarılı, diğeri [BR-08]; `DoluKontenjan` asla `Kontenjan`'ı geçmemeli.
+- [ ] Sınamalı öğrenci (GNO < 2.00): limitin 24 uygulandığı ve [BR-06] mesajının "ortalamanız 2.00'ın altında… 6 kredi düşürülmüştür" açıklamasını içerdiği doğrulanmalı.
+- [ ] Üstün başarı (GNO ≥ 3.00): 30–36 kredi arası seçimin geçtiği doğrulanmalı.
+- [ ] Yeni kayıt (dönem özeti yok): taban limit (30) uygulanmalı, hata mesajı "standart kredi limiti" demeli.
+- [ ] YAZA ile `MAKSIMUM_KREDI`=15 yapılıp sınamalı öğrencinin limitinin 12'nin (`KREDI_LIMITI_TABAN`) altına inmediği doğrulanmalı.
+- [ ] Admin > Ders Düzenle: sınamalı bir öğrencinin seçtiği dersin kredisi artırılınca 24'e göre reddedildiği; SQL Profiler'da dönem özeti sorgusunun **tek** çalıştığı doğrulanmalı.
+
+**Risk ve Dikkat:** Adım 7 artık `OgrenciDonemOzetleri`+`Donemler` okuyor; sorgu hatası `GetirOgrenciLimiti` içinde yutulup taban limite düştüğü için ders seçimi bloke olmaz. Ekranlarda gösterilen kalan kredi hâlâ sabit tabana göre hesaplanıyor → öğrenci ekranda 30 görüp 24'te [BR-06] alabilir (bir sonraki adımda kapatılacak).
+
+**Yapılmayanlar:** `DersSecimViewModel.cs:15`, `Views/OgrenciDers/Sec.cshtml:4` ve `OgrenciDersController.cs:183` promptta belirtildiği gibi ellenmedi. Yeni dosya oluşturulmadı → "Include in Project" gerekmiyor.
+
+---
+
+- Services/DersSecimServisi.cs & Ortak/Sabitler.cs & Services/DersServisi.cs && Controllers/HomeController.cs Güncellendi
+Kredi limiti kontrolü sabit `Ayarlar.MaksimumKredi` değerinden öğrencinin GNO kademesine göre hesaplanan dinamik `EtkinLimit`'e geçirildi; ders seçimindeki Adım 7 ile admin kredi artırımındaki sessiz tutarsızlık aynı kaynağı kullanacak şekilde hizalandı ve limit değeri artık kullanıcıya kademe açıklamasıyla bildiriliyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 20:30:06]
+**Kök neden bulundu — kod yazmadan önce ÖN BİLDİRİM PROTOKOLÜ gereği dosya listesini veriyorum ve DURUYORUM.**
+
+**Teşhis:**
+1. `DersSecimViewModel.cs:15` — `KalanKredi` hâlâ `Ayarlar.MaksimumKredi` (sabit taban) okuyor; FXB7.2'de eklenen GNO tabanlı `EtkinLimit` bu ViewModel'e hiç taşınmamış — alan **yok**.
+2. `Sec.cshtml:4` — `int maksKredi = OBSbbs.Ortak.Ayarlar.MaksimumKredi;` doğrudan sabit tabanı okuyor, ekrandaki hem server-render (`@maksKredi`) hem de JS (`MAKS_KREDI`) buradan besleniyor. Bu yüzden "X/30" hep sabit.
+3. `Services/DersSecimServisi.cs` → `GetirSecilebilirDersler` metodu (satır ~227-235) `KrediLimitiServisi`'ni hiç çağırmıyor; sadece `MevcutToplamKredi` dolduruluyor, dinamik limit hiç hesaplanıp View'e geçirilmiyor. (Not: bu metot `DersSec` transaction zincirinden ayrı, salt-okunur bir ekran metodu — R2/Adım 0-8'e dokunmuyorum.)
+4. `OgrenciDersController.cs:183` — `TopluSecAjax` içinde `ToplamKredi = Ayarlar.MaksimumKredi` — bu da aynı kök nedenin bir yansıması (önceki adımda "BİR SONRAKİ ADIMDA ele alınacak" diye bilerek ertelenmişti — şimdi o adım budur).
+
+**Dokunulacak dosyalar:**
+- `Models/ViewModels/DersSecimViewModel.cs` — Güncellenecek: `EtkinLimit` alanı eklenecek, `KalanKredi` bu alanı kullanacak şekilde düzeltilecek.
+- `Services/DersSecimServisi.cs` — Güncellenecek: `GetirSecilebilirDersler` içinde mevcut `_krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db)` çağrılıp `model.EtkinLimit` doldurulacak (yalnızca bu salt-okunur metot; `DersSec` transaction bloğuna dokunulmayacak).
+- `Views/OgrenciDers/Sec.cshtml` — Güncellenecek: `maksKredi` değişkeni `Model.EtkinLimit`'ten türetilecek, JS'teki `MAKS_KREDI` de aynı kaynağı kullanacak.
+- `Controllers/OgrenciDersController.cs` — Güncellenecek: satır 183'teki `ToplamKredi = Ayarlar.MaksimumKredi` gerçek öğrenci limitine (`KrediLimitiServisi.GetirOgrenciLimiti(...).EtkinLimit`) çevrilecek.
+
+Bu dört dosyanın güncel içeriğini az önce okudum, elimde var. Onay verirseniz aynı adımda uygulayıp raporu ve derleme sonucunu sunarım.

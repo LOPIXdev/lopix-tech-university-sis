@@ -22,9 +22,13 @@
         public const string HATA_YETKISIZ = "Bu işlemi gerçekleştirmek için gerekli yetkiniz bulunmamaktadır.";
 
         // 4. Öğrenci / Ders Seçimi Özel Mesajları
-        // Sayı çalışma zamanında Ayarlar.MaksimumKredi'den üretilir. (YAZA Faz 0.3)
+        // FXB7.2: Kredi limiti artık öğrencinin GNO kademesine göre değiştiği için bu mesaj
+        // ARTIK SAYI İÇERMEZ — sabit bir sayı yazmak sınamalı/üstün başarılı öğrenci için
+        // yanıltıcı olurdu. Öğrenciye özel sayılar [BR-06] hata mesajında üretilir
+        // (DersSecimServisi Adım 7, KrediLimitiServisi.EtkinLimit).
+        // Property olarak KALIYOR: mevcut referanslar (ve olası View kullanımları) kırılmasın.
         public static string UYARI_KREDI_ASIMI =>
-            $"Seçilen derslerin toplam kredisi maksimum sınırı ({Ayarlar.MaksimumKredi} Kredi) aşamaz!";
+            "Seçilen derslerin toplam kredisi kredi limitinizi aşamaz!";
         public const string UYARI_DERS_CAKISMA = "Seçtiğiniz derslerin programlarında çakışma bulunmaktadır.";
 
         public const string SESSION_OGRENCI_ID = "OgrenciID";

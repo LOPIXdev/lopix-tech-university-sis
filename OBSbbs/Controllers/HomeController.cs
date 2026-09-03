@@ -42,7 +42,7 @@ namespace OBSbbs.Controllers
             sb.AppendLine("Son hata    = " + OBSbbs.Yaza.Llm.GeminiIstemci.SonHata);
 
 
-            sb.AppendLine("MaksimumKredi         = " + OBSbbs.Ortak.Ayarlar.MaksimumKredi);
+            sb.AppendLine("MaksimumKredi (TABAN limit; etkin limit GNO kademesine göre kayar) = " + OBSbbs.Ortak.Ayarlar.MaksimumKredi);
             sb.AppendLine("CakismaKontroluAktif  = " + OBSbbs.Ortak.Ayarlar.CakismaKontroluAktif);
             sb.AppendLine("GirisMaksDeneme       = " + OBSbbs.Ortak.Ayarlar.GirisMaksDeneme);
             sb.AppendLine("YAZA Hazir  = " + OBSbbs.Yaza.YazaBootstrap.Hazir);
