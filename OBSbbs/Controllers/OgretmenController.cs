@@ -17,6 +17,7 @@ namespace OBSbbs.Controllers
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly GnoServisi _gnoServisi = new GnoServisi();
         private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
+        private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
 
         // 6.1.1 & 6.1.3: Danışman Dashboard ve Liste A (Dersimi Seçenler)
         [HttpGet]
@@ -126,6 +127,11 @@ namespace OBSbbs.Controllers
                 ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
                     .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
                 : new System.Collections.Generic.List<DersDurumuViewModel>();
+
+            // FXB — Mezuniyet Denetimi bölümü. [BR-31] kontrolünden BAŞARIYLA geçilmiş
+            // öğrenci için; DenetleYetkili aynı yetkiyi kendi içinde ikinci kez doğrular.
+            var mezSonuc = _mezuniyetServisi.DenetleYetkili(ogrenciId, kullaniciId, rolId);
+            ViewBag.Mezuniyet = mezSonuc.Basarili ? mezSonuc.Veri : null;
 
             return View(sonuc.Veri);
         }

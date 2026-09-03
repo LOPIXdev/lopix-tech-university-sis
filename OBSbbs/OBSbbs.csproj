@@ -600,6 +600,7 @@
     <Content Include="Views\Ogrenci\Transkript.cshtml" />
     <Content Include="Views\Ogretmen\OgrenciAkademik.cshtml" />
     <Content Include="Views\Ogrenci\Mezuniyet.cshtml" />
+    <Content Include="Views\AdminOgrenci\MezuniyetDenetim.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

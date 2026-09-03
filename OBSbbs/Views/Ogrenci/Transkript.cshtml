@@ -7,11 +7,19 @@
     {
         switch (harf)
         {
-            case "AA": case "BA": case "BB": case "CB": case "CC":
+            case "AA":
+            case "BA":
+            case "BB":
+            case "CB":
+            case "CC":
                 return "badge badge-success";
-            case "DC": case "DD":
+            case "DC":
+            case "DD":
                 return "badge badge-warning";
-            case "FD": case "FF": case "DZ": case "GR":
+            case "FD":
+            case "FF":
+            case "DZ":
+            case "GR":
                 return "badge badge-danger";
             default:
                 return "badge badge-secondary";
@@ -606,7 +614,7 @@
 
 @section Scripts {
     @* Chart.js YALNIZCA bu sayfada yüklenir; _Layout.cshtml'e global script EKLENMEZ.
-       CDN kullanılmaz — sunum ortamında internet olmayabilir. *@
+        CDN kullanılmaz — sunum ortamında internet olmayabilir. *@
     <script src="~/Scripts/chart.min.js"></script>
     <script>
         $(function () {

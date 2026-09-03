@@ -107,6 +107,96 @@
         </div>
     </div>
 
+    <!-- ============ FXB: MEZUNİYET DENETİMİ (kompakt özet) ============ -->
+    @{
+        // Tüm C# hesaplama TEK kod bloğunda toplanır; markup içinde iç içe
+        // @{ } açılmaz (Razor v3 kontrol bloğu içinde @{ } geçersizdir).
+        var mez = ViewBag.Mezuniyet as OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel;
+
+        var mezKriterler = (mez != null && mez.Kriterler != null)
+            ? mez.Kriterler
+            : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.MezuniyetKriteri>();
+
+        // AKTS: mez.KazanilanAkts, MezuniyetServisi'nde GnoServisi.GetirAkademikDurum'dan
+        // gelen KÜMÜLATİF (tüm dönemler) kazanılan AKTS'dir — güncel dönem değil.
+        int mezHedef = 0;
+        int mezYuzde = 0;
+        string mezRozetSinifi = "badge-secondary";
+        if (mez != null)
+        {
+            mezHedef = mez.GerekenAkts > 0 ? mez.GerekenAkts : Sabitler.MEZUNIYET_TOPLAM_AKTS;
+            mezYuzde = mezHedef > 0
+                ? (int)Math.Min(100.0, Math.Round((mez.KazanilanAkts * 100.0) / mezHedef))
+                : 0;
+            mezRozetSinifi = mez.MezunOlabilirMi
+                ? "badge-success"
+                : ((mez.Kriterler != null && mez.Kriterler.Any(k => k.Saglandi == false)) ? "badge-warning" : "badge-secondary");
+        }
+
+        Func<bool?, string> mezIkonSinifi = s => s == true ? "ydcu-mez-ok" : (s == false ? "ydcu-mez-eksik" : "ydcu-mez-belirsiz");
+        Func<bool?, string> mezDurumMetni = s => s == true ? "Sağlandı" : (s == false ? "Eksik" : "Denetlenemedi");
+    }
+    <div class="card mb-3 ydcu-mez-karti">
+        <div class="card-header ydcu-donem-header">
+            <span>Mezuniyet Denetimi</span>
+            @if (mez != null)
+            {
+                <span class="badge @mezRozetSinifi">@mez.GenelDurum</span>
+            }
+        </div>
+        <div class="card-body">
+            @if (mez == null)
+            {
+                <p class="text-muted mb-0" style="font-size:.85rem;">Mezuniyet denetimi şu anda yapılamadı.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled ydcu-mez-liste mb-3">
+                    @foreach (var k in mezKriterler)
+                    {
+                        <li class="ydcu-mez-satir">
+                            <span class="ydcu-mez-ikon @mezIkonSinifi(k.Saglandi)">
+                                @if (k.Saglandi == true)
+                                {
+                                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                                }
+                                else if (k.Saglandi == false)
+                                {
+                                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+                                }
+                            </span>
+                            <span class="ydcu-mez-ad">@k.KriterAd</span>
+                            <span class="ydcu-mez-mevcut">@k.MevcutDurum</span>
+                            <span class="ydcu-mez-hedef text-muted">Hedef: @k.HedefDurum</span>
+                            <span class="ydcu-mez-durum @mezIkonSinifi(k.Saglandi)">@mezDurumMetni(k.Saglandi)</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:.82rem;">
+                    <strong>AKTS İlerlemesi</strong>
+                    <span>@mez.KazanilanAkts / @mezHedef AKTS (%@mezYuzde)</span>
+                </div>
+                <div class="progress ydcu-mez-bar">
+                    <div class="progress-bar" role="progressbar" style="width:@(mezYuzde)%;"
+                         aria-valuenow="@mez.KazanilanAkts" aria-valuemin="0" aria-valuemax="@mezHedef"></div>
+                </div>
+                if (mez.DenetlenemeyenVar)
+                {
+                    <small class="text-muted d-block mt-2">Bir veya daha fazla kriter denetlenemedi; bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                }
+                else
+                {
+                    <small class="text-muted d-block mt-2">Bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                }
+            }
+        </div>
+    </div>
+
     @if (Model.HicNotYok)
     {
         <div class="ydcu-bos-durum">
@@ -231,7 +321,7 @@
         }
 
         <!-- ============ FXB8.4: TEKRAR ALINMASI GEREKEN DERSLER ============ -->
-        @if (alttanDersler.Count == 0)
+        if (alttanDersler.Count == 0)
         {
             <div class="ydcu-bos-durum">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
@@ -275,7 +365,7 @@
                     </div>
                 </div>
             </div>
-            @if (kosulluAlttanVarMi)
+            if (kosulluAlttanVarMi)
             {
                 <div class="text-muted mb-3" style="font-size:.78rem;">
                     Not: Koşullu geçtiği (DC/DD) dersler, genel not ortalaması 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
@@ -506,6 +596,89 @@
             margin: 0;
             font-size: .88rem;
         }
+
+    .ydcu-mez-liste {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .ydcu-mez-satir {
+        display: grid;
+        grid-template-columns: 22px 1.4fr 1fr 1fr auto;
+        align-items: center;
+        gap: .6rem;
+        font-size: .84rem;
+        padding: .35rem 0;
+        border-bottom: 1px dashed #EEF1F4;
+    }
+
+    .ydcu-mez-ikon svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: block;
+    }
+
+    .ydcu-mez-ok svg {
+        stroke: #10B981;
+    }
+
+    .ydcu-mez-eksik svg {
+        stroke: #EF4444;
+    }
+
+    .ydcu-mez-belirsiz svg {
+        stroke: #94A3B8;
+    }
+
+    .ydcu-mez-ad {
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-mez-durum {
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        text-align: right;
+    }
+
+        .ydcu-mez-durum.ydcu-mez-ok {
+            color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-mez-durum.ydcu-mez-eksik {
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-mez-durum.ydcu-mez-belirsiz {
+            color: var(--ydcu-celik);
+        }
+
+    .ydcu-mez-bar {
+        height: 14px;
+        border-radius: 999px;
+    }
+
+        .ydcu-mez-bar .progress-bar {
+            background: var(--ydcu-bordo);
+        }
+
+    @@media (max-width: 800px) {
+        .ydcu-mez-satir {
+            grid-template-columns: 20px 1fr auto;
+        }
+
+            .ydcu-mez-satir .ydcu-mez-mevcut,
+            .ydcu-mez-satir .ydcu-mez-hedef {
+                display: none;
+            }
+    }
 
     @@media (max-width: 1100px) {
         .ydcu-ozet-grid {

@@ -18,6 +18,7 @@ namespace OBSbbs.Controllers
         private readonly OnayServisi _onayServisi = new OnayServisi();
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly GnoServisi _gnoServisi = new GnoServisi();
+        private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
 
         [HttpGet]
         public JsonResult DanismanlariGetir(int bolumId, byte? sinif)
@@ -263,7 +264,58 @@ namespace OBSbbs.Controllers
             ViewBag.GeriMetin = "Öğrenciler";
             ViewBag.OgrenciID = id;
 
+            // FXB — Mezuniyet Denetimi bölümü. GetirTranskriptYetkili [BR-31]
+            // kontrolünden geçilmiş öğrenci için; DenetleYetkili yetkiyi kendi
+            // içinde ikinci kez doğrular.
+            var mezSonuc = _mezuniyetServisi.DenetleYetkili(id, SessionHelper.KullaniciID, SessionHelper.RolID);
+            ViewBag.Mezuniyet = mezSonuc.Basarili ? mezSonuc.Veri : null;
+
             return View("~/Views/Ogretmen/OgrenciAkademik.cshtml", sonuc.Veri);
+        }
+
+        // FXB — Bir bölümdeki tüm aktif öğrencilerin toplu mezuniyet ön denetimi
+        // (SALT OKUNUR). Bölüm seçilmeden denetim YAPILMAZ; yük kontrolü için.
+        [HttpGet]
+        public ActionResult MezuniyetDenetim(int? bolumId, int sayfa = 1)
+        {
+            var formModel = new OgrenciViewModel();
+            _ogrenciServisi.DoldurDropdownlar(formModel, bolumId);
+            ViewBag.BolumlerListesi = formModel.BolumlerListesi;
+
+            int sayfaNo = sayfa < 1 ? 1 : sayfa;
+            const int sayfaBoyutu = 50;
+
+            ViewBag.SeciliBolumId = bolumId;
+            ViewBag.Sayfa = sayfaNo;
+            ViewBag.SayfaBoyutu = sayfaBoyutu;
+            ViewBag.ToplamOgrenci = 0;
+
+            if (!bolumId.HasValue || bolumId.Value <= 0)
+                return View(new List<MezuniyetDurumuViewModel>());
+
+            var sonuc = _mezuniyetServisi.BolumDenetle(bolumId.Value, SessionHelper.RolID, sayfaNo, sayfaBoyutu);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new List<MezuniyetDurumuViewModel>());
+            }
+
+            // Özet satırı için bölümdeki toplam aktif öğrenci sayısı (mevcut servis).
+            var toplamSonuc = _ogrenciServisi.Listele(bolumId: bolumId.Value, sadeceAktifler: true);
+            ViewBag.ToplamOgrenci = toplamSonuc.Basarili && toplamSonuc.Veri != null
+                ? toplamSonuc.Veri.Count
+                : (sonuc.Veri != null ? sonuc.Veri.Count : 0);
+
+            return View(sonuc.Veri ?? new List<MezuniyetDurumuViewModel>());
+        }
+
+        // FXB — Toplu listeden tek öğrenci detayı. Ayrı bir ekran yerine mevcut
+        // akademik durum ekranına (Mezuniyet Denetimi bölümü dahil) yönlendirilir.
+        [HttpGet]
+        public ActionResult MezuniyetDetay(int id)
+        {
+            return RedirectToAction("Akademik", new { id = id });
         }
 
         // 7.3.1: Tekil Ders Onaylama (AJAX)

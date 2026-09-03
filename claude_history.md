@@ -2139,3 +2139,824 @@ Onaylıyor musunuz?
 Öğrencinin mezuniyet koşullarının ön denetimini (durum bandı, 4 kriter kartı, AKTS ilerlemesi, eksik dersler) gördüğü ekran kuruldu; navbar ve öğrenci paneline erişim bağlantıları eklendi, zorunlu ders kriteri müfredat modülü olmadığından açıkça "Denetlenemedi" olarak gösteriliyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 22:50:44]
+## Ön okuma tamamlandı
+
+Okudum: `CLAUDE_FXB.md` (tamamı), `Views/Ogretmen/OgrenciAkademik.cshtml`, `Controllers/OgretmenController.cs`, `Controllers/AdminOgrenciController.cs`, `Views/AdminOgrenci/Index.cshtml`, `Services/MezuniyetServisi.cs`, `Views/Shared/_NavbarPartial.cshtml`.
+
+### Tespitler
+- `OgrenciAkademik.cshtml` **paylaşımlı view**: hem `OgretmenController.OgrenciAkademik(int ogrenciId)` hem `AdminOgrenciController.Akademik(int id)` render ediyor. İkisi de kendi içinde `TranskriptServisi.GetirTranskriptYetkili` ([BR-31]) çağırıp başarısızsa `RedirectToAction` yapıyor. Mezuniyet verisini view'a taşımak için **her iki action da** `ViewBag.Mezuniyet`'i doldurmalı (view servis çağırmaz — FXB kuralı). Bu yüzden `OgretmenController.cs` de dokunulacak listeye giriyor (görevde adı geçmiyordu; gerekçe: paylaşımlı view).
+- `MezuniyetServisi.DenetleYetkili(hedefOgrenciId, islemYapanKullaniciId, rolId)` kendi içinde [BR-31] kontrolünü tekrar yapıyor (savunma katmanı) → "yeni action açma" kuralına uygun, mevcut yetki akışından geçmiş öğrenci için güvenli.
+- `[RolYetki(RolTipi.Admin)]` `AdminOgrenciController` sınıf seviyesinde **var** → action seviyesinde ekleme gerekmez, DUR koşulu oluşmadı.
+- `MezuniyetServisi.BolumDenetle` yalnızca sayfayı döndürüyor, toplam sayı yok. Özet satırı ("Bölümde {n} öğrenci") için controller mevcut `_ogrenciServisi.Listele(bolumId, sadeceAktifler:true)` ile toplamı alacak (controller'da LINQ yok, mevcut servis).
+- **MezuniyetDetay** için yeni view yazmayacağım: `RedirectToAction("Akademik", new { id })` ile paylaşımlı akademik ekrana yönlendireceğim — o ekran artık Mezuniyet Denetimi bölümünü içeriyor. Böylece kod/view tekrarı yok.
+- Bölüm dropdown'ı `_ogrenciServisi.DoldurDropdownlar` ile (Index'teki desen).
+
+---
+
+## Dokunulacak dosyalar
+
+- **Controllers/AdminOgrenciController.cs** — Güncellenecek
+  (`_mezuniyetServisi` alanı; `Akademik` action'ına `ViewBag.Mezuniyet` doldurma; yeni `[HttpGet] MezuniyetDenetim(int? bolumId, int sayfa = 1)` → `BolumDenetle`; yeni `[HttpGet] MezuniyetDetay(int id)` → `RedirectToAction("Akademik")`. Mevcut action'lara dokunulmaz.)
+- **Controllers/OgretmenController.cs** — Güncellenecek *(listede yoktu — gerekçe yukarıda)*
+  (`_mezuniyetServisi` alanı; `OgrenciAkademik` action'ına `ViewBag.Mezuniyet` doldurma. Başka action'a dokunulmaz.)
+- **Views/Ogretmen/OgrenciAkademik.cshtml** — Güncellenecek
+  (Künye kartının altına "Mezuniyet Denetimi" bölümü: 4 kriter satır listesi + AKTS ilerleme çubuğu. `ViewBag.Mezuniyet` null ise "denetlenemedi" notu. Mevcut bölümlere dokunulmaz.)
+- **Views/AdminOgrenci/MezuniyetDenetim.cshtml** — Oluşturulacak
+  (Bölüm seçici + [Denetle]; bölüm yoksa boş liste + "Denetim için bölüm seçiniz."; özet satırı; tablo (No | Ad Soyad | Sınıf | GNO | AKTS | Alttan | Durum rozeti); satırda [Detay]; 50/sayfa sayfalama; salt-okunur — toplu işlem butonu YOK; yükleniyor göstergesi.)
+- **Views/AdminOgrenci/Index.cshtml** — Güncellenecek
+  (Başlık aksiyon grubuna "Mezuniyet Denetimi" bağlantısı. AJAX filtre/sayfalama bozulmaz.)
+- **Views/Shared/_NavbarPartial.cshtml** — Güncellenecek
+  (Admin bloğunda "Not Yönetimi"nin altına "Mezuniyet Denetimi" bağlantısı.)
+
+`MezuniyetServisi.cs` / `MezuniyetViewModel.cs` / `Views/Ogrenci/Mezuniyet.cshtml` **değiştirilmeyecek**. DB değişikliği yok.
+
+Onaylıyor musunuz? (Özellikle `OgretmenController.cs`'in listeye eklenmesini.)
+
+### [2026-09-03 22:55:32]
+## [FXB] Danışman & Admin Mezuniyet Denetim Ekranları
+
+- **Değişen dosyalar:** `Controllers/AdminOgrenciController.cs` (Güncellendi), `Controllers/OgretmenController.cs` (Güncellendi), `Views/Ogretmen/OgrenciAkademik.cshtml` (Güncellendi), `Views/AdminOgrenci/MezuniyetDenetim.cshtml` (Oluşturuldu), `Views/AdminOgrenci/Index.cshtml` (Güncellendi), `Views/Shared/_NavbarPartial.cshtml` (Güncellendi)
+- **Amaç:** Danışman/admin'in tek öğrenci akademik ekranında mezuniyet özetini görmesi + admin'in bölüm bazlı toplu mezuniyet ön denetimi yapması.
+- **Neden:** `MezuniyetServisi` hazırdı ama yetkili erişim (danışan/admin) için arayüzü yoktu.
+- **Değişiklik Özeti:**
+  - `AdminOgrenciController.cs` → `_mezuniyetServisi` alanı; `Akademik` action'ına `ViewBag.Mezuniyet` (`DenetleYetkili`); yeni `MezuniyetDenetim(int? bolumId, int sayfa=1)` (bölüm yoksa boş liste, `BolumDenetle` ile 50/sayfa, toplam öğrenci `_ogrenciServisi.Listele` ile); yeni `MezuniyetDetay(int id)` → `RedirectToAction("Akademik")`.
+  - `OgretmenController.cs` → `_mezuniyetServisi` alanı; `OgrenciAkademik` action'ına `ViewBag.Mezuniyet` (`DenetleYetkili`, [BR-31] sonrası). Başka action'a dokunulmadı.
+  - `OgrenciAkademik.cshtml` → künye kartının altına "Mezuniyet Denetimi" bölümü: 4 kriter satır listesi (tik/çarpı/soru ikonu) + AKTS ilerleme çubuğu + "ön denetimdir" notu. `ViewBag.Mezuniyet` null ise "yapılamadı" mesajı. Mevcut bölümlere (transkript tabloları, alttan dersler) dokunulmadı.
+  - `MezuniyetDenetim.cshtml` (YENİ) → bölüm seçici + [Denetle] + yükleniyor göstergesi; bölüm yoksa "Denetim için bölüm seçiniz."; özet şeridi; tablo (No | Ad Soyad | Sınıf | GNO | Kazanılan AKTS | Alttan | Durum rozeti | Detay); yeşil/sarı/gri rozet; önceki/sonraki sayfalama. Toplu işlem/mezun etme butonu YOK.
+  - `AdminOgrenci/Index.cshtml` → başlık aksiyon grubuna "Mezuniyet Denetimi" bağlantısı (AJAX filtre/sayfalama bloklarına dokunulmadı).
+  - `_NavbarPartial.cshtml` → Admin bloğunda "Not Yönetimi"nin altına "Mezuniyet Denetimi" linki + aktif işaretleme.
+- **Sonuç ve Etki:** Danışman `Danışanlarım → [öğrenci] → Akademik Durum` ekranında mezuniyet özetini görür; danışanı olmayan öğrenci için `DenetleYetkili` [BR-31] ile reddedilir (zaten üstteki `GetirTranskriptYetkili` redirect'i devreye girer). Admin `/AdminOgrenci/MezuniyetDenetim` ile bölüm seçip toplu liste alır, [Detay] ile akademik ekrana gider. K4 (zorunlu ders) müfredat modülü olmadığından hiçbir öğrenci "Koşulları sağlıyor" alamaz — rozet "Kısmen denetlendi" veya "N kriter eksik" olur (kasıtlı).
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs`'e `adminogrenci|mezuniyetdenetim` / `adminogrenci|mezuniyetdetay` satırları **eklenmedi** (dosya bu adımın kapsamında değildi; yeni controller değil, mevcut `AdminOgrenciController`'a action eklendi). İstenirse ayrı bir mini adımda eklenebilir. YazaAyar etkilenmedi.
+- **LIVE TEST Önerileri:**
+  - [ ] Danışman kendi danışanı → Akademik ekranda Mezuniyet Denetimi bölümü + 4 kriter + AKTS çubuğu görünür.
+  - [ ] Danışman başkasının öğrencisi → ekran açılmaz (redirect + `[BR-31]` mesajı), `IslemLoglari`'nda `YetkisizErisim`.
+  - [ ] Admin `MezuniyetDenetim` bölüm seçmeden → "Denetim için bölüm seçiniz.", liste boş.
+  - [ ] Admin bölüm seçip Denetle → tablo + özet ("Bölümde N aktif öğrenci, … M sağlıyor"), 50'den fazla öğrencide "Sonraki" linki, [Detay] → akademik ekran.
+  - [ ] Admin dışı rol `MezuniyetDenetim`'e doğrudan URL ile → sınıf seviyesi `[RolYetki(RolTipi.Admin)]` reddeder.
+  - [ ] `AdminOgrenci/Index` AJAX filtre + sayfalama hâlâ çalışıyor; yeni buton bozmuyor.
+- **Risk ve Dikkat:**
+  - Razor derlemesi CLI'da doğrulanamadı (bu makinede `MvcBuildViews` `web.config` `EntityDesignerBuildProvider` ortam hatası veriyor); **C# derlemesi başarılı** (`OBSbbs -> bin\OBSbbs.dll`). Razor, `OgrenciAkademik.cshtml` / `AdminOgrenci/Index.cshtml` desenlerine göre elle kontrol edildi — VS/tarayıcıda teyit önerilir.
+  - `MezuniyetDenetim` sayfalama "Sonraki" linki, dönen satır sayısı == 50 ise gösterilir (servis toplam sayfa sayısı döndürmüyor); son sayfa tam 50 ise fazladan boş bir "Sonraki" tık olası — zararsız (boş liste mesajı çıkar).
+  - `MezuniyetServisi.BolumDenetle` `model.Kriterler`'i doldurmadığından satır rozeti `GenelDurum` metnine göre belirlenir.
+- **Yapılmayanlar:** `MezuniyetDetay` için ayrı view yazılmadı (akademik ekrana redirect). `FazHaritasi.cs` güncellenmedi (kapsam dışı).
+
+### Include in Project
+- `Views/AdminOgrenci/MezuniyetDenetim.cshtml` (Content)
+
+- [Controllers/AdminOgrenciController.cs & Controllers/OgretmenController.cs Güncellendi && Views/Ogretmen/OgrenciAkademik.cshtml & Views/AdminOgrenci/Index.cshtml & Views/Shared/_NavbarPartial.cshtml Güncellendi && Views/AdminOgrenci/MezuniyetDenetim.cshtml Oluşturuldu]
+Danışman/admin öğrenci akademik ekranına mezuniyet kriter özeti + AKTS ilerlemesi eklendi ve admin için bölüm bazlı, sayfalı, salt-okunur toplu mezuniyet ön denetim ekranı kuruldu; veriler mevcut `MezuniyetServisi.DenetleYetkili`/`BolumDenetle` üzerinden [BR-31]/[BR-33] yetki kontrolleriyle alınıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 23:54:46]
+## Rapor
+
+### 1. Dosya durumu
+Dosyayı baştan sona okudum. Git ile karşılaştırdığında dosyada **yalnızca benim önceki adımda eklediğim ~160 satır** var (Copilot'ın elle değişikliği bu dosyaya yansımamış — diff temiz). Ayrıca `System.Web.Razor.dll` ile bir Razor parser doğrulayıcı derleyip çalıştırdım; kesin hata satırlarını böyle buldum.
+
+### 2. Bulunan Razor hataları ve düzeltmeler
+
+Parser 3 hata verdi — hepsi **"kod bloğu (`{ }`) içinde, iki tam HTML elemanı arasında `@if` kullanımı"**. Razor v3'te bir `@if(){ } else { }` / `foreach { }` gövdesinde, açık bir HTML elemanının *içinde* değilseniz `if`/`foreach` **`@` almaz** (aynı dosyada `foreach (var donem ...)` satırı `@`'sız — doğru referans).
+
+| Satır | Sorun | Düzeltme |
+|---|---|---|
+| ~188 (BENİM eklediğim) | `else { … </div> @if (mez.DenetlenemeyenVar) … }` — `</div>`'den sonra kod bağlamındayız | `@if` → `if` |
+| ~324 (mevcut FXB8.4 — zaten bozuktu) | `else { … foreach{} @if (alttanDersler.Count == 0) }` | `@if` → `if` |
+| ~368 (mevcut FXB8.4 — zaten bozuktu) | `else { … </div> @if (kosulluAlttanVarMi) }` | `@if` → `if` |
+
+> Not: 324 ve 368'deki `@if`'ler benim eklememden önce de vardı (FXB8.4'ten). Görev kapsamı "bu dosyadaki Razor söz dizimi" olduğu için ikisini de düzelttim.
+
+**"Unexpected `{` after `@`" hatası:** İlk eklediğim sürümde `else { }` gövdesinin ortasında `@{ int mezHedef = …; }` bloğu vardı — Razor v3'te bir kontrol bloğu içinde `@{ }` **geçersiz**. Bu bloğu tamamen kaldırdım.
+
+### 3. `mezHedef` / `mezYuzde` scope'u (Görev md. 3)
+Artık iç içe `@{ }` **yok**. `mez`, `mezKriterler`, `mezHedef`, `mezYuzde`, `mezRozetSinifi` ve iki `Func<>` yardımcısı **tek** `@{ }` kod bloğunda (satır ~111-138) tanımlanıyor; markup içinde yalnızca `@mezHedef`, `@mezYuzde`, `@(mezYuzde)` ifade olarak kullanılıyor — AKTS metni, progress bar `width` ve `aria-valuemax` üçü de aynı scope'ta, fazladan sarmalayıcı `{ }` kalmadı. Per-kriter `ikonSinif`/`durumMetni` de `@foreach` gövdesinden çıkarılıp `@mezIkonSinifi(k.Saglandi)` / `@mezDurumMetni(k.Saglandi)` implicit ifadelerine dönüştü (dosyadaki `@gnoRozetSinifi(donem.Gno)` deseniyle birebir).
+
+### 4. AKTS sayımı doğrulaması (Görev md. 4) — **Sorun YOK**
+- View `@mez.KazanilanAkts` gösteriyor — hardcoded değil, doğru alan.
+- `MezuniyetServisi.Denetle` → `model.KazanilanAkts = akademik.Veri.ToplamKazanilanAkts` (`GnoServisi.GetirAkademikDurum`).
+- `GnoServisi.GetirAkademikDurum` → `model.ToplamKazanilanAkts = sonDonem.KumulatifAkts ?? 0` — yani **kronolojik son dönemin KÜMÜLATİF (tüm dönemler) kazanılan AKTS'si**, sadece güncel dönem değil.
+- Dolayısıyla ekrandaki değer öğrencinin tüm dönemlerdeki toplam kazanılan AKTS'sidir. **Servis tarafında düzeltme gerekmedi.** (Kod yorumuna da bu not eklendi.)
+
+### Doğrulama
+Razor parser: `OgrenciAkademik.cshtml` → **PARSE OK** (önceki 3 hata giderildi). `MezuniyetDenetim.cshtml`, `Ogrenci/Mezuniyet.cshtml`, `Index.cshtml`, `_NavbarPartial.cshtml` → PARSE OK. C# derlemesi (`MSBuild`) → başarılı. (Tam view derlemesi bu makinede ortam hatası — `EntityDesignerBuildProvider` — nedeniyle CLI'da çalışmıyor; parser doğrulaması kullanıldı.)
+
+---
+
+### Dosyanın tamamı: `Views/Ogretmen/OgrenciAkademik.cshtml`
+
+```cshtml
+@model OBSbbs.Models.ViewModels.TranskriptViewModel
+@using OBSbbs.Ortak
+@{
+    ViewBag.Title = "Öğrenci Akademik Durumu";
+
+    // Rol farkı YALNIZCA geri dönüş bağlantısındadır; veri ve yetki servistedir.
+    string geriUrl = ViewData["GeriUrl"] as string;
+    if (string.IsNullOrEmpty(geriUrl)) { geriUrl = Url.Action("Danisanlarim", "Ogretmen"); }
+
+    string geriMetin = ViewData["GeriMetin"] as string;
+    if (string.IsNullOrEmpty(geriMetin)) { geriMetin = "Danışanlarım"; }
+
+    bool adminErisimi = ViewData["AdminErisimi"] is bool && (bool)ViewData["AdminErisimi"];
+    int ogrenciId = ViewData["OgrenciID"] is int ? (int)ViewData["OgrenciID"] : 0;
+
+    Func<string, string> harfRozetSinifi = (harf) =>
+    {
+        switch (harf)
+        {
+            case "AA": case "BA": case "BB": case "CB": case "CC":
+                return "badge badge-success";
+            case "DC": case "DD":
+                return "badge badge-warning";
+            case "FD": case "FF": case "DZ": case "GR":
+                return "badge badge-danger";
+            default:
+                return "badge badge-secondary";
+        }
+    };
+
+    Func<decimal?, string> gnoRozetSinifi = (gno) =>
+    {
+        if (!gno.HasValue) return "ydcu-gno-notr";
+        if (gno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI) return "ydcu-gno-yesil";
+        if (gno.Value >= Sabitler.GNO_UYARI_ESIGI) return "ydcu-gno-sari";
+        return "ydcu-gno-kirmizi";
+    };
+
+    // Chart.js YOK — hızlı bakış ekranıdır. Trend, son 3 dönemin GNO'su
+    // metin olarak özetlenir ("2.85 → 3.01 → 3.12").
+    var gnoluDonemler = (Model.Donemler ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DonemNotlariViewModel>())
+        .Where(d => d.Gno.HasValue)
+        .ToList();
+
+    var sonUcDonem = gnoluDonemler.Skip(Math.Max(0, gnoluDonemler.Count - 3)).ToList();
+    string gnoTrendMetni = sonUcDonem.Count > 0
+        ? string.Join(" → ", sonUcDonem.Select(d => d.Gno.Value.ToString("0.00")))
+        : null;
+
+    // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. Controller ViewBag ile
+    // doldurur (DersGecmisiServisi.GetirGecmisById, [BR-31] SONRASI). Chart.js
+    // EKLENMEZ — bu ekranda halihazırda yok.
+    var alttanDersler = (ViewBag.AlttanDersler as System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>)
+        ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
+    int alttanKredi = alttanDersler.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
+    bool kosulluAlttanVarMi = alttanDersler.Any(d => d.SonHarf == "DC" || d.SonHarf == "DD");
+}
+
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Öğrenci Akademik Durumu</h1>
+        <div class="d-inline-flex align-items-center" style="gap:.5rem;">
+            @if (ogrenciId > 0)
+            {
+                <a href="@(adminErisimi ? Url.Action("OnayPaneli", "AdminOgrenci", new { ogrenciId = ogrenciId }) : Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogrenciId }))"
+                   class="btn btn-outline-primary btn-sm">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                    <span>Onay Paneli</span>
+                </a>
+            }
+            <a href="@geriUrl" class="btn btn-outline-secondary btn-sm">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+                <span>@geriMetin</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="ydcu-uyari-panel info mb-3">
+        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+        <div>Bu sayfada yalnızca ilan edilmiş (mühürlenmiş) notlar görüntülenmektedir.</div>
+    </div>
+
+    <!-- ============ ÖĞRENCİ KÜNYESİ ============ -->
+    <div class="ydcu-kunye-karti">
+        <div class="ydcu-kunye-bilgi">
+            <div class="ydcu-kunye-satir"><span>Öğrenci No</span><strong>@Model.OgrenciNo</strong></div>
+            <div class="ydcu-kunye-satir"><span>Ad Soyad</span><strong>@Model.AdSoyad</strong></div>
+            <div class="ydcu-kunye-satir"><span>Fakülte</span><strong>@Model.FakulteAd</strong></div>
+            <div class="ydcu-kunye-satir"><span>Bölüm</span><strong>@Model.BolumAd</strong></div>
+            <div class="ydcu-kunye-satir"><span>Sınıf</span><strong>@Model.Sinif</strong></div>
+            <div class="ydcu-kunye-satir"><span>Kayıt Yılı</span><strong>@Model.KayitYili</strong></div>
+            <div class="ydcu-kunye-satir"><span>Danışman</span><strong>@Model.DanismanAdSoyad</strong></div>
+        </div>
+
+        <div class="ydcu-kunye-ozet">
+            <span class="ydcu-ozet-etiket">Güncel GNO</span>
+            @if (Model.GuncelGno.HasValue)
+            {
+                <span class="ydcu-kunye-gno-deger @gnoRozetSinifi(Model.GuncelGno)">@Model.GuncelGno.Value.ToString("0.00")</span>
+            }
+            else
+            {
+                <span class="ydcu-kunye-gno-deger ydcu-gno-notr">—</span>
+                <small class="text-muted">Ortalama henüz hesaplanmadı.</small>
+            }
+        </div>
+    </div>
+
+    <!-- ============ FXB: MEZUNİYET DENETİMİ (kompakt özet) ============ -->
+    @{
+        // Tüm C# hesaplama TEK kod bloğunda toplanır; markup içinde iç içe
+        // @{ } açılmaz (Razor v3 kontrol bloğu içinde @{ } geçersizdir).
+        var mez = ViewBag.Mezuniyet as OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel;
+
+        var mezKriterler = (mez != null && mez.Kriterler != null)
+            ? mez.Kriterler
+            : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.MezuniyetKriteri>();
+
+        // AKTS: mez.KazanilanAkts, MezuniyetServisi'nde GnoServisi.GetirAkademikDurum'dan
+        // gelen KÜMÜLATİF (tüm dönemler) kazanılan AKTS'dir — güncel dönem değil.
+        int mezHedef = 0;
+        int mezYuzde = 0;
+        string mezRozetSinifi = "badge-secondary";
+        if (mez != null)
+        {
+            mezHedef = mez.GerekenAkts > 0 ? mez.GerekenAkts : Sabitler.MEZUNIYET_TOPLAM_AKTS;
+            mezYuzde = mezHedef > 0
+                ? (int)Math.Min(100.0, Math.Round((mez.KazanilanAkts * 100.0) / mezHedef))
+                : 0;
+            mezRozetSinifi = mez.MezunOlabilirMi
+                ? "badge-success"
+                : ((mez.Kriterler != null && mez.Kriterler.Any(k => k.Saglandi == false)) ? "badge-warning" : "badge-secondary");
+        }
+
+        Func<bool?, string> mezIkonSinifi = s => s == true ? "ydcu-mez-ok" : (s == false ? "ydcu-mez-eksik" : "ydcu-mez-belirsiz");
+        Func<bool?, string> mezDurumMetni = s => s == true ? "Sağlandı" : (s == false ? "Eksik" : "Denetlenemedi");
+    }
+    <div class="card mb-3 ydcu-mez-karti">
+        <div class="card-header ydcu-donem-header">
+            <span>Mezuniyet Denetimi</span>
+            @if (mez != null)
+            {
+                <span class="badge @mezRozetSinifi">@mez.GenelDurum</span>
+            }
+        </div>
+        <div class="card-body">
+            @if (mez == null)
+            {
+                <p class="text-muted mb-0" style="font-size:.85rem;">Mezuniyet denetimi şu anda yapılamadı.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled ydcu-mez-liste mb-3">
+                    @foreach (var k in mezKriterler)
+                    {
+                        <li class="ydcu-mez-satir">
+                            <span class="ydcu-mez-ikon @mezIkonSinifi(k.Saglandi)">
+                                @if (k.Saglandi == true)
+                                {
+                                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                                }
+                                else if (k.Saglandi == false)
+                                {
+                                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+                                }
+                            </span>
+                            <span class="ydcu-mez-ad">@k.KriterAd</span>
+                            <span class="ydcu-mez-mevcut">@k.MevcutDurum</span>
+                            <span class="ydcu-mez-hedef text-muted">Hedef: @k.HedefDurum</span>
+                            <span class="ydcu-mez-durum @mezIkonSinifi(k.Saglandi)">@mezDurumMetni(k.Saglandi)</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:.82rem;">
+                    <strong>AKTS İlerlemesi</strong>
+                    <span>@mez.KazanilanAkts / @mezHedef AKTS (%@mezYuzde)</span>
+                </div>
+                <div class="progress ydcu-mez-bar">
+                    <div class="progress-bar" role="progressbar" style="width:@(mezYuzde)%;"
+                         aria-valuenow="@mez.KazanilanAkts" aria-valuemin="0" aria-valuemax="@mezHedef"></div>
+                </div>
+                if (mez.DenetlenemeyenVar)
+                {
+                    <small class="text-muted d-block mt-2">Bir veya daha fazla kriter denetlenemedi; bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                }
+                else
+                {
+                    <small class="text-muted d-block mt-2">Bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                }
+            }
+        </div>
+    </div>
+
+    @if (Model.HicNotYok)
+    {
+        <div class="ydcu-bos-durum">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <p>Bu öğrencinin henüz ilan edilmiş notu bulunmamaktadır.</p>
+        </div>
+    }
+    else
+    {
+        <!-- ============ ÖZET ŞERİDİ ============ -->
+        <div class="ydcu-ozet-grid">
+            <div class="ydcu-ozet-karti">
+                <span class="ydcu-ozet-etiket">Kazanılan Kredi</span>
+                <span class="ydcu-ozet-deger">@Model.ToplamKazanilanKredi</span>
+            </div>
+            <div class="ydcu-ozet-karti">
+                <span class="ydcu-ozet-etiket">Kazanılan AKTS</span>
+                <span class="ydcu-ozet-deger">@Model.ToplamKazanilanAkts</span>
+            </div>
+            <div class="ydcu-ozet-karti">
+                <span class="ydcu-ozet-etiket">Başarılı Ders</span>
+                <span class="ydcu-ozet-deger ydcu-gno-yesil">@Model.BasariliDersSayisi</span>
+            </div>
+            <div class="ydcu-ozet-karti">
+                <span class="ydcu-ozet-etiket">Başarısız Ders</span>
+                <span class="ydcu-ozet-deger ydcu-gno-kirmizi">@Model.BasarisizDersSayisi</span>
+            </div>
+            <div class="ydcu-ozet-karti">
+                <span class="ydcu-ozet-etiket">Toplam Alınan Ders</span>
+                <span class="ydcu-ozet-deger">@Model.ToplamDersSayisi</span>
+            </div>
+        </div>
+
+        <div class="ydcu-trend-satir">
+            @if (gnoTrendMetni != null)
+            {
+                <strong>Son @sonUcDonem.Count dönem GNO:</strong>
+                <span class="ydcu-trend-deger">@gnoTrendMetni</span>
+            }
+            else
+            {
+                <strong>GNO gelişimi:</strong>
+                <span class="text-muted">Hesaplanmış dönem ortalaması bulunmuyor.</span>
+            }
+            @if (Model.SonGuncelleme.HasValue)
+            {
+                <span class="text-muted ml-auto">Son güncelleme: @Model.SonGuncelleme.Value.ToString("dd.MM.yyyy HH:mm")</span>
+            }
+        </div>
+
+        <!-- ============ DÖNEM DÖNEM NOTLAR ============ -->
+        foreach (var donem in Model.Donemler)
+        {
+            <div class="card mb-3">
+                <div class="card-header ydcu-donem-header">
+                    <span>@donem.GosterimAdi Dönemi</span>
+                    <span class="ydcu-donem-ortalama">
+                        ANO: <strong>@(donem.Ano.HasValue ? donem.Ano.Value.ToString("0.00") : "—")</strong>
+                        &nbsp;|&nbsp;
+                        GNO: <strong class="@gnoRozetSinifi(donem.Gno)">@(donem.Gno.HasValue ? donem.Gno.Value.ToString("0.00") : "—")</strong>
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    @if (donem.Dersler == null || donem.Dersler.Count == 0)
+                    {
+                        <p class="text-center text-muted py-4 mb-0">Bu döneme ait ilan edilmiş not bulunmamaktadır.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Ders Kodu</th>
+                                        <th>Ders Adı</th>
+                                        <th class="text-center">Kredi</th>
+                                        <th class="text-center">AKTS</th>
+                                        <th class="text-center">Harf</th>
+                                        <th class="text-center">Katsayı</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ders in donem.Dersler)
+                                    {
+                                        string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
+                                        <tr class="@(ders.TekrarEdildi ? "ydcu-tekrar-edilen" : "")">
+                                            <td><strong class="@(ders.TekrarEdildi ? "ydcu-uzeri-cizili" : "")">@ders.DersKodu</strong></td>
+                                            <td>@ders.DersAd</td>
+                                            <td class="text-center">@ders.Kredi</td>
+                                            <td class="text-center">@ders.Akts</td>
+                                            <td class="text-center"><span class="@harfRozetSinifi(ders.Harf)">@ders.Harf</span></td>
+                                            <td class="text-center">@(ders.Katsayi.HasValue ? ders.Katsayi.Value.ToString("0.00") : "—")</td>
+                                            <td>
+                                                @durumMetni
+                                                @if (ders.TekrarEdildi)
+                                                {
+                                                    <span class="ydcu-tekrar-etiket" data-toggle="tooltip"
+                                                          title="Bu ders daha sonra tekrar alınmıştır; genel ortalamaya son alınan not dahil edilir.">Tekrar edildi</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="ydcu-donem-ozet-satiri">
+                                        <td colspan="7">
+                                            Dönem Kredi/AKTS: @donem.DonemKredi / @donem.DonemAkts
+                                            &nbsp;|&nbsp; Kazanılan Kredi/AKTS: @donem.KazanilanKredi / @donem.KazanilanAkts
+                                            @if (!donem.OzetHazirMi)
+                                            {
+                                                <span class="text-muted">&nbsp;|&nbsp; Dönem ortalaması henüz hesaplanmamıştır.</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- ============ FXB8.4: TEKRAR ALINMASI GEREKEN DERSLER ============ -->
+        if (alttanDersler.Count == 0)
+        {
+            <div class="ydcu-bos-durum">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                <p>Tekrar alınması gereken dersi bulunmamaktadır.</p>
+            </div>
+        }
+        else
+        {
+            <div class="card mb-3">
+                <div class="card-header ydcu-donem-header">
+                    <span>Tekrar Alınması Gereken Dersler</span>
+                    <span class="ydcu-donem-ortalama">Toplam @alttanDersler.Count ders, @alttanKredi kredi</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ders Kodu</th>
+                                    <th>Ders Adı</th>
+                                    <th class="text-center">Kredi</th>
+                                    <th class="text-center">Son Not</th>
+                                    <th class="text-center">Deneme Sayısı</th>
+                                    <th>Son Alındığı Dönem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var durum in alttanDersler)
+                                {
+                                    <tr>
+                                        <td><strong>@durum.DersKodu</strong></td>
+                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DersAd : "-")</td>
+                                        <td class="text-center">@(durum.SonDeneme != null ? durum.SonDeneme.Kredi.ToString() : "-")</td>
+                                        <td class="text-center">@durum.SonHarf</td>
+                                        <td class="text-center">@durum.DenemeSayisi</td>
+                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DonemAd : "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            if (kosulluAlttanVarMi)
+            {
+                <div class="text-muted mb-3" style="font-size:.78rem;">
+                    Not: Koşullu geçtiği (DC/DD) dersler, genel not ortalaması 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                </div>
+            }
+        }
+    }
+
+</div>
+
+<style>
+    .ydcu-sayfa-baslik-satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .85rem;
+        margin-bottom: 1.1rem;
+    }
+
+        .ydcu-sayfa-baslik-satir h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0;
+        }
+
+        .ydcu-sayfa-baslik-satir .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.info {
+            background: var(--ydcu-bilgi-zemin);
+            border: 1px solid var(--ydcu-bilgi-border);
+            color: var(--ydcu-bilgi-yazi);
+        }
+
+    .ydcu-kunye-karti {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        justify-content: space-between;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-kunye-bilgi {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(210px, 1fr));
+        gap: .3rem 1.6rem;
+        flex: 1 1 420px;
+    }
+
+    .ydcu-kunye-satir {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: .84rem;
+        border-bottom: 1px dashed #EEF1F4;
+        padding: .2rem 0;
+    }
+
+        .ydcu-kunye-satir span {
+            color: var(--ydcu-celik);
+        }
+
+        .ydcu-kunye-satir strong {
+            color: var(--ydcu-antrasit);
+            text-align: right;
+        }
+
+    .ydcu-kunye-ozet {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        min-width: 170px;
+    }
+
+    .ydcu-kunye-gno-deger {
+        font-size: 2.4rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .ydcu-ozet-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: .8rem;
+        margin-bottom: .9rem;
+    }
+
+    .ydcu-ozet-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: .8rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+    }
+
+    .ydcu-ozet-etiket {
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .ydcu-ozet-deger {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-trend-satir {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .5rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
+        padding: .6rem .95rem;
+        font-size: .84rem;
+        color: var(--ydcu-celik);
+        margin-bottom: 1rem;
+    }
+
+    .ydcu-trend-deger {
+        font-weight: 800;
+        color: var(--ydcu-bordo);
+        letter-spacing: .02em;
+    }
+
+    .ydcu-donem-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .6rem;
+        font-weight: 700;
+    }
+
+    .ydcu-donem-ortalama {
+        font-size: .82rem;
+        font-weight: 500;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-gno-yesil {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .ydcu-gno-sari {
+        color: var(--ydcu-uyari-yazi);
+    }
+
+    .ydcu-gno-kirmizi {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-gno-notr {
+        color: var(--ydcu-celik);
+    }
+
+    /* Tekrar edilen ders SATIRI GİZLENMEZ, yalnızca soluklaştırılır. */
+    .ydcu-tekrar-edilen {
+        opacity: .55;
+    }
+
+    .ydcu-uzeri-cizili {
+        text-decoration: line-through;
+    }
+
+    .ydcu-tekrar-etiket {
+        display: inline-block;
+        margin-left: .4rem;
+        font-size: .68rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        background: #F1F5F9;
+        border-radius: 999px;
+        padding: .1rem .5rem;
+        cursor: help;
+    }
+
+    .ydcu-donem-ozet-satiri {
+        background: #F8FAFC;
+        font-size: .8rem;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-bos-durum {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .6rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        color: var(--ydcu-celik);
+    }
+
+        .ydcu-bos-durum .svg-ikon {
+            width: 34px;
+            height: 34px;
+        }
+
+        .ydcu-bos-durum p {
+            margin: 0;
+            font-size: .88rem;
+        }
+
+    .ydcu-mez-liste {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .ydcu-mez-satir {
+        display: grid;
+        grid-template-columns: 22px 1.4fr 1fr 1fr auto;
+        align-items: center;
+        gap: .6rem;
+        font-size: .84rem;
+        padding: .35rem 0;
+        border-bottom: 1px dashed #EEF1F4;
+    }
+
+    .ydcu-mez-ikon svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: block;
+    }
+
+    .ydcu-mez-ok svg {
+        stroke: #10B981;
+    }
+
+    .ydcu-mez-eksik svg {
+        stroke: #EF4444;
+    }
+
+    .ydcu-mez-belirsiz svg {
+        stroke: #94A3B8;
+    }
+
+    .ydcu-mez-ad {
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-mez-durum {
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        text-align: right;
+    }
+
+        .ydcu-mez-durum.ydcu-mez-ok {
+            color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-mez-durum.ydcu-mez-eksik {
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-mez-durum.ydcu-mez-belirsiz {
+            color: var(--ydcu-celik);
+        }
+
+    .ydcu-mez-bar {
+        height: 14px;
+        border-radius: 999px;
+    }
+
+        .ydcu-mez-bar .progress-bar {
+            background: var(--ydcu-bordo);
+        }
+
+    @@media (max-width: 800px) {
+        .ydcu-mez-satir {
+            grid-template-columns: 20px 1fr auto;
+        }
+
+            .ydcu-mez-satir .ydcu-mez-mevcut,
+            .ydcu-mez-satir .ydcu-mez-hedef {
+                display: none;
+            }
+    }
+
+    @@media (max-width: 1100px) {
+        .ydcu-ozet-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .ydcu-ozet-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .ydcu-kunye-bilgi {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+    </script>
+}
+```
+
+- [Views/Ogretmen/OgrenciAkademik.cshtml Güncellendi]
+Mezuniyet Denetimi bölümündeki Razor bağlam hataları giderildi: iç içe `@{ }` kaldırılıp tüm C# tek kod bloğunda toplandı, kod bağlamındaki üç `@if` (biri yeni eklenen, ikisi FXB8.4'ten kalan) `@`'sız `if`'e çevrildi; AKTS sayımının servisteki kümülatif `KazanilanAkts` ile doğru eşleştiği teyit edildi (değişiklik gerekmedi).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
