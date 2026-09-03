@@ -229,10 +229,15 @@ namespace OBSbbs.Services
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
                     if (aktifDonem == null) return SonucModel<DersSecimViewModel>.HataSonuc("Aktif dönem bulunmuyor.");
 
+                    // FXB7.3: Ekranda gösterilecek limit artık öğrencinin GNO kademesine göre
+                    // hesaplanan EtkinLimit'tir (aynı kaynak, DersSec Adım 7'de kullanılan).
+                    var krediLimiti = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db);
+
                     var model = new DersSecimViewModel
                     {
                         DonemBilgisi = aktifDonem.DonemAd,
-                        MevcutToplamKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db)
+                        MevcutToplamKredi = KrediHesapla(ogrenciId, aktifDonem.DonemID, db),
+                        EtkinLimit = krediLimiti.EtkinLimit
                     };
 
                     // 5.3.8: Seçim Penceresi Kontrolü

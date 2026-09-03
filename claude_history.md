@@ -1621,3 +1621,39 @@ Kredi limiti kontrolü sabit `Ayarlar.MaksimumKredi` değerinden öğrencinin GN
 - `Controllers/OgrenciDersController.cs` — Güncellenecek: satır 183'teki `ToplamKredi = Ayarlar.MaksimumKredi` gerçek öğrenci limitine (`KrediLimitiServisi.GetirOgrenciLimiti(...).EtkinLimit`) çevrilecek.
 
 Bu dört dosyanın güncel içeriğini az önce okudum, elimde var. Onay verirseniz aynı adımda uygulayıp raporu ve derleme sonucunu sunarım.
+
+### [2026-09-03 20:33:07]
+## [FXB 7.3] Ders Seçim Ekranındaki Kredi Sayacını GNO Tabanlı Dinamik Limite Bağlama
+
+**Kök neden:** UI'da sabit "30" gösterilmesinin nedeni, GNO tabanlı `EtkinLimit`'in **hiçbir zaman View'a taşınmamış olmasıydı** — `DersSecimViewModel`'de böyle bir alan yoktu; `Sec.cshtml:4` doğrudan `OBSbbs.Ortak.Ayarlar.MaksimumKredi` (sabit taban) okuyordu ve bu değer hem server-render hem de JS'teki `MAKS_KREDI`'ye aynen geçiyordu. `OgrenciDersController.cs:183`'teki `TopluSecAjax` de aynı sabit kaynağı dönüyordu (bu, önceki adımda bilerek ertelenmiş üçüncü kullanım yeriydi).
+
+**Değişen dosyalar (Güncellendi):** `Models/ViewModels/DersSecimViewModel.cs`, `Services/DersSecimServisi.cs`, `Views/OgrenciDers/Sec.cshtml`, `Controllers/OgrenciDersController.cs`
+
+**Değişiklik Özeti**
+- `DersSecimViewModel.cs` → FIX: yeni `EtkinLimit` alanı eklendi; `KalanKredi` artık `Ayarlar.MaksimumKredi` değil `EtkinLimit`'ten hesaplanıyor.
+- `DersSecimServisi.cs` → `GetirSecilebilirDersler` (salt-okunur ekran metodu, `DersSec` transaction zincirinden ayrı) içinde zaten var olan `_krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db)` çağrılıp sonucu `model.EtkinLimit`'e yazıldı.
+- `Sec.cshtml` → satır 4: `int maksKredi = OBSbbs.Ortak.Ayarlar.MaksimumKredi;` → `int maksKredi = Model.EtkinLimit;`. Bu tek satır sayesinde hem server-render (`@maksKredi`, ilerleme çubuğu, "X/@maksKredi Kredi" metni) hem de JS'teki `MAKS_KREDI` otomatik olarak doğru değeri kullanıyor — başka satıra dokunmadım.
+- `OgrenciDersController.cs` → `TopluSecAjax` satır 183: `ToplamKredi = Ayarlar.MaksimumKredi` → `ToplamKredi = etkinLimit` (`KrediLimitiServisi.GetirOgrenciLimiti` ile hesaplanan); `_krediLimitiServisi` alanı sınıf başına eklendi (proje deseni).
+
+**Sonuç ve Etki:** `/OgrenciDers/Sec` ekranı artık her öğrenci için doğru limiti gösteriyor (sınamalı 24, normal 30, üstün başarı 36). `DersSec` transaction zincirine (Adım 0-8), UPDLOCK/HOLDLOCK'a, atomik UPDATE'e **dokunulmadı** — bu adım tamamen okuma/gösterim katmanındaydı. `MSBuild /t:Rebuild` → 0 hata, 0 uyarı.
+
+**DB Değişikliği:** Yok.
+
+**YEDA/YAZA Etkisi:** Yok — yeni controller açılmadı, `MAKSIMUM_KREDI` katalog anahtarı etkilenmedi (hâlâ `EtkinLimit`'in tabanı).
+
+**LIVE TEST Önerileri**
+- [ ] Sınamalı öğrenci ile giriş → "X/24" görünmeli, çubuk %'si buna göre hesaplanmalı.
+- [ ] Üstün başarılı öğrenci ile giriş → "X/36" görünmeli.
+- [ ] "Seç" ve "Toplu Seç" sonrası kredi barındaki payda (`MAKS_KREDI`) değişmemeli, sadece pay (`GuncelKredi`) güncellenmeli.
+- [ ] ÇİFT SEKME testi (regresyon): iki sekmede eşzamanlı seçim hâlâ [BR-06]'yı doğru öğrenci limitine göre uyguluyor mu.
+
+**Risk ve Dikkat:** `Views/OgrenciDers/Secilenler.cshtml` ve `Views/Ogrenci/Index.cshtml` hâlâ hardcoded `/ 30` kullanıyor (grep ile tespit edildi) — talep kapsamı yalnızca `/OgrenciDers/Sec` olduğu için bunlara dokunmadım, ayrı bir adım olarak ele alınmalı.
+
+**Yapılmayanlar:** `Views/OgrenciDers/Secilenler.cshtml` ve `Views/Ogrenci/Index.cshtml`'deki `/30` sabitleri (kapsam dışı, dokunulmadı).
+
+---
+
+- Models/ViewModels/DersSecimViewModel.cs & Services/DersSecimServisi.cs & Views/OgrenciDers/Sec.cshtml && Controllers/OgrenciDersController.cs Güncellendi
+Ders seçim ekranındaki kredi sayacının sabit "30" göstermesinin nedeni GNO tabanlı limitin View'a hiç taşınmamış olmasıydı; `EtkinLimit` alanı ViewModel'e eklenip servis, view ve toplu-seçim AJAX yanıtı bu gerçek değeri kullanacak şekilde bağlandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

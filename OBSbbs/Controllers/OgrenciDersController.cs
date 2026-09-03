@@ -14,6 +14,7 @@ namespace OBSbbs.Controllers
     public class OgrenciDersController : BaseController
     {
         private readonly DersSecimServisi _dersSecimServisi = new DersSecimServisi();
+        private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
 
         // 5.3.1: Ders Seçim Ekranını (Arayüzü) Getirir
         [HttpGet]
@@ -179,8 +180,15 @@ namespace OBSbbs.Controllers
                 if (aktifDonem != null) guncelKredi = _dersSecimServisi.KrediHesapla(ogrenciId, aktifDonem.DonemID, db);
             }
 
-            // Hata fırlatan OBSbbs.Ortak... kullanımı temizlendi! Sadece Sabitler yazıyoruz.
-            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = Ayarlar.MaksimumKredi });
+            // FXB7.3: ToplamKredi artık sabit Ayarlar.MaksimumKredi değil, öğrencinin GNO
+            // kademesine göre hesaplanan EtkinLimit'tir (Sec.cshtml'deki sayaçla tutarlı).
+            int etkinLimit;
+            using (var db = new DersSecimDBEntities())
+            {
+                etkinLimit = _krediLimitiServisi.GetirOgrenciLimiti(ogrenciId, db).EtkinLimit;
+            }
+
+            return Json(new { Basarili = true, Sonuclar = sonuclar, GuncelKredi = guncelKredi, ToplamKredi = etkinLimit });
         }
 
         // 7.4.5: Canlı Kontenjan Güncelleme (Stale Data Polling)

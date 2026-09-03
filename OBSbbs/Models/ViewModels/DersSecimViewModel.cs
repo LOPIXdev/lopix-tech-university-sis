@@ -10,9 +10,15 @@ namespace OBSbbs.Models.ViewModels
         public bool SecimAcikMi { get; set; }
         public string KapanmaMesaji { get; set; }
         public int MevcutToplamKredi { get; set; }
-        // İfade gövdesi (=>) bilinçli olarak korunmuştur: değer her okumada yeniden hesaplanır,
-        // böylece sandbox/canlı değişikliği anında yansır. (YAZA Faz 0.3)
-        public int KalanKredi => Ayarlar.MaksimumKredi - MevcutToplamKredi;
+
+        // FXB7.3 — Öğrencinin GNO kademesine göre hesaplanmış nihai kredi limiti
+        // (Services/KrediLimitiServisi.GetirOgrenciLimiti(...).EtkinLimit).
+        // Servis tarafından doldurulur; burada bilerek sabit bir hesap YAPILMAZ.
+        public int EtkinLimit { get; set; }
+
+        // İfade gövdesi (=>) bilinçli olarak korunmuştur: değer her okumada yeniden hesaplanır.
+        // FXB7.3: Kaynak artık sabit Ayarlar.MaksimumKredi değil, öğrenciye özel EtkinLimit'tir.
+        public int KalanKredi => EtkinLimit - MevcutToplamKredi;
 
         public List<SecilebilirDersViewModel> SecilebilirDersler { get; set; } = new List<SecilebilirDersViewModel>();
     }

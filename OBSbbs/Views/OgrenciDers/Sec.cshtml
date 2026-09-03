@@ -1,7 +1,9 @@
 ﻿@model OBSbbs.Models.ViewModels.DersSecimViewModel
 @{
     ViewBag.Title = "Ders Seçimi";
-    int maksKredi = OBSbbs.Ortak.Ayarlar.MaksimumKredi;
+    // FXB7.3: Sabit Ayarlar.MaksimumKredi yerine öğrenciye özel, GNO kademesine göre
+    // hesaplanmış Model.EtkinLimit kullanılır (Services/DersSecimServisi.GetirSecilebilirDersler).
+    int maksKredi = Model.EtkinLimit;
     int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / maksKredi);
     string baslangicRenk = Model.MevcutToplamKredi <= 20 ? "bg-success" : (Model.MevcutToplamKredi <= 28 ? "bg-info" : "bg-warning");
 }
