@@ -1827,3 +1827,46 @@ Onaylarsanız uygularım.
 YAZA ayar katalogu iki yeni kredi kademesi anahtarıyla 7'ye çıkarıldı ve KrediLimitiServisi artık sabitler yerine sandbox destekli Ayarlar katmanından okuyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-03 21:19:00]
+İki dosya oluşturuldu ve mevcut `bin/OBSbbs.dll`'e karşı Roslyn ile C# 7.3 modunda derlendi — **hatasız derlendi** (`csc -langversion:7.3` → BUILD OK). Proje dosyasına (csproj) dokunulmadı; "Include in Project" listesi aşağıda.
+
+## [FXB 8.1] Ders Geçmişi Çözümleyici Servisi
+
+- **Değişen dosyalar:** `Models/ViewModels/DersGecmisiViewModel.cs` (Oluşturuldu), `Services/DersGecmisiServisi.cs` (Oluşturuldu)
+- **Amaç:** Öğrencinin mühürlü not geçmişini tek sorguda çözüp "bu ders kodu alındı mı / geçildi mi / alttan mı" sorusunu bellek içinde cevaplayan izole, saf bir servis kurmak.
+- **Neden:** Tekrar/alttan ders kuralı ileride ders seçim akışının içinden çağrılacak; bu yüzden servis DB'ye yazmaz, `IslemCalistirici`/`DenetimHelper` kullanmaz, `db`'yi dışarıdan alır ve hiçbir koşulda exception fırlatmaz.
+
+**(1) Kullanılan "en son dönem" ölçütü:** `AkademikYil` (string, `StringComparer.Ordinal`) → `DonemTipi` (byte, 1=Güz/2=Bahar/3=Yaz) → `DonemID` (eşitlik bozucu). Sıralamanın **sonuncusu** geçerli denemedir.
+
+**(2) Teyit:** Bu ölçüt `GnoServisi.HesaplaVeKaydet` ADIM 2 ve `TranskriptServisi.GuncelDenemeleriBul` içindeki ölçütle **birebir aynıdır** (her üçünde de aynı üçlü sıra, aynı `StringComparer.Ordinal`, `Last()` semantiği). Transkript–GNO–alttan ders listesi arasında sapma yoktur.
+
+**(3) Farklılık:** "En son dönem" ölçütünde fark **yoktur**. Yalnızca tek bir yan fark var, raporlanması gerekiyor: gruplama anahtarı olan `DersKodu`'nu ben `Trim()` + `StringComparer.OrdinalIgnoreCase` ile grupluyorum; Gno/Transkript varsayılan (harf büyüklüğüne duyarlı) karşılaştırıcı kullanıyor. SQL Server varsayılan collation'ı zaten CI olduğu için pratikte fark üretmez; ancak veride `BLM101`/`blm101` gibi karışık yazım varsa benim tarafım doğru (tek ders), diğer iki servis onları iki ayrı ders sayar. **Düzeltilmesi gereken taraf Gno/Transkript'tir**, bu adımda onlara dokunmadım.
+
+**(4) Teyit:** `Services/DersSecimServisi.cs` **açılıp yalnızca okundu** (`KrediHesapla` deseni), değiştirilmedi. `git status` çıktısı sadece iki yeni dosyayı gösteriyor.
+
+- **Değişiklik Özeti:**
+  - `DersGecmisiViewModel.cs` → `DersGecmisiKaydi`, `DersDurumuViewModel`, `OgrenciDersGecmisi` modelleri; sözlük `OrdinalIgnoreCase` karşılaştırıcı ile kurulu, listeler ctor'da başlatılıyor (null liste dönmez).
+  - `DersGecmisiServisi.cs` → `GetirGecmis(ogrenciId, db)` tek `Include`'lu sorgu (N+1 yok), `DersDurumu(gecmis, dersKodu)` saf sözlük okuması, `GetirGecmisKendi(kullaniciId)` KullaniciID→OgrenciID türetmeli IDOR-güvenli sarmalayıcı.
+- **Sonuç ve Etki:** Filtreler `IsSealed==true && AktifMi==true && DersSecimleri.AktifMi==true && OgrenciID` — `TranskriptServisi.MuhurluKayitlariGetir` ile aynı. `BasariylaTamamlandi` yalnızca **son denemenin** `BasariliMi == true` değerine bakar (not yükseltmede kalan öğrenci başarısızdır); harf notuna hiçbir yerde karar için bakılmaz. Hiç kaydı olmayan öğrenci için boş ama geçerli nesne döner.
+- **DB Değişikliği:** Yok. EDMX'e dokunulmadı, .sql üretilmedi.
+- **YEDA/YAZA Etkisi:** Yok — yeni controller/ekran açılmadı, `FazHaritasi.cs` güncellemesi gerekmiyor, `YazaAyar` etkilenmiyor.
+- **LIVE TEST Önerileri:**
+  - [ ] Aynı dersi 2 dönem alıp ikincisinde FF olan öğrenci → `AlttanDersMi = true`, `DenemeSayisi = 2`, açıklama "2 kez alındı, son notu FF — alttan ders."
+  - [ ] İlk denemede BA, ikinci denemede (not yükseltme) FF → `BasariylaTamamlandi = false` (kasıtlı, GNO ile tutarlı).
+  - [ ] Mühürsüz notu olan öğrenci → o ders geçmişte görünmemeli.
+  - [ ] Hiç notu olmayan yeni öğrenci → `GetirGecmisKendi` `Basarili = true`, boş listeler.
+  - [ ] `GetirGecmis` çıktısındaki `BasariliDersKodlari` ile transkriptteki başarılı ders sayısı karşılaştırılmalı.
+- **Risk ve Dikkat:** `BasariliMi == null` (mühürlü ama GNO henüz koşmamış) kayıtta, sizin verdiğiniz formül gereği `AlttanDersMi = DahaOnceAlindi && !BasariylaTamamlandi` → **true** olur ve ders `AlttanDersKodlari`'na girer. Karar 2'de "null başarısız değildir" dendiği için `DurumAciklama` bunu "başarı durumu henüz değerlendirilmedi" diye yazıyor, ama listedeki yeri formüle sadık kaldı. Ders seçim kuralı bu listeyi zorunlu kılacaksa bu davranış bir sonraki adımda gözden geçirilmeli.
+- **Yapılmayanlar:** Şablonda `int AkademikYil` istenmişti; `Donemler.AkademikYil` kolonu **nvarchar** ("2024-2025") olduğu için alan `string` yapıldı — `int`'e çevirmek hem entity ile uyuşmaz hem de Gno/Transkript'teki Ordinal sıralamayı bozardı. `DersSecimServisi` entegrasyonu, controller/ekran ve müfredat eşlemesi bu adımın kapsamı dışında bırakıldı.
+
+**Include in Project:**
+- `Models/ViewModels/DersGecmisiViewModel.cs`
+- `Services/DersGecmisiServisi.cs`
+
+---
+
+- [Models/ViewModels/DersGecmisiViewModel.cs Oluşturuldu && Services/DersGecmisiServisi.cs Oluşturuldu]
+Öğrencinin mühürlü not geçmişini DersKodu bazında tek sorguda çözen, GNO ve transkript ile birebir aynı "son deneme" ölçütünü kullanan, veritabanına yazmayan ve exception fırlatmayan izole bir servis kuruldu; böylece ileride ders seçim akışı içinden güvenle "bu ders alttan mı" sorusu sorulabilecek.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
