@@ -3274,3 +3274,113 @@ Yeni dosya oluşturulmadı → "Include in Project" listesi yok. Controller/Serv
 Sistemde "hata vermeyen ama yanlış davranan" 19 sorun tespit edilip düzeltildi; en kritikleri ders saatlerinin sessizce silinmesi, ders seçim ekranlarının hata anında 500 vermesi, red gerekçesinin ham HTML olarak basılması ve 10 formda kalıcı görünen boş hata kutusuydu. Razor söz dizimi kategorisinde hiçbir kusur bulunmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-04 11:29:22]
+Proje protokolü gereği (CLAUDE_FXB.md + CLAUDE.md ÖN BİLDİRİM PROTOKOLÜ), kod yazmadan önce planı ve dokunulacak dosyaları bildiriyorum. Tüm ilgili `.cshtml`, `site.js` ve `Site.css` dosyalarını okudum; C# model/controller'a **dokunulmayacak**.
+
+---
+
+## Analiz Özeti
+
+**Mevcut altyapı (tespit edildi):**
+- Global yüklü tek JS: `Scripts/site.js?v=3` (App nesnesi). Global tek CSS: `Content/Site.css?v=2`.
+- `_Layout.cshtml`'e **yeni** global script/CSS eklemek FXB kırmızı çizgisi → bu yüzden tüm ortak kod mevcut `site.js` ve `Site.css` içine genişletilecek.
+- UX referansı `AdminOgrenci/Ekle.cshtml`: `.ydcu-inline-durum` altında canlı `✓/✗` rozet + `input-validation-error` sınıfı + `data-valmsg-for` span deseni zaten var. Bunu sistemleştireceğiz.
+- `jquery.validate` + `unobtrusive` zaten `_Layout`'ta yüklü; MVC unobtrusive attribute'ları çalışıyor. Bizim motor bunun ÜSTÜNE bağlamsal kural katmanı ekleyecek (çakışmadan).
+- **GÖREV 2 engeli:** `Site.css:795` → `.table-responsive { overflow: hidden }`. Sticky `thead` için mobilde `overflow-x:auto` devreye girince dikey sticky bozulur (klasik sorun). Çözüm CSS + küçük JS senkron ile ele alınacak.
+- Formlar backend'e aynen POST ediliyor; hiçbir `name`/payload/route değişmeyecek. Motor yalnızca **client-side** engelleme yapacak, geçerli submit'i aynen bırakacak.
+
+---
+
+## Dokunulacak Dosyalar
+
+### A) Ortak Altyapı (yeni kod buraya)
+- `Scripts/site.js` — **Güncellenecek** → `App.Dogrulama` modülü (bağlamsal kural motoru: length/type/format/enum/empty/relational, `input`+`blur` canlı kontrol, submit'te ilk geçersiz alana focus + engelle, yeşil/kırmızı rozet). Ayrıca `App.stickyTabloBaslikBaslat` (sticky `thead` + mobil `overflow` senkronu).
+- `Content/Site.css` — **Güncellenecek** → `.ydcu-gecerli/.ydcu-gecersiz` input çerçeve renkleri, `.ydcu-alan-ipucu` canlı gerekçe metni, `.ydcu-inline-durum` genelleştirme + **GÖREV 2**: `.table thead th { position: sticky; top: 56px }` (topbar yüksekliği), z-index hiyerarşisi, opak arka plan + alt gölge, `table-responsive` overflow düzeltmesi, CLS önleyici sabit hücre genişlikleri.
+- `Views/Shared/_Layout.cshtml` — **Güncellenecek (tek dokunuş)** → yalnızca cache-bust: `Site.css?v=2`→`v=3`, `site.js?v=3`→`v=4`. Yeni satır/kaynak eklenmez. *(Onayınızı özellikle bu dosya için istiyorum.)*
+
+### B) Form Doğrulama — Admin ekranları
+- `Views/AdminOgrenci/Ekle.cshtml` — Güncellenecek (mevcut inline script motora bağlanacak)
+- `Views/AdminOgrenci/Duzenle.cshtml` — Güncellenecek
+- `Views/AdminOgretmen/Ekle.cshtml` — Güncellenecek
+- `Views/AdminOgretmen/Duzenle.cshtml` — Güncellenecek
+- `Views/AdminBolum/Ekle.cshtml` / `Duzenle.cshtml` — Güncellenecek
+- `Views/AdminFakulte/Ekle.cshtml` / `Duzenle.cshtml` — Güncellenecek
+- `Views/AdminDonem/Ekle.cshtml` / `Duzenle.cshtml` — Güncellenecek (başlangıç/bitiş tarihi ilişkisel kuralı)
+- `Views/AdminDers/Ekle.cshtml` / `Duzenle.cshtml` — Güncellenecek (kredi 1–30, AKTS, kontenjan ≥0, ders saati satırları)
+- `Views/AdminDers/Sinavlar.cshtml` — Güncellenecek (vize/final/büt oran toplamı = 100 ilişkisel kuralı)
+
+### C) Form Doğrulama — Öğrenci / Öğretim Görevlisi ekranları
+- `Views/NotGiris/Derslerim.cshtml` — Güncellenecek (not 0–100 / harf notu enum, ilişkisel vize-final)
+- `Views/NotGiris/Program.cshtml` — Güncellenecek
+- `Views/Ogrenci/Program.cshtml` — Güncellenecek
+- `Views/OgrenciDers/Secilenler.cshtml` — Güncellenecek
+- `Views/Hesap/Giris.cshtml` — Güncellenecek (boş/whitespace, e-posta/kullanıcı formatı)
+
+### D) Sticky Başlık — tablo içeren görünümler
+CSS ile sistem geneli otomatik çözülecek. Yalnızca `overflow` sarmalayıcısı özel olan şu dosyalarda **cerrahi sınıf eklemesi** gerekebilir (okuduktan sonra netleşecek):
+- `Views/AdminOgrenci/Index.cshtml`, `Views/AdminOgretmen/Index.cshtml`, `Views/AdminDers/Index.cshtml`, `Views/AdminLog/Index.cshtml`, `Views/AdminNot/Index.cshtml`, `Views/Ogretmen/OgrenciAkademik.cshtml`, `Views/Ogrenci/Notlarim.cshtml`, `Views/Ogrenci/Transkript.cshtml`, `Views/NotGiris/Index.cshtml` — Güncellenecek (yalnızca gerekiyorsa `class`/wrapper)
+
+---
+
+## Önerdiğim İlerleyiş (onayınıza)
+
+Tek adımda 30+ dosya riskli. **3 faz** öneriyorum:
+
+| Faz | İçerik | Risk |
+|-----|--------|------|
+| **FXB-V1** | A grubu: `site.js` + `Site.css` motoru + **GÖREV 2 sticky başlıklar** (çoğu saf CSS) + `_Layout` cache-bust | Düşük |
+| **FXB-V2** | B grubu: Admin formları bağlamsal doğrulama | Orta |
+| **FXB-V3** | C grubu: Öğrenci/Öğretmen/NotGiris/Giriş formları | Orta |
+
+---
+
+**DURDUM.** Onayınızı bekliyorum:
+1. Bu dosya listesi ve 3 fazlı ilerleyiş uygun mu?
+2. `_Layout.cshtml`'de **yalnızca cache-bust** (`?v=` artırımı) için onay veriyor musunuz? (Vermezseniz kullanıcı tarayıcılarında eski CSS/JS önbelleği kalır.)
+3. Başlarken hangi fazdan? (Önerim: FXB-V1)
+
+### [2026-09-04 11:41:03]
+## [FXB V1] Ortak Doğrulama Motoru + Akıcı Sticky Tablo Başlıkları
+
+**Değişen dosyalar**
+- `Scripts/site.js` — Güncellendi (dosya sonuna eklendi, mevcut kod değişmedi)
+- `Content/Site.css` — Güncellendi (dosya sonuna eklendi, mevcut kural değişmedi)
+- `Views/Shared/_Layout.cshtml` — Güncellendi (yalnızca 2 satır cache-bust, onaylı)
+
+**Amaç:** GÖREV 1 ve GÖREV 2 için tek merkezî altyapıyı kurmak; formları henüz bağlamadan sticky başlıkları sistem geneline uygulamak.
+
+**Neden:** FXB kırmızı çizgisi "_Layout'a yeni global script/CSS ekleme" → tüm ortak kod, zaten global yüklü olan `site.js` + `Site.css` içine genişletildi. Böylece V2/V3'te her form yalnızca `data-ydcu-*` attribute'larıyla motora bağlanacak, JS tekrarı olmayacak.
+
+**Değişiklik Özeti**
+- `site.js` → `App.Dogrulama` IIFE modülü: bağlama duyarlı kural zinciri (uzunluk / veri tipi / format / enum / boş-eleman `.trim()` / ilişkisel: eşleşme, tarih sırası, sayısal alt sınır), `input`+`blur` canlı kontrol, submit'te ilk geçersiz alana `scrollIntoView`+`focus` ve `preventDefault`. `<form data-ydcu-dogrula>` ile opt-in. Ayrıca `App._stickyBaslikOffsetGuncelle` → gerçek `.topbar` yüksekliğini `--ydcu-topbar-h` CSS değişkenine yazar.
+- `Site.css` → `.ydcu-gecerli/.ydcu-gecersiz` çerçeve renkleri + odak gölgeleri, `.ydcu-alan-ipucu` canlı gerekçe/onay metni. **GÖREV 2:** `.table thead th { position: sticky; top: var(--ydcu-topbar-h,56px) }` + tam opak zemin (mevcut `#F1F5F9` korundu) + alt `box-shadow`. Masaüstünde `.table-responsive { overflow: visible }` (sticky'yi hapseden gizli scrollport'u kaldırmak için) + köşe yuvarlaklığı hücrelere taşındı. Mobilde `.table-responsive` `max-height`+`overflow:auto` ile öz-kaydırma kapsayıcısı, başlık `top:0`. Modal içi tablolarda `top:0`.
+- `_Layout.cshtml` → `Site.css?v=2`→`v=3`, `site.js?v=3`→`v=4`.
+
+**Sonuç ve Etki:** MSBuild → `OBSbbs.dll` sorunsuz derlendi. `node --check site.js` temiz; kritik yardımcılar (Türkçe Ad regex, TC Kimlik algoritması) birim testiyle doğrulandı. Motor V1 sonrası **uykuda** — hiçbir form `data-ydcu-dogrula` taşımadığı için mevcut form davranışları birebir aynı. Tek canlı değişiklik: **tüm veri tablolarında başlıklar artık sayfa kaydırıldıkça sabit** (GÖREV 2, istenen).
+
+**DB Değişikliği:** Yok. Hiçbir SQL çalıştırılmadı, `/DbScripts/` altına dosya eklenmedi.
+
+**YEDA/YAZA Etkisi:** Yok. Yeni controller/route açılmadı → `FazHaritasi.cs` ve `FilterConfig.cs` dokunulmadı. `YazaAyar` etkilenmedi. `/Yeda/` ve `/Yaza/` kendi ViewEngine'leriyle çalıştığı için sticky CSS onları da güvenli kapsar (kendi `.table` kullanımları varsa iyileşir, bozulmaz).
+
+**LIVE TEST Önerileri**
+- [ ] Herhangi bir uzun liste (ör. `AdminOgrenci/Index`, `AdminLog/Index`) → aşağı kaydır, başlık topbar altında sabit kalıyor mu, zemin opak mı, gölge var mı.
+- [ ] Mobil genişlik (<768px) → yatay kaydırılabilen tabloda başlık kolon hizasını koruyor mu, dikey kaydırmada görünür kalıyor mu.
+- [ ] `.table-responsive` kartlarının köşe yuvarlaklığı bozulmadı mı (masaüstü).
+- [ ] Modal içi tablo (`Ogrenci/_DersDetayModal`, `NotGiris/_MuhurOnizlemeModal`) → başlık modal gövdesi tepesine yapışıyor mu.
+- [ ] Mevcut formlar (Öğrenci Ekle vb.) → submit/temizle davranışı değişmedi mi (motor pasif olmalı).
+- [ ] Tablo sıralama (`th` tıklama) sticky başlıkta hâlâ çalışıyor mu.
+
+**Risk ve Dikkat**
+- `.table-responsive` masaüstünde `overflow: visible` oldu → çok uzun tablolarda alt köşe hücreleri yuvarlatılarak taşma gizlendi; olağandışı iç içe tablo varsa görsel kontrol önerilir.
+- `position: sticky` çok satırlı `<thead><tr>` yapılarında (bu projede nadir) yalnızca ilk satırı doğru hizalar.
+- Cache-bust yapıldı; yine de kullanıcılar `Ctrl+F5` yapmazsa CDN/proxy ara katmanı eski dosyayı verebilir (tipik değil).
+
+**Yapılmayanlar:** V2 (Admin formlarının `data-ydcu-*` ile bağlanması) ve V3 (Öğrenci/Öğretmen/NotGiris/Giriş formları) — ayrı adımlar. Yeni `[BR-XX]` kuralı kullanılmadı. "Include in Project" gereken yeni dosya yok.
+
+---
+
+- Scripts/site.js Güncellendi && Content/Site.css Güncellendi && Views/Shared/_Layout.cshtml Güncellendi
+Sistem genelinde form doğrulama ile akıcı sabit tablo başlıkları için ortak altyapı `site.js`/`Site.css` içine kuruldu; sabit başlıklar hemen devreye girdi, bağlama duyarlı doğrulama motoru formlar V2/V3'te bağlanana kadar uykuda ve mevcut davranışı bozmuyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

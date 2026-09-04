@@ -4810,3 +4810,147 @@ th.ydcu-siralanabilir.desc {
                 padding-right: 0.4rem !important;
             }
 }
+
+
+/* =====================================================================
+   FXB-V1 — BAĞLAMA DUYARLI FORM DOĞRULAMA GÖRSELLERİ
+   (Motor: Scripts/site.js → App.Dogrulama)
+   ===================================================================== */
+
+/* Geçerli / geçersiz alan çerçeveleri — jQuery Unobtrusive'in
+   .input-validation-error sınıfıyla çakışmaz, ayrı sınıf kullanır. */
+.form-control.ydcu-gecersiz,
+.custom-select.ydcu-gecersiz,
+select.ydcu-gecersiz.form-control {
+    border-color: var(--ydcu-hata-yazi) !important;
+    background-color: #FFFDFD;
+}
+
+    .form-control.ydcu-gecersiz:focus,
+    .custom-select.ydcu-gecersiz:focus {
+        border-color: var(--ydcu-hata-yazi) !important;
+        box-shadow: 0 0 0 0.2rem rgba(225, 29, 72, 0.18) !important;
+    }
+
+.form-control.ydcu-gecerli,
+.custom-select.ydcu-gecerli,
+select.ydcu-gecerli.form-control {
+    border-color: var(--ydcu-basari-yazi) !important;
+}
+
+    .form-control.ydcu-gecerli:focus,
+    .custom-select.ydcu-gecerli:focus {
+        border-color: var(--ydcu-basari-yazi) !important;
+        box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.16) !important;
+    }
+
+/* Canlı gerekçe / onay metni (input'un hemen altında) */
+.ydcu-alan-ipucu {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-top: 0.3rem;
+    min-height: 1rem;
+    display: block;
+    transition: color 0.15s ease;
+}
+
+    .ydcu-alan-ipucu:empty {
+        display: none;
+    }
+
+    .ydcu-alan-ipucu.hata {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .ydcu-alan-ipucu.basari {
+        color: var(--ydcu-basari-yazi);
+    }
+
+/* input-group içindeki alanlarda çerçeve rengi bütün gruba yayılsın */
+.input-group .form-control.ydcu-gecersiz {
+    position: relative;
+    z-index: 3;
+}
+
+
+/* =====================================================================
+   FXB-V1 — AKICI (SMOOTH) STICKY TABLO BAŞLIKLARI
+   Sistem genelindeki tüm .table başlıkları sayfa kaydırıldıkça topbar'ın
+   hemen altında sabit kalır. Arka plan tam opak + alt gölge ile ayrışır.
+   ===================================================================== */
+
+.table thead th,
+.table-custom thead th {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--ydcu-topbar-h, 56px);
+    z-index: 2;
+    /* mevcut açık-gri zemin korunur; kaydırmada saydamlaşmaması için
+       box-shadow ile alt kenar vurgulanır (border yerine — CLS yaratmaz) */
+    box-shadow: inset 0 -1px 0 var(--ydcu-gumus), 0 6px 10px -8px rgba(16, 24, 40, 0.28);
+    background-clip: padding-box;
+}
+
+    /* Sol kolonu da sabit olan tablolarda köşe önceliği */
+    .table thead th:first-child {
+        z-index: 3;
+    }
+
+/* Modal içindeki tablolarda başlık, modal gövdesinin tepesine yapışmalı
+   (topbar offset'i modalda anlamsız). */
+.modal .table thead th,
+.modal .table-custom thead th {
+    top: 0;
+    box-shadow: inset 0 -1px 0 var(--ydcu-gumus), 0 4px 8px -6px rgba(16, 24, 40, 0.25);
+}
+
+/* Çok küçük yardımcı tablolarda (form içi satır tabloları) sabitlemeye
+   gerek yok — kaydırma zaten oluşmaz, ama görsel tutarlılık için bırakıldı. */
+
+/* --- MASAÜSTÜ: .table-responsive'in sticky'yi hapseden scroll-container
+       davranışını kaldır (varsayılan overflow:hidden bir scrollport üretir
+       ve başlık pencereye göre değil kutuya göre "sabit" kalırdı). --- */
+@media (min-width: 768px) {
+    .table-responsive {
+        overflow: visible;
+    }
+
+    /* overflow açıldığında köşe yuvarlaklığı kutuda kalır; başlık/son satır
+       hücrelerini de yuvarlayarak taşmayı gizle */
+    .table-responsive > table > thead > tr:first-child > th:first-child,
+    .table-responsive > .table > thead > tr:first-child > th:first-child {
+        border-top-left-radius: 9px;
+    }
+
+    .table-responsive > table > thead > tr:first-child > th:last-child,
+    .table-responsive > .table > thead > tr:first-child > th:last-child {
+        border-top-right-radius: 9px;
+    }
+
+    .table-responsive > table > tbody > tr:last-child > td:first-child,
+    .table-responsive > .table > tbody > tr:last-child > td:first-child {
+        border-bottom-left-radius: 9px;
+    }
+
+    .table-responsive > table > tbody > tr:last-child > td:last-child,
+    .table-responsive > .table > tbody > tr:last-child > td:last-child {
+        border-bottom-right-radius: 9px;
+    }
+}
+
+/* --- MOBİL: .table-responsive yatay VE dikey kaydırılan öz kapsayıcı olur;
+       başlık kapsayıcının tepesine yapışır. Böylece yatay kaydırmada kolon
+       hizası korunur, dikey kaydırmada başlık görünür kalır. --- */
+@media (max-width: 767.98px) {
+    .table-responsive {
+        max-height: calc(100vh - var(--ydcu-topbar-h, 56px) - 16px);
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .table-responsive > table > thead > tr > th,
+        .table-responsive > .table > thead > tr > th {
+            top: 0;
+        }
+}
