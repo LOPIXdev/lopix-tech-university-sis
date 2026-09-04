@@ -4954,3 +4954,84 @@ select.ydcu-gecerli.form-control {
             top: 0;
         }
 }
+
+/* Tablonun kapsayıcıdan taşmasını engelleyen ve sütunları orantılayan yapı */
+.table-ogrenci-liste {
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 0;
+}
+
+    /* Satır kalınlığını inceltme (font boyutu korunarak dikey padding düşürüldü) */
+    .table-ogrenci-liste thead th {
+        padding: 8px 12px !important;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
+        border-bottom: 2px solid #edf2f7;
+        white-space: nowrap;
+    }
+
+    .table-ogrenci-liste tbody td {
+        padding: 7px 12px !important; /* Standart 16px yerine 7px satır yüksekliğini ideal kıvama getirir */
+        vertical-align: middle;
+        border-top: 1px solid #f1f5f9;
+    }
+
+/* Metinlerin taşmaması ve sütunların orantılı dağılımı */
+.col-ogr-no {
+    width: 13%;
+}
+
+.col-ad-soyad {
+    width: 20%;
+    font-weight: 600;
+}
+
+.col-bolum {
+    width: 23%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.col-danisman {
+    width: 22%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.col-sinif {
+    width: 8%;
+    text-align: center;
+}
+
+.col-islemler {
+    width: 14%;
+    min-width: 140px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+    /* İşlem ikonları arasındaki boşluk ve dikey hizalama */
+    .col-islemler .btn-action,
+    .col-islemler a,
+    .col-islemler button {
+        padding: 3px 5px !important;
+        margin-left: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
+    /* Switch / toggle butonu dikey hizalama */
+    .col-islemler .custom-control,
+    .col-islemler .form-switch {
+        display: inline-block;
+        vertical-align: middle;
+        margin-bottom: 0;
+        margin-left: 4px;
+    }
+

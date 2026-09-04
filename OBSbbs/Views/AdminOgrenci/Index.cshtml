@@ -1,4 +1,154 @@
 ﻿@model List<OBSbbs.Models.ViewModels.OgrenciViewModel>
+<style>
+    /* Tablo dikey boşluklarını kompakt hale getirme */
+    .table-ogrenci th,
+    .table-ogrenci td,
+    #ogrenciTablosu th,
+    #ogrenciTablosu td {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* İşlemler alanındaki buton grubunun sığması ve taşmaması için */
+    #ogrenciTablosu .btn-tablo-ikon {
+        width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        #ogrenciTablosu .btn-tablo-ikon .svg-ikon {
+            width: 17px !important;
+            height: 17px !important;
+        }
+
+    /* Switch ölçeğini hafif küçülterek sütun içi sıkışmayı önleme */
+    #ogrenciTablosu .ydcu-toggle-switch {
+        transform: scale(0.88);
+        transform-origin: right center;
+        margin-left: 0.01rem !important;
+    }
+
+    /* Şık Sayfa Boyutu Segmented Toggle */
+    .ydcu-sayfa-boyut-sarmal {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ydcu-sayfa-boyutu-grup {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 2px;
+        border-radius: 7px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .ydcu-boyut-btn {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        line-height: 1.4;
+        transition: all 0.15s ease;
+    }
+
+        .ydcu-boyut-btn:hover {
+            color: #0f172a;
+        }
+
+        .ydcu-boyut-btn.active {
+            background: #ffffff;
+            color: #7a1326;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+    /* ============ MODERN MİNİMAL FİLTRE PANELİ ============ */
+    .ydcu-modern-filtre-kart {
+        background: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .ydcu-filtre-kapsul-input {
+        display: flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 4px 10px;
+        height: 36px;
+        gap: 0.4rem;
+        transition: all 0.15s ease;
+    }
+
+        .ydcu-filtre-kapsul-input:focus-within {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 0 0 2px rgba(122, 19, 38, 0.08);
+        }
+
+        .ydcu-filtre-kapsul-input .svg-ikon {
+            width: 14px;
+            height: 14px;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+    .ydcu-kapsul-alan {
+        border: none !important;
+        background: transparent !important;
+        font-size: 0.81rem !important;
+        color: #1e293b !important;
+        outline: none;
+        width: 100%;
+        padding: 0 !important;
+        box-shadow: none !important;
+        height: auto !important;
+    }
+
+        .ydcu-kapsul-alan::placeholder {
+            color: #94a3b8;
+        }
+
+    .ydcu-filtre-mikro-baslik {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+    }
+
+    .ydcu-filtre-temizle-link {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #dc2626;
+        background: #fef2f2;
+        border: 1px solid #fee2e2;
+        border-radius: 6px;
+        padding: 3px 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+        .ydcu-filtre-temizle-link:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+</style>
 @{
     ViewBag.Title = "Öğrenci Yönetimi";
     int aktifSayisi = Model != null ? Model.Count(o => o.AktifMi) : 0;
@@ -38,44 +188,68 @@
 
     <!-- ============ SIFIR GECİKMELİ FİLTRE PANELİ ============ -->
     <div class="ydcu-filtre-alani" id="filtreAkordiyon" style="display: none;">
-        <div class="card border-0 shadow-sm mb-3">
+        <div class="card border-0 ydcu-modern-filtre-kart mb-3">
             <div class="card-body p-3">
                 <form id="ogrenciFiltreForm" class="m-0" onsubmit="return false;">
                     <div class="row g-2">
+                        <!-- 1. Öğrenci No -->
                         <div class="col-md-2 col-sm-6 mb-2 mb-md-0">
-                            <label class="ydcu-mikro-label">ÖĞRENCİ NO</label>
-                            <input type="text" id="filtreOgrenciNo" class="form-control form-control-sm" placeholder="Örn: 2601..." autocomplete="off" />
+                            <div class="ydcu-filtre-mikro-baslik">ÖĞRENCİ NO</div>
+                            <div class="ydcu-filtre-kapsul-input">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                                <input type="text" id="filtreOgrenciNo" class="ydcu-kapsul-alan" placeholder="Örn: 2601..." autocomplete="off" />
+                            </div>
                         </div>
+
+                        <!-- 2. Ad Soyad -->
                         <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                            <label class="ydcu-mikro-label">AD VEYA SOYAD</label>
-                            <input type="text" id="filtreAdSoyad" class="form-control form-control-sm" placeholder="İsim ara..." autocomplete="off" />
+                            <div class="ydcu-filtre-mikro-baslik">AD VEYA SOYAD</div>
+                            <div class="ydcu-filtre-kapsul-input">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                                <input type="text" id="filtreAdSoyad" class="ydcu-kapsul-alan" placeholder="İsim ara..." autocomplete="off" />
+                            </div>
                         </div>
+
+                        <!-- 3. Bölüm -->
                         <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                            <label class="ydcu-mikro-label">BÖLÜM</label>
-                            @Html.DropDownList("filtreBolumId", (IEnumerable<SelectListItem>)ViewBag.BolumlerListesi, "--- Tüm Bölümler ---", new { @class = "form-control form-control-sm custom-select custom-select-sm", id = "filtreBolumId" })
+                            <div class="ydcu-filtre-mikro-baslik">BÖLÜM</div>
+                            <div class="ydcu-filtre-kapsul-input">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" /></svg>
+                                @Html.DropDownList("filtreBolumId", (IEnumerable<SelectListItem>)ViewBag.BolumlerListesi, "--- Tüm Bölümler ---", new { @class = "ydcu-kapsul-alan", id = "filtreBolumId" })
+                            </div>
                         </div>
+
+                        <!-- 4. Danışman -->
                         <div class="col-md-2 col-sm-6 mb-2 mb-md-0">
-                            <label class="ydcu-mikro-label">DANIŞMAN</label>
-                            @Html.DropDownList("filtreDanismanId", (IEnumerable<SelectListItem>)ViewBag.DanismanlarListesi, "--- Tüm Danışmanlar ---", new { @class = "form-control form-control-sm custom-select custom-select-sm", id = "filtreDanismanId" })
+                            <div class="ydcu-filtre-mikro-baslik">DANIŞMAN</div>
+                            <div class="ydcu-filtre-kapsul-input">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                @Html.DropDownList("filtreDanismanId", (IEnumerable<SelectListItem>)ViewBag.DanismanlarListesi, "--- Tüm Danışmanlar ---", new { @class = "ydcu-kapsul-alan", id = "filtreDanismanId" })
+                            </div>
                         </div>
+
+                        <!-- 5. Durum -->
                         <div class="col-md-2 col-sm-12">
-                            <label class="ydcu-mikro-label">DURUM</label>
-                            <select id="filtreDurum" class="form-control form-control-sm custom-select custom-select-sm">
-                                <option value="">Tümü</option>
-                                <option value="true">Sadece Aktif</option>
-                                <option value="false">Sadece Pasif</option>
-                            </select>
+                            <div class="ydcu-filtre-mikro-baslik">DURUM</div>
+                            <div class="ydcu-filtre-kapsul-input">
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                <select id="filtreDurum" class="ydcu-kapsul-alan">
+                                    <option value="">Tümü</option>
+                                    <option value="true">Sadece Aktif</option>
+                                    <option value="false">Sadece Pasif</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Filtre Alt Aksiyon Satırı -->
                     <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
-                        <div class="text-muted small" id="filtreBilgiMetin">
+                        <div class="text-muted small" id="filtreBilgiMetin" style="font-size: 0.76rem;">
                             Filtrelemek istediğiniz kriterleri belirleyin
                         </div>
-                        <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2" id="filtreTemizleBtn" style="display:none; font-size:0.78rem;">
-                            <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-                            Filtreleri Temizle
+                        <button type="button" class="ydcu-filtre-temizle-link" id="filtreTemizleBtn" style="display:none;">
+                            <svg class="svg-ikon" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+                            <span>Filtreleri Temizle</span>
                         </button>
                     </div>
                 </form>
@@ -90,7 +264,7 @@
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
                         <!-- MASAÜSTÜ: 1. Öğrenci No (%14) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 14%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 12%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>ÖĞRENCİ NO</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -98,7 +272,7 @@
                         </th>
 
                         <!-- 1. SÜTUN: Web'de AD SOYAD, Mobilde ÖĞRENCİ BİLGİSİ -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 22%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span class="d-none d-md-inline">AD SOYAD</span>
                                 <span class="d-md-none">ÖĞRENCİ BİLGİSİ</span>
@@ -113,7 +287,7 @@
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
                         <!-- 3. Bölüm (%24) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 20%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>BÖLÜM</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -121,7 +295,7 @@
                         </th>
 
                         <!-- 4. Danışman (%18) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 16%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>DANIŞMAN</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -347,10 +521,23 @@
         </div>
 
         <!-- ============ ALT SAYFALAMA (PAGINATION) BARI ============ -->
-        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
-            <div class="text-muted small mb-2 mb-md-0" id="sayfalamaBilgiMetin">
-                Yükleniyor...
+        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <div class="text-muted small mb-0" id="sayfalamaBilgiMetin">
+                    Yükleniyor...
+                </div>
+                <!-- Şık Boyut Seçici Toggle -->
+                <div class="ydcu-sayfa-boyut-sarmal">
+                    <span class="text-muted small" style="font-size: 0.75rem;">Göster:</span>
+                    <div class="ydcu-sayfa-boyutu-grup" id="sayfaBoyutuToggle">
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="20">20</button>
+                        <button type="button" class="ydcu-boyut-btn active" data-boyut="50">50</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="100">100</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="all">Tümü</button>
+                    </div>
+                </div>
             </div>
+
             <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1" id="sayfalamaButonlari">
                 <!-- JS dinamik sayfa butonlarını üretecek -->
             </div>
@@ -377,7 +564,7 @@
         }
 
         $(function () {
-            var SAYFA_BOYUTU = 20;
+            var sayfaBoyutu = 50; // Varsayılan 50 kayıt
             var mevcutSayfa = 1;
             var tumSatirlar = $('#ogrenciTablosu tbody tr.ogrenci-satir').toArray();
 
@@ -425,12 +612,16 @@
                 });
 
                 var toplamKayit = eslesenler.length;
-                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / SAYFA_BOYUTU));
+
+                // "Tümü" seçildiyse limit toplam kayıt kadar olur
+                var aktifLimit = (sayfaBoyutu === 'all') ? (toplamKayit > 0 ? toplamKayit : 1) : parseInt(sayfaBoyutu, 10);
+
+                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / aktifLimit));
                 if (mevcutSayfa > toplamSayfa) mevcutSayfa = toplamSayfa;
                 if (mevcutSayfa < 1) mevcutSayfa = 1;
 
-                var baslangic = (mevcutSayfa - 1) * SAYFA_BOYUTU;
-                var bitis = Math.min(baslangic + SAYFA_BOYUTU, toplamKayit);
+                var baslangic = (mevcutSayfa - 1) * aktifLimit;
+                var bitis = Math.min(baslangic + aktifLimit, toplamKayit);
                 var sayfadakiKayitlar = eslesenler.slice(baslangic, bitis);
 
                 // Tablo Güncelleme
@@ -518,6 +709,19 @@
                 });
                 $container.append($next);
             }
+
+            // Sayfa Boyutu Değiştirme Dinleyicisi (20 - 50 - 100 - all)
+            $(document).on('click', '#sayfaBoyutuToggle .ydcu-boyut-btn', function () {
+                var $btn = $(this);
+                if ($btn.hasClass('active')) return;
+
+                $('#sayfaBoyutuToggle .ydcu-boyut-btn').removeClass('active');
+                $btn.addClass('active');
+
+                sayfaBoyutu = $btn.data('boyut');
+                mevcutSayfa = 1; // Sayfa boyutu değiştiğinde başa dön
+                filtreleVeSayfala();
+            });
 
             // Input ve Dropdown Dinleyicileri
             $('#filtreOgrenciNo, #filtreAdSoyad').on('input', function () {

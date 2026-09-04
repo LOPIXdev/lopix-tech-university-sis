@@ -6,26 +6,146 @@
     int toplamSayisi = Model != null ? Model.Count : 0;
 }
 
+<style>
+    /* Tablo dikey boşluklarını kompakt ve zarif hale getirme */
+    #bolumlerTablosu th,
+    #bolumlerTablosu td {
+        padding-top: 0.32rem !important;
+        padding-bottom: 0.32rem !important;
+        padding-left: 0.55rem !important;
+        padding-right: 0.55rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* Şık ve sade aksiyon butonları */
+    #bolumlerTablosu .btn-tablo-ikon {
+        width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        transition: all 0.15s ease;
+    }
+
+        #bolumlerTablosu .btn-tablo-ikon:hover {
+            background: #f8fafc;
+            color: #7a1326;
+            border-color: #cbd5e1;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        #bolumlerTablosu .btn-tablo-ikon .svg-ikon {
+            width: 14px !important;
+            height: 14px !important;
+        }
+
+    /* Switch ölçeği */
+    #bolumlerTablosu .ydcu-toggle-switch {
+        transform: scale(0.82);
+        transform-origin: center center;
+    }
+
+    /* Sağ taraftaki minimal filtre ve arama kapsülleri */
+    .ydcu-filtre-kapsul {
+        display: inline-flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 2px 8px 2px 10px;
+        gap: 0.4rem;
+        height: 34px;
+        margin-right: 0.4rem;
+    }
+
+        .ydcu-filtre-kapsul .svg-ikon {
+            width: 14px;
+            height: 14px;
+            color: #64748b;
+        }
+
+
+
+    .ydcu-kapsul-select {
+        border: none !important;
+        background-color: transparent !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        color: #1e293b !important;
+        padding: 2px 24px 2px 4px !important;
+        height: auto !important;
+        cursor: pointer;
+        outline: none;
+        box-shadow: none !important;
+        max-width: 220px;
+    }
+
+    .ydcu-hizli-arama-kapsul {
+        display: inline-flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 2px 10px;
+        gap: 0.45rem;
+        height: 34px;
+        min-width: 240px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .ydcu-hizli-arama-kapsul:focus-within {
+            border-color: #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(122, 19, 38, 0.08);
+        }
+
+        .ydcu-hizli-arama-kapsul .svg-ikon {
+            width: 14px;
+            height: 14px;
+            color: #94a3b8;
+        }
+
+    .arama-input-minimal {
+        border: none !important;
+        background: transparent !important;
+        font-size: 0.82rem !important;
+        color: #1e293b !important;
+        outline: none;
+        width: 100%;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+        .arama-input-minimal::placeholder {
+            color: #94a3b8;
+        }
+</style>
+
 <div class="container-fluid px-0">
     <!-- Sayfa Başlığı ve Aksiyon Butonu -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
             <h1 class="h4 font-weight-bold text-dark mb-1">Bölüm Yönetimi</h1>
             <p class="text-muted small mb-0">Sistemdeki tüm akademik bölümler ve durumları</p>
         </div>
         <div class="mt-2 mt-md-0">
-            <a href="@Url.Action("Ekle", "AdminBolum")" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center w-100 w-md-auto">
-                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14" /></svg>
-                Yeni Bölüm Ekle
+            <a href="@Url.Action("Ekle", "AdminBolum")" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center">
+                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M12 5v14M5 12h14" /></svg>
+                <span>Yeni Bölüm Ekle</span>
             </a>
         </div>
     </div>
 
-    <!-- Üst Kontrol Barı: Underline Sekmeler & Hızlı Arama -->
+    <!-- Üst Kontrol Barı: Solda Sekmeler, Sağda Dengeli Kapsül Filtreler -->
     <div class="ydcu-tablo-kontrol-kutusu card mb-3 border-0 shadow-sm">
         <div class="card-body p-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
 
-            <!-- Altı Çizgili Sekme Barı -->
+            <!-- Sol Taraf: Altı Çizgili Sekme Barı -->
             <div class="ydcu-underline-sekmeler">
                 <button type="button" class="sekme-oge aktif" data-filtre="hepsi">
                     Tümü <span class="sekme-sayac">@toplamSayisi</span>
@@ -38,33 +158,39 @@
                 </button>
             </div>
 
-            <!-- Fakülte Filtresi (mevcut istemci-taraflı filtreye alan eklenir) -->
-            <div class="ydcu-tablo-filtre-sarmal mr-md-2">
-                @Html.DropDownList("fakulteFiltre", (SelectList)ViewBag.Fakulteler, "Tüm Fakülteler", new { @class = "form-control form-control-sm custom-select custom-select-sm", id = "fakulteFiltreInput" })
+            <!-- Sağ Taraf: Fakülte Kapsül Seçici + Minimal Arama Kutusu -->
+            <div class="d-flex align-items-center flex-wrap gap-2 justify-content-md-end">
+                <!-- Şık Fakülte Filtre Kapsülü -->
+                <div class="ydcu-filtre-kapsul">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" /></svg>
+                    <span class="text-muted small font-weight-medium">Fakülte:</span>
+                    @Html.DropDownList("fakulteFiltre", (SelectList)ViewBag.Fakulteler, "Tüm Fakülteler", new { @class = "ydcu-kapsul-select", id = "fakulteFiltreInput" })
+                </div>
+
+                <!-- Minimal Arama Kutusu -->
+                <div class="ydcu-hizli-arama-kapsul">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                    <input type="text" id="bolumAramaInput" class="arama-input-minimal" placeholder="Bölüm kodu veya adı ara..." autocomplete="off">
+                </div>
             </div>
 
-            <!-- Canlı Filtreleme Arama Kutusu -->
-            <div class="ydcu-tablo-arama-sarmal">
-                <svg class="svg-ikon arama-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                <input type="text" id="bolumAramaInput" class="form-control form-control-sm arama-input" placeholder="Bölüm kodu veya adı ile filtrele..." autocomplete="off">
-            </div>
         </div>
     </div>
 
     <!-- Veri Tablosu -->
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="bolumlerTablosu">
-                <thead class="bg-light">
+            <table class="table table-hover align-middle mb-0 ydcu-sabit-tablo" id="bolumlerTablosu">
+                <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
-                        <!-- MASAÜSTÜ: ID -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 60px;">ID</th>
+                        <!-- MASAÜSTÜ: ID (%6) -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 6%;">ID</th>
 
-                        <!-- MASAÜSTÜ: BÖLÜM KODU -->
-                        <th class="border-top-0 d-none d-md-table-cell" style="width: 130px;">BÖLÜM KODU</th>
+                        <!-- MASAÜSTÜ: BÖLÜM KODU (%11) -->
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 11%;">BÖLÜM KODU</th>
 
-                        <!-- 1. SÜTUN: Web'de BÖLÜM ADI, Mobilde BÖLÜM BİLGİSİ -->
-                        <th class="border-top-0">
+                        <!-- 1. SÜTUN: Web'de BÖLÜM ADI (%25), Mobilde BÖLÜM BİLGİSİ -->
+                        <th class="border-top-0" style="width: 25%;">
                             <span class="d-none d-md-inline">BÖLÜM ADI</span>
                             <span class="d-md-none">BÖLÜM BİLGİSİ</span>
                         </th>
@@ -75,12 +201,12 @@
                         </th>
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
-                        <th class="border-top-0 d-none d-md-table-cell" style="width: 180px;">FAKÜLTE</th>
-                        <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF ÖĞRENCİ</th>
-                        <th class="border-top-0 text-center d-none d-md-table-cell">AKTİF DERS</th>
-                        <th class="border-top-0 d-none d-md-table-cell">OLUŞTURULMA</th>
-                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 100px;">DURUM</th>
-                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 90px;">İŞLEMLER</th>
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 20%;">FAKÜLTE</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 12%;">AKTİF ÖĞRENCİ</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 9%;">AKTİF DERS</th>
+                        <th class="border-top-0 d-none d-md-table-cell" style="width: 10%;">OLUŞTURULMA</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 8%;">DURUM</th>
+                        <th class="border-top-0 text-right pr-3 d-none d-md-table-cell" style="width: 6%;">İŞLEM</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,7 +215,7 @@
                         foreach (var item in Model)
                         {
                             <tr class="bolum-satir" data-durum="@(item.AktifMi ? "aktif" : "pasif")" data-fakulte="@item.FakulteID">
-                                
+
                                 <!-- MASAÜSTÜ: ID -->
                                 <td class="text-center text-muted small font-weight-bold d-none d-md-table-cell">
                                     @item.BolumID
@@ -97,32 +223,32 @@
 
                                 <!-- MASAÜSTÜ: BÖLÜM KODU -->
                                 <td class="font-weight-bold text-dark d-none d-md-table-cell">
-                                    <span class="badge badge-secondary px-2 py-1">@item.BolumKodu</span>
+                                    <span class="badge badge-secondary px-2 py-1 font-monospace" style="font-size: 0.76rem;">@item.BolumKodu</span>
                                 </td>
 
-                                <!-- 1. SÜTUN: BÖLÜM ADI (Mobilde Bölüm Kodu ve ID Rozeti ile Zenginleştirilir) -->
-                                <td class="font-weight-medium text-dark">
+                                <!-- 1. SÜTUN: BÖLÜM ADI -->
+                                <td class="font-weight-medium text-dark py-2">
                                     <div class="d-flex flex-column">
-                                        <span class="font-weight-bold text-dark">@item.BolumAd</span>
+                                        <span class="font-weight-bold text-dark text-truncate" style="font-size: 0.86rem;" title="@item.BolumAd">@item.BolumAd</span>
                                         <!-- Sadece Mobilde Görünen Kod + ID -->
                                         <div class="d-md-none d-flex align-items-center gap-1 mt-1 font-weight-normal">
-                                            <span class="badge badge-secondary px-2 py-0" style="font-size: 0.72rem;">@item.BolumKodu</span>
+                                            <span class="badge badge-secondary px-2 py-0 font-monospace" style="font-size: 0.70rem;">@item.BolumKodu</span>
                                             <span class="text-muted small font-monospace">#@item.BolumID</span>
                                         </div>
                                     </div>
                                 </td>
 
                                 <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN: HIZLI İŞLEM & ERİŞİM -->
-                                <td class="d-md-none text-right pr-2 align-middle">
+                                <td class="d-md-none text-right pr-2 align-middle py-2">
                                     <div class="d-flex flex-column align-items-end gap-1">
-                                        <!-- Mobil Öğrenci & Ders Mikro Rozetleri -->
+                                        <!-- Mobil Öğrenci & Ders Rozetleri -->
                                         <div class="d-flex align-items-center gap-1 mb-1">
-                                            <span class="ydcu-soft-rozet mavi font-weight-bold" style="padding: 2px 6px; font-size: 0.7rem;">
-                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                            <span class="ydcu-soft-rozet mavi font-weight-bold" style="padding: 1px 5px; font-size: 0.68rem;">
+                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:10px;height:10px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                                                 <span>@item.AktifOgrenciSayisi Öğr</span>
                                             </span>
-                                            <span class="ydcu-soft-rozet mor font-weight-bold" style="padding: 2px 6px; font-size: 0.7rem;">
-                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
+                                            <span class="ydcu-soft-rozet mor font-weight-bold" style="padding: 1px 5px; font-size: 0.68rem;">
+                                                <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:10px;height:10px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
                                                 <span>@item.AktifDersSayisi Ders</span>
                                             </span>
                                         </div>
@@ -137,6 +263,8 @@
                                                     <span class="slider">
                                                         <span class="slider-ikon">
                                                             <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                        </span>
+                                                        <span class="slider-ikon">
                                                             <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                                                         </span>
                                                     </span>
@@ -145,8 +273,9 @@
 
                                             <a href="@Url.Action("Duzenle", "AdminBolum", new { id = item.BolumID })"
                                                class="btn-tablo-ikon duzenle"
+                                               style="width: 26px; height: 26px;"
                                                title="Bölümü Düzenle">
-                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                             </a>
                                         </div>
                                     </div>
@@ -154,28 +283,28 @@
 
                                 <!-- ============ MASAÜSTÜ (WEB) TABLO HÜCRELERİ ============ -->
                                 <!-- Fakülte -->
-                                <td class="small text-muted d-none d-md-table-cell">
+                                <td class="small text-muted d-none d-md-table-cell text-truncate" style="font-size: 0.82rem;" title="@item.FakulteAd">
                                     @(string.IsNullOrWhiteSpace(item.FakulteAd) ? "—" : item.FakulteAd)
                                 </td>
 
                                 <!-- Aktif Öğrenci Sayısı -->
                                 <td class="text-center d-none d-md-table-cell">
-                                    <span class="ydcu-soft-rozet mavi">
-                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                    <span class="ydcu-soft-rozet mavi py-0 px-2" style="font-size: 0.72rem;">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                                         <span>@item.AktifOgrenciSayisi Öğrenci</span>
                                     </span>
                                 </td>
 
                                 <!-- Aktif Ders Sayısı -->
                                 <td class="text-center d-none d-md-table-cell">
-                                    <span class="ydcu-soft-rozet mor">
-                                        <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
+                                    <span class="ydcu-soft-rozet mor py-0 px-2" style="font-size: 0.72rem;">
+                                        <svg class="svg-ikon" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
                                         <span>@item.AktifDersSayisi</span>
                                     </span>
                                 </td>
 
                                 <!-- Oluşturulma Tarihi -->
-                                <td class="small text-muted d-none d-md-table-cell">
+                                <td class="small text-muted d-none d-md-table-cell" style="font-size: 0.80rem;">
                                     @(item.OlusturmaTarihi.HasValue ? item.OlusturmaTarihi.Value.ToString("dd.MM.yyyy") : "-")
                                 </td>
 
@@ -190,6 +319,8 @@
                                                 <span class="slider">
                                                     <span class="slider-ikon">
                                                         <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                    </span>
+                                                    <span class="slider-ikon">
                                                         <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                                                     </span>
                                                 </span>
@@ -242,10 +373,6 @@
         }
 
         $(document).ready(function () {
-                // FIX: Duz .toLowerCase() Turkce buyuk I harfini (U+0130) bozdugu icin
-                // "Isletme" / "Iktisat" / "Insaat" gibi kayitlar aramada HIC eslesmiyordu.
-                // AdminDers/AdminOgrenci/AdminOgretmen ekranlarinda zaten kullanilan
-                // toLocaleLowerCase('tr-TR') desenine gecirildi.
             function aktifArama() { return $('#bolumAramaInput').val().trim().toLocaleLowerCase('tr-TR'); }
             function aktifDurumFiltresi() { return $('.sekme-oge.aktif').data('filtre'); }
             function aktifFakulte() { return $('#fakulteFiltreInput').val(); }
@@ -258,11 +385,11 @@
             });
 
             // Anlık arama filtresi
-            $('#bolumAramaInput').on('keyup', function () {
+            $('#bolumAramaInput').on('input', function () {
                 filtreyiUygula(aktifDurumFiltresi(), $(this).val().trim().toLocaleLowerCase('tr-TR'), aktifFakulte());
             });
 
-            // Fakülte filtresi (mevcut istemci-taraflı filtreye eklenen alan)
+            // Fakülte filtresi
             $('#fakulteFiltreInput').on('change', function () {
                 filtreyiUygula(aktifDurumFiltresi(), aktifArama(), $(this).val());
             });
@@ -289,8 +416,6 @@
                     }
                 });
 
-                // FIX: Filtre hicbir satiri birakmadiginda tablo bos beyaz kaliyor, kullaniciya
-                // hicbir mesaj verilmiyordu (AdminDers/AdminOgrenci ekranlarindaki desenin ayni si).
                 $('#bolumlerTablosu tbody .ydcu-arama-yok-satir').remove();
                 if (gorunenSayisi === 0 && $('.bolum-satir').length > 0) {
                     $('#bolumlerTablosu tbody').append(
@@ -298,7 +423,7 @@
                 }
             }
 
-            // Derin bağlantı ile fakülte önseçili gelirse ilk süzmeyi uygula
+            // İlk açılışta önseçili fakülte varsa filtreyi uygula
             if (aktifFakulte()) {
                 filtreyiUygula(aktifDurumFiltresi(), aktifArama(), aktifFakulte());
             }

@@ -1,4 +1,74 @@
 ﻿@model List<OBSbbs.Models.ViewModels.OgretmenViewModel>
+<style>
+    /* Tablo dikey satır yüksekliğini derli toplu hale getirme */
+    #ogretmenlerTablosu th,
+    #ogretmenlerTablosu td {
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.45rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* İşlem butonlarını orantılı ve tıklanabilir tutma */
+    #ogretmenlerTablosu .btn-tablo-ikon {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        #ogretmenlerTablosu .btn-tablo-ikon .svg-ikon {
+            width: 15px !important;
+            height: 15px !important;
+        }
+
+    /* Switch ölçeği */
+    #ogretmenlerTablosu .ydcu-toggle-switch {
+        transform: scale(0.88);
+        transform-origin: right center;
+        margin-left: 0.25rem !important;
+    }
+
+    /* Şık Sayfa Boyutu Segmented Toggle */
+    .ydcu-sayfa-boyut-sarmal {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ydcu-sayfa-boyutu-grup {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 2px;
+        border-radius: 7px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .ydcu-boyut-btn {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        line-height: 1.4;
+        transition: all 0.15s ease;
+    }
+
+        .ydcu-boyut-btn:hover {
+            color: #0f172a;
+        }
+
+        .ydcu-boyut-btn.active {
+            background: #ffffff;
+            color: #7a1326;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+</style>
+
 @{
     ViewBag.Title = "Öğretim Görevlisi Yönetimi";
     int aktifSayisi = Model != null ? Model.Count(o => o.AktifMi) : 0;
@@ -58,7 +128,7 @@
                         </th>
 
                         <!-- 1. SÜTUN: Web'de UNVAN AD SOYAD, Mobilde AKADEMİSYEN BİLGİSİ -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 22%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span class="d-none d-md-inline">UNVAN AD SOYAD</span>
                                 <span class="d-md-none">AKADEMİSYEN BİLGİSİ</span>
@@ -72,24 +142,24 @@
                         </th>
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
-                        <!-- 3. Bölüm (%20) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 20%;">
+                        <!-- 3. Bölüm (%18) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>BÖLÜM</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 4. E-Posta (%18) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 18%;">
+                        <!-- 4. E-Posta (%17) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 17%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>E-POSTA</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 5. Danışan (%7) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 7%;">
+                        <!-- 5. Danışan (%8) -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 8%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>DANIŞAN</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -104,8 +174,8 @@
                             </div>
                         </th>
 
-                        <!-- 7. İşlemler (%12) -->
-                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 12%;">İŞLEMLER</th>
+                        <!-- 7. İşlemler (%16) -->
+                        <th class="border-top-0 text-right pr-3 d-none d-md-table-cell" style="width: 16%;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="ogretmenTabloGovde">
@@ -291,10 +361,22 @@
         </div>
 
         <!-- ============ ALT SAYFALAMA (PAGINATION) BARI ============ -->
-        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
-            <div class="text-muted small mb-2 mb-md-0" id="sayfalamaBilgi">
-                Yükleniyor...
+        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <div class="text-muted small mb-0" id="sayfalamaBilgi">
+                    Yükleniyor...
+                </div>
+                <!-- Şık Sayfa Boyutu Toggle Grubu -->
+                <div class="ydcu-sayfa-boyut-sarmal">
+                    <span class="text-muted small" style="font-size: 0.75rem;">Göster:</span>
+                    <div class="ydcu-sayfa-boyutu-grup" id="sayfaBoyutuToggle">
+                        <button type="button" class="ydcu-boyut-btn active" data-boyut="20">20</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="40">40</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="all">Tümü</button>
+                    </div>
+                </div>
             </div>
+
             <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1" id="sayfalamaButonlari">
                 <!-- JS dinamik üretecek -->
             </div>
@@ -321,7 +403,7 @@
         }
 
         $(document).ready(function () {
-            var sayfaBoyutu = 20;
+            var sayfaBoyutu = 20; // Varsayılan: 20
             var aktifSayfa = 1;
             var tumSatirlar = $('#ogretmenlerTablosu tbody tr.ogretmen-satir').toArray();
 
@@ -341,13 +423,14 @@
                 });
 
                 var toplamKayit = eslesenler.length;
-                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / sayfaBoyutu));
+                var aktifLimit = (sayfaBoyutu === 'all') ? (toplamKayit > 0 ? toplamKayit : 1) : parseInt(sayfaBoyutu, 10);
 
+                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / aktifLimit));
                 if (aktifSayfa > toplamSayfa) aktifSayfa = toplamSayfa;
                 if (aktifSayfa < 1) aktifSayfa = 1;
 
-                var baslangicIndex = (aktifSayfa - 1) * sayfaBoyutu;
-                var bitisIndex = Math.min(baslangicIndex + sayfaBoyutu, toplamKayit);
+                var baslangicIndex = (aktifSayfa - 1) * aktifLimit;
+                var bitisIndex = Math.min(baslangicIndex + aktifLimit, toplamKayit);
                 var sayfadakiKayitlar = eslesenler.slice(baslangicIndex, bitisIndex);
 
                 // Tablo Güncelleme
@@ -435,6 +518,19 @@
                 });
                 $container.append($next);
             }
+
+            // Sayfa Boyutu Toggle Dinleyicisi (20 - 40 - Tümü)
+            $(document).on('click', '#sayfaBoyutuToggle .ydcu-boyut-btn', function () {
+                var $btn = $(this);
+                if ($btn.hasClass('active')) return;
+
+                $('#sayfaBoyutuToggle .ydcu-boyut-btn').removeClass('active');
+                $btn.addClass('active');
+
+                sayfaBoyutu = $btn.data('boyut');
+                aktifSayfa = 1; // Boyut değişince 1. sayfaya dön
+                tabloyuguncelle();
+            });
 
             // Sekme tıklamaları
             $('.sekme-oge').on('click', function () {

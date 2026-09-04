@@ -3,6 +3,84 @@
     ViewBag.Title = "Ders Tanımlamaları";
 }
 
+<style>
+    /* Tablo dikey boşluklarını kompakt hale getirme */
+    #derslerTablosu th,
+    #derslerTablosu td {
+        padding-top: 0.30rem !important;
+        padding-bottom: 0.30rem !important;
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* İşlemler alanındaki buton grubunun sığması ve taşmaması */
+    #derslerTablosu .btn-tablo-ikon {
+        width: 27px !important;
+        height: 27px !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        #derslerTablosu .btn-tablo-ikon .svg-ikon {
+            width: 18px !important;
+            height: 18px !important;
+        }
+
+    /* Switch ölçeğini hafif küçülterek sütun içi sıkışmayı önleme */
+    #derslerTablosu .ydcu-toggle-switch {
+        transform: scale(0.89);
+        transform-origin: right center;
+        margin-left: 0.1rem !important;
+    }
+
+    /* Doluluk çubuğunu kompakt tutma */
+    .ydcu-mini-progress {
+        height: 4px !important;
+        width: 65px !important;
+    }
+
+    /* Şık Sayfa Boyutu Segmented Toggle */
+    .ydcu-sayfa-boyut-sarmal {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ydcu-sayfa-boyutu-grup {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 2px;
+        border-radius: 7px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .ydcu-boyut-btn {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 5px;
+        cursor: pointer;
+        line-height: 1.4;
+        transition: all 0.15s ease;
+    }
+
+        .ydcu-boyut-btn:hover {
+            color: #0f172a;
+        }
+
+        .ydcu-boyut-btn.active {
+            background: #ffffff;
+            color: #7a1326;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+</style>
+
 <div class="container-fluid px-0">
     <!-- ============ SAYFA BAŞLIĞI VE AKSİYON BUTONLARI ============ -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
@@ -76,16 +154,16 @@
             <table class="table table-hover align-middle mb-0 ydcu-sabit-tablo" id="derslerTablosu">
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
-                        <!-- MASAÜSTÜ: 1. Kod (%10) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 10%;">
+                        <!-- MASAÜSTÜ: 1. Kod (%8) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 8%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>KOD</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 1. SÜTUN: Web'de DERS ADI (%21), Mobilde DERS BİLGİSİ -->
-                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 21%;">
+                        <!-- 1. SÜTUN: Web'de DERS ADI (%22), Mobilde DERS BİLGİSİ -->
+                        <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 22%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span class="d-none d-md-inline">DERS ADI</span>
                                 <span class="d-md-none">DERS BİLGİSİ</span>
@@ -99,43 +177,43 @@
                         </th>
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
-                        <!-- 3. Bölüm ve Sınıf (%21) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 21%;">
+                        <!-- 3. Bölüm ve Sınıf (%19) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 19%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>BÖLÜM VE SINIF</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 4. Öğretim Görevlisi (%14) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 14%;">
+                        <!-- 4. Öğretim Görevlisi (%15) -->
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 15%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>ÖĞRETİM GÖREVLİSİ</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 5. Kredi (%7) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 7%;">
+                        <!-- 5. Kredi (%6) -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 6%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>KREDİ</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 6. Tür (%7) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 7%;">TÜR</th>
+                        <!-- 6. Tür (%6) -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 8%;">TÜR</th>
 
-                        <!-- 7. Doluluk (%10) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 10%;">
+                        <!-- 7. Doluluk (%11) -->
+                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 11%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>DOLULUK</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 8. İşlemler (%10) -->
-                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 10%;">İŞLEMLER</th>
+                        <!-- 8. İşlemler (%13) -->
+                        <th class="border-top-0 text-right pr-3 d-none d-md-table-cell" style="width: 13%;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="dersTabloGovde">
@@ -155,7 +233,7 @@
                                 data-aktif="@(d.AktifMi ? "true" : "false")">
 
                                 <!-- MASAÜSTÜ: Ders Kodu -->
-                                <td class="font-weight-bold text-dark text-truncate d-none d-md-table-cell">
+                                <td class="font-weight-bold text-dark text-truncate d-none d-md-table-cell font-monospace" style="font-size: 0.85rem;">
                                     @d.DersKodu
                                 </td>
 
@@ -163,7 +241,7 @@
                                 <td class="font-weight-medium text-dark py-2">
                                     <div class="d-flex flex-column justify-content-center" style="min-width: 0;">
                                         <!-- Satır 1: Ders Adı -->
-                                        <span class="font-weight-bold text-dark text-truncate" style="font-size: 0.88rem;" title="@d.DersAd">@d.DersAd</span>
+                                        <span class="font-weight-bold text-dark text-truncate" style="font-size: 0.86rem;" title="@d.DersAd">@d.DersAd</span>
 
                                         <!-- Satır 2: Kod, Kredi, Tür, Sınıf Rozetleri (Mobilde Yatay) -->
                                         <div class="d-md-none d-flex align-items-center gap-1 mt-1 flex-wrap">
@@ -224,7 +302,7 @@
                                                 using (Html.BeginForm("Pasiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "m_formPasif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                                 {
                                                     @Html.AntiForgeryToken()
-                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Pasife Al" style="transform: scale(0.85); transform-origin: right center;">
+                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Pasife Al" style="transform: scale(0.80); transform-origin: right center;">
                                                         <input type="checkbox" checked onchange="durumDegistir(this, 'm_formPasif_@d.DersID', '@d.DersKodu kodlu dersi pasifleştirmek istediğinize emin misiniz?');">
                                                         <span class="slider">
                                                             <span class="slider-ikon">
@@ -239,7 +317,7 @@
                                                 using (Html.BeginForm("Aktiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "m_formAktif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                                 {
                                                     @Html.AntiForgeryToken()
-                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Aktifleştir" style="transform: scale(0.85); transform-origin: right center;">
+                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Aktifleştir" style="transform: scale(0.80); transform-origin: right center;">
                                                         <input type="checkbox" onchange="durumDegistir(this, 'm_formAktif_@d.DersID', '@d.DersKodu kodlu dersi yeniden aktifleştirmek istediğinize emin misiniz?');">
                                                         <span class="slider">
                                                             <span class="slider-ikon">
@@ -257,30 +335,30 @@
                                 <!-- Bölüm ve Sınıf -->
                                 <td class="d-none d-md-table-cell">
                                     <div class="ydcu-tablo-bolum-bilgi">
-                                        <span class="bolum-ad text-truncate" title="@d.BolumAd">@d.BolumAd</span>
-                                        <span class="sinif-etiket">@(d.Sinif). Sınıf</span>
+                                        <span class="bolum-ad text-truncate" style="font-size: 0.82rem;" title="@d.BolumAd">@d.BolumAd</span>
+                                        <span class="sinif-etiket py-0" style="font-size: 0.70rem;">@(d.Sinif). Sınıf</span>
                                     </div>
                                 </td>
 
                                 <!-- Öğretim Görevlisi -->
-                                <td class="text-muted small text-truncate d-none d-md-table-cell" title="@d.OgretmenAdSoyad">
+                                <td class="text-muted small text-truncate d-none d-md-table-cell" style="font-size: 0.82rem;" title="@d.OgretmenAdSoyad">
                                     @d.OgretmenAdSoyad
                                 </td>
 
                                 <!-- Kredi -->
                                 <td class="text-center font-weight-bold text-dark small d-none d-md-table-cell" data-sort-val="@d.Kredi">
-                                    @d.Kredi Kredi
+                                    @d.Kredi
                                 </td>
 
                                 <!-- Tür -->
                                 <td class="text-center d-none d-md-table-cell">
                                     @if (d.ZorunluMu)
                                     {
-                                        <span class="ydcu-soft-rozet mavi">Zorunlu</span>
+                                        <span class="ydcu-soft-rozet mavi py-0 px-2" style="font-size: 0.72rem;">Zorunlu</span>
                                     }
                                     else
                                     {
-                                        <span class="ydcu-soft-rozet mor">Seçmeli</span>
+                                        <span class="ydcu-soft-rozet mor py-0 px-2" style="font-size: 0.72rem;">Seçmeli</span>
                                     }
                                 </td>
 
@@ -288,8 +366,8 @@
                                 <td class="text-center d-none d-md-table-cell" data-sort-val="@dolulukYuzde">
                                     <div class="d-inline-flex flex-column align-items-center">
                                         <div class="d-flex align-items-center gap-1 small mb-1">
-                                            <span class="font-weight-bold text-dark font-monospace">@d.DoluKontenjan / @d.Kontenjan</span>
-                                            <span class="text-muted small font-monospace">(%@dolulukYuzde)</span>
+                                            <span class="font-weight-bold text-dark font-monospace" style="font-size: 0.76rem;">@d.DoluKontenjan/@d.Kontenjan</span>
+                                            <span class="text-muted font-monospace" style="font-size: 0.70rem;">(%@dolulukYuzde)</span>
                                         </div>
                                         <div class="ydcu-mini-progress @dolulukSinifi" title="Doluluk Oranı: %@dolulukYuzde">
                                             <div class="progress-bar-dolu" style="width: @(dolulukYuzde)%"></div>
@@ -297,7 +375,7 @@
                                     </div>
                                 </td>
 
-                                <!-- Masaüstü İşlemler: Düzenle + On/Off Switch -->
+                                <!-- Masaüstü İşlemler: Sınavlar + Düzenle + On/Off Switch -->
                                 <td class="text-right pr-3 d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-end gap-1">
                                         <!-- FXB3: Sınav Bileşenleri -->
@@ -306,6 +384,7 @@
                                            title="Sınav Bileşenleri">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                                         </a>
+
                                         <!-- Düzenle Butonu -->
                                         <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })"
                                            class="btn-tablo-ikon duzenle"
@@ -362,9 +441,22 @@
         </div>
 
         <!-- ============ ALT SAYFALAMA (PAGINATION) BARI ============ -->
-        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top">
-            <div class="text-muted small mb-2 mb-md-0" id="sayfalamaBilgiMetin">
-                Yükleniyor...
+        <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <div class="text-muted small mb-0" id="sayfalamaBilgiMetin">
+                    Yükleniyor...
+                </div>
+                <!-- 1040+ Kayıt İçin Sayfa Boyutu Seçici -->
+                <div class="ydcu-sayfa-boyut-sarmal">
+                    <span class="text-muted small" style="font-size: 0.75rem;">Göster:</span>
+                    <div class="ydcu-sayfa-boyutu-grup" id="sayfaBoyutuToggle">
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="25">25</button>
+                        <button type="button" class="ydcu-boyut-btn active" data-boyut="50">50</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="100">100</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="250">250</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="all">Tümü</button>
+                    </div>
+                </div>
             </div>
             <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1" id="sayfalamaButonlari">
                 <!-- JS dinamik sayfa butonlarını üretecek -->
@@ -392,7 +484,7 @@
         }
 
         $(function () {
-            var SAYFA_BOYUTU = 20;
+            var sayfaBoyutu = 50; // Varsayılan 50 kayıt
             var mevcutSayfa = 1;
             var tumSatirlar = $('#derslerTablosu tbody tr.ders-satir').toArray();
 
@@ -440,12 +532,16 @@
                 });
 
                 var toplamKayit = eslesenler.length;
-                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / SAYFA_BOYUTU));
+
+                // Dinamik sayfa limiti hesabı
+                var aktifLimit = (sayfaBoyutu === 'all') ? (toplamKayit > 0 ? toplamKayit : 1) : parseInt(sayfaBoyutu, 10);
+
+                var toplamSayfa = Math.max(1, Math.ceil(toplamKayit / aktifLimit));
                 if (mevcutSayfa > toplamSayfa) mevcutSayfa = toplamSayfa;
                 if (mevcutSayfa < 1) mevcutSayfa = 1;
 
-                var baslangic = (mevcutSayfa - 1) * SAYFA_BOYUTU;
-                var bitis = Math.min(baslangic + SAYFA_BOYUTU, toplamKayit);
+                var baslangic = (mevcutSayfa - 1) * aktifLimit;
+                var bitis = Math.min(baslangic + aktifLimit, toplamKayit);
                 var sayfadakiKayitlar = eslesenler.slice(baslangic, bitis);
 
                 // Tabloyu Güncelle
@@ -533,6 +629,19 @@
                 });
                 $container.append($next);
             }
+
+            // Sayfa Boyutu Toggle Dinleyicisi
+            $(document).on('click', '#sayfaBoyutuToggle .ydcu-boyut-btn', function () {
+                var $btn = $(this);
+                if ($btn.hasClass('active')) return;
+
+                $('#sayfaBoyutuToggle .ydcu-boyut-btn').removeClass('active');
+                $btn.addClass('active');
+
+                sayfaBoyutu = $btn.data('boyut');
+                mevcutSayfa = 1;
+                filtreleVeSayfala();
+            });
 
             // Input ve Dropdown Dinleyicileri
             $('#filtreDersKodu, #filtreDersAd').on('input', function () {
