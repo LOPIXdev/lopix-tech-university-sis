@@ -3052,3 +3052,90 @@ Bu 3 noktaya yanıt verince kodu yazıp kapanış formatıyla bitiririm.
 Öğrencinin bu dönem seçtiği derslerin haftalık tablo görünümünü; deterministik renklendirme, bekleyen ders vurgusu, çakışma uyarısı ve yazdırma desteğiyle sunan salt-okuma bir ekran eklendi. Veritabanına dokunulmadı, proje derlemesi doğrulandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-04 09:00:19]
+**ÖN OKUMA TAMAM.** CLAUDE_FXB.md (tamamı — önceki turdan), `Views/Ogrenci/Program.cshtml`, `Services/DersProgramiServisi.cs`, `Controllers/NotGirisController.cs`, `Views/NotGiris/Derslerim.cshtml`, `OgretmenServisi.GetirDerslerim` / `OgretmenServisi.Listele` okundu.
+
+**Tespitler:**
+- `NotGirisController` zaten `[RolYetki(OgretimGorevlisi, Admin)]` taşıyor — doğru yer, yeni controller açılmayacak.
+- Rol ayrımı deseni: `SessionHelper.RolID` + `rolId == (int)RolTipi.Admin` (bkz. `GetirDerslerim`).
+- Admin öğretim görevlisi seçicisi için `OgretmenServisi.Listele(true)` hazır (`OgretmenViewModel`: OgretmenID, Unvan, Ad, Soyad).
+- Not giriş ekranı linki: `Url.Action("Index", "NotGiris", new { dersId })`.
+- `DersProgramiServisi.GetirOgretmenProgrami` şu an imzası `(int kullaniciId, int? donemId)` — admin/başka-hoca senaryosu ve **hücrede öğrenci sayısı** için yetmiyor.
+
+---
+
+**Dokunulacak dosyalar:**
+
+- `Controllers/NotGirisController.cs` — **Güncellenecek** (tek yeni action: `[HttpGet] Program(int? donemId, int? ogretmenId)`; mevcut action'lara dokunulmaz)
+- `Views/NotGiris/Program.cshtml` — **Oluşturulacak** (Ogrenci/Program.cshtml muadili; hücrede "kod · derslik · N öğrenci", onay rozeti yok, hücre → not giriş linki, admin'e öğretim görevlisi seçici, çakışma görünümü korunur, Yazdır + `@media print`, boş durum mesajı)
+- `Views/Shared/_NavbarPartial.cshtml` — **Güncellenecek** (Öğretim görevlisi bloğuna "Not Girişi"nin altına + Admin bloğuna "Not Girişi"nin altına "Ders Programım" → `NotGiris/Program`)
+- `Views/NotGiris/Derslerim.cshtml` — **Güncellenecek** (yalnızca sayfa başlığı satırına `[Ders Programım]` bağlantısı; tablo ve rozetler değişmez)
+- `Yeda/Core/FazHaritasi.cs` — **Güncellenecek** (`notgiris|program` anahtar-kelime satırı; mevcut `ogrenci|program` satırına "derslik, saat" terimleri zaten var)
+
+**DOSYA listenizde olmayan ama zorunlu 2 dosya (onayınızı istiyorum):**
+
+- `Services/DersProgramiServisi.cs` — **Güncellenecek**. `GetirOgretmenProgrami` imzası `(int kullaniciId, int rolId, int? donemId, int? hedefOgretmenId = null)` olacak. **Sunucu tarafı kuralı:** rol ≠ Admin ise `hedefOgretmenId` tümüyle yok sayılır, program her zaman oturumdaki `KullaniciID`'den türetilir (hoca başkasının programını göremez). Admin + seçim yoksa boş model döner. Ayrıca hücre başına onaylı öğrenci sayısı tek gruplu sorguyla hesaplanır (N+1 yok).
+- `Models/ViewModels/DersProgramiViewModel.cs` — **Güncellenecek**. `ProgramHucresi`'ye `int OgrenciSayisi` alanı eklenecek (öğrenci ekranında kullanılmaz, 0 kalır).
+
+Bu 2 ek dosyaya onay verirseniz kodu yazıp raporu üretirim.
+
+### [2026-09-04 09:05:04]
+## [FXB] Öğretim Görevlisi / Admin Haftalık Ders Programı
+
+**Değişen dosyalar**
+- `Controllers/NotGirisController.cs` — Güncellendi (yeni `Program` action; mevcut 5 action'a dokunulmadı)
+- `Views/NotGiris/Program.cshtml` — Oluşturuldu
+- `Services/DersProgramiServisi.cs` — Güncellendi (`GetirOgretmenProgrami` imza + sunucu tarafı IDOR kuralı + öğrenci sayısı)
+- `Models/ViewModels/DersProgramiViewModel.cs` — Güncellendi (`ProgramHucresi.OgrenciSayisi`)
+- `Views/Shared/_NavbarPartial.cshtml` — Güncellendi (Öğretim görevlisi + Admin bloklarına "Ders Programım")
+- `Views/NotGiris/Derslerim.cshtml` — Güncellendi (yalnızca başlık satırına `[Ders Programım]` bağlantısı)
+- `Yeda/Core/FazHaritasi.cs` — Güncellendi (`notgiris|program` anahtar-kelime satırı)
+- `OBSbbs.csproj` — Güncellendi (`Views\NotGiris\Program.cshtml` Content kaydı)
+
+**Amaç:** Öğretim görevlisinin (ve admin'in seçtiği hocanın) verdiği derslerin haftalık tablo görünümü.
+
+**Neden:** Hoca tarafında "Not Girişi – Derslerim" yalnızca düz liste sunuyordu; haftanın hangi saatlerinin dolu olduğu, derslik/çakışma durumu görünmüyordu.
+
+**Değişiklik Özeti**
+- `NotGirisController.cs` → `[HttpGet] Program(int? donemId, int? ogretmenId)`. Controller `[RolYetki(OgretimGorevlisi, Admin)]` altında; `SessionHelper.RolID` ile admin ayrımı. Öğretim görevlisi ise `ogretmenId` **controller'da da servise `null` geçilir**, admin ise geçilir. Dönem seçenekleri `DonemServisi.Listele()`, admin için öğretim görevlisi seçenekleri `OgretmenServisi.Listele(true)` + `SelectList`.
+- `DersProgramiServisi.cs` → `GetirOgretmenProgrami(int kullaniciId, int rolId, int? donemId, int? hedefOgretmenId = null)`. **Sunucu tarafı kuralı (ekranda gizlemekle yetinilmedi):** `rolId != Admin` ise `hedefOgretmenId` tümüyle yok sayılır, program her zaman oturumdaki `KullaniciID → OgretmenID` üzerinden kurulur. Admin + seçim yok → `BosMu=true` boş model. Hücre başına onaylı öğrenci sayısı **tek gruplu sorgu** ile (`DersSecimleri` GroupBy → Dictionary; N+1 yok). Öğrenci akışı (`GetirOgrenciProgrami`) değişmedi.
+- `DersProgramiViewModel.cs` → `ProgramHucresi.OgrenciSayisi` (öğrenci ekranında 0).
+- `Views/NotGiris/Program.cshtml` → `Views/Ogrenci/Program.cshtml` muadili. Farklar: hücrede öğretim görevlisi adı yerine **"DERSLİK · N öğrenci"**; **onay bekleme rozeti yok**; ders bloğu `<a>` → `NotGiris/Index?dersId=...` (not giriş ekranı); admin'e dönem seçicinin yanında **öğretim görevlisi seçici** (hoca rolünde hiç render edilmez); **çakışma görünümü korundu** (kırmızı çerçeve + uyarı, ders gizlenmez); `[Yazdır]` + `@media print`. Boş durum: seçim yapılmamış admin → "Görüntülemek için bir öğretim görevlisi seçin.", diğer → "Bu dönem için size atanmış ders bulunmamaktadır.". `table-responsive` (mobil yatay kaydırma).
+- `_NavbarPartial.cshtml` → Öğretim görevlisi ve Admin bloklarında "Not Girişi"nin hemen altına "Ders Programım" (`NotGiris/Program`). Mevcut "Not Girişi" linkinin `aktif` koşulu `action != "Program"` ile daraltıldı (iki link birden yanmasın diye).
+- `Derslerim.cshtml` → Başlık satırına (`ydcu-sayfa-baslik-satir`, zaten flex space-between) `btn-outline-primary` bağlantı. Tablo, durum rozetleri, dönem formu değişmedi.
+- `FazHaritasi.cs` → `notgiris|program` → "ders programı, haftalık program, derslik, saat, ders saatleri, çakışma, öğrenci sayısı".
+
+**GunTipi enum'ının gerçek değerleri (Ortak/Enums.cs):** `Pazartesi=1, Sali=2, Carsamba=3, Persembe=4, Cuma=5, Cumartesi=6, Pazar=7` (`: byte`). Gün sütunları bu enum'dan üretiliyor; Cumartesi/Pazar yalnızca o günde ders varsa.
+
+**Sonuç ve Etki:** `/NotGiris/Program` adresinde haftalık program. Öğretim görevlisi yalnızca kendi programını görür (hem ekranda hem serviste zorlanıyor). Admin herhangi bir hocayı seçip görebilir. Derleme başarılı (`OBSbbs -> bin\OBSbbs.dll`).
+
+**DB Değişikliği:** Yok. Yeni tablo/kolon yok, EDMX'e dokunulmadı.
+
+**YEDA/YAZA Etkisi:** `FazHaritasi.cs`'e `notgiris|program` satırı eklendi (yeni ekran → RAG bağlamı). YazaAyar etkilenmedi. `Ayarlar.CakismaKontroluAktif` YAZA ile kapatılsa bile bir hocanın aynı saatteki iki dersi tabloda çakışma olarak gösterilir (istenen davranış).
+
+**LIVE TEST Önerileri**
+- [ ] Öğretim görevlisi girişi → yalnızca kendi dersleri; öğretim görevlisi seçici GÖRÜNMÜYOR.
+- [ ] URL'e elle `?ogretmenId=<başka hoca>` eklensin → yine kendi programı geliyor (sunucu yok sayıyor).
+- [ ] Admin girişi → "— Seçiniz —" halinde "Görüntülemek için bir öğretim görevlisi seçin."; hoca seçilince o hocanın programı.
+- [ ] Hücrede "DERSLİK · N öğrenci" doğru; N = onaylı öğrenci sayısı (Derslerim'deki "Onaylı Öğrenci" ile tutarlı).
+- [ ] Hücreye tıkla → doğru dersin not giriş ekranı açılıyor.
+- [ ] Aynı hocanın 2 dersi aynı saatte → kırmızı çerçeve + uyarı, iki ders de görünür.
+- [ ] Dersi olmayan hoca / dönem → "Bu dönem için size atanmış ders bulunmamaktadır."
+- [ ] Yazdır → sidebar/topbar/filtre/buton gizli, tablo + özet çıktıda.
+- [ ] Navbar: hem öğretim görevlisi hem admin menüsünde "Ders Programım" görünüyor; Derslerim üstündeki buton çalışıyor.
+- [ ] Dar ekran → tablo yatay kaydırılıyor.
+
+**Risk ve Dikkat:** Admin başka hocanın ders bloğuna tıklarsa `NotGiris/Index` içindeki mevcut `[BR-21]` IDOR kontrolü devreye girer (admin zaten yetkili; sorun yok). `Program` action'ı `[RolYetki(OgretimGorevlisi, Admin)]` sınıf duvarının altında; ek `[TelemetriDisi]` gerekmez (anonim değil).
+
+**Yapılmayanlar:** `OgretmenController.cs`'e dokunulmadı (talimat). Öğrenci `GetirOgrenciProgrami` akışı ve `Ogrenci/Program.cshtml` değişmedi.
+
+**Include in Project:**
+- `Views/NotGiris/Program.cshtml`
+
+(csproj kaydı eklendi, derleme doğrulandı.)
+
+- [Controllers/NotGirisController.cs & Services/DersProgramiServisi.cs & Models/ViewModels/DersProgramiViewModel.cs & Views/Shared/_NavbarPartial.cshtml & Views/NotGiris/Derslerim.cshtml & Yeda/Core/FazHaritasi.cs & OBSbbs.csproj Güncellendi && Views/NotGiris/Program.cshtml Oluşturuldu]
+Öğretim görevlisi için haftalık ders programı ekranı eklendi; hücrede öğrenci sayısı ve not giriş bağlantısı gösteriliyor, çakışmalar vurgulanıyor, admin başka bir hocanın programını seçiciyle görebiliyor ve "hoca yalnızca kendi programını görür" kuralı hem arayüzde hem serviste uygulanıyor. Veritabanına dokunulmadı, derleme doğrulandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

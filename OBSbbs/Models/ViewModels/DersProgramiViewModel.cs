@@ -30,6 +30,10 @@ namespace OBSbbs.Models.ViewModels
 
         // Özet (toplam kredi) hesaplanabilmesi için taşınır; ders başına aynıdır.
         public int Kredi { get; set; }
+
+        // Öğretim görevlisi/admin programında hücrede gösterilen onaylı öğrenci
+        // sayısı. Öğrenci programında kullanılmaz (0 kalır).
+        public int OgrenciSayisi { get; set; }
     }
 
     public class DersProgramiViewModel

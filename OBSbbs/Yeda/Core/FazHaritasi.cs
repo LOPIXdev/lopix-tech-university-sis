@@ -117,6 +117,7 @@ namespace OBSbbs.Yeda.Core
                 { "ogretmen|ogrenciakademik",     new[] { "transkript", "akademik durum", "GNO", "danışan", "alttan ders", "tekrar", "başarısız ders", "koşullu geçme" } },
 
                 { "notgiris|derslerim",           new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme", "ders listesi" } },
+                { "notgiris|program",             new[] { "ders programı", "haftalık program", "haftalık ders programı", "derslik", "saat", "ders saatleri", "çakışma", "öğrenci sayısı" } },
                 { "notgiris|index",               new[] { "not girişi", "sınav puanı", "vize", "final", "değerlendirme" } },
                 { "notgiris|kaydet",              new[] { "not girişi", "sınav puanı", "not kaydetme" } },
 

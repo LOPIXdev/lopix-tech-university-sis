@@ -91,18 +91,20 @@ namespace OBSbbs.Services
         }
 
         // =====================================================================
-        // ÖĞRETİM GÖREVLİSİ PROGRAMI
-        // (Servis hazır; ilgili ekran/controller bağlaması bu adımın kapsamı dışında.)
+        // ÖĞRETİM GÖREVLİSİ / ADMİN PROGRAMI
         // =====================================================================
-        public SonucModel<DersProgramiViewModel> GetirOgretmenProgrami(int kullaniciId, int? donemId)
+        // SUNUCU TARAFI IDOR KORUMASI: yalnızca Admin rolü başka bir öğretim
+        // görevlisinin programını görebilir. Öğretim görevlisi rolünde
+        // hedefOgretmenId TÜMÜYLE YOK SAYILIR; program her zaman oturumdaki
+        // KullaniciID'den türetilir. Bu kontrol ekranda gizlemekle YETİNMEZ,
+        // burada da uygulanır.
+        public SonucModel<DersProgramiViewModel> GetirOgretmenProgrami(int kullaniciId, int rolId, int? donemId, int? hedefOgretmenId = null)
         {
             try
             {
                 using (var db = new DersSecimDBEntities())
                 {
-                    var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == kullaniciId);
-                    if (ogretmen == null)
-                        return SonucModel<DersProgramiViewModel>.HataSonuc("Oturumunuza ait bir öğretim görevlisi kaydı bulunamadı.");
+                    bool isAdmin = rolId == (int)RolTipi.Admin;
 
                     var donem = donemId.HasValue
                         ? db.Donemler.FirstOrDefault(d => d.DonemID == donemId.Value)
@@ -117,17 +119,48 @@ namespace OBSbbs.Services
                         DonemAd = donem.DonemAd
                     };
 
+                    int ogretmenId;
+                    if (isAdmin)
+                    {
+                        // Admin henüz bir öğretim görevlisi seçmediyse: boş model döner.
+                        if (!hedefOgretmenId.HasValue || hedefOgretmenId.Value <= 0)
+                        {
+                            model.BosMu = true;
+                            model.GunAdlari = GunAdlariUret(new List<byte>());
+                            return SonucModel<DersProgramiViewModel>.BasariliSonuc(model);
+                        }
+                        ogretmenId = hedefOgretmenId.Value;
+                    }
+                    else
+                    {
+                        var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == kullaniciId);
+                        if (ogretmen == null)
+                            return SonucModel<DersProgramiViewModel>.HataSonuc("Oturumunuza ait bir öğretim görevlisi kaydı bulunamadı.");
+                        ogretmenId = ogretmen.OgretmenID;
+                    }
+
                     var dersler = db.Dersler
                         .Include(d => d.DersSaatleri)
                         .Include(d => d.Ogretmenler.Kullanicilar)
-                        .Where(d => d.OgretmenID == ogretmen.OgretmenID
+                        .Where(d => d.OgretmenID == ogretmenId
                                     && d.DonemID == donem.DonemID
                                     && d.AktifMi == true)
                         .ToList();
 
+                    // Hücre başına onaylı öğrenci sayısı: TEK gruplu sorgu (N+1 yok).
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                    var dersIdler = dersler.Select(d => d.DersID).ToList();
+                    var sayimlar = db.DersSecimleri
+                        .Where(ds => dersIdler.Contains(ds.DersID) && ds.AktifMi == true && ds.DurumID == onaylandi)
+                        .GroupBy(ds => ds.DersID)
+                        .Select(g => new { DersID = g.Key, Adet = g.Count() })
+                        .ToDictionary(x => x.DersID, x => x.Adet);
+
                     foreach (var ders in dersler)
                     {
-                        HucreleriEkle(model, ders, (byte)SecimDurumu.Onaylandi, "Kesinleşmiş");
+                        int adet;
+                        sayimlar.TryGetValue(ders.DersID, out adet);
+                        HucreleriEkle(model, ders, onaylandi, "Kesinleşmiş", adet);
                     }
 
                     OzetHesapla(model);
@@ -144,7 +177,7 @@ namespace OBSbbs.Services
         // =====================================================================
         // YARDIMCILAR
         // =====================================================================
-        private static void HucreleriEkle(DersProgramiViewModel model, Dersler ders, byte durumId, string durumAd)
+        private static void HucreleriEkle(DersProgramiViewModel model, Dersler ders, byte durumId, string durumAd, int ogrenciSayisi = 0)
         {
             if (ders == null || ders.DersSaatleri == null) return;
 
@@ -169,7 +202,8 @@ namespace OBSbbs.Services
                     DurumID = durumId,
                     DurumAd = durumAd,
                     RenkKodu = renk,
-                    Kredi = ders.Kredi
+                    Kredi = ders.Kredi,
+                    OgrenciSayisi = ogrenciSayisi
                 });
             }
         }

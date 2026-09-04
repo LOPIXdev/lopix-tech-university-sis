@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 using OBSbbs.Filters;
 using OBSbbs.Helpers;
@@ -19,6 +20,7 @@ namespace OBSbbs.Controllers
         private readonly OgretmenServisi _ogretmenServisi = new OgretmenServisi();
         private readonly NotServisi _notServisi = new NotServisi();
         private readonly DonemServisi _donemServisi = new DonemServisi();
+        private readonly DersProgramiServisi _dersProgramiServisi = new DersProgramiServisi();
 
         // Not girişi yapılabilecek derslerin listesi.
         [HttpGet]
@@ -48,6 +50,51 @@ namespace OBSbbs.Controllers
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new List<NotGirisDersViewModel>());
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Öğretim görevlisi / admin haftalık ders programı. SALT OKUMA.
+        // Öğretim görevlisi rolünde 'ogretmenId' parametresi sunucu tarafında
+        // YOK SAYILIR (bkz. DersProgramiServisi.GetirOgretmenProgrami); hoca
+        // başka bir hocanın programını göremez.
+        [HttpGet]
+        public ActionResult Program(int? donemId, int? ogretmenId)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+            int rolId = SessionHelper.RolID;
+            bool isAdmin = rolId == (int)RolTipi.Admin;
+
+            var sonuc = _dersProgramiServisi.GetirOgretmenProgrami(
+                kullaniciId, rolId, donemId, isAdmin ? ogretmenId : null);
+
+            var donemlerSonuc = _donemServisi.Listele();
+            var donemler = (donemlerSonuc.Basarili && donemlerSonuc.Veri != null)
+                ? donemlerSonuc.Veri
+                : new List<DonemViewModel>();
+            int? seciliDonem = (sonuc.Basarili && sonuc.Veri != null && sonuc.Veri.DonemID > 0)
+                ? sonuc.Veri.DonemID
+                : donemId;
+            ViewBag.DonemSecenekleri = new SelectList(donemler, "DonemID", "DonemAd", seciliDonem);
+
+            ViewBag.Admin = isAdmin;
+            if (isAdmin)
+            {
+                var ogrSonuc = _ogretmenServisi.Listele(true);
+                var ogretmenler = (ogrSonuc.Basarili && ogrSonuc.Veri != null)
+                    ? ogrSonuc.Veri
+                    : new List<OgretmenViewModel>();
+                ViewBag.OgretmenSecenekleri = new SelectList(
+                    ogretmenler.Select(o => new { o.OgretmenID, AdSoyad = (o.Unvan + " " + o.Ad + " " + o.Soyad).Trim() }),
+                    "OgretmenID", "AdSoyad", ogretmenId);
+                ViewBag.SeciliOgretmenId = ogretmenId;
+            }
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new DersProgramiViewModel { BosMu = true });
             }
 
             return View(sonuc.Veri);
