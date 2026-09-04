@@ -3139,3 +3139,138 @@ Bu 2 ek dosyaya onay verirseniz kodu yazıp raporu üretirim.
 Öğretim görevlisi için haftalık ders programı ekranı eklendi; hücrede öğrenci sayısı ve not giriş bağlantısı gösteriliyor, çakışmalar vurgulanıyor, admin başka bir hocanın programını seçiciyle görebiliyor ve "hoca yalnızca kendi programını görür" kuralı hem arayüzde hem serviste uygulanıyor. Veritabanına dokunulmadı, derleme doğrulandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-04 10:47:57]
+Check-up tamamlandı. Rapor:
+
+---
+
+# FXB View Katmanı Kör Tarama — Rapor (Prompt 1/3)
+
+**Kapsam:** 64 `.cshtml` dosyasının tamamı satır satır okundu (Views/ + Yaza/Views/ + Yeda/Views/).
+**Doğrulama:** `MSBuild → OBSbbs.dll` derlendi + gerçek Razor parser (`System.Web.Razor`) 64 dosyada çalıştırıldı → **0 parser hatası**.
+**Veritabanı:** Hiçbir SQL çalıştırılmadı, şema değişikliği gerektiren bulgu **yok**, `/DbScripts/` altına dosya eklenmedi. Gerçek veriye dokunulmadı.
+
+---
+
+## 1) RAZOR SÖZ DİZİMİ — **bu kategoride sorun bulunamadı**
+
+Aranan dört kalıbın hiçbiri bulunamadı: çift-`@` (kod bağlamında tekrar `@if`/`@foreach`), markup bağlamında `@` unutulmuş kontrol ifadesi, `@`'siz basılan değişken adı, scope dışına düşen sarmalayıcı `{ }`.
+
+Mekanik tarama 11 "şüpheli" satır işaretledi (Notlarim 94/108/177, Transkript 138, OgrenciAkademik 188/251/324/368, MezuniyetDenetim 128, Derslerim 110, _Layout 46) — hepsi tek tek incelendi, **tamamı doğru kullanım**: kod bloğu içinde bilinçli olarak `@`'siz yazılmış C# ifadeleri (biri de `<script>` içindeki JS). Razor parser da bunu teyit etti.
+
+---
+
+## 🔴 KRİTİK
+
+**1. `OgrenciDers/Sec.cshtml:7` + `OgrenciDers/Secilenler.cshtml:6` — DivideByZeroException**
+`OgrenciDersController.Sec()` (satır 29) ve `Secilenler()` (satır 93) servis hata verdiğinde `new DersSecimViewModel()` / `new SecilenDerslerViewModel()` döndürüyor → `EtkinLimit = 0` → View'daki `(kredi * 100) / EtkinLimit` **500 sunucu hatası** üretiyordu. Yani nazikçe gösterilmesi planlanan `TempData["Hata"]` mesajı yerine öğrenci hata sayfası görüyordu.
+→ **Düzeltildi:** payda `EtkinLimit > 0 ? EtkinLimit : Ayarlar.MaksimumKredi` ile korumaya alındı (her iki dosyada).
+
+**2. `AdminDers/Duzenle.cshtml` + `AdminDers/Ekle.cshtml` — ders saatleri sessizce siliniyor**
+Saat satırları `DersSaatleri[0]`, `[1]`, `[2]`... olarak isimlendiriliyor; ortadaki bir satır silinince indeksler boşluklu kalıyor. MVC model binder ilk boşluktan sonrasını **bağlamıyor** → `model.DersSaatleri` boş geliyor → `DersServisi.Guncelle` (satır 403-404) eski saatleri `RemoveRange` edip yerine hiçbir şey eklemiyor. Sonuç: **"1. saat satırını sil → Kaydet" dersin TÜM haftalık saatlerini siliyor**, hiçbir hata mesajı çıkmıyor.
+→ **Düzeltildi:** hem sunucu hem JS ile üretilen satırlara MVC'nin ardışık olmayan indeks desteğini açan `<input type="hidden" name="DersSaatleri.Index">` eklendi.
+
+**3. `Ogretmen/OnayPaneli.cshtml:546` — red gerekçesi ham HTML olarak basılıyor**
+`$tr.find(...).append('<div>...' + neden + '</div>')` — kullanıcı girdisi string birleştirmeyle innerHTML'e yazılıyordu. Projenin kendi kuralına ("tüm alanlar `.text()` ile yazılır — HAM innerHTML KULLANILMAZ") aykırı; XSS / markup kırılması riski.
+→ **Düzeltildi:** `.text()` + `document.createTextNode` ile yeniden yazıldı.
+
+**4. `DevSandbox/Index.cshtml` — "AI ile Analiz Et" butonu hiç çalışmıyor**
+Sayfa `Layout = null` olduğu için `_Layout`'taki `#global-csrf-token` yok; `$.post` hiçbir token göndermiyor. Hedef action ise `[AjaxValidateAntiForgeryToken]` taşıyor → istek **her zaman** reddediliyor. `$.post`'un hata dalı olmadığı için buton sonsuza dek "AI Analiz Ediyor..." durumunda kilitli kalıyor, kullanıcı sebebi göremiyordu.
+→ **Düzeltildi:** token bloğu eklendi, `$.ajax` + header + `error`/`complete` dalları yazıldı, `alert()` (proje yasağı) kaldırıldı.
+
+---
+
+## 🟡 ORTA
+
+**5. 10 formda kalıcı boş kırmızı hata kutusu — `validation-summary`**
+`ClientValidationEnabled=true` (Web.config:35) olduğu için `Html.ValidationSummary` hata olmasa da boş bir `validation-summary-valid` div'i basıyor; `.ydcu-form-hata-ozeti ul` stili bunu **her sayfa açılışında boş kırmızı kutu** olarak gösteriyordu. Bu düzeltme daha önce sadece 3 dosyada yapılmış (AdminOgrenci/Ekle, AdminOgrenci/Duzenle, AdminOgretmen/Ekle), diğerleri atlanmış.
+→ **Düzeltildi (10 dosya):** AdminBolum/Ekle+Duzenle, AdminDers/Ekle+Duzenle, AdminDonem/Ekle+Duzenle, AdminFakulte/Ekle+Duzenle, AdminOgretmen/Duzenle, Hesap/Giris. Mevcut düzeltmenin birebir aynı deseni kullanıldı.
+
+**6. `Admin/Index.cshtml` — dashboard uyarıları biçimsiz**
+Ekran `.ydcu-uyari-panel` sınıfını kullanıyor ama sınıf **ne Site.css'te ne de dosyada tanımlı**. "Aktif Dönem Tanımlı Değil" ve "Ders Seçim Penceresi Kapalı" uyarıları zeminsiz/çerçevesiz düz metin çıkıyordu.
+→ **Düzeltildi:** AdminNot/Index ile birebir aynı tanımlar eklendi.
+
+**7. `Ogrenci/Index.cshtml:166,174` — sabit `30` paydası, aynı sayfada çelişki**
+Sayfanın üst bloğu `Model.KrediLimiti.EtkinLimit` (örn. "24 (Sınamalı)") gösterirken, alttaki "Dönemlik Kredi Durumu" barı sabit **/30** gösteriyordu. FXB7.4'ten beri limit öğrenciye özel.
+→ **Düzeltildi:** payda `KrediLimiti.EtkinLimit` (yoksa `Ayarlar.MaksimumKredi`); renk eşikleri de oransal.
+
+**8. `AdminOgrenci/Detay.cshtml:5` — `int maxKredi = 30;`**
+CLAUDE_FXB.md Bölüm 4: MAKSIMUM_KREDI artık `Ortak/Ayarlar.cs`'ten okunur (YAZA çalışma zamanında değiştirebilir). Sabit değer, YAZA limiti değiştirdiğinde bu ekranı eski paydada bırakıyordu. Renk eşikleri (27/20) de 30'a göre sabitti.
+→ **Düzeltildi:** `Ayarlar.MaksimumKredi` + oransal eşikler.
+
+**9. Türkçe arama sessizce eşleşmiyor (5 ekran)**
+Düz `.toLowerCase()` Türkçe büyük İ'yi (U+0130) "i + birleşik nokta"ya çeviriyor → "İşletme", "İktisat", "İnşaat Mühendisliği" gibi kayıtlar aramada **hiç bulunamıyordu**. AdminDers/AdminOgrenci/AdminOgretmen zaten doğru deseni (`toLocaleLowerCase('tr-TR')`) kullanıyor, bu 5'i atlanmış.
+→ **Düzeltildi:** AdminBolum/Index, AdminDonem/Index, AdminFakulte/Index, Ogretmen/Index, Ogretmen/Danisanlarim.
+
+**10. `Admin/Index.cshtml:152` — çelişen iki sayı**
+Tablo rozeti `BekleyenSecimler.Count` (ilk 10 kayıt) gösterirken, üstteki "Onay Bekleyen" kartı gerçek toplamı gösteriyordu. 47 bekleyen varken kart "47", rozet "10 Bekleyen" diyordu.
+→ **Düzeltildi:** rozet `OnayBekleyenSecimSayisi`'na bağlandı.
+
+**11. `Admin/Index.cshtml:130` — bozuk SVG**
+`<line x1="22" y1="11" x2="16" y1="11" />` — `y1` iki kez yazılmış, `y2` yok. "Öğretmen Ekle" ikonunun artı çizgisi çapraz çiziliyordu.
+→ **Düzeltildi:** `y2="11"`.
+
+**12. `Shared/_NavbarPartial.cshtml:130` — iki menü aynı anda aktif**
+Mezuniyet Denetimi de AdminOgrenci controller'ında olduğu için o sayfada hem "Öğrenciler" hem "Mezuniyet Denetimi" aktif görünüyordu.
+→ **Düzeltildi:** action kontrolü eklendi.
+
+**13. `Home/Index.cshtml:30` — herkese görünen "Yönetim Paneli" butonu**
+Anonim ziyaretçi ve öğrenci dahil herkese gösteriliyor, tıklayan herkes 403/giriş ekranına düşüyordu.
+→ **Düzeltildi:** `SessionHelper.AdminMi` koşuluna alındı.
+
+---
+
+## 🟢 DÜŞÜK
+
+**14.** `AdminOgrenci/MezuniyetDenetim.cshtml:115` — sabit `240` → `Sabitler.MEZUNIYET_TOPLAM_AKTS` (Ogrenci/Mezuniyet.cshtml zaten böyle yapıyordu). **Düzeltildi.**
+**15.** `AdminNot/Index.cshtml:327` — toplu GNO sonucu başarılı olduğunda hiçbir varyant sınıfı eklenmiyor, panel zeminsiz düz metin çıkıyordu. **Düzeltildi** (`.basarili` varyantı eklendi).
+**16.** `AdminOgrenci/Ekle.cshtml:19` — placeholder "Örn: 2026101001" **10 hane**, oysa kural 4-9 hane (`OgrenciViewModel` RegularExpression) ve JS 9 hanede kırpıyor. **Düzeltildi** → "Örn: 260101001".
+**17.** `OgrenciDers/Sec.cshtml:8,493` + `Secilenler:7` — kredi barı renk eşikleri sabit 20/28. Sınamalı öğrencide (limit 24) bar **hiçbir zaman uyarı rengine dönmüyordu**. **Düzeltildi** (oransal 65%/90%).
+**18.** `AdminBolum/Index`, `AdminDonem/Index`, `AdminFakulte/Index` — istemci filtresi tüm satırları gizlediğinde tablo bomboş beyaz kalıyor, mesaj yoktu. **Düzeltildi** ("Kriterlere uyan ... bulunamadı" satırı, AdminDers desenine uygun).
+**19.** `AdminDers/Sinavlar.cshtml` — hiç bileşen tanımlı olmayan derste tablo gövdesi bomboş. **Düzeltildi** (satır sayan JS mantığını bozmamak için `<tr>` değil ayrı kutu olarak).
+
+---
+
+## Bulundu ama DÜZELTİLMEDİ (bilinçli — sonraki promptlara not)
+
+- **DevSandbox harici CDN:** `cdn.jsdelivr.net` + `code.jquery.com` kullanıyor; proje kuralı "harici CDN yok, self-hosted". Sunum ortamında internet yoksa ekran çöker. Düzeltmek `Scripts/`'ten yükleme + Bootstrap 5→4 uyumu demek, bu promptun kapsamı dışı.
+- **Sabit yol AJAX URL'leri:** `OgrenciDers/Sec.cshtml:533,558` (`/OgrenciDers/DersSecAjax`) ve `OnayPaneli.cshtml:494,540,565` (`'/' + ctrl + '/DersOnayla'`). Sanal dizinde (virtual directory) deploy edilirse kırılır. Şu an kök dizinde çalıştığı için işlevsel sorun yok.
+- **Ham `$.getJSON`/`$.get`/`$.post`:** AdminOgrenci Ekle+Duzenle (danışman listesi), NotGiris/Index (mühür önizleme). CLAUDE_FXB.md `App.ajaxGonder` diyor ama `App.ajaxGonder` POST-only; GET uçlarına çevirmek servis sözleşmesini değiştirir → **dur-sor** kapsamında bıraktım.
+- **TempData["Hata"] çift gösterim:** `AdminNot/Index:19-25` ve `NotGiris/Derslerim:23-29` panelde gösteriyor, `_MesajPartial` aynı mesajı toast olarak da gösteriyor.
+- **`.mavi` / `.amber` form başlık sınıfları ölü kod:** `Site.css:2591` tüm `.ydcu-form-karti-header`'ı `!important` ile bordoya çeviriyor; view'lardaki varyant sınıfları hiç etkili değil (kasıtlı görünüyor, dokunmadım).
+- **Ogretmen liste sayacı:** model boşken sunucunun bastığı "kayıt yok" satırı veri satırı sayılıyor, "1 kayıttan 1-1 arası" yazıyor.
+- **`Hesap/Giris.cshtml`:** "Şifremi Unuttum?" `href="#"` (ölü link, özellik yok); ayrıca ikinci bir `<style>` bloğu `</html>`'den **sonra** duruyor (tarayıcı yine de uyguluyor).
+- **`aspnet_compiler` bu makinede çalışmıyor:** makine seviyesindeki `Config\web.config(113)` `.edmx` build provider'ı (`System.Data.Entity.Design`) yüklü değil. Benim değişikliklerimden bağımsız, önceden var olan ortam eksiği. Bu yüzden view doğrulamasını doğrudan Razor parser ile yaptım.
+
+---
+
+## Dokunulan dosyalar (28)
+
+Admin/Index · AdminBolum/Index+Ekle+Duzenle · AdminDers/Ekle+Duzenle+Sinavlar · AdminDonem/Index+Ekle+Duzenle · AdminFakulte/Index+Ekle+Duzenle · AdminNot/Index · AdminOgrenci/Detay+Ekle+MezuniyetDenetim · AdminOgretmen/Duzenle · DevSandbox/Index · Hesap/Giris · Home/Index · Ogrenci/Index · OgrenciDers/Sec+Secilenler · Ogretmen/Index+Danisanlarim+OnayPaneli · Shared/_NavbarPartial
+
+Yeni dosya oluşturulmadı → "Include in Project" listesi yok. Controller/Service/Entity katmanına dokunulmadı. YEDA/YAZA view'ları okundu, **değiştirilmedi**; FazHaritasi güncellemesi gerektiren yeni controller yok.
+
+## LIVE TEST önerileri
+
+- [ ] Ders Düzenle → 3 saatli bir dersin **1. satırını** sil → Kaydet → diğer 2 saat duruyor mu (eskiden hepsi siliniyordu)
+- [ ] Ders Ekle → 3 saat ekle → ortadakini sil → Kaydet → 2 saat kaydedildi mi
+- [ ] Aktif dönem yokken öğrenci ile Ders Seçimi + Seçilen Dersler → 500 yerine hata mesajı geliyor mu
+- [ ] Bölüm/Dönem/Fakülte listelerinde "İşletme" ara → sonuç geliyor mu; olmayan bir şey ara → "bulunamadı" satırı çıkıyor mu
+- [ ] Herhangi bir Ekle/Düzenle formunu aç → üstte boş kırmızı kutu **yok** mu; hatalı kaydet → kutu **çıkıyor** mu
+- [ ] Admin Dashboard: aktif dönem pasifken uyarı paneli renkli/çerçeveli mi; "Onay Bekleyen" kartı ile tablo rozeti aynı sayıyı mı gösteriyor
+- [ ] Onay Paneli → red gerekçesine `<b>test</b>` yaz → düz metin olarak mı görünüyor
+- [ ] Sınamalı bir öğrenciyle: Öğrenci Paneli / Ders Seçimi / Seçilen Dersler üçünde de aynı payda mı görünüyor
+- [ ] DevSandbox → "AI ile Analiz Et" → rapor geliyor mu (eskiden hiç çalışmıyordu)
+- [ ] **ÇİFT SEKME** ve **KONTENJAN YARIŞI** testleri — DersSecimServisi.cs'e dokunulmadı ama Sec.cshtml değişti
+
+## Risk ve Dikkat
+
+`:has()` CSS seçicisi Chrome 105+ / Safari 15.4+ gerektirir — ama bu, projede zaten kullanılan (AdminOgrenci/Ekle) desenin aynısı, yeni bir bağımlılık değil. `DersSaatleri.Index` MVC'nin standart özelliği, ek paket gerektirmez. Düzenlenen 28 dosyanın satır sonları CRLF'e, kodlama UTF-8 BOM'a geri getirildi. Tarama sırasında `aspnet_compiler`'ın ürettiği geçici klasör silindi.
+
+---
+
+- [28 view dosyası Güncellendi — tam liste yukarıda]
+Sistemde "hata vermeyen ama yanlış davranan" 19 sorun tespit edilip düzeltildi; en kritikleri ders saatlerinin sessizce silinmesi, ders seçim ekranlarının hata anında 500 vermesi, red gerekçesinin ham HTML olarak basılması ve 10 formda kalıcı görünen boş hata kutusuydu. Razor söz dizimi kategorisinde hiçbir kusur bulunmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

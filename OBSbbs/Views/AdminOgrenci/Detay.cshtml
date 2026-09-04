@@ -2,17 +2,22 @@
 @{
     ViewBag.Title = Model.AdSoyad + " - Öğrenci Detayı";
     int toplamSecilenDers = Model.SecilenDersler != null ? Model.SecilenDersler.Count : 0;
-    int maxKredi = 30;
+    // FIX: maxKredi sabit 30 yazilmisti. CLAUDE_FXB.md Bolum 4: MAKSIMUM_KREDI artik
+    // Ortak/Ayarlar.cs'ten (calisma zamani, YAZA ile degistirilebilir) okunur. Sabit deger
+    // YAZA limiti degistirdiginde bu ekranda eski paydayi gostermeye devam ediyordu.
+    int maxKredi = OBSbbs.Ortak.Ayarlar.MaksimumKredi;
+    if (maxKredi <= 0) { maxKredi = 1; }
     int kredi = Model.AktifDonemToplamKredi;
     int krediYuzde = (int)Math.Min(100, Math.Round((double)kredi / maxKredi * 100));
 
     // Kredi Sınırına Göre Dinamik Renk Seviyesi
+    // FIX: Esikler de sabitti (27/20 = 30 paydasina gore); artik orana gore hesaplanir.
     string krediRenkSinifi = "seviye-dusuk";
-    if (kredi >= 27)
+    if (krediYuzde >= 90)
     {
         krediRenkSinifi = "seviye-dolu";
     }
-    else if (kredi >= 20)
+    else if (krediYuzde >= 65)
     {
         krediRenkSinifi = "seviye-orta";
     }

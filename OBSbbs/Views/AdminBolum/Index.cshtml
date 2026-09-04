@@ -242,7 +242,11 @@
         }
 
         $(document).ready(function () {
-            function aktifArama() { return $('#bolumAramaInput').val().trim().toLowerCase(); }
+                // FIX: Duz .toLowerCase() Turkce buyuk I harfini (U+0130) bozdugu icin
+                // "Isletme" / "Iktisat" / "Insaat" gibi kayitlar aramada HIC eslesmiyordu.
+                // AdminDers/AdminOgrenci/AdminOgretmen ekranlarinda zaten kullanilan
+                // toLocaleLowerCase('tr-TR') desenine gecirildi.
+            function aktifArama() { return $('#bolumAramaInput').val().trim().toLocaleLowerCase('tr-TR'); }
             function aktifDurumFiltresi() { return $('.sekme-oge.aktif').data('filtre'); }
             function aktifFakulte() { return $('#fakulteFiltreInput').val(); }
 
@@ -255,7 +259,7 @@
 
             // Anlık arama filtresi
             $('#bolumAramaInput').on('keyup', function () {
-                filtreyiUygula(aktifDurumFiltresi(), $(this).val().trim().toLowerCase(), aktifFakulte());
+                filtreyiUygula(aktifDurumFiltresi(), $(this).val().trim().toLocaleLowerCase('tr-TR'), aktifFakulte());
             });
 
             // Fakülte filtresi (mevcut istemci-taraflı filtreye eklenen alan)
@@ -265,11 +269,13 @@
 
             function filtreyiUygula(filtreTipi, arananMetin, fakulteId) {
                 var hedefFakulte = fakulteId ? String(fakulteId) : '';
+                var gorunenSayisi = 0;
+
                 $('.bolum-satir').each(function () {
                     var satir = $(this);
                     var satirDurum = satir.data('durum');
                     var satirFakulte = String(satir.data('fakulte') || '');
-                    var satirMetin = satir.text().toLowerCase();
+                    var satirMetin = satir.text().toLocaleLowerCase('tr-TR');
 
                     var durumUyarMi = (filtreTipi === 'hepsi' || satirDurum === filtreTipi);
                     var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
@@ -277,10 +283,19 @@
 
                     if (durumUyarMi && metinUyarMi && fakulteUyarMi) {
                         satir.show();
+                        gorunenSayisi++;
                     } else {
                         satir.hide();
                     }
                 });
+
+                // FIX: Filtre hicbir satiri birakmadiginda tablo bos beyaz kaliyor, kullaniciya
+                // hicbir mesaj verilmiyordu (AdminDers/AdminOgrenci ekranlarindaki desenin ayni si).
+                $('#bolumlerTablosu tbody .ydcu-arama-yok-satir').remove();
+                if (gorunenSayisi === 0 && $('.bolum-satir').length > 0) {
+                    $('#bolumlerTablosu tbody').append(
+                        '<tr class="ydcu-arama-yok-satir"><td colspan="9" class="text-center py-5 text-muted">Kriterlere uyan bölüm bulunamadı.</td></tr>');
+                }
             }
 
             // Derin bağlantı ile fakülte önseçili gelirse ilk süzmeyi uygula

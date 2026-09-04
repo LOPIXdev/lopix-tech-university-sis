@@ -318,8 +318,9 @@
                 var sayfaUzunluk = ayar.sayfaUzunluk ? parseInt($(ayar.sayfaUzunluk).val()) : 10;
 
                 function eslesiyorMu(satir) {
-                    var arama = ayar.arama ? ($(ayar.arama).val() || '').toLowerCase().trim() : '';
-                    if (arama && $(satir).text().toLowerCase().indexOf(arama) === -1) { return false; }
+                    // FIX: Duz .toLowerCase() Turkce buyuk I harfini bozuyor, arama eslesmiyordu.
+                    var arama = ayar.arama ? ($(ayar.arama).val() || '').toLocaleLowerCase('tr-TR').trim() : '';
+                    if (arama && $(satir).text().toLocaleLowerCase('tr-TR').indexOf(arama) === -1) { return false; }
                     if (ayar.ekstraFiltre && !ayar.ekstraFiltre(satir)) { return false; }
                     return true;
                 }

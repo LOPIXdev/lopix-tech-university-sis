@@ -77,6 +77,18 @@
         padding: 1.5rem;
     }
 
+    /* FIX: ClientValidationEnabled=true iken Html.ValidationSummary, hic hata yokken bile
+       <div class="validation-summary-valid"><ul><li style="display:none"></li></ul></div>
+       uretir. Asagidaki .ydcu-form-hata-ozeti ul stili bunu her sayfa acilisinda BOS KIRMIZI
+       KUTU olarak gosteriyordu. Ayni duzeltme AdminOgrenci/Ekle.cshtml'de zaten vardi. */
+    .validation-summary-valid {
+        display: none !important;
+    }
+
+    .ydcu-form-hata-ozeti.validation-summary-errors ul:has(li[style*="display:none"]:only-child) {
+        display: none !important;
+    }
+
     .ydcu-form-hata-ozeti {
         margin: 0 1.5rem 1rem;
     }

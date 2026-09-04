@@ -1,4 +1,4 @@
-@model List<OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel>
+﻿@model List<OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel>
 @{
     ViewBag.Title = "Mezuniyet Denetimi";
 
@@ -112,7 +112,8 @@
                                 <td>@m.AdSoyad</td>
                                 <td class="text-center">@m.Sinif</td>
                                 <td class="text-center">@(m.Gno.HasValue ? m.Gno.Value.ToString("0.00") : "—")</td>
-                                <td class="text-center">@m.KazanilanAkts / @(m.GerekenAkts > 0 ? m.GerekenAkts : 240)</td>
+                                @* FIX: 240 sabiti yerine Sabitler.MEZUNIYET_TOPLAM_AKTS (Ogrenci/Mezuniyet.cshtml ile ayni kaynak). *@
+                                <td class="text-center">@m.KazanilanAkts / @(m.GerekenAkts > 0 ? m.GerekenAkts : OBSbbs.Ortak.Sabitler.MEZUNIYET_TOPLAM_AKTS)</td>
                                 <td class="text-center">@(m.AlttanDersSayisi > 0 ? m.AlttanDersSayisi.ToString() : "—")</td>
                                 <td><span class="badge @rozSinif">@rozMetin</span></td>
                                 <td class="text-right">

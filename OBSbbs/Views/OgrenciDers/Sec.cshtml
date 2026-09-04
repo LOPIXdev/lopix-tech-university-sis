@@ -3,9 +3,14 @@
     ViewBag.Title = "Ders Seçimi";
     // FXB7.3: Sabit Ayarlar.MaksimumKredi yerine öğrenciye özel, GNO kademesine göre
     // hesaplanmış Model.EtkinLimit kullanılır (Services/DersSecimServisi.GetirSecilebilirDersler).
-    int maksKredi = Model.EtkinLimit;
+    // FIX: Servis hata dondugunde Controller bos DersSecimViewModel gonderir ve
+    // EtkinLimit 0 kalir; asagidaki bolme DivideByZeroException firlatip TempData["Hata"]
+    // mesaji yerine 500 sayfasi gosteriyordu. Guvenli varsayilan Ayarlar.MaksimumKredi'dir.
+    int maksKredi = Model.EtkinLimit > 0 ? Model.EtkinLimit : OBSbbs.Ortak.Ayarlar.MaksimumKredi;
     int baslangicYuzde = Math.Min(100, (Model.MevcutToplamKredi * 100) / maksKredi);
-    string baslangicRenk = Model.MevcutToplamKredi <= 20 ? "bg-success" : (Model.MevcutToplamKredi <= 28 ? "bg-info" : "bg-warning");
+    // FIX: Renk esikleri sabit 20/28 idi; limit FXB7.3'ten beri ogrenciye ozel oldugu
+    // icin (or. Sinamali=24) esikler oransal hesaplanir, aksi halde bar hic uyariya donmez.
+    string baslangicRenk = baslangicYuzde <= 65 ? "bg-success" : (baslangicYuzde <= 90 ? "bg-info" : "bg-warning");
 
     // FXB7.4: Kademe rozeti rengi ve bilgi bantları.
     var krediLimiti = Model.KrediLimiti;
@@ -489,8 +494,9 @@
                     MAKS_KREDI = yeniLimit;
                 }
 
-                var yuzde = Math.min(100, Math.round((yeniKredi * 100) / MAKS_KREDI));
-                var renk = yeniKredi <= 20 ? 'bg-success' : (yeniKredi <= 28 ? 'bg-info' : 'bg-warning');
+                var yuzde = MAKS_KREDI > 0 ? Math.min(100, Math.round((yeniKredi * 100) / MAKS_KREDI)) : 0;
+                // FIX: sunucu tarafiyla ayni oransal esikler (sabit 20/28 degil).
+                var renk = yuzde <= 65 ? 'bg-success' : (yuzde <= 90 ? 'bg-info' : 'bg-warning');
                 var $bar = $('#canliKrediBar');
 
                 $bar.removeClass('bg-success bg-info bg-warning').addClass(renk);

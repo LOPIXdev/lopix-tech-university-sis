@@ -140,6 +140,13 @@
                 flex-shrink: 0;
             }
 
+        /* FIX: ClientValidationEnabled=true iken Html.ValidationSummary hata yokken bile
+           bos bir div uretiyor ve .inline-uyari stili yuzunden giris ekraninda surekli
+           bos kirmizi kutu goruntuleniyordu. */
+        .validation-summary-valid {
+            display: none !important;
+        }
+
         #captchaUyari {
             display: none;
         }

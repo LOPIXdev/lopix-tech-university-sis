@@ -1,4 +1,4 @@
-@model List<OBSbbs.Models.ViewModels.FakulteViewModel>
+﻿@model List<OBSbbs.Models.ViewModels.FakulteViewModel>
 @{
     ViewBag.Title = "Fakülte Yönetimi";
     int aktifSayisi = Model != null ? Model.Count(f => f.AktifMi) : 0;
@@ -248,30 +248,44 @@
                 $('.sekme-oge').removeClass('aktif');
                 $(this).addClass('aktif');
                 var filtre = $(this).data('filtre');
-                filtreyiUygula(filtre, $('#fakulteAramaInput').val().trim().toLowerCase());
+                filtreyiUygula(filtre, $('#fakulteAramaInput').val().trim().toLocaleLowerCase('tr-TR'));
             });
 
             $('#fakulteAramaInput').on('keyup', function () {
-                var aranan = $(this).val().trim().toLowerCase();
+                // FIX: Duz .toLowerCase() Turkce buyuk I harfini (U+0130) bozdugu icin
+                // "Isletme" / "Iktisat" / "Insaat" gibi kayitlar aramada HIC eslesmiyordu.
+                // AdminDers/AdminOgrenci/AdminOgretmen ekranlarinda zaten kullanilan
+                // toLocaleLowerCase('tr-TR') desenine gecirildi.
+                var aranan = $(this).val().trim().toLocaleLowerCase('tr-TR');
                 var aktifFiltre = $('.sekme-oge.aktif').data('filtre');
                 filtreyiUygula(aktifFiltre, aranan);
             });
 
             function filtreyiUygula(filtreTipi, arananMetin) {
+                var gorunenSayisi = 0;
+
                 $('.fakulte-satir').each(function () {
                     var satir = $(this);
                     var satirDurum = satir.data('durum');
-                    var satirMetin = satir.text().toLowerCase();
+                    var satirMetin = satir.text().toLocaleLowerCase('tr-TR');
 
                     var durumUyarMi = (filtreTipi === 'hepsi' || satirDurum === filtreTipi);
                     var metinUyarMi = (arananMetin === '' || satirMetin.indexOf(arananMetin) > -1);
 
                     if (durumUyarMi && metinUyarMi) {
                         satir.show();
+                        gorunenSayisi++;
                     } else {
                         satir.hide();
                     }
                 });
+
+                // FIX: Bos filtre sonucu icin bilgilendirme satiri yoktu.
+                $('#fakultelerTablosu tbody .ydcu-arama-yok-satir').remove();
+                if (gorunenSayisi === 0 && $('.fakulte-satir').length > 0) {
+                    $('#fakultelerTablosu tbody').append(
+                        '<tr class="ydcu-arama-yok-satir"><td colspan="9" class="text-center py-5 text-muted">Kriterlere uyan fakülte bulunamadı.</td></tr>');
+                }
             }
         });
     </script>

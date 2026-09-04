@@ -127,7 +127,7 @@
                     <span>Dönem Ayarları</span>
                 </a>
                 <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn-hizli-aksiyon">
-                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y1="11" /></svg>
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>
                     <span>Öğretmen Ekle</span>
                 </a>
                 <a href="@Url.Action("Ekle", "AdminOgrenci")" class="btn-hizli-aksiyon">
@@ -149,7 +149,9 @@
                 Son Onay Bekleyen Ders Seçimleri
                 <span class="text-muted font-weight-normal small d-none d-sm-inline">(İlk 10 Kayıt)</span>
             </span>
-            <span class="ydcu-soft-rozet amber">@Model.BekleyenSecimler.Count Bekleyen</span>
+            @* FIX: Bu rozet listeyle ayni (ilk 10) sayiyi gosteriyordu; ustteki "Onay Bekleyen"
+                   karti ise gercek toplami. Iki sayi birbiriyle celisiyordu. *@
+            <span class="ydcu-soft-rozet amber">@Model.OnayBekleyenSecimSayisi Bekleyen</span>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" id="dashboardBekleyenlerTablo">
@@ -263,3 +265,35 @@
         </div>
     </div>
 </div>
+
+<style>
+    /* FIX: Bu ekran .ydcu-uyari-panel sinifini kullaniyordu ama sinif ne Site.css'te ne de
+       bu dosyada tanimliydi; "Aktif Dönem Tanımlı Değil" ve "Ders Seçim Penceresi Kapalı"
+       uyarilari bicimsiz duz metin olarak cikiyordu. Tanimlar AdminNot/Index.cshtml ile aynidir. */
+    .ydcu-uyari-panel {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        font-size: .85rem;
+    }
+
+        .ydcu-uyari-panel.danger {
+            background: var(--ydcu-hata-zemin);
+            border: 1px solid var(--ydcu-hata-border);
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-uyari-panel.warning {
+            background: var(--ydcu-uyari-zemin);
+            border: 1px solid var(--ydcu-uyari-border);
+            color: #92400E;
+        }
+
+        .ydcu-uyari-panel .svg-ikon {
+            flex: 0 0 auto;
+            width: 18px;
+            height: 18px;
+        }
+</style>

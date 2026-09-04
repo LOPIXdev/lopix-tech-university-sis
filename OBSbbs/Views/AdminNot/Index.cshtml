@@ -1,4 +1,4 @@
-@using OBSbbs.Ortak
+﻿@using OBSbbs.Ortak
 @model List<OBSbbs.Models.ViewModels.NotGirisDersViewModel>
 @{
     ViewBag.Title = "Not Yönetimi";
@@ -323,8 +323,10 @@
                                 var tip = response.Basarili ? 'success' : 'danger';
                                 App.bildirimGoster(response.Mesaj, tip);
 
+                                // FIX: Basarili durumda hicbir varyant sinifi eklenmiyordu;
+                                // panel zeminsiz/cercevesiz duz metin olarak cikiyordu.
                                 $('#topluGnoSonuc')
-                                    .attr('class', 'mt-3 ydcu-uyari-panel ' + (response.Basarili ? '' : 'danger'))
+                                    .attr('class', 'mt-3 ydcu-uyari-panel ' + (response.Basarili ? 'basarili' : 'danger'))
                                     .text(response.Mesaj)
                                     .show();
                             });
@@ -371,6 +373,13 @@
             background: var(--ydcu-uyari-zemin);
             border: 1px solid var(--ydcu-uyari-border);
             color: #92400E;
+        }
+
+        /* FIX: basarili varyanti tanimli degildi. */
+        .ydcu-uyari-panel.basarili {
+            background: var(--ydcu-basari-zemin);
+            border: 1px solid var(--ydcu-basari-border);
+            color: var(--ydcu-basari-yazi);
         }
 
     .ydcu-danisanlar-header {

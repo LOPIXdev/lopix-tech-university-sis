@@ -3,8 +3,12 @@
 @{
     ViewBag.Title = "Seçilen Derslerim";
     // FXB7.5: Sabit 30 yerine, Sec.cshtml'deki (FXB7.3) ile aynı dinamik alan.
-    int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / Model.EtkinLimit);
-    string barRenk = Model.ToplamKredi <= 20 ? "bg-success" : (Model.ToplamKredi <= 28 ? "bg-info" : "bg-warning");
+    // FIX: Servis hata dondugunde Controller bos SecilenDerslerViewModel gonderir ve
+    // EtkinLimit 0 kalir; bolme DivideByZeroException firlatip 500 sayfasi uretiyordu.
+    int etkinLimit = Model.EtkinLimit > 0 ? Model.EtkinLimit : Ayarlar.MaksimumKredi;
+    int yuzde = Math.Min(100, (Model.ToplamKredi * 100) / etkinLimit);
+    // FIX: Renk esikleri sabit 20/28 idi; ogrenciye ozel limite gore oransal hesaplanir.
+    string barRenk = yuzde <= 65 ? "bg-success" : (yuzde <= 90 ? "bg-info" : "bg-warning");
 }
 
 <div class="container-fluid">
@@ -31,7 +35,7 @@
             <div class="ydcu-ozet-blok ydcu-ozet-kredi-blok">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="ydcu-ozet-etiket">Toplam Onaylı / Bekleyen Kredi</span>
-                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / @Model.EtkinLimit Kredi</span>
+                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / @etkinLimit Kredi</span>
                 </div>
                 <div class="ydcu-kredi-bar-disi">
                     <div class="ydcu-kredi-bar-ici @barRenk" style="width:@(yuzde)%;"></div>

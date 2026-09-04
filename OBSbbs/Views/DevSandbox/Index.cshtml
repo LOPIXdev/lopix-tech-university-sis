@@ -51,6 +51,13 @@
 </head>
 <body class="p-4">
     <div class="container">
+        @* FIX: Layout = null oldugu icin _Layout'taki #global-csrf-token bu sayfada YOKTU.
+           AiAnalizCalistir [AjaxValidateAntiForgeryToken] tasidigindan istek her zaman
+           reddediliyor, $.post'un hata dali olmadigi icin buton sessizce takili kaliyordu. *@
+        <div id="global-csrf-token" style="display:none;">
+            @Html.AntiForgeryToken()
+        </div>
+
         <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 border-secondary">
             <div>
                 <h3 class="text-success m-0">⚡ DEV SANDBOX // SHADOW CONSOLE</h3>
@@ -122,14 +129,31 @@
     <script>
         $('#btnAiAnaliz').click(function () {
             $(this).prop('disabled', true).text('AI Analiz Ediyor...');
-            $.post('/DevSandbox/AiAnalizCalistir', function (res) {
-                if (res.basarili) {
-                    $('#aiRaporMetni').text(res.rapor);
+
+            var token = $('#global-csrf-token input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: '@Url.Action("AiAnalizCalistir", "DevSandbox")',
+                type: 'POST',
+                headers: { '__RequestVerificationToken': token },
+                success: function (res) {
+                    if (res.basarili) {
+                        $('#aiRaporMetni').text(res.rapor);
+                    } else {
+                        // FIX: alert() yerine sayfa ici cikti (proje kurali: tarayici alert'i yok).
+                        $('#aiRaporMetni').text(res.rapor);
+                    }
                     $('#aiSonucKutusu').removeClass('d-none');
-                } else {
-                    alert(res.rapor);
+                },
+                error: function (xhr) {
+                    // FIX: Onceden hata dali yoktu; istek reddedilince buton sonsuza dek
+                    // "AI Analiz Ediyor..." durumunda kaliyor, kullanici sebebini goremiyordu.
+                    $('#aiRaporMetni').text('İstek reddedildi veya sunucu hatası oluştu (HTTP ' + xhr.status + ').');
+                    $('#aiSonucKutusu').removeClass('d-none');
+                },
+                complete: function () {
+                    $('#btnAiAnaliz').prop('disabled', false).text('🤖 AI ile Son Olayları Analiz Et');
                 }
-                $('#btnAiAnaliz').prop('disabled', false).text('🤖 AI ile Son Olayları Analiz Et');
             });
         });
     </script>

@@ -112,6 +112,11 @@
                                     var saat = Model.DersSaatleri[i];
                                     <tr>
                                         <td>
+                                            @* FIX: Bosluklu indeks korumasi. Bir satir silinip kaydedildiginde
+                                               MVC binder ilk bosluktan sonrasini baglamiyor, DersServisi.Guncelle
+                                               eski saatleri RemoveRange ettigi icin TUM ders saatleri sessizce
+                                               siliniyordu. DersSaatleri.Index bunu engeller. *@
+                                            <input type="hidden" name="DersSaatleri.Index" value="@i" />
                                             <input type="hidden" name="DersSaatleri[@i].ProgramID" value="@saat.ProgramID" />
                                             @Html.DropDownList("DersSaatleri[" + i + "].Gun", new SelectList(gunSecenekleri, "Value", "Text", saat.Gun.ToString()), new { @class = "form-control" })
                                         </td>
@@ -170,6 +175,18 @@
 
     .ydcu-form-govde {
         padding: 1.5rem;
+    }
+
+    /* FIX: ClientValidationEnabled=true iken Html.ValidationSummary, hic hata yokken bile
+       <div class="validation-summary-valid"><ul><li style="display:none"></li></ul></div>
+       uretir. Asagidaki .ydcu-form-hata-ozeti ul stili bunu her sayfa acilisinda BOS KIRMIZI
+       KUTU olarak gosteriyordu. Ayni duzeltme AdminOgrenci/Ekle.cshtml'de zaten vardi. */
+    .validation-summary-valid {
+        display: none !important;
+    }
+
+    .ydcu-form-hata-ozeti.validation-summary-errors ul:has(li[style*="display:none"]:only-child) {
+        display: none !important;
     }
 
     .ydcu-form-hata-ozeti {
@@ -364,7 +381,7 @@
 
                 var satirHtml =
                     '<tr>' +
-                        '<td>' + gunHtml + '</td>' +
+                        '<td><input type="hidden" name="DersSaatleri.Index" value="' + idx + '" />' + gunHtml + '</td>' +
                         '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BaslangicSaati" required /></td>' +
                         '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BitisSaati" required /></td>' +
                         '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="Örn: D-103" required /></td>' +

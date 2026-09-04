@@ -140,6 +140,18 @@
         padding: 1.5rem;
     }
 
+    /* FIX: ClientValidationEnabled=true iken Html.ValidationSummary, hic hata yokken bile
+       <div class="validation-summary-valid"><ul><li style="display:none"></li></ul></div>
+       uretir. Asagidaki .ydcu-form-hata-ozeti ul stili bunu her sayfa acilisinda BOS KIRMIZI
+       KUTU olarak gosteriyordu. Ayni duzeltme AdminOgrenci/Ekle.cshtml'de zaten vardi. */
+    .validation-summary-valid {
+        display: none !important;
+    }
+
+    .ydcu-form-hata-ozeti.validation-summary-errors ul:has(li[style*="display:none"]:only-child) {
+        display: none !important;
+    }
+
     .ydcu-form-hata-ozeti {
         margin: 0 1.5rem 1rem;
     }
@@ -317,9 +329,13 @@
                 });
                 gunHtml += '</select>';
 
+                // FIX: Ortadaki bir satir silindiginde DersSaatleri[0],[2]... seklinde
+                // bosluklu indeks olusuyordu. MVC model binder ilk bosluktan sonrasini
+                // BAGLAMAZ; kullanici sessizce saat kaybediyordu. "DersSaatleri.Index"
+                // gizli alani MVC'nin ardisik olmayan indeks destegini devreye alir.
                 var satirHtml =
                     '<tr>' +
-                    '<td>' + gunHtml + '</td>' +
+                    '<td><input type="hidden" name="DersSaatleri.Index" value="' + idx + '" />' + gunHtml + '</td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BaslangicSaati" required /></td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BitisSaati" required /></td>' +
                     '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="Örn: D-103" required /></td>' +

@@ -543,7 +543,12 @@
 
                         var $tr = $('tr[data-secim-id="' + aktifSecimId + '"]');
                         durumHucresiGuncelle($tr, 'badge badge-danger', 'Reddedildi');
-                        $tr.find('.ydcu-ders-ad-hucre').append('<div class="ydcu-red-nedeni-metin"><strong>Neden:</strong> ' + neden + '</div>');
+                        // FIX: Red gerekcesi kullanici girdisidir; string birlestirmeyle
+                        // innerHTML'e yaziliyordu (projenin "tum alanlar .text() ile yazilir"
+                        // kuralina aykiri, XSS/markup kirilmasi riski). Artik .text() ile basilir.
+                        var $neden = $('<div class="ydcu-red-nedeni-metin"></div>');
+                        $neden.append($('<strong></strong>').text('Neden:')).append(document.createTextNode(' ' + neden));
+                        $tr.find('.ydcu-ders-ad-hucre').append($neden);
 
                         // Bekleyen Krediyi Düşür (Onaylı kredi değişmez)
                         var bekleyen = parseInt($('#krediBekleyenDeger').text()) || 0;

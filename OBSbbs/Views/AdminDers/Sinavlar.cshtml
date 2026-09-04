@@ -1,4 +1,4 @@
-@using System.Linq
+﻿@using System.Linq
 @model OBSbbs.Models.ViewModels.DersViewModel
 @{
     ViewBag.Title = "Sınav Bileşenleri";
@@ -76,6 +76,13 @@
                 </table>
             </div>
 
+            @* FIX: Hic bilesen tanimli olmayan derste tablo govdesi tamamen bos beyaz
+               kaliyordu; projedeki diger tablolarda bos-durum mesaji var, burada yoktu.
+               Mesaj <tr> degil ayri bir kutu olarak eklendi ki satir sayan JS mantigi bozulmasin. *@
+            <div class="ydcu-bilesen-bos" id="bilesenBosDurum" style="display:none;">
+                Bu ders için henüz değerlendirme bileşeni tanımlanmamış. "Bileşen Ekle" ile başlayın.
+            </div>
+
             <div class="ydcu-toplam-kutu" id="toplamKutu">
                 Ağırlık Toplamı: <strong id="toplamDeger">0</strong> / @agirlikToplami
                 <span id="toplamUyari" class="ydcu-toplam-uyari"></span>
@@ -135,6 +142,18 @@
         background: #ECFDF5; border-color: #A7F3D0; color: #047857;
     }
     .ydcu-toplam-uyari { display: block; font-size: .76rem; margin-top: .2rem; }
+
+    /* FIX: bos-durum kutusu */
+    .ydcu-bilesen-bos {
+        margin-top: .75rem;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        font-size: .85rem;
+        color: var(--ydcu-celik);
+        background: #FAFBFC;
+        border: 1px dashed var(--ydcu-gumus);
+        border-radius: 8px;
+    }
 
     .ydcu-form-alt-cubuk {
         display: flex; justify-content: space-between; align-items: center;
@@ -203,6 +222,8 @@
             function satirOlaylari() {
                 tipCakismasiEngelle();
                 toplamGuncelle();
+                // FIX: bos-durum mesajinin gorunurlugu
+                $('#bilesenBosDurum').toggle($('#bilesenTabloGovdesi tr').length === 0);
             }
 
             $('#bilesenEkleBtn').on('click', function () {

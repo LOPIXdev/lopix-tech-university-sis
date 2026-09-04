@@ -162,16 +162,24 @@
 
             @{
                 int kredi = Model.ToplamKredi;
-                string barRenk = kredi <= 20 ? "bg-success" : (kredi <= 28 ? "bg-info" : "bg-warning");
-                int yuzde = (kredi * 100) / 30;
+                // FIX: Payda sabit 30 yazilmisti. FXB7.4'ten beri limit ogrenciye ozeldir ve
+                // bu sayfanin "Bu dönem kredi limitiniz" satiri zaten Model.KrediLimiti.EtkinLimit
+                // gosteriyordu; iki deger ayni ekranda birbiriyle celisiyordu.
+                int krediPayda = (Model.KrediLimiti != null && Model.KrediLimiti.EtkinLimit > 0)
+                    ? Model.KrediLimiti.EtkinLimit
+                    : OBSbbs.Ortak.Ayarlar.MaksimumKredi;
+                if (krediPayda <= 0) { krediPayda = 1; }
+                int yuzde = (kredi * 100) / krediPayda;
                 if (yuzde > 100) { yuzde = 100; }
+                // FIX: Renk esikleri de sabitti (20/28); artik orana gore.
+                string barRenk = yuzde <= 65 ? "bg-success" : (yuzde <= 90 ? "bg-info" : "bg-warning");
             }
             <div class="card">
                 <div class="card-header">Dönemlik Kredi Durumu</div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="ydcu-kredi-etiket">Toplam Kredi Kullanımı</span>
-                        <span class="ydcu-kredi-deger">@Model.ToplamKredi / 30 Kredi</span>
+                        <span class="ydcu-kredi-deger">@Model.ToplamKredi / @krediPayda Kredi</span>
                     </div>
                     <div class="ydcu-kredi-bar-disi">
                         <div class="ydcu-kredi-bar-ici @barRenk" style="width: @(yuzde)%;"></div>
