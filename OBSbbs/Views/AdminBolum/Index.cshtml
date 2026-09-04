@@ -17,7 +17,7 @@
         vertical-align: middle !important;
     }
 
-    /* Şık ve sade aksiyon butonları */
+    /* İşlemler alanındaki buton grubunun sığması ve taşmaması için */
     #bolumlerTablosu .btn-tablo-ikon {
         width: 28px !important;
         height: 28px !important;
@@ -25,29 +25,18 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #475569;
-        transition: all 0.15s ease;
     }
 
-        #bolumlerTablosu .btn-tablo-ikon:hover {
-            background: #f8fafc;
-            color: #7a1326;
-            border-color: #cbd5e1;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-        }
-
         #bolumlerTablosu .btn-tablo-ikon .svg-ikon {
-            width: 14px !important;
-            height: 14px !important;
+            width: 17px !important;
+            height: 17px !important;
         }
 
-    /* Switch ölçeği */
+    /* Switch ölçeğini hafif küçülterek sütun içi sıkışmayı önleme */
     #bolumlerTablosu .ydcu-toggle-switch {
-        transform: scale(0.82);
-        transform-origin: center center;
+        transform: scale(0.88);
+        transform-origin: right center;
+        margin-left: 0.01rem !important;
     }
 
     /* Sağ taraftaki minimal filtre ve arama kapsülleri */
@@ -255,20 +244,35 @@
 
                                         <!-- Mobil Aksiyon Grubu (Switch + Düzenle) -->
                                         <div class="d-inline-flex align-items-center justify-content-end gap-1">
-                                            @using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = !item.AktifMi }, FormMethod.Post, new { id = "m_formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            @if (item.AktifMi)
                                             {
-                                                @Html.AntiForgeryToken()
-                                                <label class="ydcu-toggle-switch m-0" title="@(item.AktifMi ? "Bölümü Pasife Al" : "Bölümü Aktifleştir")">
-                                                    <input type="checkbox" @(item.AktifMi ? "checked" : "") onchange="durumDegistir(this, 'm_formDurum_@item.BolumID', '@item.BolumAd bölümünü @(item.AktifMi ? "pasifleştirmek" : "aktifleştirmek") istediğinize emin misiniz?');">
-                                                    <span class="slider">
-                                                        <span class="slider-ikon">
-                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = false }, FormMethod.Post, new { id = "m_formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Bölümü Pasife Al" style="transform: scale(0.85); transform-origin: right center;">
+                                                        <input type="checkbox" checked onchange="durumDegistir(this, 'm_formDurum_@item.BolumID', '@item.BolumAd bölümünü pasifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            </span>
                                                         </span>
-                                                        <span class="slider-ikon">
-                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                    </label>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = true }, FormMethod.Post, new { id = "m_formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <label class="ydcu-toggle-switch m-0" title="Bölümü Aktifleştir" style="transform: scale(0.85); transform-origin: right center;">
+                                                        <input type="checkbox" onchange="durumDegistir(this, 'm_formDurum_@item.BolumID', '@item.BolumAd bölümünü aktifleştirmek istediğinize emin misiniz?');">
+                                                        <span class="slider">
+                                                            <span class="slider-ikon">
+                                                                <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                            </span>
                                                         </span>
-                                                    </span>
-                                                </label>
+                                                    </label>
+                                                }
                                             }
 
                                             <a href="@Url.Action("Duzenle", "AdminBolum", new { id = item.BolumID })"
@@ -311,20 +315,35 @@
                                 <!-- Masaüstü Durum Switch -->
                                 <td class="text-center d-none d-md-table-cell">
                                     <div class="d-inline-flex align-items-center justify-content-center">
-                                        @using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = !item.AktifMi }, FormMethod.Post, new { id = "formDurum_" + item.BolumID, @class = "m-0" }))
+                                        @if (item.AktifMi)
                                         {
-                                            @Html.AntiForgeryToken()
-                                            <label class="ydcu-toggle-switch" title="@(item.AktifMi ? "Bölümü Pasife Al" : "Bölümü Aktifleştir")">
-                                                <input type="checkbox" @(item.AktifMi ? "checked" : "") onchange="durumDegistir(this, 'formDurum_@item.BolumID', '@item.BolumAd bölümünü @(item.AktifMi ? "pasifleştirmek" : "aktifleştirmek") istediğinize emin misiniz?');">
-                                                <span class="slider">
-                                                    <span class="slider-ikon">
-                                                        <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                            using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = false }, FormMethod.Post, new { id = "formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch ml-1" title="Bölümü Pasife Al">
+                                                    <input type="checkbox" checked onchange="durumDegistir(this, 'formDurum_@item.BolumID', '@item.BolumAd bölümünü pasifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                                                        </span>
                                                     </span>
-                                                    <span class="slider-ikon">
-                                                        <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                </label>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            using (Html.BeginForm("Durum", "AdminBolum", new { id = item.BolumID, aktifYap = true }, FormMethod.Post, new { id = "formDurum_" + item.BolumID, @class = "m-0 d-inline-flex align-items-center" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label class="ydcu-toggle-switch ml-1" title="Bölümü Aktifleştir">
+                                                    <input type="checkbox" onchange="durumDegistir(this, 'formDurum_@item.BolumID', '@item.BolumAd bölümünü aktifleştirmek istediğinize emin misiniz?');">
+                                                    <span class="slider">
+                                                        <span class="slider-ikon">
+                                                            <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                        </span>
                                                     </span>
-                                                </span>
-                                            </label>
+                                                </label>
+                                            }
                                         }
                                     </div>
                                 </td>

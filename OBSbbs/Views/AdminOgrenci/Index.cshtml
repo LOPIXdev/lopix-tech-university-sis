@@ -219,24 +219,38 @@
                             </div>
                         </div>
 
-                        <!-- 4. Danışman -->
+                        <!-- 4. Sınıf -->
                         <div class="col-md-2 col-sm-6 mb-2 mb-md-0">
-                            <div class="ydcu-filtre-mikro-baslik">DANIŞMAN</div>
+                            <div class="ydcu-filtre-mikro-baslik">SINIF</div>
                             <div class="ydcu-filtre-kapsul-input">
-                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                                @Html.DropDownList("filtreDanismanId", (IEnumerable<SelectListItem>)ViewBag.DanismanlarListesi, "--- Tüm Danışmanlar ---", new { @class = "ydcu-kapsul-alan", id = "filtreDanismanId" })
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
+                                <select id="filtreSinif" class="ydcu-kapsul-alan">
+                                    <option value="">--- Tüm Sınıflar ---</option>
+                                    <option value="1">1. Sınıf</option>
+                                    <option value="2">2. Sınıf</option>
+                                    <option value="3">3. Sınıf</option>
+                                    <option value="4">4. Sınıf</option>
+                                </select>
                             </div>
                         </div>
 
-                        <!-- 5. Durum -->
-                        <div class="col-md-2 col-sm-12">
-                            <div class="ydcu-filtre-mikro-baslik">DURUM</div>
+                        <!-- 5. Danışman -->
+                        <div class="col-md-2 col-sm-6">
+                            <div class="ydcu-filtre-mikro-baslik">DANIŞMAN</div>
                             <div class="ydcu-filtre-kapsul-input">
-                                <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                                <select id="filtreDurum" class="ydcu-kapsul-alan">
-                                    <option value="">Tümü</option>
-                                    <option value="true">Sadece Aktif</option>
-                                    <option value="false">Sadece Pasif</option>
+                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                <select id="filtreDanismanId" class="ydcu-kapsul-alan">
+                                    <option value="">--- Tüm Danışmanlar ---</option>
+                                    @if (ViewBag.DanismanlarListesi != null)
+                                    {
+                                        foreach (var item in (IEnumerable<SelectListItem>)ViewBag.DanismanlarListesi)
+                                        {
+                                            // Extract metadata if available, otherwise fallback to empty
+                                            var bolumId = item is dynamic ? (item as dynamic).Group?.Name : "";
+                                            var sinif = "";
+                                            <option value="@item.Value" data-bolum-id="@bolumId" data-sinif="@sinif">@item.Text</option>
+                                        }
+                                    }
                                 </select>
                             </div>
                         </div>
@@ -256,6 +270,30 @@
             </div>
         </div>
     </div>
+
+    <!-- Üst Kontrol Barı: Solda Sekmeler -->
+    <div class="ydcu-tablo-kontrol-kutusu card mb-3 border-0 shadow-sm">
+        <div class="card-body p-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <!-- Sol Taraf: Altı Çizgili Sekme Barı -->
+            <div class="ydcu-underline-sekmeler">
+                <button type="button" class="sekme-oge aktif" data-filtre="hepsi">
+                    Tümü <span class="sekme-sayac">@toplamSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="aktif">
+                    Aktifler <span class="sekme-sayac aktif-sayac">@aktifSayisi</span>
+                </button>
+                <button type="button" class="sekme-oge" data-filtre="pasif">
+                    Pasifler <span class="sekme-sayac">@pasifSayisi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Quick-Scroll FAB -->
+    <button type="button" id="mobileScrollFab" class="ydcu-mobile-fab">
+        <svg class="svg-ikon fab-down-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <svg class="svg-ikon fab-up-icon" viewBox="0 0 24 24" style="display: none;"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
 
     <!-- ============ VERİ TABLOSU ============ -->
     <div class="card border-0 shadow-sm">
@@ -324,6 +362,7 @@
                                 data-adsoyad="@(o.AdSoyad?.ToLower() ?? "")"
                                 data-bolum-id="@o.BolumID"
                                 data-danisman-id="@o.DanismanID"
+                                data-sinif="@o.Sinif"
                                 data-aktif="@(o.AktifMi ? "true" : "false")">
 
                                 <!-- MASAÜSTÜ: Öğrenci No -->
@@ -568,20 +607,70 @@
             var mevcutSayfa = 1;
             var tumSatirlar = $('#ogrenciTablosu tbody tr.ogrenci-satir').toArray();
 
+            // Danışman Dropdown Orijinal Seçeneklerini Klonla
+            var $danismanSelect = $('#filtreDanismanId');
+            var originalDanismanOptions = $danismanSelect.find('option').clone();
+
+            function filtreleDanismanDropdown() {
+                var seciliBolum = $('#filtreBolumId').val();
+                var seciliSinif = $('#filtreSinif').val();
+                var mevcutSeciliVal = $danismanSelect.val();
+
+                $danismanSelect.empty();
+
+                originalDanismanOptions.each(function () {
+                    var option = $(this);
+                    var val = option.val();
+                    if (val === "") {
+                        $danismanSelect.append(option.clone());
+                        return;
+                    }
+
+                    // Determine if this advisor is associated with the selected department and/or class level in the table rows
+                    var matches = false;
+                    if (!seciliBolum && !seciliSinif) {
+                        matches = true;
+                    } else {
+                        matches = tumSatirlar.some(function (el) {
+                            var $tr = $(el);
+                            var rowDanisman = $tr.attr('data-danisman-id') || '';
+                            var rowBolum = $tr.attr('data-bolum-id') || '';
+                            var rowSinif = $tr.attr('data-sinif') || '';
+
+                            if (rowDanisman !== val) return false;
+                            if (seciliBolum && rowBolum !== seciliBolum) return false;
+                            if (seciliSinif && rowSinif !== seciliSinif) return false;
+                            return true;
+                        });
+                    }
+
+                    if (matches) {
+                        $danismanSelect.append(option.clone());
+                    }
+                });
+
+                if ($danismanSelect.find('option[value="' + mevcutSeciliVal + '"]').length > 0) {
+                    $danismanSelect.val(mevcutSeciliVal);
+                } else {
+                    $danismanSelect.val('');
+                }
+            }
+
             function filtreleVeSayfala() {
                 var noArama = ($('#filtreOgrenciNo').val() || '').toLocaleLowerCase('tr-TR').trim();
                 var adArama = ($('#filtreAdSoyad').val() || '').toLocaleLowerCase('tr-TR').trim();
                 var bolumId = $('#filtreBolumId').val();
+                var sinifId = $('#filtreSinif').val();
                 var danismanId = $('#filtreDanismanId').val();
-                var durum = $('#filtreDurum').val();
+                var durumFiltresi = $('.sekme-oge.aktif').data('filtre');
 
-                // Aktif Filtre Sayacı
+                // Aktif Filtre Sayacı (Üst durum sekmeleri hariç)
                 var aktifFiltreSayisi = 0;
                 if (noArama) aktifFiltreSayisi++;
                 if (adArama) aktifFiltreSayisi++;
                 if (bolumId) aktifFiltreSayisi++;
+                if (sinifId) aktifFiltreSayisi++;
                 if (danismanId) aktifFiltreSayisi++;
-                if (durum) aktifFiltreSayisi++;
 
                 if (aktifFiltreSayisi > 0) {
                     $('#filtreSayacRozet').text(aktifFiltreSayisi).show();
@@ -600,13 +689,17 @@
                     var ad = $tr.attr('data-adsoyad') || '';
                     var bolum = $tr.attr('data-bolum-id') || '';
                     var danisman = $tr.attr('data-danisman-id') || '';
+                    var sinif = $tr.attr('data-sinif') || '';
                     var aktif = $tr.attr('data-aktif') || '';
 
                     if (noArama && no.indexOf(noArama) === -1) return false;
                     if (adArama && ad.indexOf(adArama) === -1) return false;
                     if (bolumId && bolum !== bolumId) return false;
+                    if (sinifId && sinif !== sinifId) return false;
                     if (danismanId && danisman !== danismanId) return false;
-                    if (durum && aktif !== durum) return false;
+
+                    if (durumFiltresi === 'aktif' && aktif !== 'true') return false;
+                    if (durumFiltresi === 'pasif' && aktif !== 'false') return false;
 
                     return true;
                 });
@@ -710,6 +803,14 @@
                 $container.append($next);
             }
 
+            // Sekme filtresi (Tümü / Aktif / Pasif)
+            $('.sekme-oge').on('click', function () {
+                $('.sekme-oge').removeClass('aktif');
+                $(this).addClass('aktif');
+                mevcutSayfa = 1;
+                filtreleVeSayfala();
+            });
+
             // Sayfa Boyutu Değiştirme Dinleyicisi (20 - 50 - 100 - all)
             $(document).on('click', '#sayfaBoyutuToggle .ydcu-boyut-btn', function () {
                 var $btn = $(this);
@@ -729,7 +830,13 @@
                 filtreleVeSayfala();
             });
 
-            $('#filtreBolumId, #filtreDanismanId, #filtreDurum').on('change', function () {
+            $('#filtreBolumId, #filtreSinif').on('change', function () {
+                filtreleDanismanDropdown();
+                mevcutSayfa = 1;
+                filtreleVeSayfala();
+            });
+
+            $('#filtreDanismanId').on('change', function () {
                 mevcutSayfa = 1;
                 filtreleVeSayfala();
             });
@@ -737,7 +844,10 @@
             // Temizle Butonu
             $('#filtreTemizleBtn').on('click', function () {
                 $('#ogrenciFiltreForm')[0].reset();
-                $('#filtreBolumId, #filtreDanismanId, #filtreDurum').val('');
+                $('#filtreBolumId, #filtreSinif, #filtreDanismanId').val('');
+                $('.sekme-oge').removeClass('aktif');
+                $('.sekme-oge[data-filtre="hepsi"]').addClass('aktif');
+                filtreleDanismanDropdown();
                 mevcutSayfa = 1;
                 filtreleVeSayfala();
             });
@@ -753,7 +863,44 @@
             // Sıralama Motorunu Başlat
             App.tabloSiralayiciBaslat('#ogrenciTablosu', filtreleVeSayfala, tumSatirlar);
 
+            // Mobile FAB Scroll Logic
+            var $fab = $('#mobileScrollFab');
+            var $fabDown = $fab.find('.fab-down-icon');
+            var $fabUp = $fab.find('.fab-up-icon');
+            var isNearBottom = false;
+
+            $(window).on('scroll', function () {
+                var scrollTop = $(window).scrollTop();
+                var docHeight = $(document).height();
+                var winHeight = $(window).height();
+                
+                if (scrollTop + winHeight > docHeight * 0.7) {
+                    if (!isNearBottom) {
+                        isNearBottom = true;
+                        $fab.addClass('at-bottom');
+                        $fabDown.hide();
+                        $fabUp.show();
+                    }
+                } else {
+                    if (isNearBottom) {
+                        isNearBottom = false;
+                        $fab.removeClass('at-bottom');
+                        $fabDown.show();
+                        $fabUp.hide();
+                    }
+                }
+            });
+
+            $fab.on('click', function () {
+                if (isNearBottom) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }
+            });
+
             // İlk Çalıştırma
+            filtreleDanismanDropdown();
             filtreleVeSayfala();
         });
     </script>

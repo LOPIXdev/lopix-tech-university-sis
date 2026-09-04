@@ -4812,6 +4812,69 @@ th.ydcu-siralanabilir.desc {
 }
 
 
+/* Mobile Quick-Scroll FAB */
+.ydcu-mobile-fab {
+    display: none;
+    position: fixed;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(24, 24, 27, 0.8);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    cursor: pointer;
+    transition: top 0.3s ease, bottom 0.3s ease, background-color 0.2s;
+    padding: 0;
+    top: 18px;
+    right: 16px;
+}
+.ydcu-mobile-fab:active {
+    background: rgba(24, 24, 27, 0.95);
+    transform: scale(0.95);
+}
+.ydcu-mobile-fab.at-bottom {
+    top: auto;
+    bottom: 20px;
+}
+.ydcu-mobile-fab .svg-ikon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.5;
+}
+
+@media (max-width: 768px) {
+    .ydcu-mobile-fab {
+        display: flex;
+    }
+    /* Mobile Button Optimization */
+    .ydcu-ust-aksiyon-grubu {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 0.4rem !important;
+        width: 100% !important;
+    }
+    .ydcu-ust-aksiyon-grubu .btn,
+    .ydcu-ust-aksiyon-grubu a.btn {
+        flex: 1 1 auto !important;
+        min-width: 110px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 0.6rem !important;
+        font-size: 12px !important;
+        border-radius: 6px !important;
+    }
+    .ydcu-ust-aksiyon-grubu .btn .svg-ikon {
+        width: 13px !important;
+        height: 13px !important;
+    }
+}
+
 /* =====================================================================
    FXB-V1 — BAĞLAMA DUYARLI FORM DOĞRULAMA GÖRSELLERİ
    (Motor: Scripts/site.js → App.Dogrulama)
