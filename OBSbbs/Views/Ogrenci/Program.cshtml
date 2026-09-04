@@ -1,0 +1,180 @@
+@model OBSbbs.Models.ViewModels.DersProgramiViewModel
+@using OBSbbs.Ortak
+@using OBSbbs.Models.ViewModels
+@{
+    ViewBag.Title = "Ders Programım";
+
+    bool sadeceOnayli = ViewBag.SadeceOnayli != null && (bool)ViewBag.SadeceOnayli;
+
+    var hucreler = Model.Hucreler ?? new List<ProgramHucresi>();
+    var gunAdlari = Model.GunAdlari ?? new List<string>();
+
+    // Gün adı -> byte (Ortak/Enums.cs'teki GunTipi enum'ından; hardcode yok)
+    Func<string, byte> gunNo = ad =>
+    {
+        GunTipi g;
+        return Enum.TryParse(ad, out g) ? (byte)g : (byte)0;
+    };
+
+    // Saat satırları: SaatSirasi'na göre benzersiz zaman blokları
+    var saatSatirlari = hucreler
+        .GroupBy(h => h.SaatSirasi)
+        .OrderBy(g => g.Key)
+        .Select(g => new
+        {
+            Sira = g.Key,
+            Baslangic = g.Min(x => x.Baslangic),
+            Bitis = g.Max(x => x.Bitis)
+        })
+        .ToList();
+
+    int dersSayisi = hucreler.Select(h => h.DersID).Distinct().Count();
+    bool bos = Model.BosMu || hucreler.Count == 0;
+}
+
+<div class="container-fluid dp-sayfa">
+
+    <div class="dp-baslik d-flex justify-content-between align-items-start flex-wrap">
+        <div>
+            <h1>Ders Programım</h1>
+            <p class="text-muted">Seçtiğiniz derslerin haftalık dağılımı. @Model.DonemAd</p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm dp-yazdir-btn" onclick="window.print();">
+            <svg class="svg-ikon" viewBox="0 0 24 24" width="16" height="16"><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
+            Yazdır
+        </button>
+    </div>
+
+    <!-- ===== Filtre çubuğu ===== -->
+    <form method="get" action="@Url.Action("Program", "Ogrenci")" class="dp-filtre card card-body flex-row align-items-end flex-wrap">
+        <div class="form-group mr-3 mb-2">
+            <label class="small font-weight-bold mb-1">Dönem</label>
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, new { @class = "form-control form-control-sm", onchange = "this.form.submit();" })
+        </div>
+        <div class="form-group mb-2">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="sadeceOnayli" name="sadeceOnayli" value="true"
+                       @(sadeceOnayli ? "checked" : "") onchange="this.form.submit();" />
+                <label class="custom-control-label" for="sadeceOnayli">Sadece onaylanmış dersler</label>
+            </div>
+        </div>
+    </form>
+
+    @if (bos)
+    {
+        <div class="alert alert-info dp-bos">Bu dönem için seçtiğiniz ders bulunmamaktadır.</div>
+    }
+    else
+    {
+        <!-- ===== Program tablosu ===== -->
+        <div class="table-responsive dp-tablo-sarmal">
+            <table class="table table-bordered dp-tablo mb-0">
+                <thead>
+                    <tr>
+                        <th class="dp-saat-kolon">Saat</th>
+                        @foreach (var gun in gunAdlari)
+                        {
+                            <th>@gun</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var satir in saatSatirlari)
+                    {
+                        <tr>
+                            <td class="dp-saat-kolon">
+                                @satir.Baslangic.ToString(@"hh\:mm")<br /><span class="text-muted">@satir.Bitis.ToString(@"hh\:mm")</span>
+                            </td>
+                            @foreach (var gun in gunAdlari)
+                            {
+                                byte gn = gunNo(gun);
+                                var hucre = hucreler.Where(h => h.SaatSirasi == satir.Sira && h.Gun == gn)
+                                                    .OrderBy(h => h.Baslangic).ToList();
+                                bool cakisma = hucre.Count > 1;
+                                <td class="dp-hucre @(cakisma ? "dp-cakisma" : "")">
+                                    @if (cakisma)
+                                    {
+                                        <div class="dp-cakisma-uyari" title="Bu saatte birden fazla ders var">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24" width="14" height="14"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                                            Çakışma
+                                        </div>
+                                    }
+                                    @foreach (var d in hucre)
+                                    {
+                                        bool bekliyor = (SecimDurumu)d.DurumID == SecimDurumu.Bekliyor;
+                                        <div class="dp-ders @(bekliyor ? "dp-bekliyor" : "")" style="background-color:@d.RenkKodu;">
+                                            <div class="dp-ders-kod">@d.DersKodu</div>
+                                            <div class="dp-ders-ad">@d.DersAd</div>
+                                            <div class="dp-ders-meta">@d.Derslik &middot; @d.OgretmenAdSoyad</div>
+                                            <div class="dp-ders-meta text-muted">@d.Baslangic.ToString(@"hh\:mm")-@d.Bitis.ToString(@"hh\:mm")</div>
+                                            @if (bekliyor)
+                                            {
+                                                <span class="badge badge-warning dp-rozet">Onay bekliyor</span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ===== Özet ===== -->
+        <div class="dp-ozet card card-body flex-row flex-wrap">
+            <div class="dp-ozet-blok">
+                <span class="dp-ozet-etiket">Ders Sayısı</span>
+                <span class="dp-ozet-deger">@dersSayisi</span>
+            </div>
+            <div class="dp-ozet-blok">
+                <span class="dp-ozet-etiket">Toplam Kredi</span>
+                <span class="dp-ozet-deger">@Model.ToplamKredi</span>
+            </div>
+            <div class="dp-ozet-blok">
+                <span class="dp-ozet-etiket">Haftalık Ders Saati</span>
+                <span class="dp-ozet-deger">@Model.ToplamDersSaati</span>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .dp-baslik h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: .2rem; }
+    .dp-baslik p { font-size: .84rem; margin: 0; }
+
+    .dp-filtre { margin: 1rem 0; gap: .5rem; }
+
+    .dp-tablo-sarmal { border: 1px solid #dee2e6; border-radius: 8px; }
+    .dp-tablo { table-layout: fixed; min-width: 720px; }
+    .dp-tablo thead th { background: #f8f9fa; text-align: center; font-size: .8rem; vertical-align: middle; }
+    .dp-tablo td { vertical-align: top; padding: .35rem; }
+    .dp-saat-kolon { width: 68px; text-align: center; font-size: .75rem; font-weight: 700; white-space: nowrap; background: #f8f9fa; }
+
+    .dp-hucre { height: 100%; }
+    .dp-cakisma { outline: 2px solid #dc3545; outline-offset: -2px; background: #fff5f5; }
+    .dp-cakisma-uyari { font-size: .68rem; font-weight: 700; color: #dc3545; display: flex; align-items: center; gap: .2rem; margin-bottom: .25rem; }
+
+    .dp-ders { border-radius: 6px; padding: .4rem .5rem; margin-bottom: .3rem; border: 1px solid rgba(0,0,0,.08); }
+    .dp-ders:last-child { margin-bottom: 0; }
+    .dp-ders-kod { font-weight: 800; font-size: .78rem; }
+    .dp-ders-ad { font-size: .72rem; line-height: 1.15; margin: .1rem 0; }
+    .dp-ders-meta { font-size: .66rem; color: #495057; }
+    .dp-rozet { margin-top: .25rem; font-size: .6rem; }
+
+    .dp-bekliyor { border: 1px dashed #b8860b; opacity: .65; }
+
+    .dp-ozet { margin-top: 1rem; gap: 2rem; }
+    .dp-ozet-blok { display: flex; flex-direction: column; }
+    .dp-ozet-etiket { font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #6c757d; letter-spacing: .03em; }
+    .dp-ozet-deger { font-size: 1.5rem; font-weight: 800; }
+
+    @@media print {
+        .sidebar, .topbar, .ydcu-footer, .sidebar-overlay, #alert-container, .dp-filtre, .dp-yazdir-btn { display: none !important; }
+        .main-wrapper { margin: 0 !important; }
+        .page-content { padding: 0 !important; }
+        .dp-ders, .dp-tablo thead th, .dp-saat-kolon { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .dp-tablo-sarmal { overflow: visible !important; }
+        .dp-tablo { min-width: 0 !important; }
+    }
+</style>

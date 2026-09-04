@@ -17,6 +17,8 @@ namespace OBSbbs.Controllers
         private readonly KrediLimitiServisi _krediLimitiServisi = new KrediLimitiServisi();
         private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
         private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
+        private readonly DersProgramiServisi _dersProgramiServisi = new DersProgramiServisi();
+        private readonly DonemServisi _donemServisi = new DonemServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -167,6 +169,32 @@ namespace OBSbbs.Controllers
                 ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
                     .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
                 : new System.Collections.Generic.List<DersDurumuViewModel>();
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Öğrencinin haftalık ders programı. SALT OKUMA: yeni hesaplama yok,
+        // DB yazma yok. OgrenciID oturumdaki KullaniciID'den türetilir (IDOR koruması).
+        [HttpGet]
+        public ActionResult Program(int? donemId, bool sadeceOnayli = false)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+
+            var sonuc = _dersProgramiServisi.GetirOgrenciProgrami(kullaniciId, donemId, sadeceOnayli);
+
+            // Dönem seçici seçenekleri (Notlarim ile aynı desen: servis + SelectList).
+            var donemListesi = _donemServisi.Listele();
+            int? seciliDonem = sonuc.Basarili && sonuc.Veri != null ? sonuc.Veri.DonemID : donemId;
+            ViewBag.DonemSecenekleri = new SelectList(
+                donemListesi.Basarili ? donemListesi.Veri : new System.Collections.Generic.List<DonemViewModel>(),
+                "DonemID", "DonemAd", seciliDonem);
+            ViewBag.SadeceOnayli = sadeceOnayli;
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new DersProgramiViewModel { BosMu = true });
+            }
 
             return View(sonuc.Veri);
         }

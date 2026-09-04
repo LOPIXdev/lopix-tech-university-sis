@@ -2960,3 +2960,95 @@ Razor parser: `OgrenciAkademik.cshtml` → **PARSE OK** (önceki 3 hata giderild
 Mezuniyet Denetimi bölümündeki Razor bağlam hataları giderildi: iç içe `@{ }` kaldırılıp tüm C# tek kod bloğunda toplandı, kod bağlamındaki üç `@if` (biri yeni eklenen, ikisi FXB8.4'ten kalan) `@`'sız `if`'e çevrildi; AKTS sayımının servisteki kümülatif `KazanilanAkts` ile doğru eşleştiği teyit edildi (değişiklik gerekmedi).
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-04 08:37:12]
+**ÖN OKUMA TAMAM.** CLAUDE_FXB.md (tamamı), DersSaatleri.cs, Enums.cs, SaatCakismaHelper.cs, DersSecimServisi.cs, KrediLimitiServisi.cs, Secilenler.cshtml, OgrenciController.cs, _NavbarPartial.cshtml ve ilgili entity'ler okundu.
+
+**GunTipi enum'ının gerçek değerleri (Ortak/Enums.cs):**
+`Pazartesi=1, Sali=2, Carsamba=3, Persembe=4, Cuma=5, Cumartesi=6, Pazar=7` (`: byte`)
+
+**Doğrulanan kolon gerçekleri:**
+- `DersSaatleri`: `DersSaatID, DersID, byte Gun, TimeSpan BaslangicSaati, TimeSpan BitisSaati, string Derslik` — **GunID/GunTipi/SaatSirasi kolonu YOK**. Bu yüzden ViewModel'deki `SaatSirasi` alanını üretemem; satırları `BaslangicSaati`'ne göre türeteceğim (aşağıda not).
+- `DersSecimleri`: `OgrenciID, DersID, DonemID, byte DurumID, bool AktifMi` (Onay/Red kolonları da var).
+- `Dersler`: `DersKodu, DersAd, Kredi, OgretmenID` + nav `Ogretmenler.Kullanicilar`, `DersSaatleri`.
+- `Ogrenciler.KullaniciID`, `Ogretmenler.KullaniciID` mevcut → IDOR türetmesi mümkün.
+- Çakışma ayarı: `Ortak/Ayarlar.CakismaKontroluAktif`.
+
+---
+
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Models/ViewModels/DersProgramiViewModel.cs` — **Oluşturulacak** (namespace `OBSbbs.Models.ViewModels`; `ProgramHucresi` + `DersProgramiViewModel`)
+- `OBSbbs/Services/DersProgramiServisi.cs` — **Oluşturulacak** (SALT OKUMA; `GetirOgrenciProgrami`, `GetirOgretmenProgrami`; N+1 önlemek için tek `Include`'lu sorgu; deterministik `RenkKodu`)
+- `OBSbbs/Controllers/OgrenciController.cs` — **Güncellenecek** (yalnızca yeni `[HttpGet] Program(int? donemId, bool sadeceOnayli = false)` eklenir; mevcut action'lara dokunulmaz)
+- `OBSbbs/Views/Ogrenci/Program.cshtml` — **Oluşturulacak** (Bootstrap 4, HTML tablo, table-responsive, @media print, çakışma/bekleyen görünümü, boş durum)
+- `OBSbbs/Views/Shared/_NavbarPartial.cshtml` — **Güncellenecek** (öğrenci bloğuna "Ders Programım" linki, "Seçilen Dersler"in altına)
+
+**Karara bağlanması gereken 3 nokta (kod yazmadan önce):**
+
+1. **`ProgramHucresi.SaatSirasi` ve `EnErkenSaat/EnGecSaat`:** DB'de `SaatSirasi` kolonu yok. `SaatSirasi`'yı ViewModel'de tutup, servis içinde günün ayrı saat bloklarını `BaslangicSaati`'ne göre sıralayıp 0,1,2… index atayarak dolduracağım (satır gruplama için). Uygun mu?
+
+2. **`GetirOgretmenProgrami`** servis metodunu yazacağım ama onu çağıran bir `OgretmenController` action'ı / view'ı görev kapsamında (DOSYA listesi) yok. Metodu yazıp **çağrısız bırakayım mı** (ileride bağlanır), yoksa kapsam dışı bırakıp hiç yazmayayım mı?
+
+3. **`Yeda/Core/FazHaritasi.cs`:** Yeni *controller* açmıyorum (mevcut `OgrenciController`'a action ekliyorum), dolayısıyla CLAUDE_FXB md.4 gereği zorunlu değil. Yine de yeni `Program` ekranı için bir satır eklememi ister misiniz? (6. dosya olur)
+
+Bu 3 noktaya yanıt verince kodu yazıp kapanış formatıyla bitiririm.
+
+### [2026-09-04 08:48:11]
+## [FXB] Öğrenci Haftalık Ders Programı Ekranı
+
+**Değişen dosyalar**
+- `Models/ViewModels/DersProgramiViewModel.cs` — Oluşturuldu
+- `Services/DersProgramiServisi.cs` — Oluşturuldu
+- `Controllers/OgrenciController.cs` — Güncellendi (yeni `Program` action; mevcut action'lara dokunulmadı)
+- `Views/Ogrenci/Program.cshtml` — Oluşturuldu
+- `Views/Shared/_NavbarPartial.cshtml` — Güncellendi (öğrenci bloğuna "Ders Programım")
+- `Yeda/Core/FazHaritasi.cs` — Güncellendi (`ogrenci|program` anahtar kelime satırı)
+- `OBSbbs.csproj` — Güncellendi (2 yeni `Compile` + 1 `Content` kaydı)
+
+**Amaç:** Öğrencinin bu dönem seçtiği derslerin haftalık tablo görünümünü sunmak.
+
+**Neden:** Öğrenci "Seçilen Dersler" listesinde ders/saat bilgisini satır satır görüyordu; hangi günün nasıl dolduğunu ve çakışma olup olmadığını görsel olarak göremiyordu.
+
+**Değişiklik Özeti**
+- `DersProgramiViewModel.cs` → `ProgramHucresi` + `DersProgramiViewModel`. Spec'e ek 2 alan: `ProgramHucresi.Kredi` ve `DersProgramiViewModel.ToplamKredi` (özet bloğundaki "toplam kredi" için; başka yolu yoktu).
+- `DersProgramiServisi.cs` → SALT OKUMA. `GetirOgrenciProgrami(kullaniciId, donemId, sadeceOnayli)` ve `GetirOgretmenProgrami(kullaniciId, donemId)`. OgrenciID/OgretmenID **KullaniciID'den türetilir** (KrediLimitiServisi deseni). Ders saatleri + öğretmen **tek sorguda `Include`** ile (N+1 yok). Reddedilmiş seçimler filtreyle dışarıda. `sadeceOnayli=false` → Bekliyor+Onaylandı. `EnErkenSaat/EnGecSaat` gerçek veriden. `RenkKodu` ders kodunun kararlı hash'inden (`string.GetHashCode` KULLANILMADI — Framework'te AppDomain'e göre değişir), 10 renklik sabit palet. Seçimi olmayan öğrenci → `BosMu=true`, exception yok.
+- `DersSaatleri` tablosunda **`SaatSirasi` / `GunID` / `GunTipi` kolonu YOK**; yalnızca `byte Gun`, `BaslangicSaati`, `BitisSaati`, `Derslik` var. `SaatSirasi` alanı servis içinde, günün benzersiz başlangıç saatleri sıralanıp 0..n index atanarak üretiliyor (onayladığınız yöntem).
+- `OgrenciController.cs` → `[HttpGet] Program(int? donemId, bool sadeceOnayli=false)`. Dönem seçici seçenekleri `DonemServisi.Listele()` + `SelectList` ile (Notlarım deseniyle birebir).
+- `Program.cshtml` → Bootstrap 4, **HTML tablo** (CSS grid değil). Satırlar saat dilimi, sütunlar günler. Gün adları **`GunTipi` enum'ından** üretiliyor (hardcode yok); Pazartesi–Cuma her zaman, Cumartesi/Pazar yalnızca o günde ders varsa. Bekleyen dersler kesikli çerçeve + soluk + "Onay bekliyor" rozeti. Aynı hücrede ≥2 ders → kırmızı çerçeve + uyarı ikonu, **ders gizlenmiyor**. `table-responsive` (mobil yatay kaydırma). `@media print` bloğu sidebar/topbar/footer/filtre/butonu gizler. Boş durum mesajı mevcut.
+- `_NavbarPartial.cshtml` → "Seçilen Dersler" ile "Notlarım" arasına "Ders Programım" linki.
+
+**GunTipi enum'ının gerçek değerleri (Ortak/Enums.cs):** `Pazartesi=1, Sali=2, Carsamba=3, Persembe=4, Cuma=5, Cumartesi=6, Pazar=7` — temel tip `byte`.
+
+**Sonuç ve Etki:** `/Ogrenci/Program` adresinde haftalık program tablosu. Diğer öğrenci ekranları etkilenmedi. Derleme başarılı (`OBSbbs -> bin\OBSbbs.dll`).
+
+**DB Değişikliği:** Yok. Yeni tablo/kolon yok, EDMX'e dokunulmadı.
+
+**YEDA/YAZA Etkisi:** `FazHaritasi.cs`'e `ogrenci|program` satırı eklendi (yeni ekran → RAG bağlamı). YazaAyar etkilenmedi. `Ayarlar.CakismaKontroluAktif` YAZA ile kapatılırsa çakışan dersler tabloda yine gösterilir (istenen davranış).
+
+**LIVE TEST Önerileri**
+- [ ] Ders seçimi olan öğrenci → tablo dolu, doğru gün/saat hücreleri.
+- [ ] Bekleyen + onaylı karışık öğrenci → bekleyenler kesikli/soluk + rozet.
+- [ ] "Sadece onaylanmış dersler" kutusu → yalnızca onaylılar kalıyor.
+- [ ] Dönem seçici değiştir → o dönemin programı geliyor.
+- [ ] Hiç seçimi olmayan öğrenci → "Bu dönem için seçtiğiniz ders bulunmamaktadır."
+- [ ] Aynı saate denk gelen 2 ders (YAZA çakışma kontrolü kapalıyken seçilmiş) → kırmızı çerçeve + uyarı, iki ders de görünür.
+- [ ] Yazdır butonu → sadece tablo + özet çıktıda.
+- [ ] Dar ekran / mobil → tablo yatay kaydırılıyor.
+- [ ] Aynı ders farklı günlerde → aynı renk.
+
+**Risk ve Dikkat:** `Program` action'ı sınıf düzeyi `[RolYetki(RolTipi.Ogrenci)]` altında; `[TelemetriDisi]` gerekmez (anonim değil). `RenkKodu` paleti pastel; koyu tema yok (proje geneli açık tema).
+
+**Yapılmayanlar:** `GetirOgretmenProgrami` servis metodu yazıldı ancak onu çağıran `OgretmenController` action'ı / view'ı bu adımın DOSYA listesinde olmadığından **bağlanmadı** (onayınızla). Sınav takvimi yapılmadı (talimat gereği).
+
+**Include in Project:**
+- `Models/ViewModels/DersProgramiViewModel.cs`
+- `Services/DersProgramiServisi.cs`
+- `Views/Ogrenci/Program.cshtml`
+
+(csproj'a bu 3 kayıt zaten eklendi ve derleme doğrulandı.)
+
+- [Models/ViewModels/DersProgramiViewModel.cs & Services/DersProgramiServisi.cs & Views/Ogrenci/Program.cshtml Oluşturuldu && Controllers/OgrenciController.cs & Views/Shared/_NavbarPartial.cshtml & Yeda/Core/FazHaritasi.cs & OBSbbs.csproj Güncellendi]
+Öğrencinin bu dönem seçtiği derslerin haftalık tablo görünümünü; deterministik renklendirme, bekleyen ders vurgusu, çakışma uyarısı ve yazdırma desteğiyle sunan salt-okuma bir ekran eklendi. Veritabanına dokunulmadı, proje derlemesi doğrulandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

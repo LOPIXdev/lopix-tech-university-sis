@@ -57,6 +57,11 @@
                 <span>Seçilen Dersler</span>
             </a>
 
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "Ogrenci")" title="Ders Programım">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /></svg>
+                <span>Ders Programım</span>
+            </a>
+
             <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Notlarim" ? "aktif" : "")" href="@Url.Action("Notlarim", "Ogrenci")" title="Notlarım">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                 <span>Notlarım</span>
