@@ -243,6 +243,35 @@ namespace OBSbbs.Yora.Services
         }
 
         // =====================================================================
+        // API 3B — SonGoruntuyuSifirla
+        // =====================================================================
+
+        /// <summary>
+        /// FFB 5.1-ek5 — <c>YoraKosuServisi.SeansiSifirla</c> tarafindan cagirilir:
+        /// <see cref="_sonGoruntu"/>'yu (RAM'deki son anlik goruntu) <c>null</c>'a
+        /// dondurur. <b>KALICI tabloya (YoraMetrikOrnekleri) DOKUNMAZ</b> — o
+        /// zaten <see cref="SistemiEskiHalineDondur"/>'un (ayni TRUNCATE
+        /// zinciri icinde) sildigi 7 golge tablodan biridir; bu metot yalnizca
+        /// onceki koşunun RAM goruntusunun <see cref="AnlikGoruntu"/> uzerinden
+        /// yeni (henuz ilk ornegini almamis) bir koşuya sizmasini onler —
+        /// aksi halde ekran, koşu henuz baslamadan onceki koşunun son
+        /// degerlerini gosterirdi (Bolum 6 ihlali: olculmemis bir deger
+        /// gostermek). Ornekleme zamanlayicisini (<see cref="Baslat"/>/
+        /// <see cref="Durdur"/>) ETKILEMEZ. Exception sizdirmaz.
+        /// </summary>
+        public static void SonGoruntuyuSifirla()
+        {
+            try
+            {
+                _sonGoruntu = null;
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI + " SonGoruntuyuSifirla hatasi: " + ex.Message);
+            }
+        }
+
+        // =====================================================================
         // API 4 — SeriGetir (kapanis raporu icin KALICI tablodan tum seri)
         // =====================================================================
 

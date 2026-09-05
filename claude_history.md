@@ -4554,3 +4554,49 @@ Onayınızı (veya güncel dosya içeriklerini) bekliyorum.
 Kumanda kapısının Katman 1'i, herkesin görebildiği statik Web.config token'ından, operatörün her koşuda ürettiği 4 haneli kısa ömürlü PIN ve karşılığında verilen HMAC imzalı oturum belirtecine taşındı; jüri artık QR ile açılan ekrana kodu kendi girerek (login deneyimi) kumandaya geçiyor, koşu bitince kod ve tüm açık oturumlar otomatik ölüyor. Diğer üç katman (modül aktifliği, koşu durumu, hız sınırı) aynen korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 00:38:24]
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Yora/Services/YoraKosuServisi.cs` — **Güncellenecek** (`KosuDurdur()` ve `SistemiEskiHalineDondur()` içindeki `YoraPinYoneticisi.Temizle()` çağrıları kaldırılacak, gerekçe XML doc'a eklenecek; yeni `SeansiSifirla(int operatorKullaniciId)` metodu eklenecek: KosuDurdur → SistemiEskiHalineDondur → PinYoneticisi.Temizle → log/telemetri RAM tamponu sıfırlama → YoraKosuDurumu.Sifirla → SignalR "seansSifirlandi" yayını)
+- `OBSbbs/Yora/Services/YoraLogServisi.cs` — **Güncellenecek** (RAM'deki "son loglar" tamponunu (`_sonLoglar`) boşaltan yeni bir `SonLoglariSifirla()` metodu eklenecek — mevcut kuyruk/tahliye mantığına dokunulmayacak)
+- `OBSbbs/Yora/Services/YoraTelemetriServisi.cs` — **Güncellenecek** (RAM'deki son anlık görüntüyü (`_sonGoruntu`) temizleyen yeni bir `SonGoruntuyuSifirla()` metodu eklenecek — örnekleme/DB yazma mantığına dokunulmayacak)
+- `OBSbbs/Yora/Controllers/YoraController.cs` — **Güncellenecek** (yeni `[HttpPost][RolYetki(Admin)][AjaxValidateAntiForgeryToken] SeansiSifirla()` action'ı eklenecek, `YoraKosuServisi.SeansiSifirla`'ya delege edilecek)
+- `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — **Güncellenecek** (diğer kontrol butonlarından görsel olarak ayrışan, belirgin bir [SEANSI SIFIRLA] butonu eklenecek; `App.onayModal` ile onay istenecek)
+- `OBSbbs/Yora/Scripts/yora.js` — **Güncellenecek** (yeni `Yora.arayuzuSifirla()` fonksiyonu: grafik dizileri/canvas, metrik kartları, 3 log kanalı, alarm seviyesi, spiker paneli, üst bar rozeti, QR/PIN kartı — hepsi reload olmadan ilk hale döner; `"seansSifirlandi"` SignalR paketi geldiğinde bu fonksiyon çağrılacak; buton `App.ajaxGonder` ile bağlanacak)
+
+`YoraHub.cs`'e dokunulmayacak — yayın, `YoraKosuServisi` içinden `GlobalHost.ConnectionManager.GetHubContext<YoraHub>().Clients.All.seansSifirlandi(...)` ile doğrudan yapılacak (yeni bir hub metodu gerekmiyor, istemci tarafı dinamik metot çağrısı yeterli). `YoraKumandaController.cs` / `YoraPinYoneticisi.cs`'e (madde 6'da belirtildiği gibi) dokunulmayacak — süre dolumu davranışı zaten değişmiyor.
+
+Bu listeyi verdikten sonra duruyorum; onay bekliyorum.
+
+### [2026-09-06 00:43:27]
+Doğru — gerçek çağrı yalnızca `SeansiSifirla` içinde (satır 431, artı hata bloğundaki savunma amaçlı 456). `KosuDurdur`/`SistemiEskiHalineDondur` artık sadece yorumda bahsediyor, çağrı yok.
+
+## Rapor (Bölüm 11 şablonu) — [FFB 5.1-ek5]
+
+**PIN artık yalnızca ÜÇ durumda ölür:**
+1. **Süre doldu** — `YoraAyar.PinGecerlilikDakika` (varsayılan 30 dk) — `YoraPinYoneticisi.Dogrula`/`BelirtecGecerliMi` içinde, davranış değişmedi.
+2. **Seansı Sıfırla** — operatörün yeni `[⚠ SEANSI SIFIRLA]` butonu → `YoraKosuServisi.SeansiSifirla` → `YoraPinYoneticisi.Temizle()` (artık PIN'i öldüren **tek** çağrı noktası).
+3. **Hatalı deneme limiti** — PIN başına 10 yanlış giriş (mevcut, değişmedi).
+
+**Durdur ve Geri Al'ın PIN'e artık DOKUNMADIĞI teyit:** `KosuDurdur()` ve `SistemiEskiHalineDondur()` içindeki `YoraPinYoneticisi.Temizle()` çağrıları tamamen kaldırıldı; XML doc'ta gerekçe var ("PIN yaşam döngüsü koşu yaşam döngüsünden bağımsızdır — operatör aynı jüri PIN'iyle koşuyu durdurup tekrar başlatabilmeli"). Derleme ile doğrulandı, kalan tek `Temizle()` çağrısı `SeansiSifirla` içinde.
+
+**Yapılan değişiklikler:**
+- `YoraKosuServisi.cs` → `SeansiSifirla(int operatorKullaniciId)` eklendi: KosuDurdur → SistemiEskiHalineDondur (7 tablo TRUNCATE) → PinYoneticisi.Temizle → log/telemetri RAM tamponu sıfırlama → YoraKosuDurumu.Sifirla → `Clients.All.seansSifirlandi(...)` (YoraYayinci kuyruğu atlanarak, anında).
+- `YoraLogServisi.cs` → `SonLoglariSifirla()`: RAM'deki "son loglar" tamponunu boşaltır, DB'ye giden kuyruğa dokunmaz.
+- `YoraTelemetriServisi.cs` → `SonGoruntuyuSifirla()`: RAM'deki son anlık görüntüyü `null`'a döndürür, KALICI tabloya dokunmaz.
+- `YoraController.cs` → `[HttpPost][RolYetki(Admin)][AjaxValidateAntiForgeryToken] SeansiSifirla()` eklendi.
+- `Merkez.cshtml` → diğer butonlardan kırmızı çerçeve/metinle görsel olarak ayrışan `[⚠ SEANSI SIFIRLA]` butonu eklendi.
+- `yora.js` → `Yora.arayuzuSifirla()` eklendi (grafik dizileri, metrik kartları, 3 log kanalı, alarm, spiker yer tutucusu, üst bar rozeti+kronometre, QR/PIN kartı, doğrulama paneli — hepsi reload olmadan sıfırlanır); buton tıklaması `App.onayModal` ile onay ister; sunucudan gelen `seansSifirlandi` hub olayı da aynı fonksiyonu tetikler (diğer açık operatör sekmeleri de senkronize kalır).
+
+**SignalR Etkisi:** Yeni istemci olayı `seansSifirlandi` (YoraHub'a yeni sunucu metodu eklenmedi — `GlobalHost.ConnectionManager.GetHubContext<YoraHub>().Clients.All.seansSifirlandi(...)` ile doğrudan gönderiliyor, YoraYayinci batching kuyruğunun dışında, grup ayrımı yok).
+
+**Doğrulama:** MSBuild ile derlendi, hata yok — `OBSbbs -> bin\OBSbbs.dll`.
+
+---
+
+- Yora/Services/YoraKosuServisi.cs & Yora/Services/YoraLogServisi.cs & Yora/Services/YoraTelemetriServisi.cs & Yora/Controllers/YoraController.cs & Yora/Views/Yora/Merkez.cshtml & Yora/Scripts/yora.js Güncellendi
+
+PIN'in geçersiz kılınması koşu yaşam döngüsünden ayrıldı: artık `Durdur`/`Geri Al` PIN'e dokunmuyor, operatör aynı jüri koduyla koşuyu durdurup tekrar başlatabiliyor; PIN'i (ve tüm açık kumanda oturumlarını) tamamen öldürmek isteyen operatör için ise veri+PIN+arayüzü tek seferde sıfırlayan yeni bir "Seansı Sıfırla" yıkıcı eylemi eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

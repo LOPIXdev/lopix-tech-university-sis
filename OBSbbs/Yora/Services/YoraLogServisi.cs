@@ -102,6 +102,32 @@ namespace OBSbbs.Yora.Services
             }
         }
 
+        /// <summary>
+        /// FFB 5.1-ek5 — <c>YoraKosuServisi.SeansiSifirla</c> tarafindan cagirilir:
+        /// RAM'deki "son loglar" tamponunu bosaltir. <b>KALICI DB verisine
+        /// DOKUNMAZ</b> (bu tampon zaten TABLO_KOSU_LOG'un bir kopyasi degil,
+        /// yalnizca yeniden baglanan istemciye ilk goruntu vermek icindir —
+        /// bkz. sinif dokumantasyonu). Onceki koşunun log kalintisinin yeni
+        /// koşuya <c>YoraHub.DurumuGetir</c> ile sizmasini onler. Bekleyen
+        /// yazma kuyrugunu (<c>_kuyruk</c>) veya dusurulen kayit sayacini
+        /// ETKILEMEZ — onlar zaten DB'ye akan gercek veridir, sifirlanmazlar.
+        /// Exception sizdirmaz.
+        /// </summary>
+        public static void SonLoglariSifirla()
+        {
+            try
+            {
+                lock (_sonLoglarKilit)
+                {
+                    _sonLoglar.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI_SIM + " SonLoglariSifirla hatasi: " + ex.Message);
+            }
+        }
+
         private static void SonLoglaraEkle(object yayinNesnesi)
         {
             lock (_sonLoglarKilit)

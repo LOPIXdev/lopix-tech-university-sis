@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using Microsoft.AspNet.SignalR;
 using Newtonsoft.Json;
 using OBSbbs.Helpers;
 using OBSbbs.Models.Entity;
 using OBSbbs.Ortak;
 using OBSbbs.Yora.Core;
+using OBSbbs.Yora.Hubs;
 using OBSbbs.Yora.Models;
 
 namespace OBSbbs.Yora.Services
@@ -192,12 +195,16 @@ namespace OBSbbs.Yora.Services
                 YoraLogServisi.TahliyeDurdur();
                 YoraTelemetriServisi.Durdur();
 
-                // FFB 5.1-ek4: koşu kapaniyorsa kumanda kodu da olmelidir.
-                // Kod koşuya baglidir; koşu bittikten sonra gecerli kalan bir
-                // PIN, "sunum bitti ama kapi acik" demektir. Belirtecler de
-                // PIN'e bagli oldugu icin acik kumanda oturumlari ayni anda
-                // duser (Temizle nesli artirir).
-                YoraPinYoneticisi.Temizle();
+                // FFB 5.1-ek5: PIN yasam dongusu KOSU yasam dongusunden
+                // BAGIMSIZDIR — burada ARTIK YoraPinYoneticisi.Temizle()
+                // CAGRILMAZ. Gerekce: operator ayni jüri PIN'iyle koşuyu
+                // durdurup TEKRAR baslatabilmelidir (orn. bir senaryoyu
+                // yeniden calistirmak icin durdur→baslat yapmasi, jüriye
+                // "yeni kod okut" demek zorunda birakmamali). PIN'in tek
+                // olum yollari artik: (a) SeansiSifirla (asagida), (b)
+                // YoraAyar.PinGecerlilikDakika suresinin dolmasi (bkz.
+                // YoraPinYoneticisi.Dogrula/BelirtecGecerliMi), (c) PIN
+                // basina hatali deneme siniri (mevcut, degismedi).
 
                 Guid? kosuId = YoraKosuDurumu.AktifKosuId;
                 long toplam = YoraKosuDurumu.ToplamIslem;
@@ -326,14 +333,12 @@ namespace OBSbbs.Yora.Services
                 // 4) RAM durumunu sifirla.
                 YoraKosuDurumu.Sifirla();
 
-                // 4b) FFB 5.1-ek4 — kumanda kodunu burada da temizle.
-                //     TEK NOKTA YETMIYOR: adim 1 yalnizca koşu Hazirlaniyor/
-                //     Calisiyor/Durduruluyor iken KosuDurdur'a delege eder.
-                //     Koşu zaten Durduruldu/Tamamlandi/Hata iken "Geri Al"
-                //     basildiginda KosuDurdur HIC cagrilmaz; o yoldan gelen
-                //     kod, temizlik yapilmazsa suresi dolana kadar yasardi.
-                //     Temizle idempotenttir, iki kez cagrilmasi zararsizdir.
-                YoraPinYoneticisi.Temizle();
+                // FFB 5.1-ek5: burada ARTIK YoraPinYoneticisi.Temizle()
+                // CAGRILMAZ. "Geri Al" (bu metot) golge dunyayi siler ama PIN'e
+                // dokunmaz — PIN'in yasam dongusu koşununkinden BAGIMSIZDIR
+                // (bkz. KosuDurdur XML doc, ayni gerekce). PIN'i (ve acik
+                // kumanda oturumlarini) gercekten olduren TEK yer artik
+                // SeansiSifirla'dir.
 
                 // 5) TRUNCATE sonrasi dogrulama: golge tablolar 0, gercek tablolar degismedi.
                 var dogrulamaSonraSonuc = DogrulamaRaporu();
@@ -360,6 +365,123 @@ namespace OBSbbs.Yora.Services
                 YoraKosuDurumu.Sifirla();
 
                 return SonucModel<YoraGeriAlmaRaporu>.HataSonuc("Sistem eski haline donemedi: " + ex.Message);
+            }
+        }
+
+        // =====================================================================
+        // METOT 3B — SeansiSifirla (FFB 5.1-ek5: TAM sifirlama — veri + PIN + arayuz)
+        // =====================================================================
+
+        /// <summary>
+        /// <b>YIKICI ISLEM.</b> Bir sunum/prova oturumunu bastan baslatmak icin
+        /// TEK dugme: golge veriyi siler, kumanda PIN'ini (ve ona bagli TUM
+        /// acik kumanda oturumlarini) gecersiz kilar, RAM telemetri/log
+        /// tamponlarini bosaltir ve tum baglı istemcilere (operator ekrani +
+        /// varsa acik kumanda) "seansSifirlandi" paketiyle haber verir.
+        /// <para>
+        /// <b>SistemiEskiHalineDondur'dan (Geri Al) farki:</b> o metot yalnizca
+        /// veriyi temizler, PIN'e DOKUNMAZ (bkz. FFB 5.1-ek5 — PIN yasam
+        /// dongusu koşununkinden bagimsizdir). Bu metot ise PIN'i de olduren
+        /// TEK yerdir; operatorun "artik bu jüri PIN'ini herkes biliyor,
+        /// tamamen sifirdan baslamak istiyorum" dedigi andir.
+        /// </para>
+        /// <para>
+        /// Sira: (1) koşu calisiyorsa <see cref="KosuDurdur"/>, (2)
+        /// <see cref="SistemiEskiHalineDondur"/> (7 golge tablo TRUNCATE +
+        /// kapanis ozeti), (3) <see cref="YoraPinYoneticisi.Temizle"/> — ARTIK
+        /// SADECE BURADA cagrilir, (4) <see cref="YoraLogServisi"/> ve
+        /// <see cref="YoraTelemetriServisi"/>'nin RAM tamponlari (onceki
+        /// koşunun "son loglar"/"son anlik goruntu" kalintisi yeni koşuyu
+        /// kirletmesin), (5) <see cref="YoraKosuDurumu.Sifirla"/> (adim 2
+        /// zaten cagirir, idempotent oldugu icin tekrari zararsizdir — burada
+        /// aciklik icin ayrica belirtilir), (6) SignalR yayini.
+        /// </para>
+        /// <para>
+        /// Yayin <see cref="YoraYayinci"/> KUYRUGUNU KULLANMAZ: bu olay saniyede
+        /// binlerce degil, sunum basina birkac kez olusan BILEREK SEYREK bir
+        /// olaydir (Bolum 7'nin yasakladigi "olay basina Clients cagrisi"
+        /// hot-path telemetri icindir, bu ona girmez) ve DERHAL, batching
+        /// gecikmesi olmadan gitmelidir — istemci grafikleri/DOM'u geciken bir
+        /// tick yerine ANINDA sifirlamalidir. Grup ayrimi YOKTUR
+        /// (<c>Clients.All</c>): operator ekrani zaten <c>YoraOperatorGrubu</c>'na
+        /// katilir ama acik bir kumanda sekmesi (ileride SignalR baglarsa) da
+        /// aninda haberdar olsun diye kasitli olarak grupsuz gonderilir.
+        /// </para>
+        /// <para>Hicbir adim exception sizdirmaz; her adim kendi try/catch'inde izole edilir.</para>
+        /// </summary>
+        public SonucModel SeansiSifirla(int operatorKullaniciId)
+        {
+            try
+            {
+                Guid? kosuIdOnce = YoraKosuDurumu.AktifKosuId;
+                var asamaOnce = YoraKosuDurumu.Durum;
+
+                // 1) Koşu calisiyorsa once durdur.
+                if (asamaOnce == YoraKosuAsamasi.Hazirlaniyor ||
+                    asamaOnce == YoraKosuAsamasi.Calisiyor ||
+                    asamaOnce == YoraKosuAsamasi.Durduruluyor)
+                {
+                    KosuDurdur();
+                }
+
+                // 2) Golge dunyayi TAMAMEN sil (7 tablo TRUNCATE dahil RAM sifirlamasi).
+                var geriAlSonucu = SistemiEskiHalineDondur(operatorKullaniciId);
+
+                // 3) PIN'i (ve ona bagli TUM acik kumanda oturumlarini) olduren TEK yer.
+                YoraPinYoneticisi.Temizle();
+
+                // 4) RAM tamponlarini bosalt: onceki koşunun log/telemetri
+                //    kalintisi yeni koşuyu kirletmesin. Ikisi de kendi ici
+                //    try/catch ile exception sizdirmaz.
+                YoraLogServisi.SonLoglariSifirla();
+                YoraTelemetriServisi.SonGoruntuyuSifirla();
+
+                // 5) RAM durumu zaten adim 2 icinde sifirlandi (YoraKosuDurumu.Sifirla);
+                //    burada tekrar cagirmak idempotent ve zararsizdir, aciklik icin durur.
+                YoraKosuDurumu.Sifirla();
+
+                // 6) TUM baglı istemcilere ANINDA (batching kuyrugu ATLANARAK) haber ver.
+                SeansSifirlandiYayinla(kosuIdOnce);
+
+                LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Seans sifirlandi. OncekiKosuID=" + kosuIdOnce + ".");
+
+                return SonucModel.BasariliSonuc("Seans sıfırlandı.");
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " SeansiSifirla sirasinda beklenmeyen hata.", ex);
+
+                // Savunma: her ihtimalde RAM'i bosalt ve PIN'i olu birak ki
+                // sistem yari sifirlanmis, kilitli bir durumda kalmasin.
+                try { YoraPinYoneticisi.Temizle(); } catch { }
+                YoraKosuDurumu.Sifirla();
+
+                return SonucModel.HataSonuc("Seans sıfırlanamadı: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// <see cref="SeansiSifirla"/>'nin son adimi: tum baglı SignalR
+        /// istemcilerine (grup ayrimi olmadan) "seansSifirlandi" olayini
+        /// DERHAL yollar. Exception sizdirmaz; yayin basarisiz olsa bile
+        /// sifirlama islemi GECERLIDIR (kayip yalnizca bir ekran bildirimidir,
+        /// operator F5 ile de guncel/bos durumu gorur).
+        /// </summary>
+        private static void SeansSifirlandiYayinla(Guid? oncekiKosuId)
+        {
+            try
+            {
+                IHubContext baglam = GlobalHost.ConnectionManager.GetHubContext<YoraHub>();
+                baglam.Clients.All.seansSifirlandi(new
+                {
+                    tip = "seansSifirlandi",
+                    zamanUtc = DateTime.UtcNow,
+                    oncekiKosuId = oncekiKosuId
+                });
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI_SIM + " SeansSifirlandiYayinla hatasi: " + ex.Message);
             }
         }
 

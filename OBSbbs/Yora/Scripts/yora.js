@@ -861,6 +861,102 @@ var Yora = (function ($) {
     }
 
     // =================================================================
+    // SEANS SIFIRLAMA (FFB 5.1-ek5) — sayfa YENIDEN YUKLENMEDEN calisir.
+    // Tetikleyiciler: (a) [SEANSI SIFIRLA] butonunun basarili AJAX yaniti,
+    // (b) sunucudan gelen "seansSifirlandi" SignalR olayi (baglan() icinde
+    // _proxy.client.seansSifirlandi olarak baglanir) — boylece operator
+    // haricinde acik olan baska bir operator sekmesi de senkronize kalir.
+    // Bu olay YoraYayinci kuyrugunu KULLANMAZ (bkz. YoraKosuServisi.cs
+    // SeansSifirlandiYayinla XML doc), dolayisiyla paketIsle/topluPaket
+    // uzerinden DEGIL, ayri bir hub client metoduyla gelir.
+    // =================================================================
+    function arayuzuSifirla() {
+        try {
+            // --- Grafik dizileri (kayan pencere) + sparkline'lar ---
+            _g.zaman.length = 0;
+            _g.eszamanli.length = 0;
+            _g.islemSn.length = 0;
+            _g.ortGecikme.length = 0;
+            _g.p95.length = 0;
+            _g.kapi.length = 0;
+            _g.cpu.length = 0;
+            _g.kuyruk.length = 0;
+            _sonMetrik = null;
+
+            if (_grafiklerHazir) {
+                if (_grafik1) { _grafik1.update("none"); }
+                if (_grafik2) { _grafik2.update("none"); }
+            }
+
+            var grafikYukBos = document.getElementById("grafikYukBos");
+            var grafikGecikmeBos = document.getElementById("grafikGecikmeBos");
+            if (grafikYukBos) { grafikYukBos.hidden = false; }
+            if (grafikGecikmeBos) { grafikGecikmeBos.hidden = false; }
+
+            // --- Metrik kartlari "—" durumuna ---
+            _kartlariCiz();
+
+            // --- Uc log kanali ---
+            _logKanaliSifirla("logAna", "Koşu başlatılınca olaylar burada akacak.");
+            _logKanaliSifirla("logSenaryo", "Senaryo çalıştırıldıkça kartlar burada birikecek.");
+            _logKanaliSifirla("logGuvenlik", "Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.");
+
+            _anaKilitli = false;
+            _anaBekleyen = 0;
+            _anaRozetGuncelle();
+
+            _senaryoKartlari = {};
+            _senaryoSira = [];
+            _bannerKaldir();
+            _bannerSenaryo = null;
+
+            _guvenlikSayac = 0;
+            var guvenlikSayacEl = document.getElementById("logGuvenlikSayac");
+            if (guvenlikSayacEl) { guvenlikSayacEl.textContent = "0"; }
+
+            // --- Alarm seviyesi ---
+            _alarmSifirla();
+
+            // --- Spiker paneli (Parca 6 henuz baglanmadi; yer tutucu metni geri getirir) ---
+            var aiBos = document.querySelector(".yora-ai-bos");
+            if (aiBos) { aiBos.textContent = "Canlı spiker Parça 6'da bağlanacak."; }
+
+            // --- Ust bar: durum rozeti + kronometre ---
+            kronometreDurdur();
+            var kronometreEl = document.getElementById("yoraKronometre");
+            if (kronometreEl) { kronometreEl.textContent = "00:00:00"; }
+            durumGoster({ kosuDurumu: "Bosta" });
+
+            // --- QR/PIN kartı acıksa kapat (Merkez.cshtml'in kendi bilesenidir,
+            //     yora.js sadece DOM id'siyle sessizce kapatir). ---
+            var kumandaKoduKart = document.getElementById("yoraKumandaKoduKart");
+            if (kumandaKoduKart) { kumandaKoduKart.hidden = true; }
+
+            // --- Dogrulama paneli acıksa kapat: gosterdigi kiyaslama artik gecersiz. ---
+            _dogrulamaKapat();
+
+            // --- Ilk baglanmadaki "son loglar" tekrar oynatilabilsin diye sifirla. ---
+            _ilkLoglarAlindi = false;
+
+            _log("arayuz sifirlandi (seans sifirlama)");
+        } catch (e) {
+            _log("arayuzuSifirla hatasi", e);
+        }
+    }
+
+    function _logKanaliSifirla(elemanId, bosMesaj) {
+        var liste = document.getElementById(elemanId);
+        if (!liste) { return; }
+
+        _bosalt(liste);
+
+        var bos = document.createElement("div");
+        bos.className = "yora-log-bos";
+        bos.textContent = bosMesaj;
+        liste.appendChild(bos);
+    }
+
+    // =================================================================
     // DOGRULAMA PANELI
     // =================================================================
     function _dogrulamaAc() {
@@ -1235,6 +1331,16 @@ var Yora = (function ($) {
             try { paketIsle(paket); } catch (e) { _log("paketIsle hatasi", e); }
         };
 
+        // FFB 5.1-ek5: YoraYayinci kuyrugunu ATLAYARAK dogrudan gonderilen
+        // olay (bkz. YoraKosuServisi.SeansSifirlandiYayinla). Grup ayrimi
+        // yoktur (Clients.All), bu yuzden bu istemci de her zaman alir.
+        _proxy.client.seansSifirlandi = function (veri) {
+            try {
+                _log("seansSifirlandi ->", veri);
+                arayuzuSifirla();
+            } catch (e) { _log("seansSifirlandi isleme hatasi", e); }
+        };
+
         _proxy.client.durumGuncellendi = function (durum) {
             try {
                 durumGoster(durum);
@@ -1347,6 +1453,24 @@ var Yora = (function ($) {
                 _dogrulamaGetir(this);
             });
 
+            $("#yoraBtnSeansiSifirla").on("click", function () {
+                var btn = this;
+                var onayCagir = function () {
+                    App.ajaxGonder("/Yora/SeansiSifirla", {}, btn, function (yanit) {
+                        _log("SeansiSifirla ->", yanit);
+                        arayuzuSifirla();
+                    });
+                };
+                if (window.App && typeof App.onayModal === "function") {
+                    App.onayModal(
+                        "Seansı Sıfırla — Onay",
+                        "Çalışan koşu durdurulacak, TÜM simülasyon verisi silinecek; kumanda kodu ve açık kumanda oturumları GEÇERSİZ olacak. Bu işlem GERİ ALINAMAZ. Devam edilsin mi?",
+                        onayCagir);
+                } else {
+                    onayCagir();
+                }
+            });
+
             $("#yoraDogrulamaYenile").on("click", function () { _dogrulamaGetir(this); });
         } else {
             _log("site.js / App.ajaxGonder yuklu degil - butonlar devre disi");
@@ -1395,6 +1519,7 @@ var Yora = (function ($) {
         alarmAyarla: alarmAyarla,
         durumGoster: durumGoster,
         kronometreBaslat: kronometreBaslat,
-        kronometreDurdur: kronometreDurdur
+        kronometreDurdur: kronometreDurdur,
+        arayuzuSifirla: arayuzuSifirla
     };
 })(jQuery);

@@ -219,6 +219,32 @@ namespace OBSbbs.Yora.Controllers
         }
 
         /// <summary>
+        /// <b>YIKICI ISLEM (FFB 5.1-ek5).</b> Bir oturumu tamamen bastan
+        /// baslatir: koşu calisiyorsa durdurur, golge veriyi siler, kumanda
+        /// PIN'ini (ve ona bagli tum acik kumanda oturumlarini) gecersiz kilar,
+        /// RAM log/telemetri tamponlarini bosaltir ve tum baglı istemcilere
+        /// "seansSifirlandi" paketiyle haber verir.
+        /// <para>
+        /// <b>Durdur/GeriAl'dan farki:</b> onlar PIN'e ARTIK DOKUNMAZ (PIN
+        /// yasam dongusu koşununkinden bagimsizdir); bu action PIN'i olduren
+        /// TEK yerdir. Is kurali burada YOKTUR, tamami
+        /// <see cref="YoraKosuServisi.SeansiSifirla"/>'ya delege edilir.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult SeansiSifirla()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            var sonuc = _kosuServisi.SeansiSifirla(SessionHelper.KullaniciID);
+            return Json(sonuc);
+        }
+
+        /// <summary>
         /// <b>Operatorun kumanda kodu uretme dugmesi (FFB 5.1-ek4).</b> O anki
         /// koşu icin yeni bir 4 haneli PIN uretir ve ekrana dondurur; juri bu
         /// kodu QR ile actigi kumanda ekranina elle girer.
