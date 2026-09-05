@@ -3700,3 +3700,73 @@ Onay bekliyorum (görev talimatınızda "onay/dosya geldikten sonra işi yap" de
 **Risk ve Dikkat:** RAM kuyruğu `YoraSabitler.LogKuyrukBoyutu` (5000) sınırını aşarsa en eski kayıt FIFO düşürülür ve `YoraLogServisi.DusurulenKayitSayisi` sayacı artar — bu sayaç kapanış raporunda gösterilmeli ki veri kaybı gizlenmesin. Tahliye (DB yazma) hatası simülasyonu durdurmaz; dequeue edilmiş kayıtlar kuyruğa geri konur ve bir sonraki saniyede tekrar denenir, ancak bu geri koyma sırasında da kuyruk üst sınırı aşılırsa (DB uzun süre erişilemezse) düşme riski devam eder.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 12:41:20]
+## [FFB 2.1] YoraYukUretici — İki Katmanlı Yük Motoru
+
+**Değişen dosyalar**
+- `Yora/Services/YoraYukUretici.cs` — **Oluşturuldu**
+- `Yora/Core/YoraAyar.cs` — Güncellendi
+- `Web.config` — Güncellendi
+
+**Amaç:** Gölge dünyada gerçek eşzamanlılık üreten, jüri vitesine < 2 sn içinde tepki veren ve kuyruk derinliğini ölçen yük motoru.
+
+**İKİ KATMANLI EŞZAMANLILIK (zorunlu açıklama)**
+- **Katman 1 — Sanal kullanıcı:** hedef `YoraKosuDurumu.EszamanliHedef`'ten canlı okunur, tavanı `YoraAyar.MaksimumEszamanli`. Her sanal kullanıcı bağımsız bir `Task` döngüsüdür: düşün → işlem dene → logla → tekrar.
+- **Katman 2 — DB kapısı:** `SemaphoreSlim`, kapasitesi `YoraAyar.MaksimumDbEszamanli`. `SimDersSec` **yalnızca** bu kapıdan geçerek çağrılır.
+- **Neden kapı var:** Max Pool Size 500'dür; sanal kullanıcı sayısı bunun üstüne çıkabilir. Kapı olmasaydı fazla işçi doğrudan ADO.NET havuzuna gider ve "Timeout expired" alırdı — bu **sistemin yük davranışı değil, bizim mimarimizin hatası** olurdu ve jüriye "OBS 900 kullanıcıda çöktü" diye gösterilemezdi.
+- Kapıyla fazlalık havuza değil **kuyruğa** girer; kapıda bekleyen sayısı `AnlikDurum().KapiKuyrukDerinligi` olarak **ölçülür** — uydurma değil, gösterilebilir bir metrik (Bölüm 6).
+- Kapı ikinci bir işi daha yapar: EF6 senkron olduğu için kapıdan geçen her işlem bir ThreadPool iş parçacığını bloklar; kapı bu blokajı da aynı sayıyla sınırlar.
+
+**Yeni ayarlar (3 zorunlu + 2 ek)**
+| Anahtar | Varsayılan | Sınır |
+|---|---|---|
+| `Yora.MaksimumDbEszamanli` | 120 | 1–400 |
+| `Yora.RampaSuresiSn` | 5 | 1–120 |
+| `Yora.DurmaToleransSn` | 5 | 1–120 |
+| `Yora.DusunmeSuresiAltMs` | 200 | 0–60000 |
+| `Yora.DusunmeSuresiUstMs` | 1200 | 0–60000 |
+
+Son ikisi **görev listesinde yoktu** ama "düşünme süresi YoraAyar'dan" + "sabit sayı yasağı" birlikte zorunlu kıldı. `MaksimumDbEszamanli` XML doc'unda pool size uyarısı yazılı: YoraAyar connectionString'i okuyamadığı için bu kontrolü **yapamaz**, üst sınırın 400'de tutulmasının sebebi budur.
+
+**Rampa ve durma davranışı**
+- Denetçi döngüsü 250 ms'de bir çalışır → vites değişimine tepki ≤ 250 ms (< 2 sn şartı fazlasıyla sağlanır).
+- **Artış** rampa hızıyla sınırlıdır: tick başına en fazla `hedef / (RampaSuresiSn × 4)` görev açılır, yani hedefe `RampaSuresiSn` saniyede doğrusal varılır. **Azalış anında** uygulanır (en yüksek indeksten nazik dur sinyali).
+- Ayrıca ThreadPool **minimum** işçi sayısı koşu süresince kapı kapasitesinin üstüne çekilir (koşu bitince eski değere döner): yükseltilmezse havuz enjeksiyonu saniyede birkaç thread olduğu için ölçülen süreler DB'yi değil kuyruklanmayı gösterirdi.
+- `Durdur()` → iptal + `DurmaToleransSn` bekleme. Süre dolarsa görevler **zorla öldürülmez**; sonlanmayan sayı ölçülüp `AnlikDurum().SonlanmayanGorevSayisi` ve Seviye 4 log satırı olarak raporlanır.
+- App pool recycle: `IRegisteredObject` ile yakalanır → `YoraKosuDurumu.IsaretleHata` + temiz iptal.
+
+**Sonuç ve Etki:** Motor `AnlikDurum()` ile çalışan görev / kuyruk derinliği / aktif DB işlemi üçlüsünü verir — FFB 2.3 metrik toplayıcısının okuyacağı tek kaynak budur. Rastgelelik seed'lidir (`tohum = 7919 + yuvaIndeksi`, gölge katalog `ORDER BY` ile çekilir) → aynı hedefle iki koşu aynı diziyi üretir.
+
+**DB Değişikliği:** Yok. Şema/EDMX/migration yok; gölge katalog tek seferlik `SELECT`, yazma yalnızca `YoraSimSecimServisi` üzerinden.
+
+**YEDA/YAZA Etkisi:** Yok. FazHaritasi güncellenmedi, YazaAyar etkilenmedi.
+
+**SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi. Motor `YoraYayinci`'yi doğrudan çağırmaz; loglar zaten `YoraLogServisi` tahliyesiyle yayına gider.
+
+**LIVE TEST Önerileri**
+- [ ] Vites 0 → 300 → 60 → 300: yükseliş ~5 sn'de doğrusal, düşüş anında olmalı.
+- [ ] Vites 550'yi (tavan) aşan değer gönder → kırpma logu düşmeli.
+- [ ] Vites 400 iken `AnlikDurum().KapiKuyrukDerinligi` > 0 olmalı (kapı 120), `AktifDbIslemi` ≤ 120 kalmalı.
+- [ ] Koşu ortasında "Durdur" → 5 sn içinde `CalisanGorevSayisi` 0'a inmeli, `SonlanmayanGorevSayisi` 0 olmalı.
+- [ ] Koşu sırasında IIS app pool recycle → koşu durumu "Hata"ya geçmeli.
+
+**Risk ve Dikkat**
+- `Yora.MaksimumDbEszamanli` **elle** Max Pool Size'ın altında tutulmalı; kod bunu doğrulayamaz.
+- ThreadPool minimum işçi ayarı **süreç geneline** etki eder (yalnızca yukarı çekilir, koşu sonunda geri alınır). Bunu YORA yapmasaydı rampa gerçeği çarpıtırdı — gerekçe dosyada yazılı.
+- **Bulgu (bana ait değil, mevcut kod):** `YoraKosuDurumu.Baslat(senaryoAdi, eszamanliHedef)` ikinci parametreyi **hiç kullanmıyor** — `_eszamanliHedef` atanmıyor. Bu yüzden `KosuBaslat` sonrası hedef 0 kalır ve motor vites verilene kadar boşta bekler. Motor bu durumu bir uyarı loguyla bildiriyor. O dosya listemde olmadığı için **dokunmadım**; düzeltilmesi ayrı onay ister.
+
+**Yapılmayanlar (kasıtlı):** metrik örnekleme/kaydetme (FFB 2.3), doğrudan SignalR çağrısı, senaryo mantığı (kontenjan savaşı/saldırı — Parça 4), gerçek tablolara yazma, HTTP isteği. Motor henüz **hiçbir yerden çağrılmıyor** — controller/kumanda bağlaması sonraki adımın işi.
+
+**Yeni BR kodu:** Yok.
+
+**Doğrulama:** Roslyn ile `/langversion:7.3 /warn:4` altında gerçek `bin\OBSbbs.dll`'e karşı derlendi → **0 hata, 0 uyarı**. Web.config XML olarak parse edildi, 8 `Yora.*` anahtarı okunuyor.
+
+**Include in Project:**
+- `Yora\Services\YoraYukUretici.cs`
+
+---
+- Yora/Services/YoraYukUretici.cs Oluşturuldu && Yora/Core/YoraAyar.cs Güncellendi && Web.config Güncellendi
+Jüri sunumunda gerçek eşzamanlılık üretecek yük motoru kuruldu: sanal kullanıcı sayısı serbestçe yükselirken veritabanına giren işlem sayısı ayrı bir kapıyla sınırlanıyor, fazlalık ölçülebilir bir kuyruğa giriyor; vites değişimi 250 ms içinde hissediliyor ve motor durdurulduğunda hiçbir görev zorla öldürülmüyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

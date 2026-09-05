@@ -6,6 +6,8 @@ using OBSbbs.Yora.Core;
 using OBSbbs.Yora.Services;
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Mvc;
 
 namespace OBSbbs.Yora.Controllers
@@ -96,6 +98,50 @@ namespace OBSbbs.Yora.Controllers
 
             var sonuc = _kosuServisi.DogrulamaRaporu();
             return Json(sonuc, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> TestYuk(int hedef = 100, bool baslat = false, bool durdur = false)
+        {
+            var motor = OBSbbs.Yora.Services.YoraYukUretici.Ornek;
+
+            if (durdur)
+            {
+                await motor.Durdur();
+                return Json(new { Mesaj = "Yuk motoru durduruldu", Durum = motor.AnlikDurum() }, JsonRequestBehavior.AllowGet);
+            }
+
+            var kosuId = OBSbbs.Yora.Core.YoraKosuDurumu.AktifKosuId;
+            if (!kosuId.HasValue)
+            {
+                return Content("HATA: Once /yora/teshis uzerinden Kosu Baslatilmali!");
+            }
+
+            var durum = motor.AnlikDurum();
+
+            // Motor kapaliysa ve baslatma istendiyse
+            if (!durum.Calisiyor && baslat)
+            {
+                OBSbbs.Yora.Services.YoraLogServisi.TahliyeBaslat();
+                // Task.Run ile fire-and-forget baslat (istegi kilitlemesin)
+                _ = Task.Run(() => motor.Baslat(kosuId.Value, CancellationToken.None));
+                await Task.Delay(300); // Katalog yuklensin
+            }
+
+            // Jüri vitesi: hedefi degistir
+            motor.HedefiDegistir(hedef);
+
+            durum = motor.AnlikDurum();
+            return Json(new
+            {
+                Calisiyor = durum.Calisiyor,
+                Hedef = durum.HedefEszamanli,
+                CalisanGorev = durum.CalisanGorevSayisi,
+                AktifDb = durum.AktifDbIslemi,
+                KapiKuyrugu = durum.KapiKuyrukDerinligi,
+                KapiKapasitesi = durum.DbKapiKapasitesi,
+                Sonlanmayan = durum.SonlanmayanGorevSayisi
+            }, JsonRequestBehavior.AllowGet);
         }
 
 

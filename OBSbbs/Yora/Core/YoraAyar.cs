@@ -33,6 +33,23 @@ namespace OBSbbs.Yora.Core
         private const int MaksimumEszamanliUst = 1000;
         private const int MaksimumEszamanliVarsayilan = 550;
 
+        private const int MaksimumDbEszamanliAlt = 1;
+        private const int MaksimumDbEszamanliUst = 400;
+        private const int MaksimumDbEszamanliVarsayilan = 120;
+
+        private const int RampaSuresiSnAlt = 1;
+        private const int RampaSuresiSnUst = 120;
+        private const int RampaSuresiSnVarsayilan = 5;
+
+        private const int DurmaToleransSnAlt = 1;
+        private const int DurmaToleransSnUst = 120;
+        private const int DurmaToleransSnVarsayilan = 5;
+
+        private const int DusunmeMsAlt = 0;
+        private const int DusunmeMsUst = 60000;
+        private const int DusunmeAltMsVarsayilan = 200;
+        private const int DusunmeUstMsVarsayilan = 1200;
+
         private const int CanliPencereSnVarsayilan = 3;
 
         // --- Lazy okuyucular: her anahtar process omru boyunca yalnizca bir kez okunur ---
@@ -45,6 +62,21 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<int> _maksimumEszamanli =
             new Lazy<int>(() => IntOkuSinirli("Yora.MaksimumEszamanli", MaksimumEszamanliVarsayilan, MaksimumEszamanliAlt, MaksimumEszamanliUst));
+
+        private static readonly Lazy<int> _maksimumDbEszamanli =
+            new Lazy<int>(() => IntOkuSinirli("Yora.MaksimumDbEszamanli", MaksimumDbEszamanliVarsayilan, MaksimumDbEszamanliAlt, MaksimumDbEszamanliUst));
+
+        private static readonly Lazy<int> _rampaSuresiSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.RampaSuresiSn", RampaSuresiSnVarsayilan, RampaSuresiSnAlt, RampaSuresiSnUst));
+
+        private static readonly Lazy<int> _durmaToleransSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.DurmaToleransSn", DurmaToleransSnVarsayilan, DurmaToleransSnAlt, DurmaToleransSnUst));
+
+        private static readonly Lazy<int> _dusunmeAltMs =
+            new Lazy<int>(() => IntOkuSinirli("Yora.DusunmeSuresiAltMs", DusunmeAltMsVarsayilan, DusunmeMsAlt, DusunmeMsUst));
+
+        private static readonly Lazy<int> _dusunmeUstMs =
+            new Lazy<int>(() => IntOkuSinirli("Yora.DusunmeSuresiUstMs", DusunmeUstMsVarsayilan, DusunmeMsAlt, DusunmeMsUst));
 
         private static readonly Lazy<bool> _aiAktif =
             new Lazy<bool>(() => BoolOku("Yora.Ai.Enabled", false));
@@ -95,6 +127,81 @@ namespace OBSbbs.Yora.Core
         public static int MaksimumEszamanli
         {
             get { return _maksimumEszamanli.Value; }
+        }
+
+        /// <summary>
+        /// DB KAPISININ kapasitesi: ayni anda <c>YoraSimSecimServisi</c> uzerinden
+        /// veritabanina giren EN FAZLA islem sayisi ("Yora.MaksimumDbEszamanli").
+        /// 1-400 arasina sinirlanir; sinir disi veya parse edilemeyen deger
+        /// varsayilan 120'ye duser.
+        /// <para>
+        /// <b>Bu <see cref="MaksimumEszamanli"/> DEGILDIR.</b> Sanal kullanici
+        /// sayisi (Katman 1) bu degerin cok ustunde olabilir; fazlalik kapinin
+        /// onunde kuyruga girer ve kuyruk derinligi OLCULEBILIR bir metrik olur.
+        /// </para>
+        /// <para>
+        /// <b>UYARI — pool size baglantisi:</b> bu deger connectionString'deki
+        /// <c>Max Pool Size</c> degerinin (su an 500) ALTINDA kalmalidir; aksi
+        /// halde kapidan gecen islemler ADO.NET havuzunda "Timeout expired"
+        /// alir ve bu, sistemin yuk davranisi degil BIZIM mimarimizin hatasi
+        /// olur. <see cref="YoraAyar"/> connectionString'i OKUMAZ, dolayisiyla
+        /// bu kontrolu YAPAMAZ; ust sinirin 400'de tutulmasinin sebebi budur.
+        /// Max Pool Size dusurulurse bu deger de ELLE dusurulmelidir.
+        /// </para>
+        /// </summary>
+        public static int MaksimumDbEszamanli
+        {
+            get { return _maksimumDbEszamanli.Value; }
+        }
+
+        /// <summary>
+        /// Yuk ureticinin hedef eszamanliliga DOGRUSAL olarak cikma suresi,
+        /// saniye ("Yora.RampaSuresiSn"). 1-120 arasina sinirlanir; sinir disi
+        /// veya parse edilemeyen deger varsayilan 5'e duser.
+        /// <para>
+        /// Rampa olmadan yuzlerce Task ayni anda acilir ve ThreadPool starvation
+        /// olusur; olculen sureler o anda GERCEGI degil kuyruklanma gecikmesini
+        /// gosterir (Bolum 6 ihlali).
+        /// </para>
+        /// </summary>
+        public static int RampaSuresiSn
+        {
+            get { return _rampaSuresiSn.Value; }
+        }
+
+        /// <summary>
+        /// Motor durdurulduktan sonra sanal kullanici gorevlerinin sonlanmasi
+        /// icin taninan sure, saniye ("Yora.DurmaToleransSn"). 1-120 arasina
+        /// sinirlanir; sinir disi veya parse edilemeyen deger varsayilan 5'e duser.
+        /// <para>
+        /// Sure dolunca gorevler ZORLA OLDURULMEZ (Thread.Abort YASAK); yalnizca
+        /// sonlanmayan gorev sayisi olculur ve rapora yazilir.
+        /// </para>
+        /// </summary>
+        public static int DurmaToleransSn
+        {
+            get { return _durmaToleransSn.Value; }
+        }
+
+        /// <summary>
+        /// Sanal kullanicinin iki islem arasinda bekledigi "dusunme suresi"
+        /// ALT siniri, milisaniye ("Yora.DusunmeSuresiAltMs"). 0-60000 arasina
+        /// sinirlanir; varsayilan 200.
+        /// </summary>
+        public static int DusunmeAltMs
+        {
+            get { return _dusunmeAltMs.Value; }
+        }
+
+        /// <summary>
+        /// Sanal kullanicinin iki islem arasinda bekledigi "dusunme suresi"
+        /// UST siniri, milisaniye ("Yora.DusunmeSuresiUstMs"). 0-60000 arasina
+        /// sinirlanir; varsayilan 1200. Alt sinirdan kucuk verilirse cagiran
+        /// taraf alt sinira yukseltir.
+        /// </summary>
+        public static int DusunmeUstMs
+        {
+            get { return _dusunmeUstMs.Value; }
         }
 
         /// <summary>
