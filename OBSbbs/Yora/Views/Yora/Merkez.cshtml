@@ -3,41 +3,53 @@
     Layout = "~/Yora/Views/Shared/_YoraLayout.cshtml";
 }
 @*
-    YORA Komuta Merkezi - ISKELET.
-    Veri baglama YOK (Parca 4.2). Tum degerler "—" ya da bos.
-    Grafik cizimi / log akisi YOK (Parca 4.2, 4.3).
+    YORA Komuta Merkezi.
+    Parca 4.2: metrik kartlari + 2 grafik canli veriye bagli (yora.js).
+    Log akisi / alarm esik mantigi YOK (Parca 4.3).
 *@
 
 <div class="yora-govde">
 
     @* --------------------------------------- UST SERIT: 6 METRIK KARTI *@
+    @* Kart SIRASI yora.css nth-child sparkline renkleriyle ve yora.js
+       _kartlariCiz() ile eslidir; siralama degistirilmemeli. *@
     <section class="yora-metrik-serit">
         <div class="yora-metrik-kart">
             <span class="yora-metrik-etiket">Eşzamanlı Kullanıcı</span>
             <span class="yora-metrik-deger bos" id="mEszamanli">—</span>
+            <span class="yora-metrik-spark" id="sparkEszamanli"></span>
         </div>
         <div class="yora-metrik-kart">
             <span class="yora-metrik-etiket">İşlem / sn</span>
             <span class="yora-metrik-deger bos" id="mIslemSn">—</span>
+            <span class="yora-metrik-spark" id="sparkIslemSn"></span>
         </div>
         <div class="yora-metrik-kart">
             <span class="yora-metrik-etiket">Ort. Gecikme</span>
             <span class="yora-metrik-deger bos" id="mOrtGecikme">—</span>
             <span class="yora-metrik-birim">ms</span>
+            <span class="yora-metrik-spark" id="sparkOrtGecikme"></span>
         </div>
         <div class="yora-metrik-kart">
             <span class="yora-metrik-etiket">P95 Gecikme</span>
             <span class="yora-metrik-deger bos" id="mP95">—</span>
             <span class="yora-metrik-birim">ms</span>
+            <span class="yora-metrik-spark" id="sparkP95"></span>
         </div>
         <div class="yora-metrik-kart">
-            <span class="yora-metrik-etiket">Kapı Doluluğu</span>
+            @* Etiket AYNEN "İşlem Kapısı Doluluğu" — bu SQL Server connection
+               pool'u DEGILDIR, YORA'nin kendi DB kapisinin doluluk oranidir
+               (YoraTelemetriServisi.EkranEtiketiHavuzKullanim). *@
+            <span class="yora-metrik-etiket">İşlem Kapısı Doluluğu</span>
             <span class="yora-metrik-deger bos" id="mKapi">—</span>
+            <span class="yora-metrik-birim">%</span>
+            <span class="yora-metrik-spark" id="sparkKapi"></span>
         </div>
         <div class="yora-metrik-kart">
             <span class="yora-metrik-etiket">CPU</span>
             <span class="yora-metrik-deger bos" id="mCpu">—</span>
             <span class="yora-metrik-birim">%</span>
+            <span class="yora-metrik-spark" id="sparkCpu"></span>
         </div>
     </section>
 
@@ -87,5 +99,5 @@
 <div id="yoraGeriSayim" class="yora-gerisayim-katman" hidden>
     <div class="yora-gerisayim-baslik">Sahne Başlıyor</div>
     <div class="yora-gerisayim-rakam" id="yoraGeriSayimRakam">—</div>
-    <div class="yora-gerisayim-notu">Hazırlık tamamlanıyor…</div>
+    <div class="yora-gerisayim-notu" id="yoraGeriSayimNot">Hazırlık tamamlanıyor…</div>
 </div>

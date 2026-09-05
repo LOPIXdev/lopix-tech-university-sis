@@ -230,6 +230,27 @@
     color: var(--yora-soluk);
 }
 
+/* --- sparkline (kart alti, son 60 ornek) — AYRI Chart ORNEGI DEGIL --- */
+.yora-metrik-spark {
+    display: block;
+    width: 100%;
+    height: 22px;
+    margin-top: 4px;
+    color: var(--yora-soluk);
+    overflow: hidden;
+}
+
+.yora-metrik-spark svg { display: block; }
+
+/* Sparkline rengi grafik cizgileriyle esli; kart SIRASI Merkez.cshtml ile
+   sabittir (Eszamanli / Islem-sn / OrtGecikme / P95 / Kapi / CPU). */
+.yora-metrik-serit .yora-metrik-kart:nth-child(1) .yora-metrik-spark { color: #58a6ff; }
+.yora-metrik-serit .yora-metrik-kart:nth-child(2) .yora-metrik-spark { color: var(--yora-yesil); }
+.yora-metrik-serit .yora-metrik-kart:nth-child(3) .yora-metrik-spark { color: var(--yora-sari); }
+.yora-metrik-serit .yora-metrik-kart:nth-child(4) .yora-metrik-spark { color: var(--yora-turuncu); }
+.yora-metrik-serit .yora-metrik-kart:nth-child(5) .yora-metrik-spark { color: #58a6ff; }
+.yora-metrik-serit .yora-metrik-kart:nth-child(6) .yora-metrik-spark { color: var(--yora-mor); }
+
 @media (max-width: 1200px) {
     .yora-metrik-serit { grid-template-columns: repeat(3, 1fr); }
 }
@@ -267,10 +288,9 @@
     height: 220px;
 }
 
-.yora-grafik-govde canvas {
-    width: 100% !important;
-    height: 100% !important;
-}
+/* Chart.js (responsive) canvas'i kendisi olceklendirir; !important ile
+   zorlamak yeniden-boyutlandirma dongusune yol acar. Kapsayici sabit
+   yukseklik + position:relative yeterli. */
 
 .yora-grafik-bos {
     position: absolute;
@@ -281,7 +301,12 @@
     color: var(--yora-soluk);
     font-size: 12px;
     letter-spacing: 1px;
+    pointer-events: none;
 }
+
+/* tek yonlu gizleme: .yora-grafik-bos kendi display'ini ezdigi icin
+   [hidden] varyanti acikca gerekir */
+.yora-grafik-bos[hidden] { display: none; }
 
 @media (max-width: 1200px) {
     .yora-grafik-serit { grid-template-columns: 1fr; }
@@ -432,6 +457,10 @@
     background: rgba(13, 17, 23, 0.96);
     color: var(--yora-metin);
 }
+
+/* tek yonlu gizleme: katman kendi display:flex'ini ezdigi icin
+   [hidden] varyanti acikca gerekir */
+.yora-gerisayim-katman[hidden] { display: none; }
 
 .yora-gerisayim-baslik {
     font-size: 16px;

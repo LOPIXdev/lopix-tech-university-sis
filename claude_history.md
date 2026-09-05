@@ -4156,3 +4156,40 @@ YORA komuta merkezinin görsel kabuğu kuruldu: bağımsız koyu tema layout (ü
 **SignalR Etkisi:** Yok (yeni hub metodu/olayı eklenmedi; istemci mevcut `topluPaket` / `durumGuncellendi` / `durumuGetir` sözleşmesine bağlanır).
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 18:38:39]
+İstenen dosyaların tümünü okudum. Chart.js **v4.4.1** (Transkript.cshtml deseni: flat `scales`, `animation:false`, `maintainAspectRatio:false`). Paket zarfı: `{ tip, zamanUtc, kosuId, veri }`; metrik `veri` şeması `EkranNesnesiOlustur` camelCase (`eszamanliKullanici`, `islemSaniyede`, `ortalamaGecikmeMs`, `p95GecikmeMs`, `kuyrukDerinligi`, `havuzKullanimYuzde`, `havuzKullanimEtiketi`, `cpuYuzde`, `deadlockSayisi`).
+
+## Dokunulacak dosyalar:
+
+- **Yora/Scripts/yora.js** — Güncellenecek
+  `Yora.paketIsle`: `tip="metrik"` → veri modeli güncelle (kartlar + 2 grafik), `tip="durum"` → üst bar, `tip="gerisayim"` → tam ekran katman, `tip="log"/"senaryo"/"log-ozet"` → şimdilik `console`. **Kayan pencere:** JS sabiti `PENCERE_NOKTA = 120` (≈30 sn @4Hz); diziler dolunca `shift()+push()`, Chart'a mevcut dizi mutate edilip `chart.update('none')`. **Render kısıtlama:** her pakette veri modeli güncellenir, çizim `requestAnimationFrame` döngüsünde (ekran tazeleme hızında) "kirli" bayrağıyla yapılır. Grafik 1 çift eksen (sol: Eşzamanlı Kullanıcı alan, sağ: İşlem/sn çizgi). Grafik 2 (sol ms: Ort.+P95 çizgi, sağ: Kuyruk derinliği bar). `animation:false`, `responsive:true`, `maintainAspectRatio:false`, `beginAtZero` + kayan maksimumdan `suggestedMax`. NULL değer → `null` (grafik boşluğu) / kart `—`; **0/animasyonlu sayaç yok**. Sparkline: kart başına son 60 örnekten basit inline-SVG polyline (ayrı Chart yok). Kopunca grafik **donar** (dizi sıfırlanmaz); `reconnected` → `durumuGetir()` + gelen `sonMetrik` tek örnek olarak modele oturtulur. `Chart` tanımsızsa sayfa çökmez, "bekleniyor" katmanı kalır.
+
+- **Yora/Views/Yora/Merkez.cshtml** — Güncellenecek
+  "Kapı Doluluğu" kart etiketi → **"İşlem Kapısı Doluluğu"** (AYNEN). 6 metrik kartına sparkline kabı (`<span class="yora-metrik-spark" id="spark...">`). Geri sayım katmanındaki mesaj satırına id (`yoraGeriSayimNot`) — "Sistem hazırlanıyor…" için. Grafik `<canvas>` id'leri ve "bos" katmanları aynı kalır.
+
+- **Yora/Content/yora.css** — Güncellenecek
+  `.yora-metrik-spark` (yükseklik ~22px, taşma gizli), sparkline polyline rengi, geri sayım mesaj alanı stili. Grafik gövde yüksekliği/`canvas` uyumu için ufak düzeltme gerekirse.
+
+**Sunucu tarafı değişiklik YOK** (tamamen istemci). Log konsolu, alarm eşik mantığı, yeni kütüphane YAPILMAYACAK (4.3).
+
+Onaylıyor musunuz?
+
+### [2026-09-05 18:47:02]
+**[FFB 4.2] Grafik ve metrik kartı canlı veri bağlama**
+
+- Yora/Scripts/yora.js Güncellendi && Yora/Views/Yora/Merkez.cshtml Güncellendi && Yora/Content/yora.css Güncellendi
+
+`Yora.paketIsle` gelen `topluPaket` dizisini tipe göre dağıtıyor: `metrik` → kayan pencere modeli, `durum` → üst bar rozeti, `gerisayim` → tam ekran katman, `log`/`log-ozet`/`senaryo` → şimdilik `console` (4.3). İki Chart.js 4.4.1 grafiği kuruldu — Grafik 1 çift eksen (sol: Eşzamanlı Kullanıcı alan / sağ: İşlem/sn çizgi), Grafik 2 (sol ms: Ort.+P95 çizgi / sağ: Kuyruk derinliği bar). 6 metrik kartı canlı; "İşlem Kapısı Doluluğu" etiketi aynen kondu; kart başına son 60 örnekten inline-SVG sparkline (ayrı Chart örneği yok). NULL → grafikte boşluk / kartta "—"; sıfır işlemli pencerede Ort. Gecikme "—"; gerçek 0 ekrana basılmıyor; animasyonlu sayaç yok. Kopunca grafikler donar (dizi sıfırlanmaz), `reconnected` → `durumuGetir()` ile gelen `sonMetrik` tek örnek olarak modele oturtuluyor. `Chart` tanımsızsa sayfa çökmüyor, "bekleniyor" katmanı kalıyor.
+
+**Kayan pencere:** JS sabiti `PENCERE_NOKTA = 120` (~30 sn @ 4 Hz), YoraAyar'dan bağımsız. Diziler dolunca `shift()+push()`; Chart dataset'lerine dizi **referansı** verilip in-place mutasyon + `chart.update("none")` (yeni dizi verilmiyor, animasyon modu yok).
+
+**Render kısıtlama yöntemi:** paket ritmi ile çizim ritmi ayrıldı. Her `metrik` paketinde yalnızca veri modeli güncellenip `_kirli` bayrağı kalkıyor; çizim (kartlar + sparkline + `chart.update` + `suggestedMax` kayan maksimumdan) `requestAnimationFrame` döngüsünde, ekran tazeleme hızını aşmadan yapılıyor. Böylece 4 Hz metrik + senaryo paketleri üst üste binse bile tarayıcı takılmıyor.
+
+**Sunucu tarafı değişiklik yok** (tamamen istemci). CLAUDE_YORA.md Bölüm 6 (ölçülmemiş sayı ekrana basılmaz) ve Parça 3 Karar 3 (kapı etiketi) korundu.
+
+**SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi; mevcut `topluPaket` / `durumGuncellendi` / `durumuGetir` sözleşmesine bağlanıldı.
+
+**Not (onay bekleyen):** `_YoraLayout.cshtml` içindeki `yora.css?v=1` / `yora.js?v=1` sürüm sorguları liste dışı olduğu için bump edilmedi — tarayıcı önbelleği nedeniyle test ederken sert yenileme (Ctrl+F5) gerekebilir. İsterseniz bir sonraki adımda `?v=2` yapabilirim.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
