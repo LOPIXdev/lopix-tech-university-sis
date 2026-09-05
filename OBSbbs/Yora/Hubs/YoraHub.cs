@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNet.SignalR;
 using Microsoft.AspNet.SignalR.Hubs;
 using OBSbbs.Yora.Core;
+using OBSbbs.Yora.Services;
 
 namespace OBSbbs.Yora.Hubs
 {
@@ -45,18 +46,29 @@ namespace OBSbbs.Yora.Hubs
         }
 
         /// <summary>
-        /// Cagirana mevcut kosu durumunu tek paket olarak yollar. Yeniden
-        /// baglanan istemci son durumu bu metotla ceker. Bu adimda henuz
-        /// gercek bir kosu olmadigi icin sabit bir "bosta" durumu doner.
+        /// Cagirana mevcut kosu durumunu, son telemetri anlik goruntusunu ve
+        /// son loglari TEK pakette yollar. Yeniden baglanan istemci (F5 dahil)
+        /// sovun ortasina bu metotla duzgunce girer (bkz. CLAUDE_YORA.md Bolum 7).
+        /// Gercek durum <see cref="YoraKosuDurumu"/>'dan PULL ile okunur;
+        /// push-tabanli "durum" olayi bu adimin kapsami disidir.
         /// </summary>
         public void DurumuGetir()
         {
             try
             {
+                Guid? kosuId = YoraKosuDurumu.AktifKosuId;
+
                 var durum = new
                 {
-                    kosuDurumu = YoraSabitler.DURUM_HAZIR,
-                    mesaj = "Aktif kosu yok.",
+                    kosuId = kosuId,
+                    kosuDurumu = kosuId.HasValue ? YoraKosuDurumu.Durum.ToString() : YoraSabitler.DURUM_HAZIR,
+                    senaryoAdi = YoraKosuDurumu.SenaryoAdi,
+                    baslangicUtc = YoraKosuDurumu.BaslangicUtc,
+                    toplamIslem = YoraKosuDurumu.ToplamIslem,
+                    basariliIslem = YoraKosuDurumu.BasariliIslem,
+                    hataliIslem = YoraKosuDurumu.HataliIslem,
+                    sonMetrik = YoraTelemetriServisi.EkranNesnesiOlustur(YoraTelemetriServisi.AnlikGoruntu()),
+                    sonLoglar = YoraLogServisi.SonLoglari(50),
                     sunucuZamaniUtc = DateTime.UtcNow
                 };
 
@@ -65,6 +77,26 @@ namespace OBSbbs.Yora.Hubs
             catch (Exception ex)
             {
                 Trace.TraceError(YoraSabitler.LOG_ONEKI + "[HUB] DurumuGetir hatasi: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Cagirana RAM tamponundaki son <paramref name="adet"/> logu yollar
+        /// (1-200 arasina kirpilir). Teshis/yeniden baglanma senaryolari icindir.
+        /// </summary>
+        public void SonLoglar(int adet)
+        {
+            try
+            {
+                int kirpilan = adet;
+                if (kirpilan < 1) kirpilan = 1;
+                if (kirpilan > 200) kirpilan = 200;
+
+                Clients.Caller.sonLoglarGeldi(YoraLogServisi.SonLoglari(kirpilan));
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI + "[HUB] SonLoglar hatasi: " + ex.Message);
             }
         }
 
@@ -103,7 +135,7 @@ namespace OBSbbs.Yora.Hubs
 
                 for (int i = 0; i < kirpilan; i++)
                 {
-                    YoraYayinci.Ekle("Teshis.TestOlay", new { sira = i, zaman = DateTime.UtcNow });
+                    YoraYayinci.Ekle("Teshis.TestOlay", null, new { sira = i, zaman = DateTime.UtcNow });
                 }
             }
             catch (Exception ex)

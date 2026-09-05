@@ -448,7 +448,7 @@ namespace OBSbbs.Yora.Services
                 Yaz(kalici);
 
                 // --- 7) Ayni orneği SignalR'a da ver (RAM goruntusu — KuyrukDerinligi dahil) ---
-                YoraYayinci.Ekle("metrik", YayinNesnesiOlustur(ramGoruntusu));
+                YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_METRIK, ramGoruntusu.KosuID, EkranNesnesiOlustur(ramGoruntusu));
             }
             catch (Exception ex)
             {
@@ -527,8 +527,19 @@ namespace OBSbbs.Yora.Services
             }
         }
 
-        private static object YayinNesnesiOlustur(YoraTelemetriAnlikGoruntusu g)
+        /// <summary>
+        /// <see cref="YoraTelemetriAnlikGoruntusu"/>'nu SignalR/JS tarafinin
+        /// beklediği camelCase ekran nesnesine cevirir. "metrik" olayi ve
+        /// <see cref="Hubs.YoraHub.DurumuGetir"/>'in dondurdugu <c>sonMetrik</c>
+        /// AYNI bu bicimi kullanir — istemci tek bir sema ile ugrasir.
+        /// </summary>
+        public static object EkranNesnesiOlustur(YoraTelemetriAnlikGoruntusu g)
         {
+            if (g == null)
+            {
+                return null;
+            }
+
             return new
             {
                 kosuId = g.KosuID,

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using OBSbbs.Models.Entity;
 using OBSbbs.Yora.Core;
@@ -62,6 +63,56 @@ namespace OBSbbs.Yora.Services
         public static long DusurulenKayitSayisi
         {
             get { return Interlocked.Read(ref _dusurulenKayitSayisi); }
+        }
+
+        // =====================================================================
+        // Son loglar RAM tamponu — yalnizca yeniden baglanan istemciye "son N
+        // log" vermek icindir (bkz. YoraHub.DurumuGetir/SonLoglar). KALICI
+        // KAYNAK DEGILDIR; kalici kaynak her zaman DB'dir (TopluYazVeYayinla).
+        // =====================================================================
+
+        private const int SonLoglarTamponBoyutu = 200;
+
+        private static readonly object _sonLoglarKilit = new object();
+
+        private static readonly LinkedList<object> _sonLoglar = new LinkedList<object>();
+
+        /// <summary>
+        /// RAM tamponundaki son en fazla <paramref name="adet"/> logu, en
+        /// eskiden en yeniye siralanmis olarak dondurur. 1-200 arasina kirpilir.
+        /// Hic log yoksa bos liste doner (ASLA null).
+        /// </summary>
+        public static List<object> SonLoglari(int adet)
+        {
+            try
+            {
+                int kirpilan = adet;
+                if (kirpilan < 1) kirpilan = 1;
+                if (kirpilan > SonLoglarTamponBoyutu) kirpilan = SonLoglarTamponBoyutu;
+
+                lock (_sonLoglarKilit)
+                {
+                    return _sonLoglar.Skip(Math.Max(0, _sonLoglar.Count - kirpilan)).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI_SIM + " SonLoglari hatasi: " + ex.Message);
+                return new List<object>();
+            }
+        }
+
+        private static void SonLoglaraEkle(object yayinNesnesi)
+        {
+            lock (_sonLoglarKilit)
+            {
+                _sonLoglar.AddLast(yayinNesnesi);
+
+                while (_sonLoglar.Count > SonLoglarTamponBoyutu)
+                {
+                    _sonLoglar.RemoveFirst();
+                }
+            }
         }
 
         // =====================================================================
@@ -328,7 +379,9 @@ namespace OBSbbs.Yora.Services
             // Ayni tahliyede SignalR kuyruguna da ver — tek okuma, iki hedef.
             for (int i = 0; i < toplu.Count; i++)
             {
-                YoraYayinci.Ekle("log", YayinNesnesiOlustur(toplu[i]));
+                object yayinNesnesi = YayinNesnesiOlustur(toplu[i]);
+                SonLoglaraEkle(yayinNesnesi);
+                YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_LOG, toplu[i].KosuID, yayinNesnesi);
             }
         }
 

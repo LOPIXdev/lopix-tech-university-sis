@@ -52,6 +52,10 @@ namespace OBSbbs.Yora.Core
 
         private const int CanliPencereSnVarsayilan = 3;
 
+        private const int TickBasinaMaksLogAlt = 10;
+        private const int TickBasinaMaksLogUst = 500;
+        private const int TickBasinaMaksLogVarsayilan = 60;
+
         // --- Lazy okuyucular: her anahtar process omru boyunca yalnizca bir kez okunur ---
 
         private static readonly Lazy<bool> _aktif =
@@ -95,6 +99,9 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<string> _notionBaslik =
             new Lazy<string>(() => NotionBaslikOku());
+
+        private static readonly Lazy<int> _tickBasinaMaksLog =
+            new Lazy<int>(() => IntOkuSinirli("Yora.TickBasinaMaksLog", TickBasinaMaksLogVarsayilan, TickBasinaMaksLogAlt, TickBasinaMaksLogUst));
 
         // --- Genel ana anahtar (master kill switch) ---
 
@@ -247,6 +254,23 @@ namespace OBSbbs.Yora.Core
         public static string NotionBaslik
         {
             get { return _notionBaslik.Value; }
+        }
+
+        /// <summary>
+        /// Tek bir SignalR tick'inde (bkz. <see cref="TickHz"/>) istemciye
+        /// TAM olarak gonderilecek EN FAZLA log kaydi sayisi ("Yora.TickBasinaMaksLog").
+        /// 10-500 arasina sinirlanir; sinir disi veya parse edilemeyen deger
+        /// varsayilan 60'a duser.
+        /// <para>
+        /// Bu sinirin ustundeki loglar ATILMAZ (DB'ye ve kapanis raporuna
+        /// hepsi yazilir); yalnizca CANLI EKRANA gonderilmezler, yerlerine
+        /// <see cref="Core.YoraYayinci"/>'nin urettigi bir ozet satiri gider
+        /// (bkz. YoraYayinci XML doc).
+        /// </para>
+        /// </summary>
+        public static int TickBasinaMaksLog
+        {
+            get { return _tickBasinaMaksLog.Value; }
         }
 
         // --- Ozel okuyucular ---

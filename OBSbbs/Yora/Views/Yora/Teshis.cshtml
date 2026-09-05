@@ -9,57 +9,95 @@
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <style>
         body { padding: 24px; background-color: #1b1e21; color: #e9ecef; }
-        .yora-panel { max-width: 900px; margin: 0 auto; }
+        .yora-panel { max-width: 1100px; margin: 0 auto; }
         #yoraKonsol {
             background-color: #0d0f11;
-            color: #7ee787;
             font-family: Consolas, monospace;
-            font-size: 0.85rem;
-            height: 320px;
+            font-size: 0.82rem;
+            height: 360px;
             overflow-y: auto;
             padding: 10px;
             border-radius: 4px;
             white-space: pre-wrap;
         }
         .rozet-buyuk { font-size: 1rem; padding: 0.5em 0.9em; }
+        .log-1 { color: #7ee787; }
+        .log-2 { color: #f2c94c; }
+        .log-3 { color: #ff6b6b; }
+        .log-4 { color: #ff2d55; font-weight: bold; }
+        .log-0 { color: #adb5bd; }
+        .metrik-tablo td, .metrik-tablo th { padding: 0.25rem 0.6rem; }
+        .sayac-kutu {
+            background-color: #23272b;
+            border-radius: 4px;
+            padding: 10px 14px;
+        }
     </style>
 </head>
 <body>
     <div class="yora-panel">
         <h3>YORA — SignalR Teşhis Ekranı</h3>
-        <p class="text-muted">Bu ekran yalnızca bağlantı, taşıma katmanı ve toplu yayın (batching) davranışını doğrulamak içindir.</p>
+        <p class="text-muted">Bu ekran yalnızca bağlantı, taşıma katmanı, toplu yayın (batching) ve yayın hattının davranışını doğrulamak içindir. Güzel ekran Parça 5'in işidir; burada amaç KANIT.</p>
 
         <div class="mb-3">
             <strong>Bağlantı Durumu:</strong>
             <span id="rozetDurum" class="badge badge-secondary rozet-buyuk">Bağlanıyor...</span>
-        </div>
-
-        <div class="mb-3">
-            <strong>Taşıma Katmanı:</strong>
+            <strong class="ml-3">Taşıma Katmanı:</strong>
             <span id="rozetTasima" class="badge badge-dark rozet-buyuk">—</span>
         </div>
 
         <div class="mb-3">
-            <button id="btnPing" class="btn btn-primary" disabled>Ping</button>
+            <button id="btnPing" class="btn btn-primary btn-sm" disabled>Ping</button>
             <span id="pingSonuc" class="ml-2"></span>
-        </div>
-
-        <div class="mb-3">
-            <button id="btnTestYayini" class="btn btn-warning" disabled>Test Yayını (100 olay)</button>
+            <button id="btnTestYayini" class="btn btn-warning btn-sm ml-3" disabled>Test Yayını (100 olay)</button>
             <span id="testYayiniSonuc" class="ml-2"></span>
         </div>
 
         <hr />
-        <h5>Kosu Yasam Dongusu (FFB 1.3)</h5>
+        <h5>Koşu Yaşam Döngüsü</h5>
         <div id="global-csrf-token" style="display:none">@Html.AntiForgeryToken()</div>
         <div class="mb-3">
-            <button id="btnKosuBaslat" class="btn btn-success">Başlat</button>
+            <button id="btnKosuBaslat" class="btn btn-success">Koşu Başlat</button>
             <button id="btnKosuDurdur" class="btn btn-secondary">Durdur</button>
             <button id="btnGeriAl" class="btn btn-danger">Geri Al (Tek Tık)</button>
-            <button id="btnDogrulama" class="btn btn-info">Doğrulama</button>
+            <button id="btnDogrulama" class="btn btn-info">Doğrula</button>
         </div>
 
-        <h5>Ham Paket Akışı</h5>
+        <div class="mb-4 form-inline">
+            <label for="inputHedef" class="mr-2">Hedef eşzamanlılık:</label>
+            <input id="inputHedef" type="number" min="0" max="1000" value="50" class="form-control form-control-sm mr-2" style="width:100px" />
+            <button id="btnUygula" class="btn btn-primary btn-sm">Uygula (canlı değişim)</button>
+            <span id="uygulaSonuc" class="ml-2"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-7">
+                <h5>Anlık Metrikler</h5>
+                <table class="table table-sm table-dark metrik-tablo mb-0">
+                    <tbody>
+                        <tr><th>Eşzamanlı Kullanıcı</th><td id="mEszamanli">—</td>
+                            <th>İşlem/sn</th><td id="mIslemSn">—</td></tr>
+                        <tr><th>Ort. Gecikme (ms)</th><td id="mOrtGecikme">—</td>
+                            <th>P95 Gecikme (ms)</th><td id="mP95">—</td></tr>
+                        <tr><th id="mHavuzEtiket">İşlem Kapısı Doluluğu</th><td id="mHavuz">—</td>
+                            <th>Kuyruk Derinliği</th><td id="mKuyruk">—</td></tr>
+                        <tr><th>CPU %</th><td id="mCpu">—</td>
+                            <th>Deadlock (kümülatif)</th><td id="mDeadlock">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-5">
+                <h5>İstemci Tarafı Sayaçlar</h5>
+                <div class="sayac-kutu">
+                    <div>Alınan paket sayısı: <strong id="sPaket">0</strong></div>
+                    <div>Alınan olay sayısı: <strong id="sOlay">0</strong></div>
+                    <div>Son paketten bu yana: <strong id="sSonPaket">—</strong> ms</div>
+                    <div>Ortalama paket/sn: <strong id="sOrtalama">—</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <h5>Ham Paket Akışı (en fazla 200 satır)</h5>
         <div id="yoraKonsol"></div>
     </div>
 
@@ -81,11 +119,90 @@
             var testOlaySayisi = 0;
             var testSayimAktif = false;
 
-            function konsolaYaz(satir) {
-                var zaman = new Date().toISOString().substr(11, 12);
-                $konsol.append("[" + zaman + "] " + satir + "\n");
+            // ------------------- İstemci tarafı sayaçlar -------------------
+            var genelPaketSayisi = 0;
+            var genelOlaySayisi = 0;
+            var ilkPaketZamani = null;
+            var sonPaketZamaniMs = null;
+            var MAKS_SATIR = 200;
+            var satirSayisi = 0;
+
+            function konsolaYazHtml(satirHtml) {
+                if (satirSayisi >= MAKS_SATIR) {
+                    $konsol.children().first().remove();
+                } else {
+                    satirSayisi++;
+                }
+                $konsol.append(satirHtml + "\n");
                 $konsol.scrollTop($konsol[0].scrollHeight);
             }
+
+            function konsolaYaz(satir) {
+                var zaman = new Date().toISOString().substr(11, 12);
+                konsolaYazHtml("<span>[" + zaman + "] " + satir + "</span>");
+            }
+
+            function kacir(metin) {
+                return $("<div>").text(metin == null ? "" : String(metin)).html();
+            }
+
+            function seviyeSinifi(seviye) {
+                return "log-" + (seviye === 1 || seviye === 2 || seviye === 3 || seviye === 4 ? seviye : 0);
+            }
+
+            function logSatiriYaz(zamanUtc, veri) {
+                var zaman = (zamanUtc || new Date().toISOString()).toString().substr(11, 12);
+                var parcalar = [];
+                if (veri.fazKodu) parcalar.push("(" + kacir(veri.fazKodu) + ")");
+                if (veri.senaryoKodu) parcalar.push("[" + kacir(veri.senaryoKodu) + "]");
+                if (veri.brKodu) parcalar.push("[" + kacir(veri.brKodu) + "]");
+                if (veri.ogrenciNo) parcalar.push("Öğr:" + kacir(veri.ogrenciNo));
+                if (veri.dersKodu) parcalar.push("Ders:" + kacir(veri.dersKodu));
+                if (veri.sureMs !== undefined && veri.sureMs !== null) parcalar.push(veri.sureMs + "ms");
+
+                var satir = "[" + zaman + "] " + kacir(veri.mesaj) + (parcalar.length ? " " + kacir(parcalar.join(" ")) : "");
+                konsolaYazHtml("<span class='" + seviyeSinifi(veri.seviye) + "'>" + satir + "</span>");
+            }
+
+            function logOzetiYaz(zamanUtc, veri) {
+                var zaman = (zamanUtc || new Date().toISOString()).toString().substr(11, 12);
+                konsolaYazHtml("<span class='text-muted'>[" + zaman + "] " + kacir(veri.mesaj) + "</span>");
+            }
+
+            function metrikGuncelle(veri) {
+                function g(deger) { return (deger === null || deger === undefined) ? "—" : deger; }
+                $("#mEszamanli").text(g(veri.eszamanliKullanici));
+                $("#mIslemSn").text(g(veri.islemSaniyede));
+                $("#mOrtGecikme").text(g(veri.ortalamaGecikmeMs));
+                $("#mP95").text(g(veri.p95GecikmeMs));
+                $("#mHavuz").text(veri.havuzKullanimYuzde === null || veri.havuzKullanimYuzde === undefined ? "—" : veri.havuzKullanimYuzde + "%");
+                if (veri.havuzKullanimEtiketi) $("#mHavuzEtiket").text(veri.havuzKullanimEtiketi);
+                $("#mKuyruk").text(g(veri.kuyrukDerinligi));
+                $("#mCpu").text(veri.cpuYuzde === null || veri.cpuYuzde === undefined ? "—" : veri.cpuYuzde + "%");
+                $("#mDeadlock").text(g(veri.deadlockSayisi));
+            }
+
+            function sayaclariGuncelle(paketUzunlugu) {
+                var simdi = Date.now();
+                genelPaketSayisi += 1;
+                genelOlaySayisi += paketUzunlugu;
+                if (ilkPaketZamani === null) ilkPaketZamani = simdi;
+                sonPaketZamaniMs = simdi;
+
+                $("#sPaket").text(genelPaketSayisi);
+                $("#sOlay").text(genelOlaySayisi);
+
+                var gecenSn = (simdi - ilkPaketZamani) / 1000;
+                $("#sOrtalama").text(gecenSn > 0 ? (genelPaketSayisi / gecenSn).toFixed(2) : "—");
+            }
+
+            setInterval(function () {
+                if (sonPaketZamaniMs === null) {
+                    $("#sSonPaket").text("—");
+                    return;
+                }
+                $("#sSonPaket").text(Date.now() - sonPaketZamaniMs);
+            }, 250);
 
             function durumRozetiGuncelle(metin, sinif) {
                 $rozetDurum.text(metin).attr("class", "badge rozet-buyuk " + sinif);
@@ -103,20 +220,58 @@
             };
 
             hub.client.durumGuncellendi = function (durum) {
-                konsolaYaz("DURUM: " + JSON.stringify(durum));
+                konsolaYaz("DURUM: kosuId=" + durum.kosuId + ", " + durum.kosuDurumu +
+                    ", toplam=" + durum.toplamIslem + " (başarılı=" + durum.basariliIslem + ", hatalı=" + durum.hataliIslem + ")");
+
+                if (durum.sonMetrik) {
+                    metrikGuncelle(durum.sonMetrik);
+                }
+
+                if (durum.sonLoglar && durum.sonLoglar.length) {
+                    for (var i = 0; i < durum.sonLoglar.length; i++) {
+                        logSatiriYaz(durum.sonLoglar[i].zamanUtc, durum.sonLoglar[i]);
+                    }
+                }
+            };
+
+            hub.client.sonLoglarGeldi = function (loglar) {
+                konsolaYaz("SON LOGLAR (" + loglar.length + " kayıt)");
+                for (var i = 0; i < loglar.length; i++) {
+                    logSatiriYaz(loglar[i].zamanUtc, loglar[i]);
+                }
             };
 
             hub.client.topluPaket = function (paket) {
-                konsolaYaz("TOPLU PAKET (" + paket.length + " olay)");
+                sayaclariGuncelle(paket.length);
 
                 if (testSayimAktif) {
                     testPaketSayisi += 1;
                     testOlaySayisi += paket.length;
                     $testYayiniSonuc.text(testPaketSayisi + " paket / " + testOlaySayisi + " olay geldi.");
                 }
-            };
 
-            var grupOperator = "@ViewBag.GrupOperator";
+                for (var i = 0; i < paket.length; i++) {
+                    var eleman = paket[i];
+
+                    switch (eleman.tip) {
+                        case "log":
+                            logSatiriYaz(eleman.zamanUtc, eleman.veri);
+                            break;
+                        case "log-ozet":
+                            logOzetiYaz(eleman.zamanUtc, eleman.veri);
+                            break;
+                        case "metrik":
+                            metrikGuncelle(eleman.veri);
+                            break;
+                        case "durum":
+                            konsolaYaz("DURUM OLAYI: " + JSON.stringify(eleman.veri));
+                            break;
+                        default:
+                            konsolaYaz(kacir(eleman.tip) + ": " + JSON.stringify(eleman.veri));
+                            break;
+                    }
+                }
+            };
 
             $.connection.hub.start()
                 .done(function () {
@@ -126,11 +281,14 @@
                     $btnTestYayini.prop("disabled", false);
                     konsolaYaz("Bağlantı kuruldu.");
                     hub.server.katil(grupOperator);
+                    hub.server.durumuGetir();
                 })
                 .fail(function () {
                     durumRozetiGuncelle("Koptu", "badge-danger");
                     konsolaYaz("Bağlantı kurulamadı.");
                 });
+
+            var grupOperator = "@ViewBag.GrupOperator";
 
             $.connection.hub.reconnecting(function () {
                 durumRozetiGuncelle("Yeniden bağlanıyor", "badge-warning");
@@ -166,13 +324,14 @@
                 hub.server.testYayini(100);
             });
 
-            // ------------------- Kosu yasam dongusu (test amacli) -------------------
+            // ------------------- Koşu yaşam döngüsü + yük kumandası -------------------
             var csrfToken = $("#global-csrf-token input[name='__RequestVerificationToken']").val();
 
             var urlBaslat = "@Url.Action("Baslat", "Yora")";
             var urlDurdur = "@Url.Action("Durdur", "Yora")";
             var urlGeriAl = "@Url.Action("GeriAl", "Yora")";
             var urlDogrulama = "@Url.Action("Dogrulama", "Yora")";
+            var urlTestYuk = "@Url.Action("TestYuk", "Yora")";
 
             function kosuCagir(etiket, url, tip, data) {
                 $.ajax({
@@ -203,6 +362,18 @@
 
             $("#btnDogrulama").on("click", function () {
                 kosuCagir("Dogrulama", urlDogrulama, "GET");
+            });
+
+            $("#btnUygula").on("click", function () {
+                var hedef = parseInt($("#inputHedef").val(), 10) || 0;
+                $("#uygulaSonuc").text("Uygulanıyor...");
+                $.get(urlTestYuk, { hedef: hedef, baslat: true }).done(function (yanit) {
+                    $("#uygulaSonuc").text("Hedef=" + yanit.Hedef + ", Çalışan=" + yanit.CalisanGorev + ", KapıKuyruğu=" + yanit.KapiKuyrugu);
+                    konsolaYaz("Uygula -> " + JSON.stringify(yanit));
+                }).fail(function (xhr) {
+                    $("#uygulaSonuc").text("HATA");
+                    konsolaYaz("Uygula -> HATA (HTTP " + xhr.status + ")");
+                });
             });
         });
     </script>

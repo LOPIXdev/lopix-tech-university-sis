@@ -3840,3 +3840,39 @@ Derleme temiz, 0 hata/uyarı. Şimdi kapanış raporu.
 Jüri ekranına ve kapanış raporuna gidecek gerçek metrikleri (eşzamanlılık, TPS, gecikme ortalaması/P95, kuyruk derinliği, deadlock sayısı, kapı doluluğu, CPU) saniyede bir ölçüp lock-free şekilde toplayan ve kalıcı tabloya yazan telemetri servisi kuruldu; ölçülemeyen hiçbir değer uydurulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 13:17:09]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yora/Core/YoraYayinci.cs` — Güncellenecek (paket zarfı `{ tip, zamanUtc, kosuId, veri }` olarak sabitlenecek, `Ekle` imzasına `kosuId` eklenecek, tick-başına-maks-log kısıtlaması eklenecek)
+- `OBSbbs/Yora/Core/YoraAyar.cs` — Güncellenecek (`TickBasinaMaksLog` property, sınır 10-500, varsayılan 60)
+- `OBSbbs/Yora/Hubs/YoraHub.cs` — Güncellenecek (`DurumuGetir` gerçek durum+son metrik+son N log dönecek; yeni `SonLoglar(int adet)` metodu; `TestYayini` çağrısı yeni `Ekle` imzasına uyarlanacak)
+- `OBSbbs/Yora/Services/YoraLogServisi.cs` — Güncellenecek (küçük bir RAM halka tamponu eklenecek ki Hub reconnect'te "son N log" verebilsin; `YoraYayinci.Ekle` çağrısı yeni imzaya uyarlanacak)
+- `OBSbbs/Yora/Services/YoraTelemetriServisi.cs` — Güncellenecek (yalnızca `YoraYayinci.Ekle` çağrısı yeni imzaya uyarlanacak — mantık değişmeyecek)
+- `OBSbbs/Yora/Views/Yora/Teshis.cshtml` — Güncellenecek (istenen butonlar/sayaçlar/log akışı, sade Bootstrap)
+- `OBSbbs/Web.config` — Güncellenecek (`Yora.TickBasinaMaksLog` appSetting eklenecek, yorum satırıyla)
+
+Not: "durum" olay tipini (Basladi/Durdu/Tamamlandi/Hata) `YoraYayinci`'de tip/zarf olarak tanımlayacağım, ama gerçek zamanlı **push** olarak yayınlamak `YoraKosuServisi.cs`/`YoraKosuDurumu.cs`'e dokunmayı gerektirir — bu görevin dokunma listesinde yok. Bunun yerine `DurumuGetir` **pull** ile (Hub çağrıldığında `YoraKosuDurumu`'ndan okuyarak) gerçek durumu verecek; F5/reconnect senaryosu böyle karşılanmış olacak. Push-tabanlı "durum" yayını istenirse ayrı onay gerekir.
+
+Bu liste ve kapsam onaylanırsa devam ederim.
+
+### [2026-09-05 13:22:42]
+All expected. The implementation is complete.
+
+**Dokunulan dosyalar:**
+- `OBSbbs/Yora/Core/YoraYayinci.cs` Güncellendi
+- `OBSbbs/Yora/Core/YoraAyar.cs` Güncellendi
+- `OBSbbs/Yora/Hubs/YoraHub.cs` Güncellendi
+- `OBSbbs/Yora/Services/YoraLogServisi.cs` Güncellendi
+- `OBSbbs/Yora/Services/YoraTelemetriServisi.cs` Güncellendi
+- `OBSbbs/Yora/Views/Yora/Teshis.cshtml` Güncellendi
+- `OBSbbs/Web.config` Güncellendi
+
+Yayın hattı sabit bir zarfa ({tip, zamanUtc, kosuId, veri}) oturtuldu; log/metrik/durum/log-özet olay tipleri tanımlandı ve tick-başına-log kısıtlaması (Yora.TickBasinaMaksLog, varsayılan 60) eklendi. Hub artık DurumuGetir'de gerçek koşu durumu + son metrik + son 50 logu tek pakette pull ile veriyor (reconnect/F5 senaryosu), SonLoglar(adet) eklendi. Teşhis ekranına koşu butonları, hedef eşzamanlılık + Uygula, renklendirilmiş 200 satırlık ham log akışı, anlık metrik tablosu ve istemci taraflı paket/olay sayaçları eklendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+**SignalR Etkisi:** `topluPaket` zarfı `{tip, zamanUtc, kosuId, veri}` olarak sabitlendi (tip: `log`/`metrik`/`durum`/`log-ozet`); Hub'a yeni metot `SonLoglar(int adet)` eklendi; `DurumuGetir` artık gerçek veri (kosuDurumu, sonMetrik, sonLoglar) döndürüyor.
+
+**Not (kapsam dışı bırakılan):** "durum" olayının **push** ile (koşu Başladı/Durdu/Tamamlandı/Hata anında) otomatik yayınlanması `YoraKosuServisi.cs`/`YoraKosuDurumu.cs`'e dokunmayı gerektirir — onaylanan dokunma listesinde yoktu, bu yüzden yalnızca **pull** (DurumuGetir çağrıldığında) olarak karşılandı. İstenirse ayrı bir onay turuyla eklenebilir.
+
+Bu değişiklikleri derleyip test etmek için Visual Studio/msbuild gerekiyor; bu ortamda derleme çalıştırılmadı — kod gözden geçirmesi ve tutarlılık kontrolleri elle yapıldı.
