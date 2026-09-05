@@ -3441,3 +3441,62 @@ SignalR/OWIN omurgası kuruldu: `Startup.cs` OWIN giriş noktası olarak eklendi
 **SignalR Etkisi:** `app.MapSignalR()` yalnızca `Web.config`'teki `Yora.Enabled=true` olduğunda çağrılır (şu an `false`); `Configuration(IAppBuilder)` tamamı try/catch içinde, hata durumunda `[YORA][OWIN]` önekiyle `Trace.TraceError` yazıp sessizce döner — henüz map edilen hub metodu/olay yok.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 09:42:14]
+**Application_Start (önce):**
+```csharp
+protected void Application_Start()
+{
+    string configPath = Server.MapPath("~/log4net.config");
+    log4net.Config.XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(configPath));
+
+    AreaRegistration.RegisterAllAreas();
+    FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+    RouteConfig.RegisterRoutes(RouteTable.Routes);
+    BundleConfig.RegisterBundles(BundleTable.Bundles);
+    AntiForgeryConfig.UniqueClaimTypeIdentifier = System.Security.Claims.ClaimTypes.NameIdentifier;
+
+    //XmlConfigurator.Configure(); silebilirsin
+
+    OBSbbs.Yaza.YazaBootstrap.Baslat();   // YAZA modülü (izole)
+}
+```
+
+**Application_Start (sonra):**
+```csharp
+protected void Application_Start()
+{
+    string configPath = Server.MapPath("~/log4net.config");
+    log4net.Config.XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(configPath));
+
+    AreaRegistration.RegisterAllAreas();
+    FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+    RouteConfig.RegisterRoutes(RouteTable.Routes);
+    BundleConfig.RegisterBundles(BundleTable.Bundles);
+    AntiForgeryConfig.UniqueClaimTypeIdentifier = System.Security.Claims.ClaimTypes.NameIdentifier;
+
+    //XmlConfigurator.Configure(); silebilirsin
+
+    OBSbbs.Yaza.YazaBootstrap.Baslat();   // YAZA modülü (izole)
+    OBSbbs.Yora.YoraBootstrap.Baslat();   // YORA modülü (izole)
+}
+```
+
+---
+
+**Include in Project:**
+- `Yora/YoraSabitler.cs`
+- `Yora/Core/YoraAyar.cs`
+- `Yora/Core/YoraViewEngine.cs`
+- `Yora/Views/Web.config`
+- `Yora/YoraBootstrap.cs`
+- `Yora/Models/.gitkeep`, `Yora/Services/.gitkeep`, `Yora/Controllers/.gitkeep`, `Yora/Hubs/.gitkeep`, `Yora/Views/Shared/.gitkeep`, `Yora/Content/.gitkeep`, `Yora/Scripts/.gitkeep`, `Yora/Sql/.gitkeep` (git boş klasör izlemediği için, henüz içi boş olan diğer klasörleri korumak amacıyla eklendi)
+
+---
+
+- [Yora/YoraSabitler.cs, Yora/Core/YoraAyar.cs, Yora/Core/YoraViewEngine.cs, Yora/Views/Web.config, Yora/YoraBootstrap.cs Oluşturuldu && Global.asax.cs, OBSbbs.csproj Güncellendi]
+YORA'nın iskelet katmanı kuruldu: sabitler, Web.config okuyan tek kapı (`YoraAyar`, master kill switch `Aktif` ile), kendi view klasörüne bakan `YoraViewEngine` ve bunu `Application_Start` sırasında güvenli şekilde takan `YoraBootstrap` eklendi; `Yora.Enabled=false` olduğu sürece hiçbir davranış değişmiyor.
+
+**SignalR Etkisi:** Yok — bu adımda hub/controller/servis yazılmadı, yalnızca view motoru ve ayar okuma katmanı kuruldu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

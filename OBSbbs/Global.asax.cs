@@ -26,6 +26,7 @@ namespace OBSbbs
             //XmlConfigurator.Configure(); silebilirsin
 
             OBSbbs.Yaza.YazaBootstrap.Baslat();   // YAZA modülü (izole)
+            OBSbbs.Yora.YoraBootstrap.Baslat();   // YORA modülü (izole)
         }
 
         protected void Application_Error(object sender, EventArgs e)

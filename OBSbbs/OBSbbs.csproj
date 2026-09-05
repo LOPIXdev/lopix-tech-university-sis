@@ -366,6 +366,10 @@
     <Compile Include="Yeda\Services\RagIndexService.cs" />
     <Compile Include="Yeda\Services\YedaAiService.cs" />
     <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />
+    <Compile Include="Yora\YoraSabitler.cs" />
+    <Compile Include="Yora\YoraBootstrap.cs" />
+    <Compile Include="Yora\Core\YoraAyar.cs" />
+    <Compile Include="Yora\Core\YoraViewEngine.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-grid.css" />
@@ -625,6 +629,15 @@
     <Content Include="Views\AdminNot\Index.cshtml" />
     <Content Include="Views\Ogretmen\OgrenciAkademik.cshtml" />
     <Content Include="Views\AdminOgrenci\MezuniyetDenetim.cshtml" />
+    <Content Include="Yora\Views\Web.config" />
+    <Content Include="Yora\Models\.gitkeep" />
+    <Content Include="Yora\Services\.gitkeep" />
+    <Content Include="Yora\Controllers\.gitkeep" />
+    <Content Include="Yora\Hubs\.gitkeep" />
+    <Content Include="Yora\Views\Shared\.gitkeep" />
+    <Content Include="Yora\Content\.gitkeep" />
+    <Content Include="Yora\Scripts\.gitkeep" />
+    <Content Include="Yora\Sql\.gitkeep" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
