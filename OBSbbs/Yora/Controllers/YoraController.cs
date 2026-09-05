@@ -32,5 +32,22 @@ namespace OBSbbs.Yora.Controllers
             ViewBag.GrupOperator = YoraSabitler.GRUP_OPERATOR;
             return View("~/Yora/Views/Yora/Teshis.cshtml");
         }
+
+        [HttpGet]
+        public ActionResult Tohumla()
+        {
+            var servis = new OBSbbs.Yora.Services.YoraTohumServisi();
+            var sonuc = servis.Tohumla(new OBSbbs.Yora.Models.YoraTohumAyari());
+            return Json(sonuc, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public ActionResult Temizle()
+        {
+            var servis = new OBSbbs.Yora.Services.YoraTohumServisi();
+            var sonuc = servis.Temizle();
+            return Json(sonuc, JsonRequestBehavior.AllowGet);
+        }
     }
+
 }

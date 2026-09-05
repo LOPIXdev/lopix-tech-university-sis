@@ -60,6 +60,38 @@ namespace OBSbbs.Yora
         public const string TABLO_KOSU_LOG = "YoraKosuLoglari";
 
         // -----------------------------------------------------------------
+        // FFB1 golge sema tablo adlari (Yora/Sql/FFB1_YoraGolgeSema.sql).
+        // Bu 7 tablo EDMX'e eklenmez; erisim daima bu sabitler uzerinden
+        // ham parametreli SQL / SqlBulkCopy ile yapilir (YazaAyar deseni).
+        // -----------------------------------------------------------------
+
+        /// <summary>Golge ders katalogu.</summary>
+        public const string TABLO_SIM_DERSLER = "YoraSimDersler";
+
+        /// <summary>Golge ogrenci katalogu.</summary>
+        public const string TABLO_SIM_OGRENCILER = "YoraSimOgrenciler";
+
+        /// <summary>Golge ders saatleri (cakisma kontrolu icin).</summary>
+        public const string TABLO_SIM_DERS_SAATLERI = "YoraSimDersSaatleri";
+
+        /// <summary>Kosu sirasinda uretilen golge ders secimleri.</summary>
+        public const string TABLO_SIM_SECIMLERI = "YoraSimSecimleri";
+
+        /// <summary>Simulasyon kosularinin kunye tablosu.</summary>
+        public const string TABLO_KOSULARI = "YoraKosulari";
+
+        /// <summary>Zaman serisi telemetri ornekleri.</summary>
+        public const string TABLO_METRIK_ORNEKLERI = "YoraMetrikOrnekleri";
+
+        /// <summary>
+        /// Golge dunyada kullanilan sanal simulasyon donemi kimligi. Gercek
+        /// Donemler tablosundaki hicbir DonemID (daima pozitif IDENTITY) ile
+        /// cakismasin diye negatif secilmistir. YoraSimSecimleri.DonemID
+        /// kolonuna DAIMA bu deger yazilir, gercek donem ID'si ASLA yazilmaz.
+        /// </summary>
+        public const int SANAL_SIM_DONEM_ID = -1;
+
+        // -----------------------------------------------------------------
         // Kosu durumu sabit metinleri
         // -----------------------------------------------------------------
 

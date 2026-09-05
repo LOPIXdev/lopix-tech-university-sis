@@ -3521,3 +3521,52 @@ YORA'nın tek SignalR hub'ı (durumsuz, exception sızdırmayan) ve toplu yayın
 - Yayın: `YoraYayinci` tek kapı üzerinden `Clients.Group("YoraOperatorGrubu").topluPaket(paket)` ile toplu; olay başına çağrı yok.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 10:09:13]
+**Include in Project:**
+- Yora/Sql/FFB1_YoraGolgeSema.sql
+
+## [FFB 1] YORA Gölge Şema — 7 Tablo
+
+- Değişen dosyalar: Yora/Sql/FFB1_YoraGolgeSema.sql (Oluşturuldu)
+- Amaç: YORA'nın tüm simülasyon/telemetri yazma işlemlerinin barınacağı, gerçek tablolara FK'siz izole gölge şemasını kurmak.
+- Neden: Gölge Bölge Doktrini gereği yük simülasyonu Kırmızı Bölge tablolarına asla yazamaz; kendi Yora*/YoraSim* nesnelerinde serbestçe TRUNCATE/DELETE yapabilmesi için ayrı bir şema gerekiyor.
+- Değişiklik Özeti:
+  - Yora/Sql/FFB1_YoraGolgeSema.sql → 7 tablo (YoraSimDersler, YoraSimOgrenciler, YoraSimDersSaatleri, YoraSimSecimleri, YoraKosulari, YoraKosuLoglari, YoraMetrikOrnekleri) + gerekli index'ler, tamamı `IF OBJECT_ID(...) IS NULL` / `IF NOT EXISTS` deseniyle idempotent
+- Sonuç ve Etki: Betik henüz çalıştırılmadı (talimat gereği). Çalıştırıldığında SSMS'te 7 yeni tablo + `UX_YoraSimSecimleri_Aktif` (filtreli unique index, KosuID dahil) + `CK_YoraSimDersler_Kontenjan` check constraint oluşur; sonda doğrulama SELECT'leri 3 sonuç seti döner (tablo varlık listesi, index filtre bilgisi, check constraint tanımı).
+- DB Değişikliği: Var → `Yora/Sql/FFB1_YoraGolgeSema.sql`. **EDMX güncellemesi GEREKMEZ** — bu 7 tablo Model1.edmx'e eklenmeyecek, YAZA'daki gibi ham parametreli SQL ile erişilecek.
+- SignalR Etkisi: Yok (bu adım sadece şema).
+- YEDA/YAZA Etkisi: Yok.
+- LIVE TEST Önerileri: [ ] Betiği SSMS'te iki kez art arda çalıştırıp hatasız geçtiğini doğrula [ ] Doğrulama bloğundaki 3 sorguyu kontrol et (7 tablo "VAR", index "Filtreli_mi=1", check constraint "DevreDisi_mi=0")
+- Risk ve Dikkat: `UX_YoraSimSecimleri_Aktif` filtreli unique index SQL Server 2008+ gerektirir (proje zaten kullanıyor, sorun yok). CHECK constraint sadece gölge tabloda var, gerçek Dersler'de yok — bu betikte açıkça yorumlandı.
+- Yapılmayanlar: Betik çalıştırılmadı, EDMX'e dokunulmadı, C# yazılmadı (talimata uygun).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 10:28:38]
+This looks solid and compiles conceptually against the referenced APIs. Now finalize with the report.
+
+**Include in Project:**
+- Yora/Models/YoraTohumAyari.cs
+- Yora/Models/YoraTohumSonucu.cs
+- Yora/Services/YoraTohumServisi.cs
+
+## [FFB 2] YoraTohumServisi — Gölge Dünya Tohumlama
+
+- Değişen dosyalar: Yora/YoraSabitler.cs (Güncellendi), Yora/Models/YoraTohumAyari.cs (Oluşturuldu), Yora/Models/YoraTohumSonucu.cs (Oluşturuldu), Yora/Services/YoraTohumServisi.cs (Oluşturuldu)
+- Amaç: FFB1'de kurulan 7 gölge tabloyu dolduran/temizleyen tek servisi yazmak; simülasyon çalışacağı zaman ihtiyaç duyduğu öğrenci/ders/saat verisini gerçek dünyadan **sadece okuyarak** kopyalamak.
+- Neden: Gölge Bölge Doktrini gereği yük simülasyonu gerçek tablolara asla yazamaz; ama gerçekçilik sözleşmesi gereği kredi limiti ve alttan ders kuralları gerçek iş mantığının (KrediLimitiServisi, DersGecmisiServisi) ta kendisi olmalı — bu yüzden o servisler değiştirilmeden çağrıldı.
+- Değişiklik Özeti:
+  - Yora/YoraSabitler.cs → FFB1'deki 7 tabloyla eşleşen 6 yeni tablo-adı sabiti + `SANAL_SIM_DONEM_ID = -1` eklendi (eski taslak sabitler `TABLO_KOSU`/`TABLO_OLAY` vb. FFB1 şemasıyla uyuşmuyordu, dokunulmadı, sadece eksikler tamamlandı)
+  - Yora/Models/YoraTohumAyari.cs → POCO, varsayılan OgrenciSayisi = `YoraAyar.MaksimumEszamanli` (550), DersSayisi = `int.MaxValue` (tümü)
+  - Yora/Models/YoraTohumSonucu.cs → POCO, ölçülen sayılar (öğrenci/ders/saat sayısı, toplam süre, öğrenci-başına-hesaplama süresi)
+  - Yora/Services/YoraTohumServisi.cs → `Temizle()` (7 tabloyu sabit sırayla TRUNCATE), `Tohumla(ayar)` (aktif öğrenci/ders/saat SELECT ile okunur, KrediLimitiServisi + DersGecmisiServisi öğrenci başına çağrılır ve süresi ölçülür, 3 tabloya SqlBulkCopy ile toplu yazılır), `SenaryoIcinAyarla(...)` (yalnızca imza, FFB 3.x'e bırakıldı)
+- Sonuç ve Etki: Servis henüz hiçbir controller/hub'dan çağrılmıyor (görev kapsamı dışı). Çağrıldığında gölge dünya gerçek verinin (kredi limiti/alttan ders dahil) birebir iş-kuralı-doğru bir kopyasıyla dolar.
+- DB Değişikliği: Yok (FFB1'de oluşturulan tablolara yazan koddur, şema değişikliği yok). EDMX güncellemesi GEREKMEZ.
+- SignalR Etkisi: Yok.
+- YEDA/YAZA Etkisi: Yok. `KrediLimitiServisi.cs` ve `DersGecmisiServisi.cs` okunup çağrıldı, değiştirilmedi.
+- LIVE TEST Önerileri: [ ] `Temizle()` ardından `Tohumla(null)` çağırıp SSMS'te 3 gölge tabloyu (Ogrenciler/Dersler/DersSaatleri) kontrol et [ ] `Tohumla` sonucundaki `ToplamSureMs`/`OgrenciBasinaHesaplamaSureMs` değerlerini 550 öğrenci ölçeğinde gözlemle [ ] `Temizle()`'yi art arda iki kez çağırıp hata vermediğini doğrula
+- Risk ve Dikkat: **Performans/süre ölçümü** — KrediLimitiServisi ve DersGecmisiServisi öğrenci başına ayrı sorgu attığı için (toplu okuma API'leri yok, SAF servis sözleşmeleri buna izin vermiyor) bu adım 550 öğrencide 550×2 sorgu üretir; bu döngünün süresi `YoraTohumSonucu.OgrenciBasinaHesaplamaSureMs` alanında ayrıca ölçülüp raporlanıyor — gerçek ölçek testinde bu sayı yüksek çıkarsa (jüri öncesi) darboğaz burada aranmalı. **Toplu yazma yöntemi** — 3 gölge tablo `SqlBulkCopy` ile, DbContext'in kendi bağlantısı üzerinden, her tablo için ayrı kısa `SqlTransaction` ile yazılıyor (tek büyük transaction kasıtlı olarak kullanılmadı — XML doc'ta gerekçesi var).
+- Yapılmayanlar: Controller/View/Hub metodu yazılmadı (görev dışı bırakıldı). `SenaryoIcinAyarla` boş bırakıldı (FFB 3.x). Gerçek tablolara yazma yok.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

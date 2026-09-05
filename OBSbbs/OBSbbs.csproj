@@ -18,7 +18,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>true</Use64BitIISExpress>
+    <Use64BitIISExpress>
+    </Use64BitIISExpress>
     <IISExpressSSLPort>44390</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -366,6 +367,9 @@
     <Compile Include="Yeda\Services\RagIndexService.cs" />
     <Compile Include="Yeda\Services\YedaAiService.cs" />
     <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />
+    <Compile Include="Yora\Models\YoraTohumAyari.cs" />
+    <Compile Include="Yora\Models\YoraTohumSonucu.cs" />
+    <Compile Include="Yora\Services\YoraTohumServisi.cs" />
     <Compile Include="Yora\YoraSabitler.cs" />
     <Compile Include="Yora\YoraBootstrap.cs" />
     <Compile Include="Yora\Core\YoraAyar.cs" />
