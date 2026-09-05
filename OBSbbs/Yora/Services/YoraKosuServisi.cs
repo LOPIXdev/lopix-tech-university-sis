@@ -63,6 +63,17 @@ namespace OBSbbs.Yora.Services
         };
 
         // =====================================================================
+        // Kosu TABANI (FFB 4.3 dogrulama paneli kiyaslamasi icin).
+        // Kosu baslarken alinan salt-okuma anligoruntu RAM'de saklanir; panel
+        // "kosu oncesi / su an / fark" olarak yan yana gosterir. Gercek
+        // tablolardaki degerler koda gore ASLA degismemeli (fark 0); bu RAM
+        // tabani DB'den degil, KosuBaslat aninda cekilmis canli sayimlardan gelir.
+        // =====================================================================
+
+        private static readonly object _tabanKilit = new object();
+        private static YoraDogrulamaRaporu _kosuTabani;
+
+        // =====================================================================
         // METOT 1 — KosuBaslat
         // =====================================================================
 
@@ -119,7 +130,23 @@ namespace OBSbbs.Yora.Services
                     return SonucModel<Guid>.HataSonuc(calisiyorSonuc.Mesaj);
                 }
 
-                // 5) Bolum 5'teki TEK istisna: kosu baslangicinin GERCEK denetime tek satiri.
+                // 5) Kosu TABANINI yakala (dogrulama paneli kiyaslamasi icin).
+                //    Salt-okuma; basarisiz olursa panel "taban yok" gosterir, kosu DURMAZ.
+                try
+                {
+                    var tabanSonuc = DogrulamaRaporu();
+                    lock (_tabanKilit)
+                    {
+                        _kosuTabani = tabanSonuc.Basarili ? tabanSonuc.Veri : null;
+                    }
+                }
+                catch (Exception exTaban)
+                {
+                    LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " Kosu tabani yakalanamadi (panel kiyaslamasi eksik olabilir).", exTaban);
+                    lock (_tabanKilit) { _kosuTabani = null; }
+                }
+
+                // 6) Bolum 5'teki TEK istisna: kosu baslangicinin GERCEK denetime tek satiri.
                 DenetimHelper.YazBagimsiz(operatorKullaniciId, IslemTipi.Guvenlik,
                     YoraSabitler.TABLO_KOSULARI,
                     "[YORA] Simulasyon kosusu baslatildi. KosuID=" + kosuId +
@@ -284,7 +311,10 @@ namespace OBSbbs.Yora.Services
                 var dogrulamaSonraSonuc = DogrulamaRaporu();
                 rapor.DogrulamaSonrasi = dogrulamaSonraSonuc.Veri;
 
-                // 6) Bolum 5'teki TEK istisna: kapanisin GERCEK denetime tek satiri.
+                // 6) Kosu tabanini temizle: golge dunya silindi, kiyaslanacak taban kalmadi.
+                lock (_tabanKilit) { _kosuTabani = null; }
+
+                // 7) Bolum 5'teki TEK istisna: kapanisin GERCEK denetime tek satiri.
                 DenetimHelper.YazBagimsiz(operatorKullaniciId, IslemTipi.Guvenlik,
                     YoraSabitler.TABLO_KOSULARI,
                     "[YORA] Sistem eski haline dondu. KosuID=" + kosuId + ".");
@@ -342,6 +372,54 @@ namespace OBSbbs.Yora.Services
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DogrulamaRaporu sirasinda hata olustu.", ex);
                 return SonucModel<YoraDogrulamaRaporu>.HataSonuc("Dogrulama raporu olusturulamadi: " + ex.Message);
+            }
+        }
+
+        // =====================================================================
+        // METOT 5 — DogrulamaKiyasla (FFB 4.3: panelin "kosu oncesi / su an / fark")
+        // =====================================================================
+
+        /// <summary>
+        /// Dogrulama panelinin kiyaslama gorunumu icin: koda gore SABIT olması
+        /// gereken gercek tablo sayilari ile koşu tabanindaki degerleri YAN YANA
+        /// dondurur. <c>suAn</c> her cagride CANLI sorgudan gelir (rozet sahte
+        /// olamaz); <c>taban</c> <see cref="KosuBaslat"/> aninda RAM'e alinmis
+        /// snapshot'tir. Salt-okuma; hicbir sey degistirmez, exception sizdirmaz.
+        /// <para>
+        /// Veri (anonim): <c>{ tabanVarMi, kosuAktifMi, taban, suAn }</c> —
+        /// <c>taban</c>/<c>suAn</c> birer <see cref="YoraDogrulamaRaporu"/>.
+        /// </para>
+        /// </summary>
+        public SonucModel DogrulamaKiyasla()
+        {
+            try
+            {
+                var suAnSonuc = DogrulamaRaporu();
+                if (!suAnSonuc.Basarili)
+                {
+                    return SonucModel.HataSonuc(suAnSonuc.Mesaj);
+                }
+
+                YoraDogrulamaRaporu taban;
+                lock (_tabanKilit)
+                {
+                    taban = _kosuTabani;
+                }
+
+                var sonuc = SonucModel.BasariliSonuc("Dogrulama kiyaslamasi olusturuldu.");
+                sonuc.Veri = new
+                {
+                    tabanVarMi = taban != null,
+                    kosuAktifMi = YoraKosuDurumu.AktifKosuId.HasValue,
+                    taban = taban,
+                    suAn = suAnSonuc.Veri
+                };
+                return sonuc;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DogrulamaKiyasla sirasinda hata olustu.", ex);
+                return SonucModel.HataSonuc("Dogrulama kiyaslamasi olusturulamadi: " + ex.Message);
             }
         }
 

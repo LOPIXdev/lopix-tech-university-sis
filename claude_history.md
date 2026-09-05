@@ -4193,3 +4193,57 @@ Onaylıyor musunuz?
 **Not (onay bekleyen):** `_YoraLayout.cshtml` içindeki `yora.css?v=1` / `yora.js?v=1` sürüm sorguları liste dışı olduğu için bump edilmedi — tarayıcı önbelleği nedeniyle test ederken sert yenileme (Ctrl+F5) gerekebilir. İsterseniz bir sonraki adımda `?v=2` yapabilirim.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 19:11:52]
+Tüm dosyaları okudum. Önemli bulgular: `DogrulamaRaporu()` gerçek tablolardan `DersSecimleriSatirSayisi` / `DerslerDoluKontenjanToplami` / `IslemLoglariSatirSayisi` + 7 gölge tablo sayısı döndürüyor (Ogrenciler sayısı YOK). Taban kıyaslaması için koşu başında snapshot saklanmalı. "log" paketi camelCase (`seviye/fazKodu/senaryoKodu/brKodu/ogrenciNo/dersKodu/mesaj/sureMs`); "senaryo başlıyor" paketi camelCase `{kod,ad,durum:"basliyor"}`; "senaryo sonuç" paketi `YoraSenaryoSonucu` (casing belirsiz → JS'te iki casing de ele alınacak). `App.onayModal` `#ortakOnayModal` + Bootstrap JS gerektiriyor; `_YoraLayout` şu an Bootstrap JS yüklemiyor.
+
+## Dokunulacak dosyalar:
+
+- **Yora/Services/YoraKosuServisi.cs** — Güncellenecek
+  `KosuBaslat` içinde koşu başlarken taban `YoraDogrulamaRaporu` `private static` alana yakalanır. Yeni `DogrulamaKiyasla()` metodu → `SonucModel.Veri = { tabanVarMi, kosuAktifMi, taban, suAn }` (her ikisi canlı `DogrulamaRaporu()` çıktısı). `SistemiEskiHalineDondur` sonunda taban temizlenir. Yeni model dosyası yok (anonim `Veri`).
+
+- **Yora/Controllers/YoraController.cs** — Güncellenecek
+  `Dogrulama()` action'ı `DogrulamaKiyasla()` döndürür; `[HttpGet]` kısıtı kaldırılır (GET → Teshis korunur, POST → Merkez `App.ajaxGonder`). Çekirdeğe dokunulmaz.
+
+- **Yora/Views/Shared/_YoraLayout.cshtml** — Güncellenecek
+  `bootstrap.bundle.min.js` (jQuery'den sonra) + `@Html.Partial("_OnayModal")` eklenir (Geri Al onayı için). Üst bar kontrol grubuna `[Senaryo Çalıştır ▾]` dropdown iskeleti. `yora.css`/`yora.js` → `?v=2`.
+
+- **Yora/Views/Yora/Merkez.cshtml** — Güncellenecek
+  `.yora-govde` başına okunur **alarm bandı** (`#yoraAlarmBant`, seviye 0'da gizli). Grafik ile log arasına **kanıt şeridi**: solda **AI spiker YER TUTUCUSU** (boş, "Parça 6"), sağda belirgin `[VERİTABANI DOĞRULAMA]` butonu. Log kanal başlıklarına: Ana Akış'a "yeni N kayıt" rozeti (`#logAnaYeniRozet`), Güvenlik'e "Reddedilen deneme: N" sayacı (`#logGuvenlikSayac`). Sayfa sonuna **doğrulama paneli** overlay markup'ı (gerçek/gölge tablo bölümleri, koşu öncesi/şu an/fark sütunları).
+
+- **Yora/Scripts/yora.js** — Güncellenecek
+  **Kanal A**: tüm "log" + "log-ozet" (ayrı stil) satırları, DOM sınırı 150, otomatik kaydırma açık ama kullanıcı yukarı kaydırınca durur + "yeni N kayıt" rozeti (tıkla → dibe). Faz etiketi `veri.fazKodu`'dan **geldiği gibi** basılır (istemcide üretilmez). **Kanal B**: yalnız "senaryo" paketleri, `kod` ile anahtarlanan kartlar (birikir), çalışan kart nabız animasyonu, sonuçta durum rozeti + `Bulgular` (büyük font) + süre. **Kanal C**: seviye 4 + güvenlik senaryosu logları, birikir, sayaç. **Alarm**: `_metrikIsle`'de üç sinyalin (CPU / kapı doluluğu / P95) EN KÖTÜSÜ, eşikler JS sabiti + histerezis, rAF'ta banda "TETİKLEYEN sinyal + gerçek değer" yazılır ve `alarmAyarla` glow seviyesi. **Doğrulama paneli**: `App.ajaxGonder("/Yora/Dogrulama")` → doldur + aç; gerçek tablo farkı 0 → yeşil "DEĞİŞMEDİ", ≠0 → kırmızı; IslemLoglari için "BEKLENEN FARK" açıklaması (kırmızı yanmaz). **Senaryo dropdown**: `$.get("/Yora/SenaryoListesi")` ile dolar (BRUTEFORCE dahil), seçim → `App.ajaxGonder("/Yora/SenaryoCalistir")`. **[Geri Al]** → `App.onayModal` ile onay. Çift tıklama: `App.ajaxGonder` zaten butonu kilitliyor.
+
+- **Yora/Content/yora.css** — Güncellenecek
+  Log satırı/özet satırı/seviye rozeti, senaryo kartı (belirgin büyük font + `@keyframes` nabız + durum rozetleri), güvenlik şeridi + sayaç, "yeni N kayıt" rozeti, **alarm bandı** 3 seviye (efekt değil okunur gösterge), **doğrulama paneli** overlay + fark rozetleri (yeşil/kırmızı/amber-beklenen), senaryo dropdown, AI yer tutucu.
+
+**Eşikler (JS sabiti, yorumlu):** Seviye 1: kapı/CPU %60 veya P95 > 500 ms · Seviye 2: %80 veya P95 > 1500 ms · Seviye 3: %92 veya P95 > 3000 ms. **Histerezis:** seviye düşerken ilgili eşiğin %10 altına (×0.90) inilmeden düşürülmez.
+
+**YAPMA listesi korunuyor:** mobil kumanda yok, AI spiker sadece yer tutucu, kapanış raporu yok. Çekirdeğe / `_Layout.cshtml`'e / `/Yeda/` / `/Yaza/`'ya dokunulmaz.
+
+Onaylıyor musunuz?
+
+### [2026-09-05 19:30:36]
+İki derleme/parse doğrulaması geçti; canlı UI testi ortam kısıtı nedeniyle sınırlı kaldı (aşağıda).
+
+**[FFB 4.3] Log konsolu + alarm + doğrulama paneli**
+
+- Yora/Services/YoraKosuServisi.cs & Yora/Controllers/YoraController.cs & Yora/Views/Shared/_YoraLayout.cshtml & Yora/Views/Yora/Merkez.cshtml & Yora/Scripts/yora.js & Yora/Content/yora.css Güncellendi
+
+**Sunucu (asgari):** `YoraKosuServisi.KosuBaslat` artık koşu başında canlı `DogrulamaRaporu()` snapshot'ını RAM tabanı olarak saklıyor; yeni `DogrulamaKiyasla()` → `{ tabanVarMi, kosuAktifMi, taban, suAn }`. `SistemiEskiHalineDondur` sonunda taban temizleniyor. `YoraController.Dogrulama` artık `DogrulamaKiyasla()` döndürüyor ve GET+POST kabul ediyor (Teshis GET korundu, Merkez `App.ajaxGonder` POST). Çekirdeğe / `/Yeda/` / `/Yaza/`'ya dokunulmadı.
+
+**İstemci — 3 kanal:** Kanal A (Ana Akış): tüm loglar + özet satırları (ayrı stil), DOM sınırı 150, faz etiketi `veri.fazKodu`'dan geldiği gibi (istemcide üretilmiyor), kullanıcı yukarı kaydırınca otomatik kaydırma durur + "yeni N kayıt ↓" rozeti. Kanal B (Senaryo Şeridi): `kod` ile anahtarlanan kartlar, birikir, çalışan kart nabız animasyonu, sonuçta durum rozeti + `Bulgular` (13.5px büyük font) + süre; iki JSON casing'i de tolere ediliyor. Kanal C (Güvenlik Şeridi): seviye 4 + güvenlik senaryosu logları, birikir, "Reddedilen deneme: N" sayacı (yalnız seviye 4 artırır).
+
+**Alarm (çok kaynaklı, histerezisli):** Üç sinyalin (CPU / İşlem Kapısı Doluluğu / P95) EN KÖTÜSÜ. Eşikler (JS sabiti, yorumlu): **Seviye 1** — kapı/CPU ≥ %60 **veya** P95 > 500 ms; **Seviye 2** — ≥ %80 **veya** P95 > 1500 ms; **Seviye 3** — ≥ %92 **veya** P95 > 3000 ms. **Histerezis `ALARM_HISTEREZIS = 0.90`**: seviye yükselirken normal eşik, düşerken eşiğin ×0.90'ına (yani %10 altına) inilmeden düşürülmez. **CPU null → o sinyal devre dışı, alarmı düşürmez.** Alarm bandı efekt değil okunur göstergedir: "SİSTEM BASKI ALTINDA — İşlem Kapısı Doluluğu %94" (tetikleyen sinyal + gerçek değer). Glow katmanı yumuşak geçişli.
+
+**Doğrulama paneli:** `[VERİTABANI DOĞRULAMA]` (Merkez, belirgin) + `[Doğrula]` (üst bar) → `App.ajaxGonder` ile canlı sorgu. Gerçek tablolar: koşu öncesi / şu an / fark; DersSecimleri & DoluKontenjan farkı 0 → yeşil "DEĞİŞMEDİ", ≠0 → kırmızı "DEĞİŞTİ"; IslemLoglari → amber "BEKLENEN FARK" + açıklama (kırmızı yanmaz). Gölge tablolar ayrı bölüm. Taban yoksa "—" + not.
+
+**Kontroller:** `[Geri Al]` → `App.onayModal` onayı (Bootstrap bundle + `_OnayModal` partial `_YoraLayout`'a eklendi). `[Senaryo Çalıştır ▾]` → `$.get(/Yora/SenaryoListesi)` (salt-okuma) ile dolar (BRUTEFORCE dahil), seçim → `App.ajaxGonder(/Yora/SenaryoCalistir)`. Çift tıklama: `App.ajaxGonder` butonu kilitliyor. AI spiker alanı yalnız yer tutucu. `yora.css`/`yora.js` → `?v=2`.
+
+**Kayan pencere / render kısıtlama:** değişmedi — `PENCERE_NOKTA = 120` (~30 sn @ 4 Hz), veri modeli her pakette, çizim `requestAnimationFrame`'de.
+
+**Doğrulama:** MSBuild `Debug` derlemesi **başarılı** (exit 0); `node --check yora.js` **temiz** (exit 0); çalışan IIS Express yeni DLL ile açıldı (`/signalr/hubs` → 200); `/Yora/Merkez` admin auth'u uyguluyor (302). **Canlı doğrulanamadı:** bu ortamda admin oturumu açılamadığı için authenticated Merkez görünümü render edilip gerçek bir simülasyon koşusu ile grafik/log/alarm akışı gözlenemedi; DB kullanıcı sorgusu güvenlik sınıflandırıcısı tarafından engellendi.
+
+**SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi; mevcut `topluPaket` / `durumGuncellendi` / `durumuGetir` sözleşmesi ve `DurumuGetir`'in döndürdüğü `sonLoglar` tüketiliyor (ilk bağlantıda bir kez oynatılır, F5 sonrası ekranı geri getirir).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

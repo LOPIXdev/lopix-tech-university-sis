@@ -150,6 +150,8 @@
 .yora-ustbar-sag {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 9px;
 }
 
@@ -274,6 +276,10 @@
 
 .yora-panel-baslik {
     flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     padding: 9px 13px;
     font-size: 10px;
     letter-spacing: 2px;
@@ -481,3 +487,413 @@
     letter-spacing: 2px;
     color: var(--yora-soluk);
 }
+
+/* ================================================================
+   PARCA 4.3 — ALARM BANDI (okunur gosterge, EFEKT DEGIL)
+   Kizarma bir efekt degil, TETIKLEYEN sinyali + gercek degeri
+   yazan bir bilgi bandidir (CLAUDE_YORA.md Bolum 6).
+   ================================================================ */
+.yora-alarm-bant {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--yora-sari);
+    background: rgba(210, 153, 34, 0.12);
+    color: var(--yora-sari);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.yora-alarm-bant[hidden] { display: none; }
+
+.yora-alarm-bant-ikon { flex: 0 0 auto; font-size: 12px; }
+.yora-alarm-bant-metin { flex: 1 1 auto; }
+
+.yora-alarm-bant--1 { border-color: var(--yora-sari);    background: rgba(210, 153, 34, 0.12); color: var(--yora-sari); }
+.yora-alarm-bant--2 { border-color: var(--yora-turuncu); background: rgba(219, 109, 40, 0.14); color: var(--yora-turuncu); }
+.yora-alarm-bant--3 { border-color: var(--yora-kirmizi); background: rgba(248, 81, 73, 0.16);  color: var(--yora-kirmizi); }
+
+/* ================================================================
+   PARCA 4.3 — KANIT SERIDI (AI yer tutucu + veritabani dogrulama)
+   ================================================================ */
+.yora-kanit-serit {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.yora-ai-yertutucu {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px dashed var(--yora-cizgi);
+    border-radius: 8px;
+    background: var(--yora-panel);
+    color: var(--yora-soluk);
+}
+
+.yora-ai-etiket {
+    flex: 0 0 auto;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-vurgu);
+}
+
+.yora-ai-bos { font-size: 12px; font-style: italic; }
+
+.yora-btn-kanit {
+    flex: 0 0 auto;
+    border-color: var(--yora-vurgu);
+    color: var(--yora-vurgu);
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.yora-btn-kanit:hover { background: rgba(88, 166, 255, 0.12); color: var(--yora-vurgu); }
+
+/* ================================================================
+   PARCA 4.3 — KANAL A: "yeni N kayit" rozeti + ozet satiri + faz etiketi
+   ================================================================ */
+.yora-log-yeni-rozet {
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--yora-vurgu);
+    color: var(--yora-vurgu);
+    background: rgba(88, 166, 255, 0.12);
+    border-radius: 999px;
+    padding: 2px 9px;
+    cursor: pointer;
+}
+
+.yora-log-yeni-rozet[hidden] { display: none; }
+
+.yora-log-faz {
+    flex: 0 0 auto;
+    color: var(--yora-vurgu);
+    font-size: 10px;
+}
+
+.yora-log-ozet-satir {
+    background: rgba(139, 148, 158, 0.10);
+    border-left: 2px solid var(--yora-soluk);
+    font-style: italic;
+    color: var(--yora-soluk);
+}
+
+.yora-log-ozet-satir .yora-log-metin { color: var(--yora-soluk); }
+
+/* ================================================================
+   PARCA 4.3 — KANAL B: Senaryo Seridi (JURI BURAYI OKUR -> BUYUK font)
+   ================================================================ */
+.yora-senaryo-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+}
+
+.yora-senaryo-kart {
+    border: 1px solid var(--yora-cizgi);
+    border-left: 3px solid var(--yora-soluk);
+    border-radius: 6px;
+    background: var(--yora-panel-2);
+    padding: 10px 12px;
+}
+
+.yora-senaryo-kart--calisiyor {
+    border-left-color: var(--yora-vurgu);
+    animation: yora-nabiz-kart 1.6s ease-in-out infinite;
+}
+
+.yora-senaryo-kart--basarili  { border-left-color: var(--yora-yesil); }
+.yora-senaryo-kart--basarisiz { border-left-color: var(--yora-kirmizi); }
+
+@keyframes yora-nabiz-kart {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.0); }
+    50%      { box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.16); }
+}
+
+.yora-senaryo-ust {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.yora-senaryo-ad {
+    flex: 1 1 auto;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--yora-metin);
+}
+
+.yora-senaryo-faz {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--yora-vurgu);
+}
+
+.yora-senaryo-rozet {
+    flex: 0 0 auto;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+
+.yora-senaryo-rozet--calisiyor { color: var(--yora-vurgu); }
+.yora-senaryo-rozet--basarili  { color: var(--yora-yesil); }
+.yora-senaryo-rozet--basarisiz { color: var(--yora-kirmizi); }
+
+.yora-senaryo-bulgular {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--yora-metin);
+}
+
+.yora-senaryo-bulgular li { margin: 2px 0; }
+
+.yora-senaryo-aciklama {
+    font-size: 12.5px;
+    color: var(--yora-soluk);
+    font-style: italic;
+}
+
+.yora-senaryo-hata {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--yora-kirmizi);
+}
+
+.yora-senaryo-sure {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--yora-soluk);
+    text-align: right;
+}
+
+/* ================================================================
+   PARCA 4.3 — KANAL C: Guvenlik Seridi
+   ================================================================ */
+.yora-guvenlik-sayac {
+    flex: 0 0 auto;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--yora-soluk);
+}
+
+.yora-guvenlik-sayac strong { color: var(--yora-kirmizi); }
+
+.yora-guvenlik-satir { color: var(--yora-mor); }
+
+.yora-guvenlik-satir .yora-log-metin { color: var(--yora-metin); }
+
+.yora-guvenlik-kural {
+    flex: 0 0 auto;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yora-mor);
+    border: 1px solid var(--yora-mor);
+    border-radius: 4px;
+    padding: 0 6px;
+}
+
+/* ================================================================
+   PARCA 4.3 — SENARYO DROPDOWN (Bootstrap dropdown YERINE, koyu tema)
+   ================================================================ */
+.yora-drop { position: relative; display: inline-block; }
+
+.yora-drop-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 240px;
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 60;
+    background: var(--yora-panel);
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 8px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.yora-drop-menu[hidden] { display: none; }
+
+.yora-drop-oge {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--yora-metin);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.yora-drop-oge:hover { background: var(--yora-panel-2); color: var(--yora-vurgu); }
+
+.yora-drop-bos {
+    padding: 10px;
+    font-size: 11px;
+    color: var(--yora-soluk);
+}
+
+/* ================================================================
+   PARCA 4.3 — DOGRULAMA PANELI (sunumun KANIT ekrani)
+   ================================================================ */
+.yora-dogrulama-katman {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(13, 17, 23, 0.75);
+}
+
+.yora-dogrulama-katman[hidden] { display: none; }
+
+.yora-dogrulama-panel {
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--yora-panel);
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.yora-dogrulama-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--yora-cizgi);
+}
+
+.yora-dogrulama-baslik {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-metin);
+}
+
+.yora-dogrulama-kapat {
+    background: transparent;
+    border: 1px solid var(--yora-cizgi);
+    color: var(--yora-metin);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+}
+
+.yora-dogrulama-kapat:hover { border-color: var(--yora-kirmizi); color: var(--yora-kirmizi); }
+
+.yora-dogrulama-durum {
+    padding: 24px 18px;
+    text-align: center;
+    color: var(--yora-soluk);
+    font-size: 12px;
+}
+
+.yora-dogrulama-durum[hidden] { display: none; }
+
+.yora-dogrulama-govde { padding: 14px 18px; }
+.yora-dogrulama-govde[hidden] { display: none; }
+
+.yora-dogrulama-bolum { margin-bottom: 16px; }
+
+.yora-dogrulama-bolum-baslik {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+    margin-bottom: 6px;
+}
+
+.yora-dogrulama-tablo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.yora-dogrulama-tablo th,
+.yora-dogrulama-tablo td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--yora-cizgi);
+    text-align: right;
+    color: var(--yora-metin);
+}
+
+.yora-dogrulama-tablo th {
+    color: var(--yora-soluk);
+    font-weight: 600;
+    text-align: right;
+}
+
+.yora-dogrulama-tablo th:first-child,
+.yora-dogrulama-tablo td.yora-dg-ad {
+    text-align: left;
+}
+
+.yora-dg-ad { color: var(--yora-soluk); }
+
+.yora-dg-rozet {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+
+.yora-dg-rozet--temiz    { color: var(--yora-yesil); }
+.yora-dg-rozet--uyari    { color: var(--yora-kirmizi); }
+.yora-dg-rozet--beklenen { color: var(--yora-sari); }
+
+.yora-dogrulama-not {
+    margin: 8px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--yora-soluk);
+}
+
+.yora-dogrulama-not--uyari { color: var(--yora-kirmizi); }
+
+.yora-dogrulama-alt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--yora-cizgi);
+}
+
+.yora-dogrulama-zaman { font-size: 10px; color: var(--yora-soluk); }

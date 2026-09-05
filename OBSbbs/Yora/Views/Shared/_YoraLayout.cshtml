@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
 
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
-    <link href="~/Yora/Content/yora.css?v=1" rel="stylesheet" />
+    <link href="~/Yora/Content/yora.css?v=2" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
 </head>
@@ -44,6 +44,15 @@
                 <button type="button" id="yoraBtnDurdur" class="yora-btn yora-btn-durdur">Durdur</button>
                 <button type="button" id="yoraBtnGeriAl" class="yora-btn yora-btn-gerial">Geri Al</button>
                 <button type="button" id="yoraBtnDogrula" class="yora-btn">Doğrula</button>
+
+                @* Senaryo Çalıştır — kendi kabuğunda basit dropdown (Bootstrap
+                   dropdown yerine, koyu tema ile çakışmasın diye yora.js yönetir) *@
+                <div class="yora-drop" id="yoraSenaryoDrop">
+                    <button type="button" id="yoraBtnSenaryo" class="yora-btn">Senaryo Çalıştır ▾</button>
+                    <div class="yora-drop-menu" id="yoraSenaryoMenu" hidden>
+                        <div class="yora-drop-bos">Yükleniyor…</div>
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -60,13 +69,17 @@
         @Html.AntiForgeryToken()
     </div>
 
+    @* --- ORTAK ONAY MODALI (App.onayModal -> "Geri Al" onayi) --- *@
+    @Html.Partial("_OnayModal")
+
     @* --- SCRIPT YUKLEME SIRASI (CLAUDE_YORA.md Bolum 7) --- *@
     <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
     <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
     <script src="~/signalr/hubs"></script>
     <script src="~/Scripts/chart.min.js"></script>
     <script src="~/Scripts/site.js?v=4"></script>
-    <script src="~/Yora/Scripts/yora.js?v=1"></script>
+    <script src="~/Yora/Scripts/yora.js?v=2"></script>
 
     @RenderSection("scripts", required: false)
 </body>

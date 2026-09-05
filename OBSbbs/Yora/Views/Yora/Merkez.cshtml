@@ -4,11 +4,19 @@
 }
 @*
     YORA Komuta Merkezi.
-    Parca 4.2: metrik kartlari + 2 grafik canli veriye bagli (yora.js).
-    Log akisi / alarm esik mantigi YOK (Parca 4.3).
+    Parca 4.2: metrik kartlari + 2 grafik canli veriye bagli.
+    Parca 4.3: 3 kanalli log konsolu + cok kaynakli alarm + dogrulama paneli.
+    AI spiker alani YALNIZCA yer tutucudur (Parca 6). Kapanis raporu YOK (Parca 7).
 *@
 
 <div class="yora-govde">
+
+    @* ---------------------------------------------- ALARM BANDI (okunur gosterge) *@
+    @* Efekt degil, metin gostergesidir (CLAUDE_YORA.md Bolum 6). Seviye 0'da gizli. *@
+    <div id="yoraAlarmBant" class="yora-alarm-bant" hidden>
+        <span class="yora-alarm-bant-ikon" aria-hidden="true">▲</span>
+        <span id="yoraAlarmBantMetin" class="yora-alarm-bant-metin">—</span>
+    </div>
 
     @* --------------------------------------- UST SERIT: 6 METRIK KARTI *@
     @* Kart SIRASI yora.css nth-child sparkline renkleriyle ve yora.js
@@ -71,28 +79,107 @@
         </div>
     </section>
 
-    @* ---------------------------------------- ALT: 3 SUTUNLU LOG ALANI *@
+    @* ---------------------------------------------- KANIT SERIDI *@
+    <section class="yora-kanit-serit">
+        @* AI spiker — YALNIZCA yer tutucu (Parca 6'da baglanacak, simdi doldurulmaz) *@
+        <div class="yora-ai-yertutucu" aria-hidden="true">
+            <span class="yora-ai-etiket">YORA YORUMU</span>
+            <span class="yora-ai-bos">Canlı spiker Parça 6'da bağlanacak.</span>
+        </div>
+        <button type="button" id="yoraBtnDbDogrula" class="yora-btn yora-btn-kanit">
+            VERİTABANI DOĞRULAMA
+        </button>
+    </section>
+
+    @* ---------------------------------------- ALT: 3 KANALLI LOG KONSOLU *@
     <section class="yora-log-serit">
-        <div class="yora-log-kart">
-            <div class="yora-panel-baslik">Ana Akış</div>
+
+        @* KANAL A — Ana Akis (genis, hizli kayar, DOM siniri 150) *@
+        <div class="yora-log-kart yora-log-kart--ana">
+            <div class="yora-panel-baslik">
+                <span>Ana Akış</span>
+                <button type="button" id="logAnaYeniRozet" class="yora-log-yeni-rozet" hidden>
+                    yeni <span id="logAnaYeniSayi">0</span> kayıt ↓
+                </button>
+            </div>
             <div class="yora-log-liste" id="logAna">
                 <div class="yora-log-bos">Koşu başlatılınca olaylar burada akacak.</div>
             </div>
         </div>
-        <div class="yora-log-kart">
+
+        @* KANAL B — Senaryo Seridi (birikir, akmaz, JURI BURAYI OKUR) *@
+        <div class="yora-log-kart yora-log-kart--senaryo">
             <div class="yora-panel-baslik">Senaryo Şeridi</div>
-            <div class="yora-log-liste" id="logSenaryo">
-                <div class="yora-log-bos">—</div>
+            <div class="yora-log-liste yora-senaryo-liste" id="logSenaryo">
+                <div class="yora-log-bos">Senaryo çalıştırıldıkça kartlar burada birikecek.</div>
             </div>
         </div>
-        <div class="yora-log-kart">
-            <div class="yora-panel-baslik">Güvenlik Şeridi</div>
+
+        @* KANAL C — Guvenlik Seridi (seviye 4 + guvenlik senaryolari, birikir) *@
+        <div class="yora-log-kart yora-log-kart--guvenlik">
+            <div class="yora-panel-baslik">
+                <span>Güvenlik Şeridi</span>
+                <span class="yora-guvenlik-sayac">Reddedilen deneme: <strong id="logGuvenlikSayac">0</strong></span>
+            </div>
             <div class="yora-log-liste" id="logGuvenlik">
-                <div class="yora-log-bos">—</div>
+                <div class="yora-log-bos">Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.</div>
             </div>
         </div>
+
     </section>
 
+</div>
+
+@* =========================================================== DOGRULAMA PANELI *@
+@* Sunumun KANIT ekrani. Kapali baslar; [VERITABANI DOGRULAMA] / [Dogrula] acar. *@
+<div id="yoraDogrulamaPanel" class="yora-dogrulama-katman" hidden>
+    <div class="yora-dogrulama-panel">
+        <div class="yora-dogrulama-ust">
+            <span class="yora-dogrulama-baslik">Veritabanı Doğrulama</span>
+            <button type="button" id="yoraDogrulamaKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+        </div>
+
+        <div class="yora-dogrulama-durum" id="yoraDogrulamaDurum">Yükleniyor…</div>
+
+        <div class="yora-dogrulama-govde" id="yoraDogrulamaGovde" hidden>
+            <div class="yora-dogrulama-bolum">
+                <div class="yora-dogrulama-bolum-baslik">GERÇEK TABLOLAR (dokunulmadı)</div>
+                <table class="yora-dogrulama-tablo">
+                    <thead>
+                        <tr>
+                            <th>Tablo</th>
+                            <th>Koşu Öncesi</th>
+                            <th>Şu An</th>
+                            <th>Fark</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yoraDogrulamaGercek"></tbody>
+                </table>
+                <p class="yora-dogrulama-not" id="yoraDogrulamaGercekNot"></p>
+            </div>
+
+            <div class="yora-dogrulama-bolum">
+                <div class="yora-dogrulama-bolum-baslik">GÖLGE TABLOLAR (simülasyon)</div>
+                <table class="yora-dogrulama-tablo">
+                    <thead>
+                        <tr>
+                            <th>Tablo</th>
+                            <th>Koşu Öncesi</th>
+                            <th>Şu An</th>
+                            <th>Fark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yoraDogrulamaGolge"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="yora-dogrulama-alt">
+            <button type="button" id="yoraDogrulamaYenile" class="yora-btn">Yeniden Sorgula</button>
+            <span class="yora-dogrulama-zaman" id="yoraDogrulamaZaman"></span>
+        </div>
+    </div>
 </div>
 
 @* --------------------------------- TAM EKRAN GERI SAYIM (varsayilan gizli) *@

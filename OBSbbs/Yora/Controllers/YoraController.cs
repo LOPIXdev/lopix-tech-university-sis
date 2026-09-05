@@ -101,8 +101,14 @@ namespace OBSbbs.Yora.Controllers
             return Json(sonuc);
         }
 
-        /// <summary>Gercek tablolara dokunulmadigini kanitlayan salt-okuma raporu.</summary>
-        [HttpGet]
+        /// <summary>
+        /// Gercek tablolara dokunulmadigini kanitlayan salt-okuma raporu +
+        /// "kosu oncesi / su an / fark" kiyaslamasi (FFB 4.3 dogrulama paneli).
+        /// GET ve POST kabul eder: GET -&gt; eski Teshis ekrani; POST -&gt;
+        /// Merkez'in App.ajaxGonder cagrisi. Salt-okuma oldugu icin
+        /// anti-forgery zorunlu degildir.
+        /// </summary>
+        [AcceptVerbs(HttpVerbs.Get | HttpVerbs.Post)]
         public JsonResult Dogrulama()
         {
             if (!YoraAyar.Aktif)
@@ -110,7 +116,7 @@ namespace OBSbbs.Yora.Controllers
                 return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
             }
 
-            var sonuc = _kosuServisi.DogrulamaRaporu();
+            var sonuc = _kosuServisi.DogrulamaKiyasla();
             return Json(sonuc, JsonRequestBehavior.AllowGet);
         }
 

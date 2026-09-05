@@ -2,25 +2,44 @@
 // YORA Komuta Merkezi - istemci modulu
 // ES5 / jQuery uslubu (projedeki site.js ile tutarli). ES6 sinifi YOK.
 // Ham $.ajax YASAK -> butonlar App.ajaxGonder uzerinden gider (site.js).
+//   (Istisna: salt-okuma GET listeleri - SenaryoListesi - $.get ile alinir;
+//    mutasyon degildir, CSRF/oturum riski yoktur.)
 //
 // PARCA 4.2: metrik kartlari + 2 grafik canli veriye baglandi.
-//   - Kayan pencere: PENCERE_NOKTA (120) = ~30 sn @ 4 Hz. JS sabiti,
-//     YoraAyar'dan GELMEZ. Dizi dolunca shift()+push(); Chart'a her
-//     seferinde YENI dizi verilmez, mevcut dizi mutate edilip
-//     chart.update("none") cagrilir.
-//   - Render kisitlama: gelen HER pakette cizim YAPILMAZ. Veri modeli
-//     her pakette guncellenir, cizim ayri ritimde (requestAnimationFrame,
-//     en fazla ekran tazeleme hizinda) "kirli" bayragiyla yapilir.
-//   - NULL deger -> grafikte bosluk (null), kartta "—". 0 GOSTERILMEZ,
-//     animasyonlu sayac YOKTUR (CLAUDE_YORA.md Bolum 6 + gorev kurali).
-// Log konsolu / alarm esik mantigi Parca 4.3'te.
+//   Kayan pencere PENCERE_NOKTA (120) = ~30 sn @ 4 Hz. Render kisitlama:
+//   veri modeli her pakette guncellenir, cizim requestAnimationFrame'de.
+//
+// PARCA 4.3: 3 kanalli log konsolu + cok kaynakli alarm + dogrulama paneli.
+//   - Kanal A (Ana Akis): tum loglar, DOM siniri 150, otomatik kaydirma
+//     kullanici yukari kaydirinca durur + "yeni N kayit" rozeti.
+//   - Kanal B (Senaryo Seridi): yalniz "senaryo" paketleri, kod ile
+//     anahtarlanan kartlar, birikir, calisan kart nabiz animasyonu.
+//   - Kanal C (Guvenlik Seridi): seviye 4 + guvenlik senaryolari, birikir.
+//   - Alarm: uc sinyalin (CPU / kapi doluluğu / P95) EN KOTUSU; esikler JS
+//     sabiti; histerezis x0.90; banda tetikleyen sinyal + gercek deger.
+//   - Faz etiketi DAIMA sunucudan gelir (veri.fazKodu), istemcide URETILMEZ
+//     (CLAUDE_YORA.md Bolum 9).
+// AI spiker alani Parca 6'da; kapanis raporu Parca 7'de. Burada YOK.
 // =====================================================================
 var Yora = (function ($) {
     "use strict";
 
     // ---- Sabitler ----
-    var PENCERE_NOKTA = 120;  // kayan pencere uzunlugu (~30 sn @ 4 Hz)
-    var SPARK_NOKTA = 60;     // sparkline'da gosterilen son ornek sayisi
+    var PENCERE_NOKTA = 120;   // grafik kayan penceresi (~30 sn @ 4 Hz)
+    var SPARK_NOKTA = 60;      // sparkline'da gosterilen son ornek sayisi
+    var ANA_DOM_SINIR = 150;   // Kanal A azami DOM satiri
+    var SENARYO_KART_SINIR = 30;
+    var GUVENLIK_DOM_SINIR = 150;
+
+    // Alarm esikleri (oneri, ayarlanabilir sabit). Seviye 1 / 2 / 3.
+    var ALARM_YUZDE_ESIK = [60, 80, 92];    // kapi doluluğu VE CPU (%)
+    var ALARM_P95_ESIK = [500, 1500, 3000]; // P95 gecikme (ms)
+    // Histerezis: seviye DUSERKEN, ilgili esigin %10 altina (x0.90) inilmeden
+    // dusurulmez. Gerekce: sinirda gidip gelen alarm ucuz ve rahatsiz edici
+    // gorunur; jüri gozunde "kararsiz sistem" izlenimi yaratir.
+    var ALARM_HISTEREZIS = 0.90;
+
+    var GUVENLIK_SENARYOLARI = ["SQL_ENJEKSIYON", "IDOR_DENEMESI", "BRUTEFORCE", "YETKISIZ_ERISIM"];
 
     var _raf = window.requestAnimationFrame ||
         window.webkitRequestAnimationFrame ||
@@ -33,25 +52,36 @@ var Yora = (function ($) {
     var _kosuBaslangicMs = null;
 
     // ---- Grafik / kart veri modeli (kayan pencere dizileri) ----
-    // Bu dizilerin REFERANSI Chart dataset.data ve chart.data.labels'a
-    // dogrudan verilir; asagida yalnizca IN-PLACE mutate edilirler.
     var _g = {
-        zaman: [],
-        eszamanli: [],
-        islemSn: [],
-        ortGecikme: [],
-        p95: [],
-        kapi: [],
-        cpu: [],
-        kuyruk: []
+        zaman: [], eszamanli: [], islemSn: [], ortGecikme: [],
+        p95: [], kapi: [], cpu: [], kuyruk: []
     };
 
-    var _sonMetrik = null;   // en son gelen ham metrik veri nesnesi (kart metni icin)
-    var _kirli = false;      // yeni veri geldi mi? (rAF dongusu bunu okur)
+    var _sonMetrik = null;
+    var _kirli = false;
     var _grafik1 = null;
     var _grafik2 = null;
     var _grafiklerHazir = false;
     var _rafBasladi = false;
+
+    // ---- Kanal A durumu ----
+    var _anaKilitli = false;     // kullanici yukari kaydirdi mi?
+    var _anaBekleyen = 0;
+
+    // ---- Kanal B durumu ----
+    var _senaryoKartlari = {};   // kod -> DOM
+    var _senaryoSira = [];       // eklenme sirasi (sinir icin)
+
+    // ---- Kanal C durumu ----
+    var _guvenlikSayac = 0;
+
+    // ---- Alarm durumu ----
+    var _alarmSeviye = 0;
+    var _alarmMetin = "";
+
+    // ---- Ilk DurumuGetir loglari yalnizca bir kez oynatilir (F5 sonrasi geri getirir) ----
+    var _ilkLoglarAlindi = false;
+    var _senaryoYuklendi = false;
 
     // =================================================================
     // Ic yardimcilar
@@ -65,6 +95,7 @@ var Yora = (function ($) {
     }
 
     function _ikiHane(n) { return (n < 10 ? "0" : "") + n; }
+    function _ucHane(n) { return (n < 10 ? "00" : (n < 100 ? "0" : "")) + n; }
 
     function _sureBicimle(ms) {
         var toplamSn = Math.floor(ms / 1000);
@@ -74,21 +105,48 @@ var Yora = (function ($) {
         return _ikiHane(sa) + ":" + _ikiHane(d) + ":" + _ikiHane(s);
     }
 
-    // JSON'dan gelen degeri grafik icin normalize eder: null/undefined/NaN -> null,
-    // gecerli sayi -> Number (GERCEK 0 korunur; kuyruk=0 anlamli bir olcumdur).
+    function _saatMs(iso) {
+        var d = iso ? new Date(iso) : new Date();
+        if (isNaN(d.getTime())) { d = new Date(); }
+        return _ikiHane(d.getHours()) + ":" + _ikiHane(d.getMinutes()) + ":" +
+            _ikiHane(d.getSeconds()) + "." + _ucHane(d.getMilliseconds());
+    }
+
+    // camelCase / PascalCase iki casing'i de tolere eden okuyucu (senaryo sonuc
+    // paketi YoraSenaryoSonucu tipini dogrudan tasir).
+    function _al(o, camel, pascal) {
+        if (!o) { return undefined; }
+        if (o[camel] !== undefined && o[camel] !== null) { return o[camel]; }
+        return o[pascal];
+    }
+
     function _grafikDeger(x) {
         if (x === null || x === undefined || x === "") { return null; }
         var n = Number(x);
         return isNaN(n) ? null : n;
     }
 
-    // Kart METNI icin: null -> "—", GERCEK 0 -> "—" (gorev kurali: "0 GOSTERME"),
-    // tam sayi -> oldugu gibi, ondalik -> 1 hane.
     function _kartMetin(x) {
         if (x === null || x === undefined || x === "") { return "—"; }
         var n = Number(x);
         if (isNaN(n) || n === 0) { return "—"; }
         return (Math.round(n) === n) ? String(n) : n.toFixed(1);
+    }
+
+    function _sayi(x) {
+        var n = Number(x);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function _bosalt(el) {
+        if (!el) { return; }
+        while (el.firstChild) { el.removeChild(el.firstChild); }
+    }
+
+    function _bosMesajTemizle(kap) {
+        if (!kap) { return; }
+        var bos = kap.querySelector(".yora-log-bos");
+        if (bos) { kap.removeChild(bos); }
     }
 
     // =================================================================
@@ -132,19 +190,90 @@ var Yora = (function ($) {
     }
 
     function baglantiGoster(seviye, metin) {
-        // seviye: "bagli" | "koptu" | "yeniden"
         $("#yoraBaglanti").attr("class", "yora-baglanti " + seviye);
         $("#yoraBaglantiMetin").text(metin);
     }
 
     // =================================================================
-    // Alarm katmani (0 sakin, 1 sari, 2 turuncu, 3 kirmizi) - esik mantigi 4.3
+    // Alarm katmani (glow) + alarm bandi (okunur gosterge)
     // =================================================================
     function alarmAyarla(seviye) {
         var s = parseInt(seviye, 10);
         if (isNaN(s) || s < 0) { s = 0; }
         if (s > 3) { s = 3; }
         $("#yoraAlarmKatman").attr("class", "yora-alarm-katman yora-alarm-" + s);
+    }
+
+    function _alarmSifirla() {
+        _alarmSeviye = 0;
+        _alarmMetin = "";
+        alarmAyarla(0);
+        var bant = document.getElementById("yoraAlarmBant");
+        if (bant) { bant.hidden = true; }
+    }
+
+    // Bir sinyalin seviyesi: deger null ise -1 (sinyal DEVRE DISI, alarmi dusurmez).
+    function _sinyalSeviyesi(deger, esikler, carpan) {
+        if (deger === null || deger === undefined) { return -1; }
+        var s = 0;
+        for (var i = 0; i < esikler.length; i++) {
+            if (deger >= esikler[i] * carpan) { s = i + 1; }
+        }
+        return s;
+    }
+
+    function _alarmDegerlendir(veri) {
+        var sinyaller = [
+            { ad: "CPU", deger: _grafikDeger(veri.cpuYuzde), birim: "%", esik: ALARM_YUZDE_ESIK },
+            { ad: "İşlem Kapısı Doluluğu", deger: _grafikDeger(veri.havuzKullanimYuzde), birim: "%", esik: ALARM_YUZDE_ESIK },
+            { ad: "P95 gecikme", deger: _grafikDeger(veri.p95GecikmeMs), birim: " ms", esik: ALARM_P95_ESIK }
+        ];
+
+        var ham = 0, tutma = 0;
+        for (var i = 0; i < sinyaller.length; i++) {
+            var sv = _sinyalSeviyesi(sinyaller[i].deger, sinyaller[i].esik, 1);
+            var tv = _sinyalSeviyesi(sinyaller[i].deger, sinyaller[i].esik, ALARM_HISTEREZIS);
+            if (sv > ham) { ham = sv; }
+            if (tv > tutma) { tutma = tv; }
+        }
+
+        var yeni = _alarmSeviye;
+        if (ham > _alarmSeviye) { yeni = ham; }                 // yukselirken: normal esik
+        else if (tutma < _alarmSeviye) { yeni = tutma; }        // duserken: x0.90 esik
+
+        if (yeni <= 0) {
+            _alarmSeviye = 0;
+            _alarmMetin = "";
+            return;
+        }
+
+        // Tetikleyen = en yuksek normalize baski (deger / seviye-1 esigi).
+        var enStresli = null, enOran = -1;
+        for (var j = 0; j < sinyaller.length; j++) {
+            var s = sinyaller[j];
+            if (s.deger === null || s.deger === undefined) { continue; }
+            var oran = s.deger / s.esik[0];
+            if (oran > enOran) { enOran = oran; enStresli = s; }
+        }
+
+        var baslik = yeni === 1 ? "YÜK ARTIYOR" : (yeni === 2 ? "SİSTEM BASKI ALTINDA" : "KRİTİK BASKI");
+        if (enStresli) {
+            _alarmMetin = baslik + " — " + enStresli.ad + " " + Math.round(enStresli.deger) + enStresli.birim;
+        } else {
+            _alarmMetin = baslik;
+        }
+        _alarmSeviye = yeni;
+    }
+
+    function _alarmCiz() {
+        alarmAyarla(_alarmSeviye);
+        var bant = document.getElementById("yoraAlarmBant");
+        var metin = document.getElementById("yoraAlarmBantMetin");
+        if (!bant) { return; }
+        if (_alarmSeviye <= 0) { bant.hidden = true; return; }
+        bant.hidden = false;
+        bant.className = "yora-alarm-bant yora-alarm-bant--" + _alarmSeviye;
+        if (metin) { metin.textContent = _alarmMetin; }
     }
 
     // =================================================================
@@ -159,7 +288,6 @@ var Yora = (function ($) {
         var not = document.getElementById("yoraGeriSayimNot");
         var kalan = veri.kalan;
 
-        // kalan bildirilmemis -> hazirlik suruyor (FFB 3.4 "Sistem hazirlaniyor")
         if (kalan === null || kalan === undefined) {
             katman.hidden = false;
             if (rakam) { rakam.textContent = "—"; }
@@ -167,10 +295,7 @@ var Yora = (function ($) {
             return;
         }
 
-        if (Number(kalan) <= 0) {
-            katman.hidden = true;   // sifira indi -> merkez ekrani gorunur
-            return;
-        }
+        if (Number(kalan) <= 0) { katman.hidden = true; return; }
 
         katman.hidden = false;
         if (rakam) { rakam.textContent = String(kalan); }
@@ -179,10 +304,6 @@ var Yora = (function ($) {
 
     // =================================================================
     // Paket isleme
-    //   tip "metrik"    -> veri modeli guncelle (kartlar + grafikler)
-    //   tip "durum"     -> ust bar rozeti
-    //   tip "gerisayim" -> tam ekran katman
-    //   tip "log"/"log-ozet"/"senaryo" -> 4.3 (simdilik console)
     // =================================================================
     function paketIsle(paket) {
         if (!paket || !paket.length) { return; }
@@ -190,35 +311,22 @@ var Yora = (function ($) {
         for (var i = 0; i < paket.length; i++) {
             var eleman = paket[i] || {};
             switch (eleman.tip) {
-                case "metrik":
-                    _metrikIsle(eleman.veri);
-                    break;
-                case "durum":
-                    durumGoster(eleman.veri);
-                    break;
-                case "gerisayim":
-                    _geriSayimIsle(eleman.veri);
-                    break;
-                case "log":
-                case "log-ozet":
-                case "senaryo":
-                    _log(eleman.tip, eleman.veri); // 4.3
-                    break;
-                default:
-                    _log("bilinmeyen paket ogesi", eleman);
-                    break;
+                case "metrik":    _metrikIsle(eleman.veri); break;
+                case "durum":     durumGoster(eleman.veri); break;
+                case "gerisayim": _geriSayimIsle(eleman.veri); break;
+                case "log":       _logDagit(eleman.veri, eleman.zamanUtc); break;
+                case "log-ozet":  _ozetEkle(eleman.veri, eleman.zamanUtc); break;
+                case "senaryo":   _senaryoIsle(eleman.veri); break;
+                default:          _log("bilinmeyen paket ogesi", eleman); break;
             }
         }
     }
 
-    // Bir dizinin sonuna deger ekler; pencere dolduysa en eskiyi atar.
     function _ekle(dizi, deger) {
         dizi.push(deger);
         if (dizi.length > PENCERE_NOKTA) { dizi.shift(); }
     }
 
-    // Gelen metrik nesnesini kayan pencere modeline yazar. CIZIM YAPMAZ,
-    // yalnizca _kirli bayragini kaldirir (rAF dongusu cizer).
     function _metrikIsle(veri) {
         if (!veri) { return; }
 
@@ -226,9 +334,6 @@ var Yora = (function ($) {
         _ekle(_g.zaman, _ikiHane(d.getHours()) + ":" + _ikiHane(d.getMinutes()) + ":" + _ikiHane(d.getSeconds()));
 
         var islemSn = _grafikDeger(veri.islemSaniyede);
-        // Sifir islemli pencerede ortalama gecikme anlamsizdir (0/0). Sunucu
-        // semada NOT NULL oldugu icin 0 yollar; ekranda "—" gostermek Bolum 6'ya
-        // uygun. P95 zaten sunucudan null gelir.
         var sifirPencere = !(islemSn > 0);
 
         _ekle(_g.eszamanli, _grafikDeger(veri.eszamanliKullanici));
@@ -240,11 +345,283 @@ var Yora = (function ($) {
         _ekle(_g.kuyruk, _grafikDeger(veri.kuyrukDerinligi));
 
         _sonMetrik = veri;
+        _alarmDegerlendir(veri);
         _kirli = true;
     }
 
     // =================================================================
-    // Chart.js kurulumu (v4.4.1 - projede Transkript.cshtml deseni)
+    // KANAL A — Ana Akis
+    // =================================================================
+    function _seviyeBilgi(seviye) {
+        switch (Number(seviye)) {
+            case 1: return { no: 1, kisa: "BİLGİ" };
+            case 2: return { no: 2, kisa: "KURAL" };
+            case 3: return { no: 3, kisa: "HATA" };
+            case 4: return { no: 4, kisa: "KRİTİK" };
+            default: return { no: 0, kisa: "—" };
+        }
+    }
+
+    function _anaSatirDom(veri, zamanUtc) {
+        var sev = _seviyeBilgi(veri.seviye);
+        var satir = document.createElement("div");
+        satir.className = "yora-log-satir yora-log-seviye-" + sev.no;
+
+        var saat = document.createElement("span");
+        saat.className = "yora-log-saat";
+        saat.textContent = _saatMs(zamanUtc || veri.zamanUtc);
+        satir.appendChild(saat);
+
+        var rozet = document.createElement("span");
+        rozet.className = "yora-log-rozet";
+        rozet.textContent = sev.kisa;
+        satir.appendChild(rozet);
+
+        // Faz etiketi: DAIMA sunucudan (veri.fazKodu). Bos ise alan yok.
+        if (veri.fazKodu) {
+            var faz = document.createElement("span");
+            faz.className = "yora-log-faz";
+            faz.textContent = "[" + veri.fazKodu + "]";
+            satir.appendChild(faz);
+        }
+
+        var govde = document.createElement("span");
+        govde.className = "yora-log-metin";
+        var parca = [];
+        if (veri.ogrenciNo) { parca.push(veri.ogrenciNo); }
+        if (veri.dersKodu) { parca.push(veri.dersKodu); }
+        if (veri.mesaj) { parca.push(veri.mesaj); }
+        if (veri.sureMs !== null && veri.sureMs !== undefined) { parca.push(veri.sureMs + " ms"); }
+        govde.textContent = parca.join(" · ");
+        satir.appendChild(govde);
+
+        return satir;
+    }
+
+    function _anaAkisEkle(satirDom) {
+        var liste = document.getElementById("logAna");
+        if (!liste) { return; }
+        _bosMesajTemizle(liste);
+
+        liste.appendChild(satirDom);
+        while (liste.children.length > ANA_DOM_SINIR) {
+            liste.removeChild(liste.firstChild);
+        }
+
+        if (_anaKilitli) {
+            _anaBekleyen++;
+            _anaRozetGuncelle();
+        } else {
+            liste.scrollTop = liste.scrollHeight;
+        }
+    }
+
+    function _anaRozetGuncelle() {
+        var rozet = document.getElementById("logAnaYeniRozet");
+        var sayi = document.getElementById("logAnaYeniSayi");
+        if (!rozet) { return; }
+        if (_anaKilitli && _anaBekleyen > 0) {
+            if (sayi) { sayi.textContent = _anaBekleyen; }
+            rozet.hidden = false;
+        } else {
+            rozet.hidden = true;
+        }
+    }
+
+    function _ozetEkle(veri, zamanUtc) {
+        var satir = document.createElement("div");
+        satir.className = "yora-log-satir yora-log-ozet-satir";
+
+        var saat = document.createElement("span");
+        saat.className = "yora-log-saat";
+        saat.textContent = _saatMs(zamanUtc);
+        satir.appendChild(saat);
+
+        var m = document.createElement("span");
+        m.className = "yora-log-metin";
+        m.textContent = (veri && veri.mesaj) ? veri.mesaj : "(özet)";
+        satir.appendChild(m);
+
+        _anaAkisEkle(satir);
+    }
+
+    // =================================================================
+    // KANAL B — Senaryo Seridi
+    // =================================================================
+    function _senaryoIsle(veri) {
+        if (!veri) { return; }
+
+        var kod = _al(veri, "kod", "Kod");
+        if (!kod) { return; }
+
+        var basliyor = (_al(veri, "durum", "Durum") === "basliyor");
+
+        var liste = document.getElementById("logSenaryo");
+        if (!liste) { return; }
+        _bosMesajTemizle(liste);
+
+        var kart = _senaryoKartlari[kod];
+        if (!kart) {
+            kart = document.createElement("div");
+            kart.className = "yora-senaryo-kart";
+            liste.appendChild(kart);
+            _senaryoKartlari[kod] = kart;
+            _senaryoSira.push(kod);
+
+            while (_senaryoSira.length > SENARYO_KART_SINIR) {
+                var enEski = _senaryoSira.shift();
+                var eskiDom = _senaryoKartlari[enEski];
+                if (eskiDom && eskiDom.parentNode) { eskiDom.parentNode.removeChild(eskiDom); }
+                delete _senaryoKartlari[enEski];
+            }
+        }
+
+        if (basliyor) {
+            _senaryoKartDoldur(kart, {
+                ad: _al(veri, "ad", "Ad") || kod,
+                faz: null,
+                durum: "calisiyor",
+                aciklama: _al(veri, "aciklama", "Aciklama") || "",
+                bulgular: [],
+                sureMs: null,
+                hata: null
+            });
+        } else {
+            var basarili = _al(veri, "basarili", "Basarili");
+            _senaryoKartDoldur(kart, {
+                ad: _al(veri, "ad", "Ad") || kod,
+                faz: _al(veri, "fazKodu", "FazKodu") || null,
+                durum: basarili ? "basarili" : "basarisiz",
+                aciklama: "",
+                bulgular: _al(veri, "bulgular", "Bulgular") || [],
+                sureMs: _al(veri, "sureMs", "SureMs"),
+                hata: _al(veri, "hataMesaji", "HataMesaji") || null
+            });
+        }
+
+        liste.scrollTop = liste.scrollHeight;
+    }
+
+    function _senaryoKartDoldur(kart, m) {
+        kart.className = "yora-senaryo-kart yora-senaryo-kart--" + m.durum;
+        _bosalt(kart);
+
+        var ust = document.createElement("div");
+        ust.className = "yora-senaryo-ust";
+
+        var ad = document.createElement("span");
+        ad.className = "yora-senaryo-ad";
+        ad.textContent = m.ad;
+        ust.appendChild(ad);
+
+        if (m.faz) {
+            var faz = document.createElement("span");
+            faz.className = "yora-senaryo-faz";
+            faz.textContent = m.faz;
+            ust.appendChild(faz);
+        }
+
+        var rozet = document.createElement("span");
+        rozet.className = "yora-senaryo-rozet yora-senaryo-rozet--" + m.durum;
+        rozet.textContent = m.durum === "calisiyor" ? "Çalışıyor" :
+            (m.durum === "basarili" ? "Başarılı" : "Başarısız");
+        ust.appendChild(rozet);
+
+        kart.appendChild(ust);
+
+        if (m.bulgular && m.bulgular.length) {
+            var ul = document.createElement("ul");
+            ul.className = "yora-senaryo-bulgular";
+            for (var i = 0; i < m.bulgular.length; i++) {
+                var li = document.createElement("li");
+                li.textContent = m.bulgular[i];
+                ul.appendChild(li);
+            }
+            kart.appendChild(ul);
+        } else if (m.durum === "calisiyor" && m.aciklama) {
+            var ac = document.createElement("div");
+            ac.className = "yora-senaryo-aciklama";
+            ac.textContent = m.aciklama;
+            kart.appendChild(ac);
+        }
+
+        if (m.hata) {
+            var h = document.createElement("div");
+            h.className = "yora-senaryo-hata";
+            h.textContent = m.hata;
+            kart.appendChild(h);
+        }
+
+        if (m.sureMs !== null && m.sureMs !== undefined) {
+            var sr = document.createElement("div");
+            sr.className = "yora-senaryo-sure";
+            sr.textContent = m.sureMs + " ms";
+            kart.appendChild(sr);
+        }
+    }
+
+    // =================================================================
+    // KANAL C — Guvenlik Seridi
+    // =================================================================
+    function _guvenlikMi(veri) {
+        if (!veri) { return false; }
+        if (Number(veri.seviye) === 4) { return true; }
+        var k = String(veri.senaryoKodu || "").toUpperCase();
+        for (var i = 0; i < GUVENLIK_SENARYOLARI.length; i++) {
+            if (GUVENLIK_SENARYOLARI[i] === k) { return true; }
+        }
+        return false;
+    }
+
+    function _guvenlikEkle(veri, zamanUtc, sayaciArtir) {
+        var liste = document.getElementById("logGuvenlik");
+        if (!liste) { return; }
+        _bosMesajTemizle(liste);
+
+        var satir = document.createElement("div");
+        satir.className = "yora-log-satir yora-guvenlik-satir";
+
+        var saat = document.createElement("span");
+        saat.className = "yora-log-saat";
+        saat.textContent = _saatMs(zamanUtc || veri.zamanUtc);
+        satir.appendChild(saat);
+
+        var m = document.createElement("span");
+        m.className = "yora-log-metin";
+        m.textContent = veri.mesaj || "(deneme)";
+        satir.appendChild(m);
+
+        var kim = veri.brKodu || veri.senaryoKodu || veri.fazKodu;
+        if (kim) {
+            var k = document.createElement("span");
+            k.className = "yora-guvenlik-kural";
+            k.textContent = kim;
+            satir.appendChild(k);
+        }
+
+        liste.appendChild(satir);
+        while (liste.children.length > GUVENLIK_DOM_SINIR) {
+            liste.removeChild(liste.firstChild);
+        }
+        liste.scrollTop = liste.scrollHeight;
+
+        if (sayaciArtir) {
+            _guvenlikSayac++;
+            var s = document.getElementById("logGuvenlikSayac");
+            if (s) { s.textContent = _guvenlikSayac; }
+        }
+    }
+
+    function _logDagit(veri, zamanUtc) {
+        if (!veri) { return; }
+        _anaAkisEkle(_anaSatirDom(veri, zamanUtc));
+        if (_guvenlikMi(veri)) {
+            _guvenlikEkle(veri, zamanUtc, Number(veri.seviye) === 4);
+        }
+    }
+
+    // =================================================================
+    // Chart.js kurulumu (v4.4.1 - Transkript.cshtml deseni)
     // =================================================================
     function _eksen(ekstra) {
         return $.extend(true, {
@@ -263,7 +640,7 @@ var Yora = (function ($) {
         return {
             responsive: true,
             maintainAspectRatio: false,
-            animation: false,               // 4 Hz'de animasyon tarayiciyi yer
+            animation: false,
             interaction: { mode: "index", intersect: false },
             plugins: {
                 legend: { labels: { color: "#c9d1d9", boxWidth: 12, font: { size: 10 } } },
@@ -283,35 +660,20 @@ var Yora = (function ($) {
         var c2 = document.getElementById("grafikGecikme");
         if (!c1 || !c2) { return; }
 
-        // --- GRAFIK 1: Yuk ve Verim (cift eksen) ---
         _grafik1 = new Chart(c1.getContext("2d"), {
             type: "line",
             data: {
                 labels: _g.zaman,
                 datasets: [
                     {
-                        label: "Eşzamanlı Kullanıcı",
-                        data: _g.eszamanli,
-                        yAxisID: "y",
-                        borderColor: "#58a6ff",
-                        backgroundColor: "rgba(88,166,255,0.16)",
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.25,
-                        pointRadius: 0,
-                        spanGaps: false
+                        label: "Eşzamanlı Kullanıcı", data: _g.eszamanli, yAxisID: "y",
+                        borderColor: "#58a6ff", backgroundColor: "rgba(88,166,255,0.16)",
+                        borderWidth: 2, fill: true, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        label: "İşlem / sn",
-                        data: _g.islemSn,
-                        yAxisID: "y1",
-                        borderColor: "#3fb950",
-                        backgroundColor: "#3fb950",
-                        borderWidth: 2,
-                        fill: false,
-                        tension: 0.25,
-                        pointRadius: 0,
-                        spanGaps: false
+                        label: "İşlem / sn", data: _g.islemSn, yAxisID: "y1",
+                        borderColor: "#3fb950", backgroundColor: "#3fb950",
+                        borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     }
                 ]
             },
@@ -321,45 +683,24 @@ var Yora = (function ($) {
             })
         });
 
-        // --- GRAFIK 2: Gecikme ve Baski ---
         _grafik2 = new Chart(c2.getContext("2d"), {
             type: "line",
             data: {
                 labels: _g.zaman,
                 datasets: [
                     {
-                        label: "Ort. Gecikme (ms)",
-                        data: _g.ortGecikme,
-                        yAxisID: "y",
-                        borderColor: "#d29922",
-                        backgroundColor: "#d29922",
-                        borderWidth: 2,
-                        fill: false,
-                        tension: 0.25,
-                        pointRadius: 0,
-                        spanGaps: false
+                        label: "Ort. Gecikme (ms)", data: _g.ortGecikme, yAxisID: "y",
+                        borderColor: "#d29922", backgroundColor: "#d29922",
+                        borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        label: "P95 Gecikme (ms)",
-                        data: _g.p95,
-                        yAxisID: "y",
-                        borderColor: "#db6d28",
-                        backgroundColor: "#db6d28",
-                        borderWidth: 2,
-                        borderDash: [4, 3],
-                        fill: false,
-                        tension: 0.25,
-                        pointRadius: 0,
-                        spanGaps: false
+                        label: "P95 Gecikme (ms)", data: _g.p95, yAxisID: "y",
+                        borderColor: "#db6d28", backgroundColor: "#db6d28",
+                        borderWidth: 2, borderDash: [4, 3], fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        type: "bar",
-                        label: "Kuyruk Derinliği",
-                        data: _g.kuyruk,
-                        yAxisID: "y1",
-                        backgroundColor: "rgba(163,113,247,0.32)",
-                        borderColor: "rgba(163,113,247,0.7)",
-                        borderWidth: 1
+                        type: "bar", label: "Kuyruk Derinliği", data: _g.kuyruk, yAxisID: "y1",
+                        backgroundColor: "rgba(163,113,247,0.32)", borderColor: "rgba(163,113,247,0.7)", borderWidth: 1
                     }
                 ]
             },
@@ -383,13 +724,14 @@ var Yora = (function ($) {
 
         try {
             _kartlariCiz();
+            _alarmCiz();
 
             if (_grafiklerHazir) {
                 _suggestedMaxAyarla(_grafik1, ["y"], [_g.eszamanli]);
                 _suggestedMaxAyarla(_grafik1, ["y1"], [_g.islemSn]);
                 _suggestedMaxAyarla(_grafik2, ["y"], [_g.ortGecikme, _g.p95]);
                 _suggestedMaxAyarla(_grafik2, ["y1"], [_g.kuyruk]);
-                _grafik1.update("none");   // animasyon modu yok
+                _grafik1.update("none");
                 _grafik2.update("none");
                 _bosKatmaniGizle();
             }
@@ -399,8 +741,7 @@ var Yora = (function ($) {
     }
 
     function _rollingMax(diziler) {
-        var m = 0;
-        var bulundu = false;
+        var m = 0, bulundu = false;
         for (var i = 0; i < diziler.length; i++) {
             var a = diziler[i];
             for (var j = 0; j < a.length; j++) {
@@ -412,8 +753,6 @@ var Yora = (function ($) {
         return bulundu ? m : null;
     }
 
-    // Ani Y-ekseni ziplamasini onlemek icin suggestedMax'i kayan maksimumdan
-    // hesaplar (beginAtZero zaten acik).
     function _suggestedMaxAyarla(chart, eksenAdlar, diziler) {
         var mx = _rollingMax(diziler);
         for (var i = 0; i < eksenAdlar.length; i++) {
@@ -440,8 +779,7 @@ var Yora = (function ($) {
 
         var metin = _kartMetin(deger);
         el.textContent = metin;
-        if (metin === "—") { el.className = "yora-metrik-deger bos"; }
-        else { el.className = "yora-metrik-deger"; }
+        el.className = (metin === "—") ? "yora-metrik-deger bos" : "yora-metrik-deger";
 
         var birim = el.parentNode ? el.parentNode.querySelector(".yora-metrik-birim") : null;
         if (birim) { birim.hidden = (metin === "—"); }
@@ -467,7 +805,6 @@ var Yora = (function ($) {
         _sparklineCiz(document.getElementById("sparkCpu"), _g.cpu);
     }
 
-    // Son SPARK_NOKTA ornekten basit inline-SVG polyline. AYRI Chart ORNEGI YOK.
     function _sparklineCiz(el, dizi) {
         if (!el) { return; }
 
@@ -501,6 +838,206 @@ var Yora = (function ($) {
     }
 
     // =================================================================
+    // DOGRULAMA PANELI
+    // =================================================================
+    function _dogrulamaAc() {
+        var k = document.getElementById("yoraDogrulamaPanel");
+        if (k) { k.hidden = false; }
+    }
+
+    function _dogrulamaKapat() {
+        var k = document.getElementById("yoraDogrulamaPanel");
+        if (k) { k.hidden = true; }
+    }
+
+    function _dogrulamaGetir(btn) {
+        var durum = document.getElementById("yoraDogrulamaDurum");
+        var govde = document.getElementById("yoraDogrulamaGovde");
+        if (durum) { durum.hidden = false; durum.textContent = "Canlı sorgulanıyor…"; }
+        if (govde) { govde.hidden = true; }
+
+        App.ajaxGonder("/Yora/Dogrulama", {}, btn || null, function (yanit) {
+            if (!yanit || !yanit.Basarili || !yanit.Veri) {
+                if (durum) { durum.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : "Doğrulama alınamadı."; }
+                return;
+            }
+            _dogrulamaDoldur(yanit.Veri);
+        });
+    }
+
+    function _dgHucre(tr, metin, sinif) {
+        var td = document.createElement("td");
+        td.textContent = metin;
+        if (sinif) { td.className = sinif; }
+        tr.appendChild(td);
+        return td;
+    }
+
+    function _dgRozet(td, tip, metin) {
+        var s = document.createElement("span");
+        s.className = "yora-dg-rozet yora-dg-rozet--" + tip;
+        s.textContent = metin;
+        td.appendChild(s);
+    }
+
+    function _dgFarkMetni(fark) {
+        if (fark === null) { return "—"; }
+        return (fark > 0 ? "+" : "") + fark;
+    }
+
+    function _dogrulamaDoldur(v) {
+        var durum = document.getElementById("yoraDogrulamaDurum");
+        var govde = document.getElementById("yoraDogrulamaGovde");
+
+        var suAn = v.suAn || {};
+        var taban = v.taban || null;
+        var tabanVar = !!v.tabanVarMi && taban !== null;
+
+        // --- GERCEK TABLOLAR ---
+        var gTbody = document.getElementById("yoraDogrulamaGercek");
+        _bosalt(gTbody);
+
+        var gercekSatirlar = [
+            { ad: "DersSecimleri satır sayısı", anahtar: "DersSecimleriSatirSayisi", beklenen: false },
+            { ad: "Dersler DoluKontenjan toplamı", anahtar: "DerslerDoluKontenjanToplami", beklenen: false },
+            { ad: "IslemLoglari satır sayısı", anahtar: "IslemLoglariSatirSayisi", beklenen: true }
+        ];
+
+        var gercekTemiz = true;
+        for (var i = 0; i < gercekSatirlar.length; i++) {
+            var s = gercekSatirlar[i];
+            var simdi = _sayi(suAn[s.anahtar]);
+            var once = tabanVar ? _sayi(taban[s.anahtar]) : null;
+            var fark = (once === null) ? null : (simdi - once);
+
+            var tr = document.createElement("tr");
+            _dgHucre(tr, s.ad, "yora-dg-ad");
+            _dgHucre(tr, once === null ? "—" : String(once));
+            _dgHucre(tr, String(simdi));
+            _dgHucre(tr, _dgFarkMetni(fark));
+
+            var rozetTd = document.createElement("td");
+            if (fark === null) {
+                rozetTd.textContent = "—";
+            } else if (s.beklenen) {
+                _dgRozet(rozetTd, "beklenen", "BEKLENEN FARK");
+            } else if (fark === 0) {
+                _dgRozet(rozetTd, "temiz", "DEĞİŞMEDİ");
+            } else {
+                _dgRozet(rozetTd, "uyari", "DEĞİŞTİ");
+                gercekTemiz = false;
+            }
+            tr.appendChild(rozetTd);
+            gTbody.appendChild(tr);
+        }
+
+        var gercekNot = document.getElementById("yoraDogrulamaGercekNot");
+        if (gercekNot) {
+            var notlar = ["IslemLoglari için beklenen fark: koşu başı/sonu 2 kayıt + güvenlik senaryolarının ürettiği GERÇEK çekirdek denetim kayıtları."];
+            if (!tabanVar) {
+                notlar.unshift("Koşu tabanı yok (koşu başlatılmamış ya da geri alınmış) — yalnızca şu anki sayımlar gösteriliyor.");
+            }
+            if (!gercekTemiz) {
+                notlar.unshift("UYARI: DersSecimleri / DoluKontenjan değişmiş görünüyor — bu YORA için beklenmez.");
+            }
+            gercekNot.textContent = notlar.join(" ");
+            gercekNot.className = "yora-dogrulama-not" + (gercekTemiz ? "" : " yora-dogrulama-not--uyari");
+        }
+
+        // --- GOLGE TABLOLAR ---
+        var glTbody = document.getElementById("yoraDogrulamaGolge");
+        _bosalt(glTbody);
+
+        var glSimdi = suAn.GolgeTabloSatirSayilari || {};
+        var glTaban = (tabanVar && taban.GolgeTabloSatirSayilari) ? taban.GolgeTabloSatirSayilari : {};
+
+        for (var ad in glSimdi) {
+            if (!glSimdi.hasOwnProperty(ad)) { continue; }
+            var gs = _sayi(glSimdi[ad]);
+            var go = (tabanVar && glTaban.hasOwnProperty(ad)) ? _sayi(glTaban[ad]) : null;
+            var gf = (go === null) ? null : (gs - go);
+
+            var gtr = document.createElement("tr");
+            _dgHucre(gtr, ad, "yora-dg-ad");
+            _dgHucre(gtr, go === null ? "—" : String(go));
+            _dgHucre(gtr, String(gs));
+            _dgHucre(gtr, _dgFarkMetni(gf));
+            glTbody.appendChild(gtr);
+        }
+
+        if (durum) { durum.hidden = true; }
+        if (govde) { govde.hidden = false; }
+
+        var zaman = document.getElementById("yoraDogrulamaZaman");
+        if (zaman) { zaman.textContent = "Son sorgu: " + _saatMs(new Date().toISOString()); }
+    }
+
+    // =================================================================
+    // SENARYO DROPDOWN
+    // =================================================================
+    function _senaryoMenuKur() {
+        var btn = document.getElementById("yoraBtnSenaryo");
+        var menu = document.getElementById("yoraSenaryoMenu");
+        var drop = document.getElementById("yoraSenaryoDrop");
+        if (!btn || !menu) { return; }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (!menu.hidden) { menu.hidden = true; return; }
+            menu.hidden = false;
+            if (!_senaryoYuklendi) { _senaryoListesiGetir(); }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (menu.hidden) { return; }
+            if (drop && !drop.contains(e.target)) { menu.hidden = true; }
+        });
+    }
+
+    function _senaryoListesiGetir() {
+        var menu = document.getElementById("yoraSenaryoMenu");
+        if (!menu) { return; }
+
+        // Salt-okuma GET listesi: mutasyon degil, App.ajaxGonder (POST) uygun degil.
+        $.get("/Yora/SenaryoListesi").done(function (liste) {
+            _bosalt(menu);
+            if (!liste || !liste.length) {
+                var bos = document.createElement("div");
+                bos.className = "yora-drop-bos";
+                bos.textContent = "Senaryo yok.";
+                menu.appendChild(bos);
+                return;
+            }
+            _senaryoYuklendi = true;
+            for (var i = 0; i < liste.length; i++) {
+                menu.appendChild(_senaryoOge(liste[i]));
+            }
+        }).fail(function () {
+            _bosalt(menu);
+            var e = document.createElement("div");
+            e.className = "yora-drop-bos";
+            e.textContent = "Liste alınamadı.";
+            menu.appendChild(e);
+        });
+    }
+
+    function _senaryoOge(s) {
+        var o = document.createElement("button");
+        o.type = "button";
+        o.className = "yora-drop-oge";
+        o.textContent = s.ad || s.kod;
+        if (s.aciklama) { o.title = s.aciklama; }
+        o.addEventListener("click", function () {
+            var menu = document.getElementById("yoraSenaryoMenu");
+            if (menu) { menu.hidden = true; }
+            App.ajaxGonder("/Yora/SenaryoCalistir", { kod: s.kod }, o, function (yanit) {
+                _log("SenaryoCalistir ->", yanit);
+            });
+        });
+        return o;
+    }
+
+    // =================================================================
     // SignalR baglantisi + otomatik yeniden baglanma
     // =================================================================
     function baglan() {
@@ -520,9 +1057,14 @@ var Yora = (function ($) {
         _proxy.client.durumGuncellendi = function (durum) {
             try {
                 durumGoster(durum);
-                // Yeniden baglanmada grafikleri son duruma oturt: DurumuGetir'in
-                // dondurdugu sonMetrik, "metrik" olayiyla AYNI camelCase semadadir.
                 if (durum && durum.sonMetrik) { _metrikIsle(durum.sonMetrik); }
+                // Ilk DurumuGetir'de son loglari bir kez oynat (F5 sonrasi ekrani geri getirir).
+                if (!_ilkLoglarAlindi && durum && durum.sonLoglar && durum.sonLoglar.length) {
+                    _ilkLoglarAlindi = true;
+                    for (var i = 0; i < durum.sonLoglar.length; i++) {
+                        _logDagit(durum.sonLoglar[i], durum.sonLoglar[i].zamanUtc);
+                    }
+                }
             } catch (e) { _log("durumGuncellendi hatasi", e); }
         };
 
@@ -532,7 +1074,7 @@ var Yora = (function ($) {
             _durumuGetir(); // grafikler DONMUS haldeydi; son duruma oturtulur
         });
         _hub.disconnected(function () {
-            // Grafikler DONAR (dizi sifirlanmaz - donmus veri, sifirlanmis veriden iyidir).
+            // Grafikler DONAR (dizi sifirlanmaz). Ust bar "Koptu" gosterir.
             baglantiGoster("koptu", "Koptu");
             window.setTimeout(function () {
                 try { _hub.start(); } catch (e) { _log("yeniden start hatasi", e); }
@@ -562,40 +1104,75 @@ var Yora = (function ($) {
     // Kontrol butonlari (App.ajaxGonder - ham $.ajax YOK)
     // =================================================================
     function _butonlariBagla() {
-        if (!window.App || typeof App.ajaxGonder !== "function") {
+        if (window.App && typeof App.ajaxGonder === "function") {
+            $("#yoraBtnSahneBaslat").on("click", function () {
+                App.ajaxGonder("/Yora/SahneBaslat", {}, this, function (yanit) {
+                    _log("SahneBaslat ->", yanit);
+                });
+            });
+
+            $("#yoraBtnDurdur").on("click", function () {
+                App.ajaxGonder("/Yora/SahneDurdur", {}, this, function (yanit) {
+                    _log("SahneDurdur ->", yanit);
+                    kronometreDurdur();
+                    _alarmSifirla();
+                });
+            });
+
+            $("#yoraBtnGeriAl").on("click", function () {
+                var btn = this;
+                var onayCagir = function () {
+                    App.ajaxGonder("/Yora/GeriAl", {}, btn, function (yanit) {
+                        _log("GeriAl ->", yanit);
+                        kronometreDurdur();
+                        _alarmSifirla();
+                    });
+                };
+                if (window.App && typeof App.onayModal === "function") {
+                    App.onayModal(
+                        "Geri Al — Onay",
+                        "Çalışan koşu durdurulacak, kapanış özeti alınacak ve TÜM gölge simülasyon verisi silinecek. Gerçek tablolara dokunulmaz. Devam edilsin mi?",
+                        onayCagir);
+                } else {
+                    onayCagir();
+                }
+            });
+
+            $("#yoraBtnDogrula, #yoraBtnDbDogrula").on("click", function () {
+                _dogrulamaAc();
+                _dogrulamaGetir(this);
+            });
+
+            $("#yoraDogrulamaYenile").on("click", function () { _dogrulamaGetir(this); });
+        } else {
             _log("site.js / App.ajaxGonder yuklu degil - butonlar devre disi");
-            return;
         }
 
-        $("#yoraBtnSahneBaslat").on("click", function () {
-            App.ajaxGonder("/Yora/SahneBaslat", {}, this, function (yanit) {
-                _log("SahneBaslat ->", yanit);
-            });
+        // Dogrulama paneli kapatma (App'den bagimsiz)
+        $("#yoraDogrulamaKapat").on("click", _dogrulamaKapat);
+        $("#yoraDogrulamaPanel").on("click", function (e) {
+            if (e.target === this) { _dogrulamaKapat(); }
         });
 
-        $("#yoraBtnDurdur").on("click", function () {
-            App.ajaxGonder("/Yora/SahneDurdur", {}, this, function (yanit) {
-                _log("SahneDurdur ->", yanit);
-                kronometreDurdur();
-                alarmAyarla(0);
+        // Kanal A: otomatik kaydirma / "yeni N kayit" rozeti
+        var anaListe = document.getElementById("logAna");
+        if (anaListe) {
+            anaListe.addEventListener("scroll", function () {
+                var dipte = (anaListe.scrollHeight - anaListe.scrollTop - anaListe.clientHeight) < 24;
+                _anaKilitli = !dipte;
+                if (dipte) { _anaBekleyen = 0; }
+                _anaRozetGuncelle();
             });
+        }
+        $("#logAnaYeniRozet").on("click", function () {
+            var l = document.getElementById("logAna");
+            if (l) { l.scrollTop = l.scrollHeight; }
+            _anaKilitli = false;
+            _anaBekleyen = 0;
+            _anaRozetGuncelle();
         });
 
-        $("#yoraBtnGeriAl").on("click", function () {
-            App.ajaxGonder("/Yora/GeriAl", {}, this, function (yanit) {
-                _log("GeriAl ->", yanit);
-                kronometreDurdur();
-                alarmAyarla(0);
-            });
-        });
-
-        // NOT: Dogrulama action'i [HttpGet]; 4.2'de ayri bir salt-okuma
-        // gostergesine baglanacak. Simdilik App.ajaxGonder ile tetiklenir.
-        $("#yoraBtnDogrula").on("click", function () {
-            App.ajaxGonder("/Yora/Dogrulama", {}, this, function (yanit) {
-                _log("Dogrulama ->", yanit);
-            });
-        });
+        _senaryoMenuKur();
     }
 
     // =================================================================
