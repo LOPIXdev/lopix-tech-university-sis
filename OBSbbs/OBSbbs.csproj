@@ -379,6 +379,11 @@
     <Compile Include="Yora\Models\YoraSenaryoSonucu.cs" />
     <Compile Include="Yora\Models\YoraTohumAyari.cs" />
     <Compile Include="Yora\Models\YoraTohumSonucu.cs" />
+    <Compile Include="Yora\Senaryolar\AlttanDersOncelikSenaryosu.cs" />
+    <Compile Include="Yora\Senaryolar\CiftSekmeSenaryosu.cs" />
+    <Compile Include="Yora\Senaryolar\KontenjanYarisiSenaryosu.cs" />
+    <Compile Include="Yora\Senaryolar\KrediLimitiKademeSenaryosu.cs" />
+    <Compile Include="Yora\Senaryolar\YoraSenaryoTemeli.cs" />
     <Compile Include="Yora\Services\YoraKosuServisi.cs" />
     <Compile Include="Yora\Services\YoraLogServisi.cs" />
     <Compile Include="Yora\Services\YoraSimSecimServisi.cs" />

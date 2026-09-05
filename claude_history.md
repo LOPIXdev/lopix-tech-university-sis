@@ -3914,3 +3914,69 @@ Senaryoların (kontenjan yarışı, çift sekme vb.) uyacağı ortak sözleşmey
 - Yora/Models/YoraSenaryoSonucu.cs
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 16:35:29]
+## Dokunulacak dosyalar
+
+**Yeni (oluşturulacak) — `/Yora/Senaryolar/` klasörü:**
+- `Yora/Senaryolar/YoraSenaryoTemeli.cs` — Oluşturulacak *(ortak taban: bariyer deseni, gölge tablo salt-okuma yardımcıları, ölçüm/bulgu biçimleyicileri — 4 senaryoda ham SQL tekrarını önlemek için)*
+- `Yora/Senaryolar/KontenjanYarisiSenaryosu.cs` — Oluşturulacak *(SENARYO 1 / KONTENJAN_YARISI)*
+- `Yora/Senaryolar/AlttanDersOncelikSenaryosu.cs` — Oluşturulacak *(SENARYO 2 — **iskelet**, aşağıdaki nota bakın)*
+- `Yora/Senaryolar/CiftSekmeSenaryosu.cs` — Oluşturulacak *(SENARYO 3 / CIFT_SEKME)*
+- `Yora/Senaryolar/KrediLimitiKademeSenaryosu.cs` — Oluşturulacak *(SENARYO 4 / KREDI_LIMITI_KADEME)*
+
+**Güncellenecek:**
+- `Yora/Services/YoraTohumServisi.cs` — Güncellenecek *(METOT 3: `SenaryoIcinAyarla(Guid kosuId, int dersId, int kontenjan, int doluKontenjan)` — mevcut `int? yeniKontenjan` imzası yeni imzayla değiştirilecek; çağıran yok, kontrol ettim)*
+- `Yora/Core/YoraSenaryoMotoru.cs` — Güncellenecek *(yalnızca statik yapıcıdaki yorumlu 3 satır → 4 `Kayit(...)` çağrısı; başka hiçbir satıra dokunulmayacak)*
+- `Yora/Core/YoraAyar.cs` — Güncellenecek *(yeni `YarisKatilimciSayisi` property, varsayılan 2, sınır 2-10)*
+- `Web.config` — Güncellenecek *(temas noktası (c): YORA bloğuna yorumlu `Yora.YarisKatilimciSayisi = 2` satırı)*
+
+`OBSbbs.csproj`'a **dokunmayacağım**; yeni 5 dosya cevabın sonunda "Include in Project" listesi olarak verilecek.
+
+## Onay bekleyen iki karar
+
+**1) Senaryo 2 devre dışı bırakılacak.** `Yora/Services/YoraSimSecimServisi.cs:70` içinde `BR32_UYGULANDI = false` ve zincirde Adım 9 açıkça "FFB 3.2'ye ERTELENDİ" notuyla boş; gölge şemada (`FFB1_YoraGolgeSema.sql`) `YoraSimOgrenciler` tablosunda `BasariliDersKodlari` kolonu yok. Talimatınız gereği bu senaryoyu **yazmıyorum**: yerine `Basarili=false` + "veri yetersiz / Adım 9 eksik" gerekçesi dönen bir iskelet bırakacağım (uydurma başarı yok). Not: motor `!Basarili` sonucu Seviye 4 (Kritik) loglar — jüri ekranında bu satır kırmızı görünür; motoru değiştirmiyorum, bulgu metni "senaryo çöktü" değil "senaryo devre dışı" diyecek şekilde yazılacak.
+
+**2) `SenaryoIcinAyarla` eski imzası kırılıyor.** Yeni imza 4 parametreli; CHECK kısıtı (`DoluKontenjan >= 0 AND DoluKontenjan <= Kontenjan`) gereği doğrulama SQL'den önce C# tarafında yapılacak, yazma yalnızca `YoraSimDersler`'e (ham parametreli SQL, tablo adı `YoraSabitler`'den) olacak.
+
+Prompt'ta okumamı istediğiniz dosyaların tamamını diskten okudum (CLAUDE_YORA.md, CLAUDE_FXB_REFERANS.md R2, `IYoraSenaryo.cs`, `YoraSimSecimServisi.cs`, `YoraTohumServisi.cs`, `YoraFazKatalogu.cs`, `YoraLogServisi.cs` + ayrıca `YoraSenaryoMotoru.cs`, `YoraSenaryoBaglami.cs`, `YoraSenaryoSonucu.cs`, `YoraAyar.cs`, `YoraSabitler.cs`, gölge şema, `YoraYukUretici.cs`, `YoraKosuDurumu.cs`, Web.config YORA bloğu) — içerik göndermenize gerek yok.
+
+**Onayınızı bekliyorum; onay gelmeden hiçbir dosyaya yazmıyorum.**
+
+### [2026-09-05 16:56:48]
+## ⚠️ EN ÜSTE: Devre dışı bırakılan senaryo
+
+**Senaryo 2 (ALTTAN_DERS_ONCELIK) DEVRE DIŞIDIR.** Zincirde Adım 9 [BR-32] uygulanmadığı (`YoraSimSecimServisi.BR32_UYGULANDI=false`) ve gölge şemada `BasariliDersKodlari` kolonu bulunmadığı için "geçilmiş dersin reddi" ölçülemez. Gövde yazılmadı; iskelet hiçbir gölge seçim denemesi yapmaz, `Basarili=false` + gerekçe döner. **Uydurma başarı döndürülmemiştir.** Motorda kayıtlı bırakıldı ki jüri eksiği görebilsin.
+
+## [FFB 3.2] Dört Senaryo Sınıfı ve Senaryo Sahnesi Kurulumu
+
+- **Değişen dosyalar:** `Yora/Senaryolar/YoraSenaryoTemeli.cs`, `KontenjanYarisiSenaryosu.cs`, `AlttanDersOncelikSenaryosu.cs`, `CiftSekmeSenaryosu.cs`, `KrediLimitiKademeSenaryosu.cs` (Oluşturuldu); `Yora/Services/YoraTohumServisi.cs`, `Yora/Core/YoraSenaryoMotoru.cs`, `Yora/Core/YoraAyar.cs`, `Web.config` (Güncellendi)
+- **Amaç:** Jüri önünde çalışan, sonucu değil koşulu kuran dört canlı iş kuralı senaryosu.
+- **Neden:** Yük üretici kör yük basıyor ama tek tek kuralları kanıtlamıyor; senaryolar kuralı sahneye çıkarır.
+- **Değişiklik Özeti:**
+  - `YoraSenaryoTemeli.cs` → ortak taban: bariyer deseni (CountdownEvent + ManualResetEventSlim + LongRunning iş parçacığı), gölge salt-okuma sorguları (aday öğrenci/ders eleme, kullanılan kredi, aktif satır sayısı), ders rezervasyonu, ölçüm/bulgu biçimleyicileri.
+  - `KontenjanYarisiSenaryosu.cs` → **Kanıtladığı:** kontenjan 1 iken N eşzamanlı istekten yalnızca birinin geçtiği, atomik `UPDATE ... WHERE DoluKontenjan < Kontenjan` sayesinde aşımın imkânsız olduğu. **Raporladığı ölçüm:** ilk-son salınma farkı ("İstekler arası fark: X ms"), her isteğin süresi/deneme sayısı, yarış sonrası DoluKontenjan/Kontenjan, kazanan + kaybedenlerin [BR-08] sayısı. Aşım veya >1 kazanan → Seviye 4 Kritik + senaryo BAŞARISIZ.
+  - `AlttanDersOncelikSenaryosu.cs` → **Kanıtladığı:** hiçbir şey (devre dışı). **Raporladığı ölçüm:** yok; yalnızca gerekçe ve yeniden açma koşulları.
+  - `CiftSekmeSenaryosu.cs` → **Kanıtladığı:** aynı öğrenci+ders için eşzamanlı iki istekte tek aktif satır kaldığı; reddi Adım 0 UPDLOCK sayesinde zincirin Adım 6'sının mı yoksa filtreli eşsiz indeksin mi verdiği. **Raporladığı ölçüm:** salınma farkı, süreler, sayılan aktif satır (≠1 → Seviye 4 Kritik).
+  - `KrediLimitiKademeSenaryosu.cs` → **Kanıtladığı:** her öğrencinin KENDİ GNO kademesinin limitinde [BR-06] aldığı. **Raporladığı ölçüm:** kademe başına limit, durdurulan kredi (gölge toplamından ölçülür, mesajdan ayrıştırılmaz), reddedilen dersin kredisi, deneme/başarı sayıları; eksik kademe "ölçülemedi" diye yazılır. Kontenjana DOKUNMAZ.
+  - `YoraTohumServisi.cs` → `SenaryoIcinAyarla(kosuId, dersId, kontenjan, doluKontenjan)` dolduruldu: CHECK ikizi doğrulama önce C#'ta, sonra iki kolonu TEK ifadede yazan parametreli UPDATE; yalnızca `YoraSimDersler`.
+  - `YoraSenaryoMotoru.cs` → statik yapıcıda 4 `Kayit(...)` satırı (yorumlu satırların yerine).
+  - `YoraAyar.cs` / `Web.config` → `Yora.YarisKatilimciSayisi` (2-10, varsayılan 2).
+- **Sonuç ve Etki:** Senaryolar arka plandaki kör yükü durdurmaz, üstünde çalışır; her biri kendi dersini rezerve eder, aynı dersi iki senaryo kullanmaz. Ölçülmemiş hiçbir sayı basılmaz, ölçülemeyen değer "—" gösterilir.
+- **DB Değişikliği:** Yok (şema/EDMX değişmedi; yalnızca gölge `YoraSimDersler` satırlarında çalışma zamanı UPDATE).
+- **YEDA/YAZA Etkisi:** Yok (FazHaritasi dokunulmadı, YazaAyar etkilenmedi).
+- **SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi; senaryo sonuçları motorun mevcut `senaryo` olayı ve `YoraLogServisi` toplu yayınıyla gider.
+- **Derleme:** MSBuild ile Rebuild → **exit 0, hata/uyarı yok** (doğrulama için 5 dosya csproj'a geçici eklendi, ardından `OBSbbs.csproj` bire bir eski hâline geri yüklendi — hash doğrulandı).
+- **LIVE TEST Önerileri:** [ ] Koşu başlat → KONTENJAN_YARISI: "İstekler arası fark" 1 ms altında mı  [ ] `Yora.YarisKatilimciSayisi=10` ile tekrar  [ ] CIFT_SEKME: aktif satır 1 mi, red Adım 6'dan mı geldi  [ ] KREDI_LIMITI_KADEME: üç kademe de bulunuyor mu  [ ] Senaryo 2'nin ekranda "devre dışı" göründüğünü doğrula
+- **Risk ve Dikkat:** (1) **Include in Project yapılmadan derleme KIRILIR** — `YoraSenaryoMotoru.cs` artık `Senaryolar.*` sınıflarını referans ediyor. (2) Senaryo 1/3 kontenjanı sıfırlarken o dersin mevcut gölge seçim satırlarıyla `DoluKontenjan` tutarsızlaşır; bu Bölüm 6'nın izin verdiği SAHNE'dir ve bulguda yazılır. (3) Motor `Basarili=false` sonucu Seviye 4 loglar; Senaryo 2 jüri ekranında kırmızı görünür (metni "devre dışı" der, "çöktü" demez). (4) Eşsiz indeks tespiti mesaj imzasına ("essiz indeks") bakar — `YoraSimSecimServisi` değiştirilmediği için tek yol buydu.
+- **Yapılmayanlar:** Senaryo 2 gövdesi; gölge şemaya `BasariliDersKodlari` kolonu; zincire Adım 9 eklenmesi; ekran/rapor tarafı (FFB 3.3+); csproj düzenlemesi.
+- **Yeni BR kodu:** Yok (mevcut BR-04/06/08 kullanıldı).
+
+**Include in Project (5 dosya):** `Yora\Senaryolar\YoraSenaryoTemeli.cs` · `Yora\Senaryolar\KontenjanYarisiSenaryosu.cs` · `Yora\Senaryolar\AlttanDersOncelikSenaryosu.cs` · `Yora\Senaryolar\CiftSekmeSenaryosu.cs` · `Yora\Senaryolar\KrediLimitiKademeSenaryosu.cs`
+
+---
+
+- Yora/Senaryolar/YoraSenaryoTemeli.cs & KontenjanYarisiSenaryosu.cs & AlttanDersOncelikSenaryosu.cs & CiftSekmeSenaryosu.cs & KrediLimitiKademeSenaryosu.cs Oluşturuldu && Yora/Services/YoraTohumServisi.cs & Yora/Core/YoraSenaryoMotoru.cs & Yora/Core/YoraAyar.cs & Web.config Güncellendi
+Jüri sunumunda tek tek iş kurallarını canlı kanıtlayan dört senaryo yazıldı: bariyerle eşzamanlılaştırılmış kontenjan yarışı, çift sekme ve GNO kademeli kredi limiti gerçek ölçümlerle raporlanıyor; alttan ders senaryosu ise veri eksikliği nedeniyle uydurma sonuç üretmeden devre dışı bırakıldı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

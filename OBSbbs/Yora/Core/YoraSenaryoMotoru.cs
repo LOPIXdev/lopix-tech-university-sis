@@ -53,17 +53,23 @@ namespace OBSbbs.Yora.Core
             new Dictionary<string, IYoraSenaryo>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// Senaryo gövdeleri bu statik yapicida kaydedilir (FFB 3.2/3.3).
-        /// Su an KASTEN BOS: bu adim yalnizca cerceveyi kurar, senaryo
-        /// govdelerini YAZMAZ.
+        /// Senaryo gövdeleri bu statik yapicida kaydedilir. Kayit sirasi ekranda
+        /// gorunecek sira ile aynidir; reflection ile kesif KULLANILMAZ.
+        /// <para>
+        /// ALTTAN_DERS_ONCELIK bilerek kayitlidir ama govdesi DEVRE DISIDIR:
+        /// zincirde Adim 9 [BR-32] uygulanmadigi icin "gecilmis ders reddi"
+        /// olculemez (bkz. Senaryolar/AlttanDersOncelikSenaryosu.cs). Listeden
+        /// gizlemek, jürinin eksigi gormemesi demek olurdu.
+        /// </para>
         /// </summary>
         static YoraSenaryoMotoru()
         {
             try
             {
-                // Kayit(new KontenjanYarisiSenaryosu());
-                // Kayit(new CiftSekmeSenaryosu());
-                // ... (FFB 3.2/3.3'te doldurulacak)
+                Kayit(new Senaryolar.KontenjanYarisiSenaryosu());
+                Kayit(new Senaryolar.AlttanDersOncelikSenaryosu());
+                Kayit(new Senaryolar.CiftSekmeSenaryosu());
+                Kayit(new Senaryolar.KrediLimitiKademeSenaryosu());
             }
             catch (Exception ex)
             {

@@ -248,18 +248,106 @@ namespace OBSbbs.Yora.Services
         }
 
         // =====================================================================
-        // METOT 3 — SenaryoIcinAyarla: FFB 3.x'te dolacak
+        // METOT 3 — SenaryoIcinAyarla: senaryo sahnesini kurar
         // =====================================================================
 
         /// <summary>
-        /// Belirli bir golge dersin kontenjanini (ve ileride benzer senaryo
-        /// parametrelerini) bir kosu icin sanal olarak manipule eder.
-        /// <para>HENUZ DOLDURULMADI — FFB 3.x'te implemente edilecek.</para>
+        /// Golge tabloda tek bir dersin kontenjan ciftini bir senaryo icin
+        /// ayarlar (orn. "Kontenjan=1, DoluKontenjan=0" ile tek koltuk yarisi).
+        ///
+        /// <para>
+        /// <b>Bu bir SAHNE hazirligidir (CLAUDE_YORA.md Bolum 6).</b> Bolum 6
+        /// "kontenjanlarin senaryo icin onceden ayarlanmis olmasini" acikca sahne
+        /// olarak sayar; yarisin kendisi, kilitler ve olculen sureler GERCEKTIR.
+        /// Bu metot bir senaryonun SONUCUNU belirlemez, yalnizca KOSULUNU kurar.
+        /// </para>
+        /// <para>
+        /// <b>SADECE <c>YoraSimDersler</c>'e yazar.</b> Gercek <c>Dersler</c>
+        /// tablosuna (ve baska hicbir kirmizi bolge tablosuna) TEK SATIR bile
+        /// yazmaz — CLAUDE_YORA.md Bolum 4. DenetimHelper CAGRILMAZ (Bolum 5).
+        /// </para>
+        /// <para>
+        /// <b>CHECK kisiti:</b> golge semada
+        /// <c>CK_YoraSimDersler_Kontenjan (DoluKontenjan &gt;= 0 AND DoluKontenjan &lt;= Kontenjan)</c>
+        /// vardir. Dogrulama SQL'e birakilmaz, ONCE burada yapilir: boylece jüri
+        /// ekraninda SqlException degil, anlasilir bir hata mesaji gorulur. Iki
+        /// kolon TEK ifadede yazildigi icin ara bir durumda kisit ihlal edilmez.
+        /// </para>
+        /// <para>
+        /// <b>KosuID neden parametre:</b> golge ders katalogu kosu bazli DEGILDIR
+        /// (tek katalog, tum kosular ayni satirlari kullanir), bu yuzden kosuId
+        /// filtreye girmez; yalnizca hangi kosunun sahnesini kurdugumuzun log
+        /// satirinda gorunmesi icin alinir. Bu, ayni anda tek kosu kuralinin
+        /// (bkz. YoraKosuDurumu) dogal sonucudur.
+        /// </para>
+        /// <para>Exception sizdirmaz; hata halinde HataSonuc doner.</para>
         /// </summary>
-        public SonucModel SenaryoIcinAyarla(Guid kosuId, int dersId, int? yeniKontenjan)
+        /// <param name="kosuId">Sahnenin kurulacagi kosu (yalnizca loglanir).</param>
+        /// <param name="dersId">Golge ders kimligi.</param>
+        /// <param name="kontenjan">Yeni kontenjan (0 veya pozitif).</param>
+        /// <param name="doluKontenjan">Yeni dolu kontenjan; <paramref name="kontenjan"/> degerini ASAMAZ.</param>
+        public SonucModel SenaryoIcinAyarla(Guid kosuId, int dersId, int kontenjan, int doluKontenjan)
         {
-            return SonucModel.BasariliSonuc("Henuz senaryo yok.");
+            try
+            {
+                if (dersId <= 0)
+                {
+                    return SonucModel.HataSonuc("Gecersiz DersID (" + dersId + ").");
+                }
+
+                if (kontenjan < 0)
+                {
+                    return SonucModel.HataSonuc("Kontenjan negatif olamaz (" + kontenjan + ").");
+                }
+
+                if (doluKontenjan < 0)
+                {
+                    return SonucModel.HataSonuc("DoluKontenjan negatif olamaz (" + doluKontenjan + ").");
+                }
+
+                // CK_YoraSimDersler_Kontenjan'in C# tarafindaki ikizi.
+                if (doluKontenjan > kontenjan)
+                {
+                    return SonucModel.HataSonuc("DoluKontenjan (" + doluKontenjan +
+                        ") kontenjandan (" + kontenjan + ") buyuk olamaz; CHECK kisiti buna izin vermez.");
+                }
+
+                int etkilenen;
+
+                using (var db = new DersSecimDBEntities())
+                {
+                    // Tablo adi YoraSabitler sabitinden gelir; disaridan gelen hicbir
+                    // deger SQL metnine karismaz, uc deger de parametredir.
+                    etkilenen = db.Database.ExecuteSqlCommand(SqlSenaryoKontenjanAyarla,
+                        kontenjan, doluKontenjan, dersId);
+                }
+
+                if (etkilenen == 0)
+                {
+                    return SonucModel.HataSonuc("Golge ders bulunamadi (DersID=" + dersId + ").");
+                }
+
+                LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Senaryo sahnesi kuruldu. KosuID=" + kosuId +
+                                 ", DersID=" + dersId + ", Kontenjan=" + kontenjan +
+                                 ", DoluKontenjan=" + doluKontenjan + ".");
+
+                return SonucModel.BasariliSonuc("Golge ders kontenjani senaryo icin ayarlandi (Kontenjan=" +
+                    kontenjan + ", DoluKontenjan=" + doluKontenjan + ").");
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " SenaryoIcinAyarla hatasi (DersID=" + dersId + ").", ex);
+                return SonucModel.HataSonuc("Senaryo kontenjani ayarlanamadi: " + ex.Message);
+            }
         }
+
+        /// <summary>
+        /// Iki kolonu TEK ifadede yazan sahne guncellemesi. Ayri iki UPDATE
+        /// yazilsaydi ara durumda CHECK kisiti ihlal edilebilirdi.
+        /// </summary>
+        private const string SqlSenaryoKontenjanAyarla =
+            "UPDATE dbo.[" + YoraSabitler.TABLO_SIM_DERSLER + "] " +
+            "SET Kontenjan = @p0, DoluKontenjan = @p1 WHERE DersID = @p2";
 
         // =====================================================================
         // Yardimcilar — DataTable insasi ve toplu yazma

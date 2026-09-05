@@ -56,6 +56,10 @@ namespace OBSbbs.Yora.Core
         private const int TickBasinaMaksLogUst = 500;
         private const int TickBasinaMaksLogVarsayilan = 60;
 
+        private const int YarisKatilimciAlt = 2;
+        private const int YarisKatilimciUst = 10;
+        private const int YarisKatilimciVarsayilan = 2;
+
         // --- Lazy okuyucular: her anahtar process omru boyunca yalnizca bir kez okunur ---
 
         private static readonly Lazy<bool> _aktif =
@@ -102,6 +106,9 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<int> _tickBasinaMaksLog =
             new Lazy<int>(() => IntOkuSinirli("Yora.TickBasinaMaksLog", TickBasinaMaksLogVarsayilan, TickBasinaMaksLogAlt, TickBasinaMaksLogUst));
+
+        private static readonly Lazy<int> _yarisKatilimciSayisi =
+            new Lazy<int>(() => IntOkuSinirli("Yora.YarisKatilimciSayisi", YarisKatilimciVarsayilan, YarisKatilimciAlt, YarisKatilimciUst));
 
         // --- Genel ana anahtar (master kill switch) ---
 
@@ -271,6 +278,23 @@ namespace OBSbbs.Yora.Core
         public static int TickBasinaMaksLog
         {
             get { return _tickBasinaMaksLog.Value; }
+        }
+
+        /// <summary>
+        /// Kontenjan yarisi senaryosunda (Faz 9.3 / BR-08) tek koltuk icin AYNI
+        /// ANDA yarisacak sanal ogrenci sayisi ("Yora.YarisKatilimciSayisi").
+        /// 2-10 arasina sinirlanir; sinir disi veya parse edilemeyen deger
+        /// varsayilan 2'ye duser.
+        /// <para>
+        /// Alt sinir 2'dir cunku tek istekle yaris olmaz. Ust sinir 10'dur cunku
+        /// her katilimci bariyer boyunca AYRILMIS bir is parcacigi tutar
+        /// (bkz. Senaryolar/YoraSenaryoTemeli.BariyerliCalistir); bu sayi bir yuk
+        /// parametresi DEGILDIR, yuk tavani <see cref="MaksimumEszamanli"/>'dir.
+        /// </para>
+        /// </summary>
+        public static int YarisKatilimciSayisi
+        {
+            get { return _yarisKatilimciSayisi.Value; }
         }
 
         // --- Ozel okuyucular ---
