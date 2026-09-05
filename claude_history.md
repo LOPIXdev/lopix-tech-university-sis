@@ -4050,3 +4050,54 @@ Not: `git status`'ta görünen `claude_history.md` değişikliği bana ait deği
 Jüriye gösterilecek güvenlik kanıtının sahte olmaması için üç senaryo gölge dünyada değil gerçek çekirdek üzerinde çalıştırıldı: SQL enjeksiyon dizgeleri gerçek giriş/arama/doğrulama uçlarına gönderilip reddedildikleri, IDOR denemeleri gerçek yetki zincirinde [BR-31]/[BR-30]/[BR-21] ile durduruldukları ve kaba kuvvet denemelerinin gerçek hız sınırına takıldığı — hepsi `IslemLoglari`'na düşen gerçek kayıt sayısıyla birlikte — ölçülerek raporlanıyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 18:13:35]
+## [FFB Sahne Akışı] Yora/Services/YoraSahneServisi.cs
+
+- **Değişen dosyalar:** `Yora/Services/YoraSahneServisi.cs` (Oluşturuldu) · `Yora/Core/YoraAyar.cs`, `Yora/Core/YoraYayinci.cs`, `Yora/Controllers/YoraController.cs`, `Web.config`, `OBSbbs.csproj` (Güncellendi)
+- **Amaç:** Jüri sunumunda tek dügmeyle çalışacak 7 adımlı sahne akışını (hazırlık → geri sayım → yük → ısınma → senaryo zinciri → serbest mod) tek noktadan orkestre etmek.
+- **Neden:** Mevcut `YoraKosuServisi`/`YoraYukUretici`/`YoraSenaryoMotoru` ayrı ayrı çağrılabiliyordu ama sunumun kendisini yönetecek sıralı, dayanıklı bir akış yoktu.
+
+### Sahne akışı — 7 adım
+
+| # | Adım | Süre / Kaynak | Ayar |
+|---|------|----------------|------|
+| 1 | **Hazırlık** (sessiz) — `KosuBaslat` → Temizle+Tohumla | Ölçülen tohumlama süresi (FFB 1.2) | — |
+| 2 | **Geri sayım** — her sn `gerisayim` paketi, Adım 1 ile eşzamanlı | `GeriSayimSn` sn (varsayılan 10); tohumlama uzun sürerse 1'de bekler, "Sistem hazırlanıyor..." yayınlanır | `Yora.GeriSayimSn` |
+| 3 | **Yük başlangıcı** — düşük hedefle `YoraYukUretici.Baslat` | Anlık (fire-and-forget) | `Yora.BaslangicHedefi` (vars. 50) |
+| 4 | **Isınma** — yalnız kör yük akar | `IsinmaSuresiSn` sn (varsayılan 15) | `Yora.IsinmaSuresiSn` |
+| 5 | **Senaryo zinciri** — kayıtlı kodlar sırayla | Her senaryo kendi süresi + aralarda `SenaryoAraSn` sn (varsayılan 8) | `Yora.SenaryoAraSn`, `Yora.SenaryoSirasi` |
+| 6 | **Serbest mod** — kör yük devam, kumanda serbest | Operatör `SahneDurdur` diyene kadar süresiz bekler | — |
+| 7 | **Kapanış** | Operatör tetikler (bu adım kapsam dışı, Parça 7) | — |
+
+- **Değişiklik Özeti:**
+  - `YoraSahneServisi.cs` → `YoraSahneAdimi` enum'u + servis; Adım1+2 aynı anda (`Task.Run` ile hazırlık, paralelde geri sayım döngüsü); Adım 3-6 sıralı, her biri kendi try/catch'inde; `SahneBaslat`/`SahneDurdur`/`AnlikAdim` API'si.
+  - `YoraAyar.cs` → 5 yeni sınırlı/varsayılana-düşen property (`GeriSayimSn`, `BaslangicHedefi`, `IsinmaSuresiSn`, `SenaryoAraSn`, `SenaryoSirasi` — sonuncusu virgüllü liste parser'ı ile).
+  - `YoraYayinci.cs` → `OLAY_TIPI_SAHNE` ("sahne") ve `OLAY_TIPI_GERISAYIM` ("gerisayim") sabitleri eklendi; batching mantığına dokunulmadı (ikisi de "log" dışı olduğu için akıllı kısıtlamaya tabi değil, mevcut davranışla aynı yolu izliyor).
+  - `YoraController.cs` → `[HttpPost][AjaxValidateAntiForgeryToken] SahneBaslat()` (fire-and-forget başlatır, isteği bekletmez) ve `SahneDurdur()` (senkron).
+  - `Web.config` → 5 yeni `Yora.*` appSetting, hepsi yorumlu.
+  - `OBSbbs.csproj` → yeni dosya `<Compile Include>`.
+- **Sonuç ve Etki:** `msbuild /t:Rebuild` → **0 hata, 0 uyarı**. `RolYetki(Admin)` ve `TelemetriDisi` sınıf düzeyinde zaten mevcuttu, yeni action'lara ayrıca eklenmedi (miras alıyor).
+- **DB Değişikliği:** Yok. Bu dosya hiçbir tabloya dokunmaz; tüm DB işi zaten var olan `YoraKosuServisi`/`YoraYukUretici`/`YoraSenaryoMotoru`'na delege edilir.
+- **YEDA/YAZA Etkisi:** Yok. `FazHaritasi.cs`'e satır eklenmedi (yeni controller açılmadı, mevcut `YoraController`'a action eklendi).
+- **SignalR Etkisi:** İki yeni olay tipi — `sahne` (her adım değişiminde) ve `gerisayim` (Adım 2'de saniyede bir). İkisi de mevcut tek hub (`YoraHub`) üzerinden, mevcut batch mekanizmasıyla (≤4 Hz) gider; yeni hub metodu yok.
+- **LIVE TEST Önerileri:**
+  - [ ] `SahneBaslat` çağır → sırayla `Hazirlik`→`GeriSayim`→`YukBaslangici`→`Isinma`→`SenaryoZinciri`→`Serbest` adımlarının SignalR'da `sahne` paketleriyle geldiğini doğrula.
+  - [ ] Tohumlamayı yapay olarak yavaşlatıp (veya `GeriSayimSn`'i 1'e çekip) "Sistem hazırlanıyor..." dalının tetiklendiğini gör.
+  - [ ] Sahne çalışırken ikinci `SahneBaslat` çağrısının "Sahne zaten calisiyor." ile reddedildiğini doğrula.
+  - [ ] Serbest moddayken `SahneDurdur` çağır → hem sahne hem kör yük durmalı, `AnlikAdim()` `Durduruldu` dönmeli.
+  - [ ] `Yora.SenaryoSirasi`'ne bilinmeyen bir kod ekleyip o kodun sessizce atlandığını (Trace/log'da uyarı) doğrula.
+- **Risk ve Dikkat:**
+  - `SahneDurdur`, alttaki koşuyu da durdurur (`KosuDurdur`) — sahneyi durdurmak kör yükü de durdurur; bu bilinçli bir tasarım kararı (aksi halde sahne durduğunda gözetimsiz yük sonsuza kadar akardı), Bölüm 10'da açıkça istenmemiş ama "SahneDurdur her adımdan çağrılabilir olmalı" gereğiyle tutarlı.
+  - Uygulama recycle senaryosu için **ayrı bir `IRegisteredObject` kaydı eklenmedi** — `YoraYukUretici` zaten kayıtlı ve recycle'da `YoraKosuDurumu`'nu `Hata`'ya çeviriyor; sahne bu tek gerçeği tekrar kurmuyor, sadece kendi `AnlikAdim()`'ini ayrıca `Hata`'ya çeviremez (recycle anında process zaten ölüyor, `finally` bile çalışmayabilir) — bu, mevcut mimarinin sınırıdır, yeni bir kırılganlık eklenmedi.
+  - `BaslangicHedefi` üst sınırı (100000) yalnızca yapılandırma hatasına karşı kaba bir tavan; gerçek tavan çalışma zamanında `YoraYukUretici.HedefiDegistir` içinde `MaksimumEszamanli`'ye kırpılıyor.
+- **Yapılmayanlar:** Ekran/animasyon (Parça 5), kapanış raporu (Parça 7), mobil kumanda (Parça 6) — hiçbiri bu adımın kapsamında değildi, dokunulmadı. Yeni [BR-XX] kodu yok.
+
+**Include in Project:** `Yora/Services/YoraSahneServisi.cs` (.csproj'ye ben ekledim; Solution Explorer'da "Show All Files" ile görünürlüğü teyit edin).
+
+---
+
+- Yora/Services/YoraSahneServisi.cs Oluşturuldu && Yora/Core/YoraAyar.cs & Yora/Core/YoraYayinci.cs & Yora/Controllers/YoraController.cs & Web.config & OBSbbs.csproj Güncellendi
+Jüri sunumunun tek dügmeli sahne akışı (hazırlık+geri sayım eşzamanlı → düşük hedefli yük → ısınma → senaryo zinciri → serbest mod) tek bir servise dizildi; her adım kendi hata izolasyonuna sahip, yalnızca tohumlama başarısızlığı akışı açıkça durduruyor, operatör durdurması ise kasıtlı iptal olarak ayrı ele alınıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

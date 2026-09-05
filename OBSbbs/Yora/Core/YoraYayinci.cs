@@ -79,6 +79,20 @@ namespace OBSbbs.Yora.Core
         /// </summary>
         public const string OLAY_TIPI_SENARYO = "senaryo";
 
+        /// <summary>
+        /// Sahne akisinin (bkz. <see cref="Services.YoraSahneServisi"/>) adim
+        /// degisimi. <c>veri</c> <c>{ adim, bilgi }</c> bicimindedir. Akilli
+        /// kisitlamaya (log-ozet) TABI DEGILDIR.
+        /// </summary>
+        public const string OLAY_TIPI_SAHNE = "sahne";
+
+        /// <summary>
+        /// Sahnenin Adim 2'sindeki saniyelik geri sayim tick'i (bkz.
+        /// <see cref="Services.YoraSahneServisi"/>). <c>veri</c>
+        /// <c>{ kalan, toplam }</c> bicimindedir. Akilli kisitlamaya TABI DEGILDIR.
+        /// </summary>
+        public const string OLAY_TIPI_GERISAYIM = "gerisayim";
+
         /// <summary>Kuyruga atilan tek bir olay.</summary>
         private sealed class OlayKaydi
         {

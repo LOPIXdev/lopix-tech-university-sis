@@ -31,6 +31,7 @@ namespace OBSbbs.Yora.Controllers
     public class YoraController : Controller
     {
         private readonly YoraKosuServisi _kosuServisi = new YoraKosuServisi();
+        private readonly YoraSahneServisi _sahneServisi = new YoraSahneServisi();
 
         /// <summary>YORA SignalR teshis ekrani. Kendi minimal layout'unu kullanir.</summary>
         [HttpGet]
@@ -155,6 +156,42 @@ namespace OBSbbs.Yora.Controllers
             }
 
             var sonuc = await YoraSenaryoMotoru.CalistirAsync(kod, YoraKosuDurumu.IptalTokenu);
+            return Json(sonuc);
+        }
+
+        /// <summary>
+        /// Tek dugmeli sahne akisini baslatir (hazirlik → geri sayim → dusuk
+        /// hedefli yuk → isinma → senaryo zinciri → serbest mod). Cagri ANINDA
+        /// doner; sahne fire-and-forget arka planda calisir (bkz.
+        /// <see cref="YoraSahneServisi.SahneBaslat"/> cagirana notu) — istek is
+        /// parcacigi sunum boyunca TUTULMAZ.
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult SahneBaslat()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            int operatorKullaniciId = SessionHelper.KullaniciID;
+            _ = Task.Run(() => _sahneServisi.SahneBaslat(operatorKullaniciId));
+
+            return Json(SonucModel.BasariliSonuc("Sahne baslatiliyor."));
+        }
+
+        /// <summary>Calisan sahneyi (hangi adimda olursa olsun) ve altindaki kosuyu/yuku durdurur.</summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult SahneDurdur()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            var sonuc = _sahneServisi.SahneDurdur();
             return Json(sonuc);
         }
 

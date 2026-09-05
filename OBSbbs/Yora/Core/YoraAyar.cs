@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Linq;
 
 namespace OBSbbs.Yora.Core
 {
@@ -60,6 +61,31 @@ namespace OBSbbs.Yora.Core
         private const int YarisKatilimciUst = 10;
         private const int YarisKatilimciVarsayilan = 2;
 
+        private const int GeriSayimSnAlt = 1;
+        private const int GeriSayimSnUst = 60;
+        private const int GeriSayimSnVarsayilan = 10;
+
+        private const int BaslangicHedefiAlt = 0;
+        // Ust sinir yalnizca yapilandirma hatasina karsi kaba bir tavandir; asil
+        // tavan calisma zamaninda YoraAyar.MaksimumEszamanli'dir — YoraYukUretici.
+        // HedefiDegistir zaten her hedefi o degere kirpar (Bolum 10).
+        private const int BaslangicHedefiUst = 100000;
+        private const int BaslangicHedefiVarsayilan = 50;
+
+        private const int IsinmaSuresiSnAlt = 0;
+        private const int IsinmaSuresiSnUst = 300;
+        private const int IsinmaSuresiSnVarsayilan = 15;
+
+        private const int SenaryoAraSnAlt = 0;
+        private const int SenaryoAraSnUst = 300;
+        private const int SenaryoAraSnVarsayilan = 8;
+
+        // BRUTEFORCE varsayilan sirada BILEREK YOKTUR: kilitlenme riski
+        // nedeniyle operator isterse SenaryoCalistir ile elle calistirir
+        // (bkz. Services/YoraSahneServisi.cs sinif dokumantasyonu).
+        private const string SenaryoSirasiVarsayilan =
+            "KONTENJAN_YARISI,CIFT_SEKME,ALTTAN_DERS_ONCELIK,KREDI_LIMITI_KADEME,SQL_ENJEKSIYON,IDOR_DENEMESI";
+
         // --- Lazy okuyucular: her anahtar process omru boyunca yalnizca bir kez okunur ---
 
         private static readonly Lazy<bool> _aktif =
@@ -109,6 +135,21 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<int> _yarisKatilimciSayisi =
             new Lazy<int>(() => IntOkuSinirli("Yora.YarisKatilimciSayisi", YarisKatilimciVarsayilan, YarisKatilimciAlt, YarisKatilimciUst));
+
+        private static readonly Lazy<int> _geriSayimSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.GeriSayimSn", GeriSayimSnVarsayilan, GeriSayimSnAlt, GeriSayimSnUst));
+
+        private static readonly Lazy<int> _baslangicHedefi =
+            new Lazy<int>(() => IntOkuSinirli("Yora.BaslangicHedefi", BaslangicHedefiVarsayilan, BaslangicHedefiAlt, BaslangicHedefiUst));
+
+        private static readonly Lazy<int> _isinmaSuresiSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.IsinmaSuresiSn", IsinmaSuresiSnVarsayilan, IsinmaSuresiSnAlt, IsinmaSuresiSnUst));
+
+        private static readonly Lazy<int> _senaryoAraSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.SenaryoAraSn", SenaryoAraSnVarsayilan, SenaryoAraSnAlt, SenaryoAraSnUst));
+
+        private static readonly Lazy<string[]> _senaryoSirasi =
+            new Lazy<string[]>(() => SenaryoSirasiCoz());
 
         // --- Genel ana anahtar (master kill switch) ---
 
@@ -297,6 +338,68 @@ namespace OBSbbs.Yora.Core
             get { return _yarisKatilimciSayisi.Value; }
         }
 
+        /// <summary>
+        /// Sahnenin Adim 2 geri sayim suresi, saniye ("Yora.GeriSayimSn").
+        /// 1-60 arasina sinirlanir; sinir disi veya parse edilemeyen deger
+        /// varsayilan 10'a duser. Hazirlik (tohumlama) bu sureden UZUN
+        /// surerse geri sayim 1'de bekler, sifira inip hicbir sey olmamasi
+        /// YASAKTIR (bkz. Services/YoraSahneServisi.cs).
+        /// </summary>
+        public static int GeriSayimSn
+        {
+            get { return _geriSayimSn.Value; }
+        }
+
+        /// <summary>
+        /// Sahnenin Adim 3'unde yuk ureticiye verilen DUSUK baslangic hedefi
+        /// ("Yora.BaslangicHedefi"). Varsayilan 50. Gercek tavan calisma
+        /// zamaninda <see cref="MaksimumEszamanli"/>'dir; bu deger o tavanin
+        /// UZERINDEYSE <see cref="Services.YoraYukUretici.HedefiDegistir"/>
+        /// zaten kirpar. Gerekce: sov dusukten baslayip jürinin vitesiyle
+        /// tirmanmali, bastan tavana cikarsak kumandanin etkisi gorunmez.
+        /// </summary>
+        public static int BaslangicHedefi
+        {
+            get { return _baslangicHedefi.Value; }
+        }
+
+        /// <summary>
+        /// Sahnenin Adim 4 isinma suresi, saniye ("Yora.IsinmaSuresiSn"). Bu
+        /// sure boyunca yalnizca kor yuk akar, grafikler oturur. 0-300 arasina
+        /// sinirlanir; sinir disi veya parse edilemeyen deger varsayilan 15'e duser.
+        /// </summary>
+        public static int IsinmaSuresiSn
+        {
+            get { return _isinmaSuresiSn.Value; }
+        }
+
+        /// <summary>
+        /// Sahnenin Adim 5'inde iki senaryo arasindaki bekleme suresi, saniye
+        /// ("Yora.SenaryoAraSn"). 0-300 arasina sinirlanir; sinir disi veya
+        /// parse edilemeyen deger varsayilan 8'e duser.
+        /// </summary>
+        public static int SenaryoAraSn
+        {
+            get { return _senaryoAraSn.Value; }
+        }
+
+        /// <summary>
+        /// Sahnenin Adim 5'inde SIRAYLA calistirilacak senaryo kodlari
+        /// ("Yora.SenaryoSirasi", virgulle ayrilmis). Listede olup
+        /// <see cref="Core.YoraSenaryoMotoru"/>'nda KAYITLI OLMAYAN bir kod
+        /// calistirilmaz (atlanir, loglanir). Anahtar bos/gecersizse
+        /// varsayilan siraya duser. ASLA null donmez.
+        /// <para>
+        /// <b>BRUTEFORCE varsayilan sirada BILEREK YOKTUR</b>: hesap/IP
+        /// kilitlenme riski nedeniyle operator isterse
+        /// <c>YoraController.SenaryoCalistir</c> ile ELLE calistirir.
+        /// </para>
+        /// </summary>
+        public static string[] SenaryoSirasi
+        {
+            get { return _senaryoSirasi.Value; }
+        }
+
         // --- Ozel okuyucular ---
 
         private const string VarsayilanNotionBaslik = "YORA TEST RAPORLARI";
@@ -305,6 +408,30 @@ namespace OBSbbs.Yora.Core
         {
             string ham = StringOku("Yora.Notion.Baslik", VarsayilanNotionBaslik);
             return string.IsNullOrWhiteSpace(ham) ? VarsayilanNotionBaslik : ham.Trim();
+        }
+
+        /// <summary>Virgulle ayrilmis senaryo kodu listesini ayristirir; hicbir kosulda exception firlatmaz.</summary>
+        private static string[] SenaryoSirasiCoz()
+        {
+            try
+            {
+                string ham = StringOku("Yora.SenaryoSirasi", SenaryoSirasiVarsayilan);
+                if (string.IsNullOrWhiteSpace(ham))
+                {
+                    ham = SenaryoSirasiVarsayilan;
+                }
+
+                string[] parcalar = ham.Split(',')
+                    .Select(p => p.Trim())
+                    .Where(p => p.Length > 0)
+                    .ToArray();
+
+                return parcalar.Length > 0 ? parcalar : SenaryoSirasiVarsayilan.Split(',');
+            }
+            catch (Exception)
+            {
+                return SenaryoSirasiVarsayilan.Split(',');
+            }
         }
 
         // --- Guvenli okuyucular: hicbiri exception firlatmaz ---
