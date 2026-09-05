@@ -3410,3 +3410,34 @@ git status doğrulandı — sadece bu iki dosya değişti (`CLAUDE.md` değişti
 - Sona `## YORA (SignalR tabanlı simülasyon ve telemetri modülü) — AKTİF` bloğu eklendi (6 temas noktası + gölge bölge doktrini özeti, detay için CLAUDE_YORA.md'ye yönlendirme)
 
 `.cs`/`.cshtml`/`.sql` dosyalarına hiç dokunulmadı; `CLAUDE_FXB.md` ve `CLAUDE_FXB_REFERANS.md` aynen bırakıldı.
+
+### [2026-09-05 08:53:58]
+**Dokunulacak dosyalar:**
+- Startup.cs (proje kökü, OBSbbs/OBSbbs/Startup.cs) — Oluşturulacak
+- Web.config (OBSbbs/OBSbbs/Web.config) — Güncellenecek (appSettings'e Yora.* bloğu + connectionString'e Max Pool Size=500 + SignalR/OWIN assembly binding redirect'leri)
+- packages.config (OBSbbs/OBSbbs/packages.config) — Güncellenecek (Microsoft.AspNet.SignalR 2.4.3, Microsoft.AspNet.SignalR.Core 2.4.3, Microsoft.AspNet.SignalR.SystemWeb 2.4.3, Microsoft.AspNet.SignalR.JS 2.4.3, Microsoft.Owin 2.1.0, Microsoft.Owin.Host.SystemWeb 2.1.0, Microsoft.Owin.Security 2.1.0, Owin 1.0.0 satırları eklenecek)
+- OBSbbs.csproj (OBSbbs/OBSbbs/OBSbbs.csproj) — Güncellenecek (yeni DLL referansları + Startup.cs Compile Include)
+
+NuGet paketleri zaten indirildi (`packages/` altına), Newtonsoft.Json sürümü hâlâ 13.0.3 — downgrade yok, binding redirect ile çözülecek.
+
+Bu listeyi verdim, onay/dosya bekliyorum — devam etmeden önce onaylar mısınız?
+
+### [2026-09-05 09:01:07]
+Tüm değişiklikler doğrulandı. Değişmeden önceki ve sonraki connectionString satırı:
+
+**Önce:** `...App=EntityFramework'" providerName="System.Data.EntityClient" />`
+**Sonra:** `...App=EntityFramework;Max Pool Size=500;'" providerName="System.Data.EntityClient" />`
+
+---
+
+**Include in Project:**
+- `Startup.cs` (proje kökü)
+
+---
+
+- [Startup.cs Oluşturuldu && Web.config, packages.config, OBSbbs.csproj Güncellendi]
+SignalR/OWIN omurgası kuruldu: `Startup.cs` OWIN giriş noktası olarak eklendi, Web.config'e `Yora.*` appSettings bloğu ve `Max Pool Size=500` connection string parametresi işlendi, SignalR/Owin NuGet paketleri kuruldu (Newtonsoft.Json 13.0.3 korunarak binding redirect eklendi) ve proje dosyasına yeni DLL referansları tanımlandı — henüz hiçbir hub veya iş mantığı yazılmadı.
+
+**SignalR Etkisi:** `app.MapSignalR()` yalnızca `Web.config`'teki `Yora.Enabled=true` olduğunda çağrılır (şu an `false`); `Configuration(IAppBuilder)` tamamı try/catch içinde, hata durumunda `[YORA][OWIN]` önekiyle `Trace.TraceError` yazıp sessizce döner — henüz map edilen hub metodu/olay yok.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
