@@ -3570,3 +3570,56 @@ This looks solid and compiles conceptually against the referenced APIs. Now fina
 - Yapılmayanlar: Controller/View/Hub metodu yazılmadı (görev dışı bırakıldı). `SenaryoIcinAyarla` boş bırakıldı (FFB 3.x). Gerçek tablolara yazma yok.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 10:55:49]
+## [FFB 2.0] Gölge Seçim Motoru — YoraSimSecimServisi
+
+- **Değişen dosyalar:** `Yora/Models/YoraSecimSonucu.cs` (Oluşturuldu) && `Yora/Services/YoraSimSecimServisi.cs` (Oluşturuldu). `DersSecimServisi.cs`, `SaatCakismaHelper.cs`, `KrediLimitiServisi.cs`, `IslemCalistirici.cs` **yalnızca okundu, tek karakter değişmedi.**
+- **Amaç:** `DersSecimServisi.DersSec`'in kural zincirini gölge tablolar üzerinde birebir çalıştıran `SimDersSec(kosuId, ogrenciId, dersId)` motorunu kurmak.
+- **Neden:** Jüriye "gerçek" diye gösterilen eşzamanlılık, UPDLOCK/HOLDLOCK, atomik kontenjan ve deadlock retry davranışının taklit değil, gerçek SQL Server davranışı olması gerekiyor (Bölüm 6).
+- **Değişiklik Özeti:**
+  - `YoraSecimSonucu.cs` → tek satırlık sonuç künyesi; `KalanKontenjan` bilerek `int?` (ölçülmemişse null → ekranda "—").
+  - `YoraSimSecimServisi.cs` → Adım 0-8 zinciri + atomik sınır + gölge INSERT; tüm SQL derleme-zamanı sabiti, tablo adları `YoraSabitler`'den.
+- **Sonuç ve Etki:** `SonucModel<YoraSecimSonucu>` döner; red `throw` ile değil sonuç nesnesiyle ifade edilir. `IslemCalistirici.TransactionIle` kullanıldığı için `OBSbbsRetryStrategy` deadlock retry'ı devrededir; blok içinde HTTP/dosya/AI yan etkisi yoktur. Süre ve deneme sayısı blok **dışında** ölçülür. **DenetimHelper çağrılmaz, YoraKosuLoglari'na satır satır INSERT edilmez** — log içeriği döndürülür, toplu yazma FFB 2.2'ye kalır.
+- **DB Değişikliği:** Yok. Yeni tablo/kolon yok, EDMX'e dokunulmadı; 7 gölge tabloya ham parametreli SQL ile erişilir. Gerçek tablolara tek satır yazma yok.
+- **YEDA/YAZA Etkisi:** FazHaritasi güncellenmedi (yeni controller yok). YazaAyar **okunur**: `Ayarlar.CakismaKontroluAktif` (Adım 8) — değeri her sonuç satırında taşınır, kapalıysa koşu başına bir kez `LogHelper.Uyari` yazılır.
+- **Doğrulama:** İki dosya `bin\roslyn\csc.exe /langversion:7.3` ile mevcut `OBSbbs.dll`+EF'e karşı derlendi → **exit 0, hata/uyarı yok**. (Çalışma zamanı testi yapılmadı.)
+- **LIVE TEST Önerileri:**
+  - [ ] KONTENJAN YARIŞI: kontenjanı 1 olan gölge derse iki iş parçacığı → biri `Basarili+YarisKazanildiMi=true`, diğeri `[BR-08]`.
+  - [ ] MÜKERRER: aynı (koşu, öğrenci, ders) iki kez → ikincisi `[BR-04]`; eşzamanlı denemede unique index dalı da `[BR-04]` döner ve kontenjan **iade** edilmiş olmalı.
+  - [ ] KREDİ: limiti dolduran öğrenci → `[BR-06]`; koşu "Durduruldu" iken çağrı → `[BR-02]`.
+  - [ ] ÇAKIŞMA: YAZA ile `CAKISMA_KONTROLU_AKTIF=false` → seçim geçer, `CakismaKontroluAktifMi=false` ve tek uyarı logu görünür.
+- **Risk ve Dikkat:** Gölge `YoraSimDersler`'de `OrtakMi` kolonu yok → Adım 5 bölüm uyumu gerçek servisten **bir tık daha katı**; yük üreticisi (FFB 2.1) ders seçerken öğrencinin bölümünden seçmeli, aksi halde ortak dersler haksız yere `[BR-05]` alır.
+- **Yapılmayanlar:** Adım 9 `[BR-32]` **ertelendi** (aşağıda gerekçeli), SignalR yayını (FFB 2.4), paralel çalıştırma (FFB 2.1), `SenaryoIcinAyarla` (FFB 3.x).
+- **Yeni BR kodu:** Yok. Altyapısal sonuçlar BR uzayını kirletmesin diye `YORA-DL` / `YORA-HATA` / `YORA-KAPALI` olarak işaretlendi.
+- **SignalR Etkisi:** Yok (yeni hub metodu/olayı eklenmedi).
+
+### Zincir karşılaştırması — gerçek `DersSec` vs gölge `SimDersSec`
+
+| Adım | Gerçek (DersSecimServisi) | Gölge (YoraSimSecimServisi) | Aynı mı |
+|---|---|---|---|
+| 0 | `SELECT OgrenciID FROM dbo.Ogrenciler WITH (UPDLOCK, HOLDLOCK)` | Aynı ifade, `YoraSimOgrenciler` üzerinde | ✔ Aynı |
+| 1 [BR-13] | Oturumdaki KullaniciID = ogr.KullaniciID mi | Öğrenci gölge dünyada kayıtlı mı | ~ Uyarlandı — simülasyonda HTTP oturumu yok, süreç içi iş parçacığı var; kimlik sınırının gölge karşılığı "gölge üyeliği" |
+| 2 [BR-01] | Aktif dönem var mı | Sanal dönem ID negatif mi (gerçek DonemID ile çakışmıyor mu) | ~ Uyarlandı — gölgede dönem tek ve sanal; kural, gerçek DonemID'nin yazılmasını engelleyen bariyere dönüştü |
+| 3 [BR-02] | SecimManuelKapali + tarih penceresi | Koşu var mı ve `Durum = "Calisiyor"` mu | ~ Uyarlandı — pencerenin gölge karşılığı koşu durumu; operatörün "Durdur"u manuel kilidin eşdeğeri |
+| 4 [BR-03] | ogr.AktifMi + Kullanicilar.AktifMi + DanismanID | BolumID > 0 ve KrediLimiti > 0 | ~ Kısmi — pasif öğrenci gölgede oluşamaz (tohumlama sadece aktifleri taşır); **danışman bacağı simüle edilmiyor** (gölgede DanismanID kolonu yok, uydurulmadı) |
+| 5 [BR-05] | Ders var/aktif + dönem eşleşmesi + (BolumID eşit **veya** OrtakMi) | Ders gölgede var mı + BolumID eşit mi | ~ Daha katı — dönem bacağı yapısal olarak sağlı (katalog yalnız aktif dönemden tohumlanır); **OrtakMi kolonu gölge şemada yok** |
+| 6 [BR-04] | DersSecimleri, AktifMi=1, Bekliyor/Onaylandı | YoraSimSecimleri, AktifMi=1, **+ KosuID** filtresi | ✔ Aynı (+koşu izolasyonu, UX_YoraSimSecimleri_Aktif ile aynı sözleşme) |
+| 7 [BR-06] | `KrediHesapla` + `KrediLimitiServisi.GetirOgrenciLimiti` | Gölge seçimlerin kredi toplamı + `YoraSimOgrenciler.KrediLimiti` | ~ Aynı sonuç, farklı an — limit tohumlamada **aynı servisle** hesaplanıp yazıldı; yük yolunda transkript taranmaz |
+| 8 [BR-07] | `SaatCakismaHelper.CakisiyorMu` | **Aynı helper çağrılır**; gölge saatlerden geçici `DersSaatleri` POCO'su kurulur | ✔ Aynı — helper değiştirilmedi; ek olarak `CakismaKontroluAktif` bayrağı künyeye yazılır ve koşu başına bir kez loglanır |
+| 9 [BR-32] | `DersGecmisiServisi` → `BasariylaTamamlandi` ise red | **YOK — FFB 3.2'ye ERTELENDİ** | ✘ Farklı — gölge şema/tohumlama yalnızca `AlttanDersKodlari`'nı taşıyor, `BasariliDersKodlari` kolonu yok; listede olmama "geçti" değil "hiç almadı" da demek olduğundan tersini almak her yeni dersi haksız reddederdi. Şema değişikliği bu görevin kapsamı dışı |
+| Atomik sınır | `UPDATE ... DoluKontenjan+1 WHERE DersID=@p0 AND DoluKontenjan < Kontenjan`, etkilenen==0 → BR-08 | Aynı ifade, `YoraSimDersler` üzerinde; sonra kalan kontenjan aynı transaction'da okunur | ✔ Aynı (+ ölçülmüş `KalanKontenjan` / `YarisKazanildiMi`) |
+| Kayıt | DersSecimleri'ne INSERT veya red edilmiş kaydı Bekliyor'a sıfırlama | YoraSimSecimleri'ne INSERT (`AlttanMi` dolu, DonemID = sanal) | ~ Sadeleşti — gölgede danışman onay/red akışı çalışmaz, her satır Bekliyor doğar |
+| Denetim | `DenetimHelper.Yaz` | **Çağrılmaz**; sonuç döndürülür, toplu log FFB 2.2'de | ✘ Kasıtlı fark — CLAUDE_YORA.md Bölüm 5 |
+| Retry/hata | `TransactionIle` + 2601/2627 dalı | Aynı sarmalayıcı + 2601/2627 → BR-04, 1205/-2 → `YORA-DL` | ✔ Aynı (+ tükenen retry gizlenmeden raporlanır) |
+
+**Include in Project:**
+- `Yora\Models\YoraSecimSonucu.cs`
+- `Yora\Services\YoraSimSecimServisi.cs`
+
+---
+
+- Yora/Models/YoraSecimSonucu.cs Oluşturuldu && Yora/Services/YoraSimSecimServisi.cs Oluşturuldu
+`DersSecimServisi.DersSec`'in kural zinciri (Adım 0-8 + atomik kontenjan sınırı) gerçek servise hiç dokunulmadan gölge tablolar için yeniden yazıldı; UPDLOCK/HOLDLOCK, atomik UPDATE ve deadlock retry gerçek kaldı, denetim yazımı yerine ölçülmüş sonuç künyesi döndürülüyor, `[BR-32]` ise gölge şemada veri karşılığı olmadığı için uydurulmadan FFB 3.2'ye ertelendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
