@@ -3623,3 +3623,31 @@ This looks solid and compiles conceptually against the referenced APIs. Now fina
 `DersSecimServisi.DersSec`'in kural zinciri (Adım 0-8 + atomik kontenjan sınırı) gerçek servise hiç dokunulmadan gölge tablolar için yeniden yazıldı; UPDLOCK/HOLDLOCK, atomik UPDATE ve deadlock retry gerçek kaldı, denetim yazımı yerine ölçülmüş sonuç künyesi döndürülüyor, `[BR-32]` ise gölge şemada veri karşılığı olmadığı için uydurulmadan FFB 3.2'ye ertelendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 11:38:30]
+**Dokunulacak dosyalar:**
+- `Yora/Core/YoraKosuDurumu.cs` — Oluşturulacak
+- `Yora/Services/YoraKosuServisi.cs` — Oluşturulacak
+- `Yora/Controllers/YoraController.cs` — Güncellenecek (Baslat/Durdur/GeriAl/Dogrulama action'ları eklenecek; mevcut Teshis action'ı korunacak, geçici teşhis action'ı yok)
+- `Yora/Views/Yora/Teshis.cshtml` — Güncellenecek (isteğe bağlı: test için 4 buton eklenecek)
+
+Gerekli tüm referans dosyaları (CLAUDE_YORA.md, YoraTohumServisi.cs, YoraSimSecimServisi.cs, YoraSabitler.cs, FFB1_YoraGolgeSema.sql, DenetimHelper.cs, SessionHelper.cs, SonucModel.cs, RolYetkiAttribute.cs, AjaxValidateAntiForgeryTokenAttribute.cs, YoraAyar.cs, YoraBootstrap.cs) okundu. Notlar:
+
+- `YoraKosulari` şeması (FFB1 SQL, tablo 5) EDMX'te değil → ham parametreli SQL ile erişilecek, tablo adı `YoraSabitler.TABLO_KOSULARI`'dan gelecek.
+- `YoraSabitler` içindeki `TABLO_KOSU`/`TABLO_OLAY`/`TABLO_METRIK`/`TABLO_SANAL_KULLANICI` sabitleri FFB1 şemasındaki gerçek 7 tabloyla eşleşmiyor (muhtemelen eski taslak kalıntısı) — bunlar kullanılmayacak, bunun yerine `YoraTohumServisi.Temizle()`'deki 7 tabloluk liste ile birebir aynı sabitler (`TABLO_SIM_*`, `TABLO_KOSULARI`, `TABLO_KOSU_LOG`, `TABLO_METRIK_ORNEKLERI`) kullanılacak.
+- `DenetimHelper.YazBagimsiz` çağrısı için uygun bir `IslemTipi` yok (enum'a yeni değer eklemek temas noktaları dışında, dur-sor gerektirir) → mevcut `IslemTipi.Guvenlik` değeri kullanılacak (idari/sistemsel olay anlamında en yakını), açıklama metninde "[YORA] Simülasyon koşusu başlatıldı/bitirildi" ayrımı yapılacak.
+- `SistemiEskiHalineDondur` sırası: önce `YoraKosulari.OzetJson`'a metrikler yazılır (RAM sayaçlarından + DogrulamaRaporu'ndan), SONRA `Temizle()` çağrılır — silme öncesi rapor kaybolmasın diye özet RAM'de bir `YoraGeriAlmaRaporu` nesnesine de taşınıp döndürülecek.
+
+Onay verirseniz kodlamaya başlıyorum.
+
+### [2026-09-05 11:46:58]
+- `Yora/Core/YoraKosuDurumu.cs`, `Yora/Services/YoraKosuServisi.cs`, `Yora/Models/YoraDogrulamaRaporu.cs`, `Yora/Models/YoraGeriAlmaRaporu.cs` Oluşturuldu && `Yora/Controllers/YoraController.cs` & `Yora/Views/Yora/Teshis.cshtml` Güncellendi
+Simülasyonun tek gerçek RAM durumu (`YoraKosuDurumu`, tek-koşu kuralı, sayaçlar, iptal token'ı) ve koşu yaşam döngüsü kapısı (`YoraKosuServisi`: Başlat → tohumla → Çalışıyor; Durdur; "tek tık" Sistemi Eski Haline Döndür; salt-okuma Doğrulama Raporu) kuruldu; `YoraController`'a bunları çağıran Baslat/Durdur/GeriAl/Dogrulama action'ları ve Teşhis ekranına test butonları eklendi. Kapanış özeti (`YoraGeriAlmaRaporu`), `YoraKosulari` tablosu da TRUNCATE edileceği için DB'den değil, TRUNCATE'den hemen önce RAM'e alınan bir nesneden doğrudan döndürülüyor; DB'ye yazım yalnızca best-effort bir durabilite sigortası.
+
+**Include in Project:**
+- Yora/Core/YoraKosuDurumu.cs
+- Yora/Services/YoraKosuServisi.cs
+- Yora/Models/YoraDogrulamaRaporu.cs
+- Yora/Models/YoraGeriAlmaRaporu.cs
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

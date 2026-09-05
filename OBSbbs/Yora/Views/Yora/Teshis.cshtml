@@ -49,6 +49,16 @@
             <span id="testYayiniSonuc" class="ml-2"></span>
         </div>
 
+        <hr />
+        <h5>Kosu Yasam Dongusu (FFB 1.3)</h5>
+        <div id="global-csrf-token" style="display:none">@Html.AntiForgeryToken()</div>
+        <div class="mb-3">
+            <button id="btnKosuBaslat" class="btn btn-success">Başlat</button>
+            <button id="btnKosuDurdur" class="btn btn-secondary">Durdur</button>
+            <button id="btnGeriAl" class="btn btn-danger">Geri Al (Tek Tık)</button>
+            <button id="btnDogrulama" class="btn btn-info">Doğrulama</button>
+        </div>
+
         <h5>Ham Paket Akışı</h5>
         <div id="yoraKonsol"></div>
     </div>
@@ -154,6 +164,45 @@
                 testSayimAktif = true;
                 $testYayiniSonuc.text("Gönderiliyor...");
                 hub.server.testYayini(100);
+            });
+
+            // ------------------- Kosu yasam dongusu (test amacli) -------------------
+            var csrfToken = $("#global-csrf-token input[name='__RequestVerificationToken']").val();
+
+            var urlBaslat = "@Url.Action("Baslat", "Yora")";
+            var urlDurdur = "@Url.Action("Durdur", "Yora")";
+            var urlGeriAl = "@Url.Action("GeriAl", "Yora")";
+            var urlDogrulama = "@Url.Action("Dogrulama", "Yora")";
+
+            function kosuCagir(etiket, url, tip, data) {
+                $.ajax({
+                    url: url,
+                    type: tip,
+                    data: data || {},
+                    headers: { "__RequestVerificationToken": csrfToken },
+                    dataType: "json"
+                }).done(function (yanit) {
+                    konsolaYaz(etiket + " -> " + JSON.stringify(yanit));
+                }).fail(function (xhr) {
+                    konsolaYaz(etiket + " -> HATA (HTTP " + xhr.status + ")");
+                });
+            }
+
+            $("#btnKosuBaslat").on("click", function () {
+                var senaryoAdi = window.prompt("Senaryo adı:", "Jüri Demo") || "Jüri Demo";
+                kosuCagir("Baslat", urlBaslat, "POST", { senaryoAdi: senaryoAdi });
+            });
+
+            $("#btnKosuDurdur").on("click", function () {
+                kosuCagir("Durdur", urlDurdur, "POST");
+            });
+
+            $("#btnGeriAl").on("click", function () {
+                kosuCagir("GeriAl", urlGeriAl, "POST");
+            });
+
+            $("#btnDogrulama").on("click", function () {
+                kosuCagir("Dogrulama", urlDogrulama, "GET");
             });
         });
     </script>
