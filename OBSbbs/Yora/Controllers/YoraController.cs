@@ -218,6 +218,61 @@ namespace OBSbbs.Yora.Controllers
             return Json(sonuc);
         }
 
+        /// <summary>
+        /// <b>Operatorun kumanda kodu uretme dugmesi (FFB 5.1-ek4).</b> O anki
+        /// koşu icin yeni bir 4 haneli PIN uretir ve ekrana dondurur; juri bu
+        /// kodu QR ile actigi kumanda ekranina elle girer.
+        /// <para>
+        /// Yalnizca koşu <see cref="YoraKosuAsamasi.Calisiyor"/> iken calisir:
+        /// kod, koşu kimligine baglidir ve koşu bitince
+        /// <see cref="YoraKosuServisi"/> tarafindan temizlenir. Her cagri
+        /// ONCEKI KODU VE ONA BAGLI TUM ACIK KUMANDA OTURUMLARINI gecersiz
+        /// kilar — "kodu yanlis kisi gordu" durumunun cozumu tek tiktir.
+        /// </para>
+        /// <para>
+        /// Is kurali burada YOKTUR; uretim/gecersiz kilma
+        /// <see cref="YoraPinYoneticisi"/>'ne delege edilir. PIN yalnizca bu
+        /// yanitta, oturum acmis operatore doner; loglanmaz.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult KumandaKoduUret()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            if (YoraKosuDurumu.Durum != YoraKosuAsamasi.Calisiyor)
+            {
+                return Json(SonucModel.HataSonuc("Kumanda kodu yalnızca çalışan bir koşuda üretilebilir."));
+            }
+
+            Guid? kosuId = YoraKosuDurumu.AktifKosuId;
+
+            if (!kosuId.HasValue)
+            {
+                return Json(SonucModel.HataSonuc("Aktif koşu bulunamadı."));
+            }
+
+            string pin = YoraPinYoneticisi.YeniPinUret(kosuId.Value);
+
+            if (string.IsNullOrEmpty(pin))
+            {
+                return Json(SonucModel.HataSonuc("Kumanda kodu üretilemedi."));
+            }
+
+            var sonuc = SonucModel.BasariliSonuc("Kumanda kodu üretildi.");
+            sonuc.Veri = new
+            {
+                pin = pin,
+                gecerlilikDakika = YoraAyar.PinGecerlilikDakika
+            };
+
+            return Json(sonuc);
+        }
+
         /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>
         [HttpGet]
         public JsonResult SenaryoListesi()

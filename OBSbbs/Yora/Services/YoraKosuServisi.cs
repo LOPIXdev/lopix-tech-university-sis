@@ -192,6 +192,13 @@ namespace OBSbbs.Yora.Services
                 YoraLogServisi.TahliyeDurdur();
                 YoraTelemetriServisi.Durdur();
 
+                // FFB 5.1-ek4: koşu kapaniyorsa kumanda kodu da olmelidir.
+                // Kod koşuya baglidir; koşu bittikten sonra gecerli kalan bir
+                // PIN, "sunum bitti ama kapi acik" demektir. Belirtecler de
+                // PIN'e bagli oldugu icin acik kumanda oturumlari ayni anda
+                // duser (Temizle nesli artirir).
+                YoraPinYoneticisi.Temizle();
+
                 Guid? kosuId = YoraKosuDurumu.AktifKosuId;
                 long toplam = YoraKosuDurumu.ToplamIslem;
                 long basarili = YoraKosuDurumu.BasariliIslem;
@@ -318,6 +325,15 @@ namespace OBSbbs.Yora.Services
 
                 // 4) RAM durumunu sifirla.
                 YoraKosuDurumu.Sifirla();
+
+                // 4b) FFB 5.1-ek4 — kumanda kodunu burada da temizle.
+                //     TEK NOKTA YETMIYOR: adim 1 yalnizca koşu Hazirlaniyor/
+                //     Calisiyor/Durduruluyor iken KosuDurdur'a delege eder.
+                //     Koşu zaten Durduruldu/Tamamlandi/Hata iken "Geri Al"
+                //     basildiginda KosuDurdur HIC cagrilmaz; o yoldan gelen
+                //     kod, temizlik yapilmazsa suresi dolana kadar yasardi.
+                //     Temizle idempotenttir, iki kez cagrilmasi zararsizdir.
+                YoraPinYoneticisi.Temizle();
 
                 // 5) TRUNCATE sonrasi dogrulama: golge tablolar 0, gercek tablolar degismedi.
                 var dogrulamaSonraSonuc = DogrulamaRaporu();

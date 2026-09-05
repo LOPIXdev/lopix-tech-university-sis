@@ -19,8 +19,9 @@ namespace OBSbbs.Yora.Controllers
     /// <para>
     /// <b>[AllowAnonymous] GEREKCESI.</b> Juri uyesi OBS'de kullanici degildir;
     /// sunum ortasinda kimseye kullanici adi/parola verilmez. Kimlik yerine
-    /// TEK KULLANIMLIK PAYLASILAN SIR (Katman 1 token) kullanilir ve bu
-    /// kimligin yetkisi bilerek TEK bir eyleme indirgenmistir: <b>vites</b>.
+    /// KISA OMURLU PAYLASILAN SIR (operatorun urettigi 4 haneli PIN ve onun
+    /// karsiliginda verilen imzali belirtec) kullanilir ve bu kimligin yetkisi
+    /// bilerek TEK bir eyleme indirgenmistir: <b>vites</b>.
     /// Baslat/durdur/geri al/senaryo yetkileri bu controller'da YOKTUR ve
     /// eklenmeyecektir — onlar oturum acmis operatorun
     /// (<see cref="YoraController"/>, <c>[RolYetki(RolTipi.Admin)]</c>) isidir.
@@ -44,13 +45,14 @@ namespace OBSbbs.Yora.Controllers
     /// kullanir; bu controller KULLANMAZ. Sebep teknik bir zorunluluktur:
     /// anti-forgery token, oturum cerezine bagli bir kullanici kimligi
     /// gerektirir — anonim ve cerezsiz bir istemcide uretilecek/dogrulanacak
-    /// bir token YOKTUR. Yerine <b>Katman 1'in paylasilan sirri</b> gecer:
+    /// bir token YOKTUR. Yerine <b>Katman 1'in belirteci</b> gecer:
     /// saldirganin kurbanin tarayicisina istek yaptirabilmesi CSRF icin
-    /// yeterlidir, ama bu endpoint'e yazabilmek icin token'i BILMESI gerekir
-    /// ve token cerezde tasinmadigi icin tarayici onu kendiliginden eklemez.
-    /// Yani sirri bilen zaten dogrudan istek atabilir, bilmeyen kurban
-    /// uzerinden de atamaz. Istisnanin yuzeyi tek bir eylemle (vites) sinirli
-    /// ve etkisi geri alinabilir (bir sonraki vites eski degeri geri getirir).
+    /// yeterlidir, ama bu endpoint'e yazabilmek icin belirteci BILMESI gerekir
+    /// ve belirtec cerezde/depoda tasinmadigi (yalnizca sayfanin JS degiskeninde
+    /// durdugu) icin tarayici onu kendiliginden eklemez. Yani sirri bilen zaten
+    /// dogrudan istek atabilir, bilmeyen kurban uzerinden de atamaz. Istisnanin
+    /// yuzeyi tek bir eylemle (vites) sinirli ve etkisi geri alinabilir (bir
+    /// sonraki vites eski degeri geri getirir).
     /// </para>
     ///
     /// <para>
@@ -65,37 +67,39 @@ namespace OBSbbs.Yora.Controllers
     {
         private const string LOG_ONEKI = YoraSabitler.LOG_ONEKI + "[KUMANDA]";
 
-        /// <summary>Kumanda arayuzunun view yolu. Dosya FFB 5.2'de olusturulacaktir.</summary>
+        /// <summary>Kumanda arayuzunun view yolu (PIN ekrani + vites ekrani ayni dosyadadir).</summary>
         private const string ARAYUZ_YOLU = "~/Yora/Views/YoraKumanda/Index.cshtml";
 
         private readonly YoraKumandaServisi _kumandaServisi = new YoraKumandaServisi();
 
         /// <summary>
-        /// Kumanda arayuzu (QR'in actigi sayfa). Icerik FFB 5.2'de doldurulacak.
+        /// QR'in actigi sayfa: <b>PIN GIRIS EKRANI</b> (FFB 5.1-ek4).
         /// <para>
-        /// View dosyasi henuz yoksa exception FIRLATILMAZ (Bolum 10): kapinin
-        /// calistigini soyleyen duz metin doner. Boylece 5.2'den once QR/kapi
-        /// testi yapilabilir ve juri onunde sari ekran riski olusmaz.
+        /// Artik <c>t</c> parametresi ALMAZ — QR sir tasimaz, sabit bir adrestir.
+        /// Sayfa her acilista Ekran 1 (kod girisi) ile baslar; belirtec yalnizca
+        /// JS degiskeninde yasadigi icin sayfa yenilendiginde kod yeniden
+        /// istenir (kasitli: bkz. <see cref="YoraPinYoneticisi"/>).
+        /// </para>
+        /// <para>
+        /// Bu action Katman 1'den MUAFTIR
+        /// (<see cref="YoraKumandaBelirtecMuafiAttribute"/>): belirteci almanin
+        /// yolu bu sayfadan gecer. View dosyasi cozulemezse exception
+        /// FIRLATILMAZ (Bolum 10), duz metin doner.
         /// </para>
         /// </summary>
-        /// <param name="t">Kapi token'i. Dogrulamasi <see cref="YoraKumandaKapisiAttribute"/>'de YAPILMISTIR; burada yalnizca arayuze tasinir.</param>
         [HttpGet]
-        public ActionResult Index(string t)
+        [YoraKumandaBelirtecMuafi]
+        public ActionResult Index()
         {
             try
             {
-                // Token zaten Katman 1'den gecti; sonraki Vites/Durum
-                // isteklerinde geri gonderebilmek icin view'a tasiyoruz.
                 // NOT: bu ekran SignalR KULLANMAZ (bkz. Index.cshtml script
-                // yorumu — telefon tarayicisinda kopma riski nedeniyle
-                // polling tercih edildi), dolayisiyla GRUP_KUMANDA'ya
-                // KATILMAZ; burada tasinmasina gerek yoktur.
-                ViewBag.Token = t;
-
+                // yorumu — telefon tarayicisinda kopma riski nedeniyle polling
+                // tercih edildi), dolayisiyla GRUP_KUMANDA'ya KATILMAZ.
                 if (!ArayuzHazirMi())
                 {
                     return Content(
-                        "YORA kumanda kapısı çalışıyor. Arayüz henüz kurulmadı (FFB 5.2).",
+                        "YORA kumanda kapısı çalışıyor. Arayüz yüklenemedi.",
                         "text/plain",
                         Encoding.UTF8);
                 }
@@ -111,15 +115,74 @@ namespace OBSbbs.Yora.Controllers
         }
 
         /// <summary>
-        /// Juri vitesi: hedefi ayarlar. <paramref name="yuzde"/> disaridan gelir
-        /// ve serviste <c>[0, 100]</c> araligina KIRPILIR.
+        /// <b>KAPI GIRISI:</b> operatorun ekrandan okuttugu 4 haneli PIN'i
+        /// dogrular ve basariliysa kisa omurlu, HMAC imzali bir oturum belirteci
+        /// dondurur. Istemci bu belirteci yalnizca JS degiskeninde tutar
+        /// (localStorage/cookie YASAK) ve sonraki her istekte geri gonderir.
         /// <para>
-        /// Yalnizca kosu "Calisiyor" iken calisir — Katman 3 bunu bu metoda
-        /// gelmeden once kontrol eder.
+        /// Katman 1'den muaftir (belirtec ancak buradan alinir), ama Katman 2/3/4
+        /// AYNEN uygulanir: koşu calismiyorken PIN denemesi bile kabul edilmez
+        /// ve denemeler IP basina hiz sinirina takilir. Ustune
+        /// <see cref="YoraPinYoneticisi"/> PIN basina hatali deneme sayar; sinir
+        /// asilinca kod kendini gecersiz kilar (kaba kuvvet freni).
+        /// </para>
+        /// <para>
+        /// Basarisiz yanit TEKNIK AYRINTI VERMEZ: "kod yanlis mi, suresi mi
+        /// doldu, deneme hakki mi bitti" ayrimi istemciye sizmaz — hepsi ayni
+        /// nazik mesaji alir.
         /// </para>
         /// </summary>
         [HttpPost]
-        public JsonResult Vites(int yuzde)
+        [YoraKumandaBelirtecMuafi]
+        public JsonResult PinDogrula(string pin)
+        {
+            try
+            {
+                if (!YoraPinYoneticisi.Dogrula(pin))
+                {
+                    return Json(SonucModel.HataSonuc("Kod geçersiz, tekrar deneyin."));
+                }
+
+                string belirtec = YoraPinYoneticisi.BelirtecUret();
+
+                if (string.IsNullOrEmpty(belirtec))
+                {
+                    // PIN dogruydu ama arada gecersiz kilindi (koşu durdu vb.).
+                    return Json(SonucModel.HataSonuc("Kod geçersiz, tekrar deneyin."));
+                }
+
+                var sonuc = SonucModel.BasariliSonuc("Kumanda açıldı.");
+                sonuc.Veri = new
+                {
+                    belirtec = belirtec,
+                    gecerlilikDakika = YoraAyar.PinGecerlilikDakika
+                };
+
+                return Json(sonuc);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(LOG_ONEKI + " PinDogrula hatasi: " + ex.Message);
+                return Json(SonucModel.HataSonuc("Kod doğrulanamadı."));
+            }
+        }
+
+        /// <summary>
+        /// Juri vitesi: hedefi ayarlar. <paramref name="yuzde"/> disaridan gelir
+        /// ve serviste <c>[0, 100]</c> araligina KIRPILIR.
+        /// <para>
+        /// Yalnizca kosu "Calisiyor" iken ve GECERLI BELIRTECLE calisir —
+        /// Katman 3 ve Katman 1 bunlari bu metoda gelmeden once kontrol eder.
+        /// </para>
+        /// </summary>
+        /// <param name="yuzde">Istenen yuk yuzdesi (kirpilir).</param>
+        /// <param name="belirtec">
+        /// Oturum belirteci. Dogrulamasi <see cref="YoraKumandaKapisiAttribute"/>
+        /// Katman 1'de YAPILMISTIR; imzasi tutmayan istek buraya HIC ULASMAZ.
+        /// Parametre, sozlesmenin gorunur olmasi icin imzada durur.
+        /// </param>
+        [HttpPost]
+        public JsonResult Vites(int yuzde, string belirtec)
         {
             try
             {
@@ -136,7 +199,9 @@ namespace OBSbbs.Yora.Controllers
         /// Kumanda ekraninin yokladigi HAFIF durum JSON'u: mevcut yuzde,
         /// eszamanli kullanici, islem/sn ve alarm seviyesi. Okuma action'i
         /// oldugu icin kosu calismasa da bilgi verir (Katman 3 yalnizca yazma
-        /// isteklerini keser).
+        /// isteklerini keser) — ama Katman 1 BURADA DA gecerlidir: gecerli
+        /// belirteci olmayan bir istemci durum bilgisi de alamaz, dolayisiyla
+        /// PIN ekranindaki bir tarayici polling'e hic baslamaz.
         /// </summary>
         [HttpGet]
         public JsonResult Durum()

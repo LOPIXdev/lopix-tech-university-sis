@@ -64,6 +64,14 @@ namespace OBSbbs.Yora.Core
         private const int KumandaSaniyeBasiIstekUst = 100;
         private const int KumandaSaniyeBasiIstekVarsayilan = 5;
 
+        // PIN'in (ve ona bagli belirteclerin) omru. Alt sinir 1 dk: daha kisasi
+        // juri telefonunda kodu yazmaya bile yetmez. Ust sinir 240 dk: kisa omurlu
+        // olmasi bu mimarinin TEMEL guvenlik ozelligidir, "sonsuz" bir deger
+        // yapilandirilamamalidir.
+        private const int PinGecerlilikDakikaAlt = 1;
+        private const int PinGecerlilikDakikaUst = 240;
+        private const int PinGecerlilikDakikaVarsayilan = 30;
+
         private const int TickBasinaMaksLogAlt = 10;
         private const int TickBasinaMaksLogUst = 500;
         private const int TickBasinaMaksLogVarsayilan = 60;
@@ -135,8 +143,8 @@ namespace OBSbbs.Yora.Core
         private static readonly Lazy<int> _canliPencereSn =
             new Lazy<int>(() => IntOku("Yora.Ai.CanliPencereSn", CanliPencereSnVarsayilan));
 
-        private static readonly Lazy<string> _kumandaToken =
-            new Lazy<string>(() => StringOku("Yora.Kumanda.Token", string.Empty).Trim());
+        private static readonly Lazy<int> _pinGecerlilikDakika =
+            new Lazy<int>(() => IntOkuSinirli("Yora.PinGecerlilikDakika", PinGecerlilikDakikaVarsayilan, PinGecerlilikDakikaAlt, PinGecerlilikDakikaUst));
 
         private static readonly Lazy<int> _kumandaTavani =
             new Lazy<int>(() => IntOkuSinirli("Yora.KumandaTavani", KumandaTavaniVarsayilan, KumandaTavaniAlt, KumandaTavaniUst));
@@ -307,31 +315,21 @@ namespace OBSbbs.Yora.Core
         }
 
         /// <summary>
-        /// Anonim juri kumandasinin paylasilan sirri ("Yora.Kumanda.Token").
+        /// Operatorun urettigi kumanda PIN'inin (ve ona bagli oturum
+        /// belirteclerinin) omru, dakika ("Yora.PinGecerlilikDakika").
+        /// 1-240 arasina sinirlanir; sinir disi veya parse edilemeyen deger
+        /// varsayilan 30'a duser. Uygulayan: <see cref="YoraPinYoneticisi"/>.
         /// <para>
-        /// <b>BOS ISE KUMANDA KAPISI TAMAMEN KAPALIDIR</b> — bkz.
-        /// <see cref="KumandaKapisiAcikMi"/>. Yapilandirilmamis bir anonim
-        /// yazma endpoint'i acik kalmamalidir; bu yuzden "bos = herkese acik"
-        /// DEGIL, "bos = herkese kapali" secilmistir.
-        /// </para>
-        /// <para>
-        /// Deger UZUN VE RASTGELE olmalidir: kapinin hiz siniri katmani
-        /// token'dan SONRA calisir, dolayisiyla tahmin denemelerini
-        /// yavaslatmaz (bkz. <c>Yora/Filters/YoraKumandaKapisiAttribute.cs</c>).
+        /// <b>FFB 5.1-ek4 notu:</b> eski <c>Yora.Kumanda.Token</c> ayari
+        /// KALDIRILMISTIR. Kumanda kapisinin Katman 1'i artik statik bir
+        /// yapilandirma sirri degil, her koşuda operatorun urettigi kisa omurlu
+        /// PIN'dir; kapi "PIN yoksa kapali" mantigiyla calisir, dolayisiyla
+        /// yapilandirma ile acilip kapanan bir anahtari da yoktur.
         /// </para>
         /// </summary>
-        public static string KumandaToken
+        public static int PinGecerlilikDakika
         {
-            get { return _kumandaToken.Value; }
-        }
-
-        /// <summary>
-        /// Kumanda kapisi yapilandirilmis mi (token dolu mu). false ise kapi
-        /// hicbir istegi kabul etmez.
-        /// </summary>
-        public static bool KumandaKapisiAcikMi
-        {
-            get { return !string.IsNullOrEmpty(KumandaToken); }
+            get { return _pinGecerlilikDakika.Value; }
         }
 
         /// <summary>

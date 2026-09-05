@@ -372,6 +372,7 @@
     <Compile Include="Yora\Core\YoraFazKatalogu.cs" />
     <Compile Include="Yora\Core\YoraKosuDurumu.cs" />
     <Compile Include="Yora\Core\YoraKumandaHizSiniri.cs" />
+    <Compile Include="Yora\Core\YoraPinYoneticisi.cs" />
     <Compile Include="Yora\Core\YoraSenaryoMotoru.cs" />
     <Compile Include="Yora\Filters\YoraKumandaKapisiAttribute.cs" />
     <Compile Include="Yora\Models\YoraDogrulamaRaporu.cs" />

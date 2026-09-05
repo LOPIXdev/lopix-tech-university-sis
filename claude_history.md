@@ -4508,3 +4508,49 @@ Build ve JS sözdizimi temiz.
 Senaryo seçimi artık çalıştırmadan önce göz alıcı bir onay banner'ı gösteriyor; [Çalıştır]'da bu banner aynı DOM elemanı olarak Kanal B'nin en üst kartına dönüşüyor, kartlar jüri okunabilirliği için belirgin şekilde büyütüldü ve en yeni kart üstte sabit kalıyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 00:09:53]
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Yora/Core/YoraPinYoneticisi.cs` — **Oluşturulacak** (aktif PIN'in RAM'deki tek gerçeği + HMAC imzalı kısa ömürlü belirteç üretimi/doğrulaması; kriptografik rastgelelik, sabit zamanlı karşılaştırma, süre aşımı, nesil sayacı ve PIN başına başarısız deneme sayacı)
+- `OBSbbs/Yora/Filters/YoraKumandaKapisiAttribute.cs` — **Güncellenecek** (KATMAN 1: `t` + `YoraAyar.KumandaToken` yerine `belirtec` + `YoraPinYoneticisi` imza doğrulaması; aynı dosyada PIN ekranı/PIN doğrulama action'larını Katman 1'den muaf tutan işaretçi attribute. Katman 2/3/4 aynen kalır)
+- `OBSbbs/Yora/Controllers/YoraKumandaController.cs` — **Güncellenecek** (`Index()` artık `t` almaz → PIN giriş ekranı; yeni `[HttpPost] PinDogrula(string pin)`; `Vites(int yuzde, string belirtec)`; `Durum()` belirteçle korunur)
+- `OBSbbs/Yora/Controllers/YoraController.cs` — **Güncellenecek** (yeni `[HttpPost][AjaxValidateAntiForgeryToken] KumandaKoduUret()`, yalnızca koşu "Çalışıyor" iken)
+- `OBSbbs/Yora/Core/YoraAyar.cs` — **Güncellenecek** (`KumandaToken` ve `KumandaKapisiAcikMi` kaldırılacak — başka kullanan yok, doğruladım; `PinGecerlilikDakika` eklenecek, varsayılan 30)
+- `OBSbbs/Yora/Services/YoraKosuServisi.cs` — **Güncellenecek** (`KosuDurdur()` ve `SistemiEskiHalineDondur()` akışlarına `YoraPinYoneticisi.Temizle()`; not: `SistemiEskiHalineDondur` yalnızca koşu aktifken `KosuDurdur`'a delege ettiği için tek ekleme YETMİYOR — durmuş/tamamlanmış koşuda "Geri Al" yolu ayrıca kapatılmalı, iki noktaya da eklenecek)
+- `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` — **Güncellenecek** (EKRAN 1: 4 kutulu PIN girişi; EKRAN 2: mevcut slider arayüzü, istekler artık `belirtec` taşır; koşu bitince "kod geçersiz" mesajı)
+- `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — **Güncellenecek** ([Kumanda Kodu Al] butonu + statik QR görseli `/images/yoracontrollerqr.png` ve büyük puntolu PIN kartı; stiller `@section styles` içinde, `yora.css` ve `yora.js` değişmez)
+- `OBSbbs/Web.config` — **Güncellenecek** (`Yora.Kumanda.Token` satırı kaldırılıp yerine açıklama yorumu; `Yora.PinGecerlilikDakika=30` eklenecek)
+
+Liste dışına çıkmıyorum: `OBSbbs.csproj`'a dokunmayacağım (yeni dosya cevabın sonunda "Include in Project" olarak bildirilecek), `yora.js`, `yora.css`, `_YoraLayout.cshtml`, `FilterConfig.cs` ve çekirdek dosyalar değişmeyecek.
+
+Onayınızı (veya güncel dosya içeriklerini) bekliyorum.
+
+### [2026-09-06 00:23:14]
+## PIN + belirteç akışı (kapı nasıl çalışıyor)
+
+1. **Operatör kod üretir** — Koşu *Çalışıyor* iken Merkez'de [KUMANDA KODU AL] → `YoraController.KumandaKoduUret` → `YoraPinYoneticisi.YeniPinUret(kosuId)`: kriptografik rastgelelikle (reddetme örneklemeli, `Random` yok) 4 hane üretilir, **nesil sayacı artar** ve önceki PIN + ona bağlı tüm oturumlar anında ölür. Kart açılır: üstte sabit QR, altında büyük puntolu PIN.
+2. **Jüri sayfayı açar** — QR → `/Yora/Kumanda`. QR **sır taşımaz**; `GET Index` Katman 1'den muaftır ve her açılışta Ekran 1 (kod girişi) gelir.
+3. **PIN girilir** — 4 ayrı `type="tel" inputmode="numeric"` kutusu, otomatik ilerleme/geri tuşu; 4. hane dolunca `POST PinDogrula` kendiliğinden tetiklenir. Bu istek muaf ama **Katman 2/3/4'e tabidir** (koşu yoksa deneme bile kabul edilmez, IP hız sınırı işler).
+4. **Sunucu doğrular** — `Dogrula`: aktif PIN var mı, süresi dolmuş mu, deneme hakkı bitmiş mi; karşılaştırma **sabit zamanlı**. Hatalı denemeler PIN başına sayılır, 10'da kod kendini geçersiz kılar (kaba kuvvet freni; operatör tek tıkla yeni kod verir).
+5. **Belirteç verilir** — `BelirtecUret`: `surum.nesil.kosuId.uretimUnixMs` gövdesi, **PIN de imzaya girecek şekilde** uygulama ömrüne özel RAM'deki anahtarla HMAC-SHA256 ile imzalanır. İstemci bunu **yalnızca bir JS değişkeninde** tutar (localStorage/cookie yok) → sayfa yenilenirse PIN yeniden istenir.
+6. **Sonraki her istek** — Vites/Durum `belirtec` taşır; Katman 1 imzayı, nesli, koşu kimliğini ve süreyi birlikte doğrular. Yeni kod üretilir / koşu durur / geri alınırsa nesil artar → dolaşımdaki belirteçler ölür, ekran 403 alıp PIN ekranına döner.
+
+**Eski Token mekanizmasının kaldırıldığı yerler:** `Web.config` → `Yora.Kumanda.Token` satırı (yerine açıklayıcı yorum + `Yora.PinGecerlilikDakika=30`); `YoraAyar.KumandaToken` ve `KumandaKapisiAcikMi` property'leri; `YoraKumandaKapisiAttribute` → `TOKEN_ALANI="t"`, `TokenGecerliMi`, `TokenOku`, `SabitZamanliEsit` (artık `BELIRTEC_ALANI="belirtec"` + `YoraPinYoneticisi.BelirtecGecerliMi`); `YoraKumandaController.Index(string t)` parametresi ve `ViewBag.Token`; kumanda view'ındaki `TOKEN` değişkeni ile `t=` query ekleyen `urlToken`. Kodda `t` alanına dair tek satır kalmadı.
+
+**QR teyidi:** `/images/yoracontrollerqr.png` **statiktir**, sabit `/Yora/Kumanda` adresine gider, PIN taşımaz. Kart açıkken `src` hiç değişmez ve DOM'dan çıkarılmaz; yeni kod alındığında **yalnızca PIN metni** güncellenir, görsel yeniden yüklenmez. Görsel yüklenemezse `error` olayıyla gizlenir, beyaz panelde sessiz yer tutucu kalır, PIN yine büyük puntoyla görünür.
+
+**Doğrulama:** MSBuild ile derlendi — `OBSbbs -> bin\OBSbbs.dll`, hata yok. (Derleme için `.csproj`'a geçici `Compile` satırı eklendi, sonra **geri alındı**; csproj değişmedi.)
+
+**SignalR Etkisi:** Yok (yeni hub metodu/olayı eklenmedi; vitesin mevcut `"kumanda"` yayını aynen çalışıyor).
+
+**Include in Project:**
+- `Yora/Core/YoraPinYoneticisi.cs`
+
+---
+
+- Yora/Core/YoraPinYoneticisi.cs Oluşturuldu && Yora/Filters/YoraKumandaKapisiAttribute.cs & Yora/Controllers/YoraKumandaController.cs & Yora/Controllers/YoraController.cs & Yora/Core/YoraAyar.cs & Yora/Services/YoraKosuServisi.cs & Yora/Views/YoraKumanda/Index.cshtml & Yora/Views/Yora/Merkez.cshtml & Web.config Güncellendi
+
+Kumanda kapısının Katman 1'i, herkesin görebildiği statik Web.config token'ından, operatörün her koşuda ürettiği 4 haneli kısa ömürlü PIN ve karşılığında verilen HMAC imzalı oturum belirtecine taşındı; jüri artık QR ile açılan ekrana kodu kendi girerek (login deneyimi) kumandaya geçiyor, koşu bitince kod ve tüm açık oturumlar otomatik ölüyor. Diğer üç katman (modül aktifliği, koşu durumu, hız sınırı) aynen korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

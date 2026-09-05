@@ -5,14 +5,12 @@
     // (Yora/Views/Yora/Teshis.cshtml ile AYNI desen).
     Layout = null;
 
-    string token = ViewBag.Token as string ?? "";
-
-    // JS tarafina GUVENLI sekilde tasinir: Newtonsoft.Json ile string
-    // literal olarak kacislanir (proje kurali: sadece Newtonsoft.Json,
-    // System.Text.Json YASAK). Token EKRANDA GOSTERILMEZ, yalnizca bu JS
-    // degiskeninde durur ve sonraki isteklerin query string'ine eklenir.
-    string tokenJs = Newtonsoft.Json.JsonConvert.SerializeObject(token);
-
+    // FFB 5.1-ek4: sayfa artik SIR TASIMAZ. Eskiden QR'in icindeki token
+    // ViewBag ile buraya geliyordu; simdi ekran bos gelir ve kullanici
+    // operatorun ekranindaki 4 haneli PIN'i girer. Belirtec, PinDogrula
+    // yanitindan alinip YALNIZCA bir JS degiskeninde tutulur
+    // (localStorage/sessionStorage/cookie KULLANILMAZ).
+    string pinUrl = Url.Action("PinDogrula", "YoraKumanda");
     string vitesUrl = Url.Action("Vites", "YoraKumanda");
     string durumUrl = Url.Action("Durum", "YoraKumanda");
 }
@@ -73,6 +71,95 @@
         body[data-alarm="1"] { background-color: #241d0c; }
         body[data-alarm="2"] { background-color: #2a1a0d; }
         body[data-alarm="3"] { background-color: #2c1210; }
+
+        [hidden] { display: none !important; }
+
+        /* ---------------------------------------------------------------
+           EKRAN 1 — PIN GIRISI (login ekrani)
+           --------------------------------------------------------------- */
+        #ekranPin {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            text-align: center;
+        }
+
+        #ekranPin .pin-logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--k-vurgu);
+        }
+
+        #ekranPin .pin-aciklama {
+            font-size: 14px;
+            color: var(--k-soluk);
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        .pin-kutular {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pin-hane {
+            width: 58px;
+            height: 72px;
+            border-radius: 12px;
+            border: 2px solid var(--k-cizgi);
+            background: var(--k-panel);
+            color: var(--k-metin);
+            font-size: 34px;
+            font-weight: 800;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            /* type="number" BILEREK KULLANILMADI: mobilde +/- ok tuslari ekler
+               ve bazi cihazlarda istenmeyen davranis gosterir. type="tel" +
+               inputmode="numeric" kombinasyonu SADECE sayisal tus takimini acar. */
+        }
+
+        .pin-hane:focus {
+            outline: none;
+            border-color: var(--k-vurgu);
+            box-shadow: 0 0 0 3px rgba(88,166,255,0.18);
+        }
+
+        .pin-hane.dolu { border-color: var(--k-vurgu); }
+
+        #pinHata {
+            min-height: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--k-kirmizi);
+        }
+
+        #pinGirisBtn {
+            min-height: 52px;
+            min-width: 200px;
+            border-radius: 12px;
+            border: 1px solid var(--k-vurgu);
+            background: var(--k-vurgu);
+            color: #06121f;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        #pinGirisBtn:disabled { opacity: 0.45; }
+
+        /* ---------------------------------------------------------------
+           EKRAN 2 — KUMANDA
+           --------------------------------------------------------------- */
+        #ekranKumanda {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
 
         .baslik {
             display: flex;
@@ -294,8 +381,6 @@
             margin-bottom: 6px;
         }
 
-        #baglantiUyari[hidden] { display: none; }
-
         /* ---------------------------------------------------------------
            KOSU BITTI / DEVRE DISI KATMANI
            --------------------------------------------------------------- */
@@ -310,8 +395,6 @@
             padding: 14px;
             margin: 10px 0;
         }
-
-        #devreDisiMesaji[hidden] { display: none; }
 
         .alt-bilgi {
             text-align: center;
@@ -333,55 +416,85 @@
 </head>
 <body id="govde">
 
-    <div class="baslik">
-        <h1>YORA — Sistem Yük Kumandası</h1>
-        <span id="kosuRozet" class="rozet kosu-bosta">
-            <span class="nokta"></span>
-            <span id="kosuRozetMetin">Bağlanıyor…</span>
-        </span>
+    @* ================================================== EKRAN 1: PIN GIRISI *@
+    <div id="ekranPin">
+        <div class="pin-logo">YORA KUMANDA</div>
+        <div class="pin-aciklama">
+            Ekrandaki <strong>4 haneli kodu</strong> girin.
+        </div>
+
+        @* Her hane AYRI input: type="tel" + inputmode="numeric" mobilde SADECE
+           sayisal tus takimini acar (type="number" bilerek kullanilmadi). *@
+        <div class="pin-kutular">
+            <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                   autocomplete="off" aria-label="Kodun 1. hanesi" />
+            <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                   autocomplete="off" aria-label="Kodun 2. hanesi" />
+            <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                   autocomplete="off" aria-label="Kodun 3. hanesi" />
+            <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                   autocomplete="off" aria-label="Kodun 4. hanesi" />
+        </div>
+
+        <div id="pinHata" role="alert"></div>
+
+        <button type="button" id="pinGirisBtn">Giriş</button>
     </div>
 
-    <div id="baglantiUyari" hidden>Bağlantı bekleniyor…</div>
+    @* =================================================== EKRAN 2: KUMANDA *@
+    <div id="ekranKumanda" hidden>
 
-    <div id="devreDisiMesaji" hidden></div>
-
-    <div class="slider-alan">
-        <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
-               aria-label="Yük seviyesi yüzdesi" disabled />
-
-        <div class="buyuk-sayi">
-            <div class="sayi" id="hedefSayi">—</div>
-            <div class="sayi-birim">eşzamanlı kullanıcı (hedef)</div>
-            <div class="yuzde" id="yuzdeMetin">%— güç</div>
+        <div class="baslik">
+            <h1>YORA — Sistem Yük Kumandası</h1>
+            <span id="kosuRozet" class="rozet kosu-bosta">
+                <span class="nokta"></span>
+                <span id="kosuRozetMetin">Bağlanıyor…</span>
+            </span>
         </div>
-    </div>
 
-    <div class="kademeler">
-        <button type="button" class="kademe-btn" data-yuzde="25" disabled>%25</button>
-        <button type="button" class="kademe-btn" data-yuzde="50" disabled>%50</button>
-        <button type="button" class="kademe-btn" data-yuzde="75" disabled>%75</button>
-        <button type="button" class="kademe-btn" data-yuzde="100" disabled>%100</button>
-    </div>
+        <div id="baglantiUyari" hidden>Bağlantı bekleniyor…</div>
 
-    <div class="geri-bildirim">
-        <div class="metrik-kart">
-            <div class="etiket">Eşzamanlı Kullanıcı</div>
-            <div class="deger" id="metrikEszamanli">—</div>
-        </div>
-        <div class="metrik-kart">
-            <div class="etiket">İşlem / Saniye</div>
-            <div class="deger" id="metrikIslemSn">—</div>
-        </div>
-        <div class="metrik-kart durum-kart seviye-yok" id="durumKart">
-            <div>
-                <div class="etiket">Sistem Durumu</div>
-                <div class="durum-metin" id="durumMetin">—</div>
+        <div id="devreDisiMesaji" hidden></div>
+
+        <div class="slider-alan">
+            <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
+                   aria-label="Yük seviyesi yüzdesi" disabled />
+
+            <div class="buyuk-sayi">
+                <div class="sayi" id="hedefSayi">—</div>
+                <div class="sayi-birim">eşzamanlı kullanıcı (hedef)</div>
+                <div class="yuzde" id="yuzdeMetin">%— güç</div>
             </div>
         </div>
-    </div>
 
-    <div class="alt-bilgi">
-        Kumanda yalnızca yük seviyesini değiştirir. Sistem kontrolü operatördedir.
+        <div class="kademeler">
+            <button type="button" class="kademe-btn" data-yuzde="25" disabled>%25</button>
+            <button type="button" class="kademe-btn" data-yuzde="50" disabled>%50</button>
+            <button type="button" class="kademe-btn" data-yuzde="75" disabled>%75</button>
+            <button type="button" class="kademe-btn" data-yuzde="100" disabled>%100</button>
+        </div>
+
+        <div class="geri-bildirim">
+            <div class="metrik-kart">
+                <div class="etiket">Eşzamanlı Kullanıcı</div>
+                <div class="deger" id="metrikEszamanli">—</div>
+            </div>
+            <div class="metrik-kart">
+                <div class="etiket">İşlem / Saniye</div>
+                <div class="deger" id="metrikIslemSn">—</div>
+            </div>
+            <div class="metrik-kart durum-kart seviye-yok" id="durumKart">
+                <div>
+                    <div class="etiket">Sistem Durumu</div>
+                    <div class="durum-metin" id="durumMetin">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alt-bilgi">
+            Kumanda yalnızca yük seviyesini değiştirir. Sistem kontrolü operatördedir.
+        </div>
+
     </div>
 
     <script>
@@ -402,17 +515,33 @@
         // degiskenligi zaten operator ekranina AYRI bir SignalR olayiyla
         // (YoraKumandaServisi -> "kumanda") gidiyor; bu sayfa o yolu
         // KULLANMAZ, kendi bagimsiz polling dongusune sahiptir.
+        //
+        // FFB 5.1-ek4 — OTURUM: sayfa PIN ekraniyla acilir. Dogru kod
+        // girilince sunucu HMAC imzali bir BELIRTEC doner; belirtec YALNIZCA
+        // asagidaki BELIRTEC degiskeninde yasar. localStorage/sessionStorage/
+        // cookie KULLANILMAZ (CLAUDE_YORA.md tarayici depolama yasagi);
+        // dolayisiyla sayfa yenilenirse kod yeniden istenir — kisa bir demo
+        // oturumu icin kabul edilen, hatta istenen davranistir.
         // =================================================================
         (function () {
             "use strict";
 
-            var TOKEN = @Html.Raw(tokenJs);
+            var PIN_URL = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(pinUrl));
             var VITES_URL = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(vitesUrl));
             var DURUM_URL = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(durumUrl));
 
             var POLL_MS = 1000;
             var DEBOUNCE_MS = 200;
             var MAKS_YENIDEN_DENEME = 2;
+
+            // Oturumun TEK kopyasi. Sayfa omru kadar yasar, hicbir yere yazilmaz.
+            var BELIRTEC = null;
+
+            var ekranPin = document.getElementById("ekranPin");
+            var ekranKumanda = document.getElementById("ekranKumanda");
+            var pinHaneleri = document.querySelectorAll(".pin-hane");
+            var pinHata = document.getElementById("pinHata");
+            var pinGirisBtn = document.getElementById("pinGirisBtn");
 
             var slider = document.getElementById("vitesSlider");
             var hedefSayi = document.getElementById("hedefSayi");
@@ -429,17 +558,25 @@
             var govde = document.getElementById("govde");
 
             var debounceZamanlayici = null;
+            var pollZamanlayici = null;
             var kullaniciEtkilesimBitis = 0; // Date.now() damgasi: bu ana kadar poll slider'i EZMEZ.
-            var pollAriza = 0; // ardisik basarisiz poll sayaci (sadece gostergeyi tetiklemek icin)
+            var kosuBitti = false;           // koşu bitti mesaji bir kez yazilsin
+            var pinGonderiliyor = false;
 
-            function urlToken(taban) {
+            // -------------------------------------------------------------
+            // Ortak ag yardimcilari
+            // -------------------------------------------------------------
+            function urlBelirtec(taban) {
                 var ayrac = taban.indexOf("?") >= 0 ? "&" : "?";
-                return taban + ayrac + "t=" + encodeURIComponent(TOKEN);
+                return taban + ayrac + "belirtec=" + encodeURIComponent(BELIRTEC || "");
             }
 
+            // Yeniden deneme YALNIZCA ag hatasi ve 5xx icindir. 4xx (403 gecersiz
+            // belirtec, 409 kosu yok, 429 hiz siniri) TEKRARLANMAZ: tekrar etmek
+            // hem anlamsizdir hem de hiz siniri kovasini bosuna doldurur.
             function fetchTekrarli(url, secenekler, kalanDeneme) {
                 return fetch(url, secenekler).then(function (yanit) {
-                    if (!yanit.ok && kalanDeneme > 0) {
+                    if (!yanit.ok && yanit.status >= 500 && kalanDeneme > 0) {
                         return fetchTekrarli(url, secenekler, kalanDeneme - 1);
                     }
                     return yanit;
@@ -452,9 +589,101 @@
             }
 
             // -------------------------------------------------------------
-            // Slider gorunumu (dolu bar + buyuk sayi) — SUNUCUYU BEKLEMEDEN
-            // aninda gunceller (dokunma hissi gecikmemeli). Sunucudan gelen
-            // GERCEK deger her zaman bunun uzerine yazar.
+            // EKRAN 1 — PIN girisi
+            // -------------------------------------------------------------
+            function pinDegeri() {
+                var kod = "";
+                for (var i = 0; i < pinHaneleri.length; i++) {
+                    kod += (pinHaneleri[i].value || "").replace(/\D/g, "");
+                }
+                return kod;
+            }
+
+            function pinTemizle(odakla) {
+                for (var i = 0; i < pinHaneleri.length; i++) {
+                    pinHaneleri[i].value = "";
+                    pinHaneleri[i].classList.remove("dolu");
+                }
+                if (odakla && pinHaneleri.length) {
+                    pinHaneleri[0].focus();
+                }
+            }
+
+            function pinHataGoster(mesaj) {
+                pinHata.textContent = mesaj || "";
+            }
+
+            function pinEkraninaDon(mesaj) {
+                BELIRTEC = null;
+                pollDurdur();
+                kosuBitti = false;
+                ekranKumanda.hidden = true;
+                ekranPin.hidden = false;
+                govde.setAttribute("data-alarm", "0");
+                pinTemizle(true);
+                pinHataGoster(mesaj);
+            }
+
+            function pinGonder() {
+                if (pinGonderiliyor) { return; }
+
+                var kod = pinDegeri();
+
+                if (kod.length !== pinHaneleri.length) {
+                    pinHataGoster("Kodun 4 hanesini de girin.");
+                    return;
+                }
+
+                pinGonderiliyor = true;
+                pinGirisBtn.disabled = true;
+                pinHataGoster("");
+
+                fetch(PIN_URL, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "pin=" + encodeURIComponent(kod)
+                })
+                    .then(function (yanit) {
+                        // Kapinin kestigi durumlar (409 kosu yok, 429 hiz siniri)
+                        // da JSON doner; govdeyi okumayi deneyip mesaji gosteririz.
+                        return yanit.json().catch(function () { return null; });
+                    })
+                    .then(function (sonuc) {
+                        pinGonderiliyor = false;
+                        pinGirisBtn.disabled = false;
+
+                        if (sonuc && sonuc.Basarili && sonuc.Veri && sonuc.Veri.belirtec) {
+                            BELIRTEC = sonuc.Veri.belirtec;
+                            kumandayaGec();
+                            return;
+                        }
+
+                        // Teknik ayrinti YOK: sunucunun nazik mesaji ya da varsayilan.
+                        pinTemizle(true);
+                        pinHataGoster((sonuc && sonuc.Mesaj) ? sonuc.Mesaj : "Kod geçersiz, tekrar deneyin.");
+                    })
+                    .catch(function () {
+                        pinGonderiliyor = false;
+                        pinGirisBtn.disabled = false;
+                        pinTemizle(true);
+                        pinHataGoster("Bağlantı kurulamadı, tekrar deneyin.");
+                    });
+            }
+
+            function kumandayaGec() {
+                ekranPin.hidden = true;
+                ekranKumanda.hidden = false;
+                pinHataGoster("");
+                sliderGorunumGuncelle(0);
+                durumCek();
+                pollBaslat();
+            }
+
+            // -------------------------------------------------------------
+            // EKRAN 2 — slider gorunumu (dolu bar + buyuk sayi). SUNUCUYU
+            // BEKLEMEDEN aninda gunceller (dokunma hissi gecikmemeli).
+            // Sunucudan gelen GERCEK deger her zaman bunun uzerine yazar.
             // -------------------------------------------------------------
             function sliderGorunumGuncelle(yuzde) {
                 slider.style.setProperty("--dolu", yuzde + "%");
@@ -499,9 +728,19 @@
                     return;
                 }
 
+                // Kosu bittiyse EKRAN 1'e OTOMATIK DONULMEZ: yeni koşu yeni PIN
+                // ister, juriyi bos bir kod ekranina atmak yerine ne oldugunu
+                // yaziyoruz (operator yeni kod verdiginde sayfa yenilenecek).
+                var bitisDurumlari = { "Tamamlandi": 1, "Durduruldu": 1 };
+
+                if (bitisDurumlari[kosuDurumu]) {
+                    kosuBitti = true;
+                    devreDisiMesaji.textContent = "Simülasyon tamamlandı, kod artık geçersiz.";
+                    devreDisiMesaji.hidden = false;
+                    return;
+                }
+
                 var mesajlar = {
-                    "Tamamlandi": "Simülasyon tamamlandı.",
-                    "Durduruldu": "Simülasyon durduruldu.",
                     "Hazirlaniyor": "Simülasyon hazırlanıyor…",
                     "Bosta": "Henüz bir koşu başlatılmadı.",
                     "Hata": "Sistemde bir hata oluştu."
@@ -514,15 +753,38 @@
             // -------------------------------------------------------------
             // DURUM POLLING — 1 sn'de bir. Basarisiz olursa SON DEGER
             // KORUNUR (sifirlama YOK), yalnizca kucuk bir uyari gosterilir.
+            // 403 = oturum dustu -> PIN ekranina donulur.
             // -------------------------------------------------------------
+            function pollBaslat() {
+                pollDurdur();
+                pollZamanlayici = setInterval(durumCek, POLL_MS);
+            }
+
+            function pollDurdur() {
+                if (pollZamanlayici) {
+                    clearInterval(pollZamanlayici);
+                    pollZamanlayici = null;
+                }
+            }
+
             function durumCek() {
-                fetchTekrarli(urlToken(DURUM_URL), { method: "GET", credentials: "same-origin" }, MAKS_YENIDEN_DENEME)
+                if (!BELIRTEC) { return; }
+
+                fetchTekrarli(urlBelirtec(DURUM_URL), { method: "GET", credentials: "same-origin" }, MAKS_YENIDEN_DENEME)
                     .then(function (yanit) {
+                        if (yanit.status === 403) {
+                            // Kod degisti / suresi doldu / koşu kapandi.
+                            pinEkraninaDon(kosuBitti
+                                ? "Simülasyon tamamlandı. Yeni kod gerekiyor."
+                                : "Oturum süresi doldu, kodu yeniden girin.");
+                            throw new Error("403");
+                        }
                         if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }
                         return yanit.json();
                     })
                     .then(function (ozet) {
-                        pollAriza = 0;
+                        if (!ozet) { return; }
+
                         baglantiUyari.hidden = true;
 
                         kosuRozetGuncelle(ozet.KosuDurumu);
@@ -548,7 +810,6 @@
                         }
                     })
                     .catch(function () {
-                        pollAriza++;
                         // Hata EKRANI YOK: sessiz, kucuk bir gosterge yeterli.
                         baglantiUyari.hidden = false;
                     });
@@ -558,15 +819,22 @@
             // VITES GONDERME — debounce'lu, sessiz yeniden denemeli.
             // -------------------------------------------------------------
             function vitesGonder(yuzde) {
-                var govdeVerisi = "yuzde=" + encodeURIComponent(yuzde);
+                if (!BELIRTEC) { return; }
 
-                fetchTekrarli(urlToken(VITES_URL), {
+                var govdeVerisi = "yuzde=" + encodeURIComponent(yuzde) +
+                                  "&belirtec=" + encodeURIComponent(BELIRTEC);
+
+                fetchTekrarli(VITES_URL, {
                     method: "POST",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/x-www-form-urlencoded" },
                     body: govdeVerisi
                 }, MAKS_YENIDEN_DENEME)
                     .then(function (yanit) {
+                        if (yanit.status === 403) {
+                            pinEkraninaDon("Oturum süresi doldu, kodu yeniden girin.");
+                            throw new Error("403");
+                        }
                         if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }
                         return yanit.json();
                     })
@@ -605,7 +873,55 @@
             }
 
             // -------------------------------------------------------------
-            // Olay baglama
+            // Olay baglama — EKRAN 1
+            // -------------------------------------------------------------
+            for (var p = 0; p < pinHaneleri.length; p++) {
+                (function (indeks) {
+                    var kutu = pinHaneleri[indeks];
+
+                    kutu.addEventListener("input", function () {
+                        // Yalnizca rakam; yapistirma/otomatik doldurma ile birden
+                        // fazla karakter gelirse sonraki kutulara dagitilir.
+                        var temiz = (kutu.value || "").replace(/\D/g, "");
+
+                        kutu.value = temiz.charAt(0) || "";
+                        kutu.classList.toggle("dolu", kutu.value !== "");
+
+                        for (var k = 1; k < temiz.length && (indeks + k) < pinHaneleri.length; k++) {
+                            pinHaneleri[indeks + k].value = temiz.charAt(k);
+                            pinHaneleri[indeks + k].classList.add("dolu");
+                        }
+
+                        var sonDolu = Math.min(indeks + Math.max(temiz.length - 1, 0), pinHaneleri.length - 1);
+
+                        if (kutu.value !== "" && sonDolu < pinHaneleri.length - 1) {
+                            pinHaneleri[sonDolu + 1].focus();
+                        }
+
+                        // 4. hane dolunca dogrulamayi kendiliginden tetikle
+                        // (juri ayrica butona basmak zorunda kalmasin).
+                        if (pinDegeri().length === pinHaneleri.length) {
+                            pinGonder();
+                        }
+                    });
+
+                    kutu.addEventListener("keydown", function (olay) {
+                        if (olay.key === "Backspace" && kutu.value === "" && indeks > 0) {
+                            pinHaneleri[indeks - 1].value = "";
+                            pinHaneleri[indeks - 1].classList.remove("dolu");
+                            pinHaneleri[indeks - 1].focus();
+                            olay.preventDefault();
+                        } else if (olay.key === "Enter") {
+                            pinGonder();
+                        }
+                    });
+                })(p);
+            }
+
+            pinGirisBtn.addEventListener("click", pinGonder);
+
+            // -------------------------------------------------------------
+            // Olay baglama — EKRAN 2
             // -------------------------------------------------------------
             slider.addEventListener("input", function () {
                 var yuzde = parseInt(slider.value, 10);
@@ -625,11 +941,11 @@
             }
 
             // -------------------------------------------------------------
-            // Baslangic
+            // Baslangic: ILK YUKLEME HER ZAMAN PIN EKRANIDIR (belirtec yalnizca
+            // JS degiskeninde yasadigi icin yeni sayfa acilisinda oturum YOKTUR).
             // -------------------------------------------------------------
             sliderGorunumGuncelle(0);
-            durumCek();
-            setInterval(durumCek, POLL_MS);
+            if (pinHaneleri.length) { pinHaneleri[0].focus(); }
         })();
     </script>
 </body>

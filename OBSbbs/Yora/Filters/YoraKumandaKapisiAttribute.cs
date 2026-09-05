@@ -15,14 +15,27 @@ namespace OBSbbs.Yora.Filters
     /// isletilir ve ilk basarisizlikta istek KESILIR — hicbiri atlanamaz.
     ///
     /// <list type="number">
-    /// <item><b>KATMAN 1 — TOKEN.</b> Query string <c>t</c> veya form alani
-    /// <c>t</c> ile gelen deger <see cref="YoraAyar.KumandaToken"/> ile
-    /// <see cref="SabitZamanliEsit">SABIT ZAMANLI</see> karsilastirilir.
-    /// <c>string ==</c> ilk farkli karakterde erken cikar ve karsilastirma
-    /// suresinden token'in ne kadarinin dogru tahmin edildigi olculebilir;
-    /// buradaki karsilastirma erken cikmaz. Token Web.config'te BOS ise kapi
-    /// TAMAMEN KAPALIDIR, herkes reddedilir — yapilandirilmamis bir anonim
-    /// endpoint acik kalmamalidir. Engeledigi: yetkisiz her ucuncu kisi.</item>
+    /// <item><b>KATMAN 1 — OTURUM BELIRTECI (FFB 5.1-ek4'te DEGISTI).</b>
+    /// Eskiden query/form alani <c>t</c>, Web.config'teki statik
+    /// <c>Yora.Kumanda.Token</c> ile karsilastiriliyordu; o ayar KALDIRILDI.
+    /// Artik <c>belirtec</c> alaniyla gelen deger
+    /// <see cref="YoraPinYoneticisi.BelirtecGecerliMi"/> ile dogrulanir: HMAC
+    /// imzasi, nesil, koşu kimligi ve sure BIRLIKTE kontrol edilir (karsilastirma
+    /// yine sabit zamanlidir, bkz. <c>YoraPinYoneticisi.SabitZamanliEsit</c>).
+    /// Belirteci alabilmenin TEK yolu, operatorun o koşu icin urettigi 4 haneli
+    /// PIN'i <c>YoraKumandaController.PinDogrula</c>'ya dogru girmektir. Aktif
+    /// PIN yoksa (koşu kapali, kod uretilmemis, kod temizlenmis, sure dolmus)
+    /// kapi TAMAMEN KAPALIDIR. Engeledigi: yetkisiz her ucuncu kisi — ustelik
+    /// eski mimariden farkli olarak, QR'i bir kez goren kisinin SUREKLI gecerli
+    /// bir sirra sahip olmasi da engellenir (QR artik sir TASIMAZ, yalnizca
+    /// adrese goturur).
+    /// <para>
+    /// PIN giris ekrani ve PIN dogrulama cagrisi bu katmandan MUAFTIR
+    /// (<see cref="YoraKumandaBelirtecMuafiAttribute"/>) — aksi halde belirteci
+    /// alabilmek icin belirtec gerekirdi. Muaf action'lar Katman 2/3/4'ten
+    /// AYNEN gecer: yani PIN denemeleri de koşu kontrolune ve hiz sinirina
+    /// tabidir.
+    /// </para></item>
     ///
     /// <item><b>KATMAN 2 — MODUL.</b> <see cref="YoraAyar.Aktif"/> false ise
     /// 404. Engeledigi: <c>Yora.Enabled=false</c> ile "kapatilmis" sanilan bir
@@ -33,28 +46,31 @@ namespace OBSbbs.Yora.Filters
     /// <see cref="YoraKosuDurumu.Durum"/> <see cref="YoraKosuAsamasi.Calisiyor"/>
     /// iken kabul edilir. OKUMA istekleri (GET) her durumda bilgi verebilir.
     /// Engeledigi: kosu yokken/hazirlanirken/dururken motora vites verilip
-    /// durum makinesinin bozulmasi.</item>
+    /// durum makinesinin bozulmasi. <b>PIN dogrulama da bir POST'tur</b>,
+    /// dolayisiyla koşu calismiyorken kimse PIN denemesi bile yapamaz.</item>
     ///
     /// <item><b>KATMAN 4 — HIZ SINIRI.</b> IP basina saniyede
     /// <see cref="YoraAyar.KumandaSaniyeBasiIstek"/> istek
     /// (<see cref="YoraKumandaHizSiniri"/>). Engeledigi: F5'e yaslanan bir
     /// telefonun veya kaba bir betigin sunum sirasinda motoru/DB'yi sel
-    /// altinda birakmasi.</item>
+    /// altinda birakmasi; ayrica PIN denemelerinin hizini da bu katman keser.</item>
     /// </list>
     ///
     /// <para>
-    /// <b>Katman sirasi ve bir siniri.</b> Sira gorevde verildigi gibidir:
-    /// token ONCE, hiz siniri SONRA. Dolayisiyla hiz siniri, token TAHMIN
-    /// denemelerini yavaslatmaz; token'in kaba kuvvete karsi tek savunmasi
-    /// UZUN VE RASTGELE olmasidir. Web.config'e zayif/tahmin edilebilir bir
-    /// deger yazilmamalidir.
+    /// <b>Katman sirasi ve kaba kuvvet.</b> Sira degismedi: belirtec ONCE, hiz
+    /// siniri SONRA. Eski mimaride bu, "token tahmin denemeleri yavaslatilmiyor"
+    /// anlamina geliyordu ve tek savunma token'in uzunluguydu. Yeni mimaride
+    /// tahmin edilebilecek sey 4 haneli PIN'dir ve o denemeler MUAF yoldan
+    /// (PinDogrula) gelir; oradaki denemeler hem Katman 4'e hem de
+    /// <c>YoraPinYoneticisi</c>'nin PIN basina deneme sayacina takilir — 10
+    /// hatali giriste kod kendini gecersiz kilar.
     /// </para>
     /// <para>
     /// <b>Denetim (CLAUDE_YORA.md Bolum 5).</b> Reddedilen istekler yalnizca
     /// <see cref="Trace"/>'e <c>[YORA][KUMANDA]</c> onekiyle yazilir;
     /// <c>IslemLoglari</c>'na ve <c>DenetimHelper</c>'a TEK SATIR gitmez —
     /// anonim ve yuksek frekansli trafik gercek denetim tablosunu kirletmemeli.
-    /// Gonderilen token DEGERI hicbir log satirina yazilmaz.
+    /// Gonderilen belirtec/PIN DEGERI hicbir log satirina yazilmaz.
     /// </para>
     /// <para>
     /// Hicbir kosulda exception sizdirmaz; kapinin kendisi patlarsa istek
@@ -68,8 +84,8 @@ namespace OBSbbs.Yora.Filters
         /// <summary>Kapinin Trace oneki. Reddedilen her istek bu onekle yazilir.</summary>
         public const string LOG_ONEKI = YoraSabitler.LOG_ONEKI + "[KUMANDA]";
 
-        /// <summary>Token'in tasinabilecegi tek alan adi (query string veya form).</summary>
-        private const string TOKEN_ALANI = "t";
+        /// <summary>Belirtecin tasinabilecegi tek alan adi (query string veya form).</summary>
+        public const string BELIRTEC_ALANI = "belirtec";
 
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
@@ -93,13 +109,14 @@ namespace OBSbbs.Yora.Filters
                 bool yazmaIstegi = YazmaIstegiMi(istek);
                 bool jsonBekleniyor = yazmaIstegi || AjaxMi(istek);
 
-                // ---------- KATMAN 1: TOKEN ----------
-                if (!TokenGecerliMi(istek))
+                // ---------- KATMAN 1: OTURUM BELIRTECI ----------
+                // PIN ekrani ve PIN dogrulama muaftir (bkz. sinif dokumantasyonu).
+                if (!BelirtecMuafiMi(filterContext) && !BelirtecGecerliMi(istek))
                 {
-                    Reddet(filterContext, 403, "Kumanda erişimi reddedildi.",
-                        string.IsNullOrEmpty(YoraAyar.KumandaToken)
-                            ? "Katman 1 - token yapilandirilmamis, kapi kapali"
-                            : "Katman 1 - token gecersiz/eksik",
+                    Reddet(filterContext, 403, "Kumanda oturumu geçersiz. Lütfen kodu yeniden girin.",
+                        YoraPinYoneticisi.PinVarMi
+                            ? "Katman 1 - belirtec gecersiz/eksik/suresi dolmus"
+                            : "Katman 1 - aktif PIN yok, kapi kapali",
                         jsonBekleniyor);
                     return;
                 }
@@ -162,43 +179,55 @@ namespace OBSbbs.Yora.Filters
         // -----------------------------------------------------------------
 
         /// <summary>
-        /// Istekteki token'i cozer ve beklenen degerle sabit zamanli karsilastirir.
-        /// <para>
-        /// Deger <c>Request.Unvalidated</c> uzerinden okunur: token rastgele bir
-        /// dizedir ve ASP.NET istek dogrulamasini (request validation) tetikleyen
-        /// bir karakter icerirse normal okuma <see cref="HttpRequestValidationException"/>
-        /// firlatir; bu, sari ekran demektir (Bolum 10 ihlali).
-        /// </para>
+        /// Action, Katman 1'den muaf mi (PIN ekrani / PIN dogrulama).
+        /// Hata halinde <c>false</c> doner: supheli durumda kapi KAPALI kalir.
         /// </summary>
-        private static bool TokenGecerliMi(HttpRequestBase istek)
+        private static bool BelirtecMuafiMi(ActionExecutingContext filterContext)
         {
-            string beklenen = YoraAyar.KumandaToken;
-
-            // Yapilandirilmamis token = KAPI TAMAMEN KAPALI. Bu dal gizli bir
-            // degere bagli olmadigi icin sabit zamanli olmak zorunda degildir.
-            if (string.IsNullOrEmpty(beklenen))
+            try
             {
+                return filterContext.ActionDescriptor != null &&
+                       filterContext.ActionDescriptor.IsDefined(typeof(YoraKumandaBelirtecMuafiAttribute), true);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(LOG_ONEKI + " Muafiyet okunamadi (kapi kapali kabul edildi): " + ex.Message);
                 return false;
             }
+        }
 
-            string gelen = TokenOku(istek);
+        /// <summary>
+        /// Istekteki belirteci cozer ve <see cref="YoraPinYoneticisi"/>'ye
+        /// dogrulatir. Karsilastirmanin kendisi (imza esitligi) orada SABIT
+        /// ZAMANLI yapilir; burada yalnizca degeri okuruz.
+        /// <para>
+        /// Deger <c>Request.Unvalidated</c> uzerinden okunur: belirtec base64url
+        /// imza icerir ve ASP.NET istek dogrulamasini (request validation)
+        /// tetikleyen bir karakter tasirsa normal okuma
+        /// <see cref="HttpRequestValidationException"/> firlatir; bu, sari ekran
+        /// demektir (Bolum 10 ihlali).
+        /// </para>
+        /// </summary>
+        private static bool BelirtecGecerliMi(HttpRequestBase istek)
+        {
+            string gelen = BelirtecOku(istek);
 
             if (string.IsNullOrEmpty(gelen))
             {
                 return false;
             }
 
-            return SabitZamanliEsit(gelen, beklenen);
+            return YoraPinYoneticisi.BelirtecGecerliMi(gelen);
         }
 
-        private static string TokenOku(HttpRequestBase istek)
+        private static string BelirtecOku(HttpRequestBase istek)
         {
             try
             {
                 UnvalidatedRequestValuesBase ham = istek.Unvalidated;
 
                 string deger = ham != null && ham.QueryString != null
-                    ? ham.QueryString[TOKEN_ALANI]
+                    ? ham.QueryString[BELIRTEC_ALANI]
                     : null;
 
                 if (!string.IsNullOrEmpty(deger))
@@ -206,47 +235,14 @@ namespace OBSbbs.Yora.Filters
                     return deger;
                 }
 
-                return ham != null && ham.Form != null ? ham.Form[TOKEN_ALANI] : null;
+                return ham != null && ham.Form != null ? ham.Form[BELIRTEC_ALANI] : null;
             }
             catch (Exception ex)
             {
-                // Govde okunamadi/bozuk: token yok kabul edilir (fail-closed).
-                Trace.TraceError(LOG_ONEKI + " Token okunamadi: " + ex.Message);
+                // Govde okunamadi/bozuk: belirtec yok kabul edilir (fail-closed).
+                Trace.TraceError(LOG_ONEKI + " Belirtec okunamadi: " + ex.Message);
                 return null;
             }
-        }
-
-        /// <summary>
-        /// SABIT ZAMANLI dize karsilastirmasi: ilk farkli karakterde ERKEN
-        /// CIKMAZ, farklari tek bir bit maskesinde biriktirir ve daima iki
-        /// dizeden UZUN olani boyunca doner. Uzunluk farki da maskeye katilir.
-        /// <para>
-        /// Bu bir demo projesidir, ancak dogru deseni ogretmek de projenin
-        /// amacidir: erken cikan bir karsilastirma, karsilastirma suresini
-        /// olcen bir saldirgana token'i karakter karakter ilerleterek bulma
-        /// imkani verir (zamanlama saldirisi).
-        /// </para>
-        /// </summary>
-        private static bool SabitZamanliEsit(string gelen, string beklenen)
-        {
-            if (gelen == null || beklenen == null)
-            {
-                return false;
-            }
-
-            int fark = gelen.Length ^ beklenen.Length;
-
-            int uzunluk = gelen.Length > beklenen.Length ? gelen.Length : beklenen.Length;
-
-            for (int i = 0; i < uzunluk; i++)
-            {
-                char a = i < gelen.Length ? gelen[i] : '\0';
-                char b = i < beklenen.Length ? beklenen[i] : '\0';
-
-                fark |= a ^ b;
-            }
-
-            return fark == 0;
         }
 
         // -----------------------------------------------------------------
@@ -256,7 +252,8 @@ namespace OBSbbs.Yora.Filters
         /// <summary>
         /// Istek bir YAZMA istegi mi (Katman 3 bunun uzerinden karar verir).
         /// GET disindaki her fiil yazma sayilir; kumandanin tek yazma yolu
-        /// <c>POST Vites</c>'tir.
+        /// <c>POST Vites</c>'tir (<c>POST PinDogrula</c> yazma DEGILDIR ama
+        /// bilerek ayni kefeye konur: koşu yokken PIN denemesi de anlamsizdir).
         /// </summary>
         private static bool YazmaIstegiMi(HttpRequestBase istek)
         {
@@ -328,8 +325,8 @@ namespace OBSbbs.Yora.Filters
         }
 
         /// <summary>
-        /// Reddi Trace'e yazar. <b>Token degeri asla loglanmaz</b>; yalnizca
-        /// fiil, yol, uzak IP ve varsa iletilen adres yazilir.
+        /// Reddi Trace'e yazar. <b>Belirtec/PIN degeri asla loglanmaz</b>;
+        /// yalnizca fiil, yol, uzak IP ve varsa iletilen adres yazilir.
         /// </summary>
         private static void TraceReddi(string gerekce, HttpRequestBase istek, int durumKodu)
         {
@@ -352,5 +349,27 @@ namespace OBSbbs.Yora.Filters
                 // Loglama hatasi istegin reddini etkilemez.
             }
         }
+    }
+
+    /// <summary>
+    /// <b>KATMAN 1 MUAFIYETI.</b> Bu isaretin konuldugu action, kumanda
+    /// kapisinin belirtec kontrolunden gecmez; Katman 2 (modul), Katman 3
+    /// (koşu) ve Katman 4 (hiz siniri) AYNEN uygulanir.
+    /// <para>
+    /// Yalnizca IKI action icindir: PIN giris ekrani (<c>GET Index</c>) ve PIN
+    /// dogrulama (<c>POST PinDogrula</c>). Gerekce basit: belirtec ancak PIN
+    /// dogrulanarak alinabilir, dolayisiyla bu iki yol belirtec isteseydi
+    /// kimse belirtec alamazdi. <b>Ucuncu bir action'a eklenmemelidir</b> —
+    /// eklenirse o action anonim ve korumasiz hale gelir.
+    /// </para>
+    /// <para>
+    /// Ayri bir dosya yerine kapinin kendi dosyasinda durur: anlami yalnizca
+    /// bu kapiyla vardir ve okuyucunun muafiyeti kapiyla birlikte gormesi
+    /// gerekir.
+    /// </para>
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
+    public sealed class YoraKumandaBelirtecMuafiAttribute : Attribute
+    {
     }
 }

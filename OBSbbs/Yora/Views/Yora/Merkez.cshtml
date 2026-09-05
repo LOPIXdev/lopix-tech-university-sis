@@ -89,6 +89,12 @@
         <button type="button" id="yoraBtnDbDogrula" class="yora-btn yora-btn-kanit">
             VERİTABANI DOĞRULAMA
         </button>
+        @* FFB 5.1-ek4 — juri kumandasinin kapisi. Yalnizca koşu "Calisiyor"
+           iken aktif olur (sunucu tarafi da ayni kontrolu yapar). *@
+        <button type="button" id="yoraBtnKumandaKodu" class="yora-btn yora-btn-kanit" disabled
+                title="Jüri kumandası için 4 haneli kod üretir. Yalnızca koşu çalışırken kullanılabilir.">
+            KUMANDA KODU AL
+        </button>
     </section>
 
     @* ---------------------------------------- ALT: 3 KANALLI LOG KONSOLU *@
@@ -182,6 +188,36 @@
     </div>
 </div>
 
+@* ====================================================== KUMANDA KODU KARTI *@
+@*
+    FFB 5.1-ek4. QR GORSELI SABITTIR: /images/yoracontrollerqr.png zaten
+    /Yora/Kumanda adresine yonlendirir ve SIR TASIMAZ. Kod degistiginde
+    yalnizca alttaki PIN metni guncellenir, gorsel YENIDEN YUKLENMEZ
+    (kartin src'si hic degismez, DOM'dan da cikarilmaz).
+
+    Gorsel yuklenemezse (yol hatasi vb.) kart BOZULMAZ: img gizlenir, yerine
+    sessiz bir yer tutucu gelir, PIN yine buyuk punto ile gorunur.
+*@
+<div id="yoraKumandaKoduKart" class="yora-kod-katman" hidden>
+    <div class="yora-kod-panel">
+        <div class="yora-kod-ust">
+            <span class="yora-kod-baslik">Jüri Kumandası</span>
+            <button type="button" id="yoraKodKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+        </div>
+
+        @* QR icin AYRI BEYAZ PANEL: koyu kokpit zemininde QR okunurlugu duser. *@
+        <div class="yora-kod-qr-panel">
+            <img id="yoraKodQr" class="yora-kod-qr" src="~/images/yoracontrollerqr.png"
+                 alt="Kumanda ekranının QR kodu" width="240" height="240" />
+            <div id="yoraKodQrYok" class="yora-kod-qr-yok" hidden>QR görseli yüklenemedi</div>
+        </div>
+
+        <div class="yora-kod-pin" id="yoraKodPin">— — — —</div>
+        <div class="yora-kod-not" id="yoraKodNot">Kod alınıyor…</div>
+        <div class="yora-kod-eski" id="yoraKodEski" hidden></div>
+    </div>
+</div>
+
 @* --------------------------------- TAM EKRAN GERI SAYIM (varsayilan gizli) *@
 <div id="yoraGeriSayim" class="yora-gerisayim-katman" hidden>
     <div class="yora-gerisayim-baslik">Sahne Başlıyor</div>
@@ -206,3 +242,230 @@
 <script>
     window.YoraFazEtiketleri = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(_yoraFazMap));
 </script>
+
+@* ================================================ KUMANDA KODU KARTI STILI *@
+@*
+    Stil BILEREK bu sayfada durur, Yora/Content/yora.css'e eklenmedi: yora.css
+    layout'ta "?v=3" ile onbelleklenir; oraya dokunmak surum artirmayi ve
+    _YoraLayout.cshtml'i degistirmeyi gerektirirdi. Kart tek ekranda kullanilan
+    yerel bir bilesendir, tasinabilirligi bu dosyada kalmasindan gecer.
+*@
+@section styles {
+    <style>
+        .yora-kod-katman {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(3, 7, 12, 0.82);
+        }
+
+        .yora-kod-katman[hidden] { display: none !important; }
+
+        .yora-kod-panel {
+            width: min(420px, 100%);
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        .yora-kod-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .yora-kod-baslik {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #c9d1d9;
+        }
+
+        /* QR okunurlugu icin kart icinde AYRI BEYAZ panel (koyu tema kontrasti). */
+        .yora-kod-qr-panel {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 264px;
+        }
+
+        .yora-kod-qr {
+            width: 240px;
+            height: 240px;
+            max-width: 100%;
+            display: block;
+        }
+
+        .yora-kod-qr-yok {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7681;
+        }
+
+        .yora-kod-pin {
+            margin-top: 14px;
+            font-size: 64px;
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: 12px;
+            /* Harf araligi sag tarafta bosluk birakir; optik ortalama icin telafi. */
+            text-indent: 12px;
+            color: #58a6ff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .yora-kod-not {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #8b949e;
+        }
+
+        .yora-kod-eski {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #d29922;
+        }
+
+        .yora-kod-eski[hidden] { display: none !important; }
+    </style>
+}
+
+@* ============================================== KUMANDA KODU KARTI DAVRANISI *@
+@section scripts {
+    <script>
+        // =============================================================
+        // FFB 5.1-ek4 — [KUMANDA KODU AL].
+        //
+        // Bu blok yora.js'e EKLENMEDI: yora.js telemetri/grafik/log
+        // yolunun dosyasidir ve bu gorevin dokunma listesinde degildir.
+        // Ham $.ajax KULLANILMAZ; CSRF token'i ve buton kilidi icin
+        // App.ajaxGonder (site.js) uzerinden gidilir — proje kurali.
+        //
+        // QR GORSELI SABITTIR: src hicbir zaman degismez, yeni kod
+        // alindiginda YALNIZCA PIN metni guncellenir.
+        // =============================================================
+        (function () {
+            "use strict";
+
+            var DURUM_TARAMA_MS = 1000;
+            var ESKI_KOD_NOT_MS = 6000;
+
+            var btn = document.getElementById("yoraBtnKumandaKodu");
+            var kart = document.getElementById("yoraKumandaKoduKart");
+            var kapatBtn = document.getElementById("yoraKodKapat");
+            var pinEl = document.getElementById("yoraKodPin");
+            var notEl = document.getElementById("yoraKodNot");
+            var eskiEl = document.getElementById("yoraKodEski");
+            var qrEl = document.getElementById("yoraKodQr");
+            var qrYokEl = document.getElementById("yoraKodQrYok");
+            var durumEl = document.getElementById("yoraDurumMetin");
+
+            if (!btn || !kart) { return; }
+
+            var sonPin = null;
+            var eskiNotZamanlayici = null;
+
+            // Gorsel yuklenemezse kart BOZULMAZ: img gizlenir, yer tutucu gelir,
+            // PIN yine buyuk punto ile gorunur.
+            if (qrEl) {
+                qrEl.addEventListener("error", function () {
+                    qrEl.hidden = true;
+                    if (qrYokEl) { qrYokEl.hidden = false; }
+                });
+            }
+
+            function calisiyorMu() {
+                if (!durumEl) { return false; }
+                var metin = (durumEl.textContent || "").trim().toLowerCase();
+                return metin === "calisiyor" || metin === "çalışıyor";
+            }
+
+            // Buton durumu ust bar rozetinden okunur (tek gercek kaynak orasi:
+            // SignalR "durum" olayi ve DurumuGetir onu gunceller). Sunucu da
+            // ayni kontrolu yapar; buradaki kilit yalnizca kullanilabilirlik icin.
+            function butonTazele() {
+                btn.disabled = !calisiyorMu();
+            }
+
+            function kartiAc() {
+                kart.hidden = false;
+            }
+
+            function kartiKapat() {
+                kart.hidden = true;
+            }
+
+            function eskiKodNotu(oncekiPin) {
+                if (!eskiEl) { return; }
+
+                if (eskiNotZamanlayici) {
+                    window.clearTimeout(eskiNotZamanlayici);
+                    eskiNotZamanlayici = null;
+                }
+
+                if (!oncekiPin) {
+                    eskiEl.hidden = true;
+                    return;
+                }
+
+                eskiEl.textContent = "Önceki kod (" + oncekiPin + ") ARTIK GEÇERSİZ.";
+                eskiEl.hidden = false;
+
+                eskiNotZamanlayici = window.setTimeout(function () {
+                    eskiEl.hidden = true;
+                }, ESKI_KOD_NOT_MS);
+            }
+
+            function kodIste() {
+                var onceki = sonPin;
+
+                kartiAc();
+                notEl.textContent = "Kod alınıyor…";
+
+                App.ajaxGonder("/Yora/KumandaKoduUret", {}, btn, function (yanit) {
+                    if (!yanit || !yanit.Basarili || !yanit.Veri || !yanit.Veri.pin) {
+                        notEl.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : "Kumanda kodu üretilemedi.";
+                        return;
+                    }
+
+                    sonPin = String(yanit.Veri.pin);
+                    pinEl.textContent = sonPin;
+
+                    var dakika = yanit.Veri.gecerlilikDakika;
+                    notEl.textContent = "QR'ı okutun, ekrandaki bu kodu girin" +
+                        (dakika ? " — kod " + dakika + " dakika geçerli." : ".");
+
+                    eskiKodNotu(onceki);
+                });
+            }
+
+            if (window.App && typeof App.ajaxGonder === "function") {
+                btn.addEventListener("click", kodIste);
+            } else {
+                btn.title = "site.js yüklü değil, kod üretilemez.";
+            }
+
+            if (kapatBtn) { kapatBtn.addEventListener("click", kartiKapat); }
+
+            kart.addEventListener("click", function (olay) {
+                if (olay.target === kart) { kartiKapat(); }
+            });
+
+            butonTazele();
+            window.setInterval(butonTazele, DURUM_TARAMA_MS);
+        })();
+    </script>
+}
