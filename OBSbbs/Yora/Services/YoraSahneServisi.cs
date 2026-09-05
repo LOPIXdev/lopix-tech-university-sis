@@ -112,7 +112,14 @@ namespace OBSbbs.Yora.Services
         /// (bkz. <see cref="YoraYukUretici.Baslat"/> ile ayni desen).
         /// </para>
         /// </summary>
-        public async Task<SonucModel> SahneBaslat(int operatorKullaniciId)
+        /// <param name="operatorKullaniciId">Sahneyi baslatan operator (kalici kunyeye yazilir).</param>
+        /// <param name="geriSayimAtla">
+        /// true ise Adim 2'nin (geri sayim) saniyelik tikleri hic yayinlanmaz;
+        /// hazirlik (tohumlama) sessizce arka planda beklenir. Prova/test
+        /// kosuları icindir — jüri sunumunda geri sayimin gorsel etkisi
+        /// istendigi icin varsayilan <c>false</c>'tur.
+        /// </param>
+        public async Task<SonucModel> SahneBaslat(int operatorKullaniciId, bool geriSayimAtla = false)
         {
             try
             {
@@ -136,7 +143,7 @@ namespace OBSbbs.Yora.Services
 
                 try
                 {
-                    return await SahneAkisiniCalistir(operatorKullaniciId, kaynak.Token).ConfigureAwait(false);
+                    return await SahneAkisiniCalistir(operatorKullaniciId, kaynak.Token, geriSayimAtla).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -171,9 +178,20 @@ namespace OBSbbs.Yora.Services
         }
 
         /// <summary>Adim 1-6'yi sirayla yurutur; kasitli durdurmayi (iptal) hatadan ayirir.</summary>
-        private async Task<SonucModel> SahneAkisiniCalistir(int operatorKullaniciId, CancellationToken jeton)
+        private async Task<SonucModel> SahneAkisiniCalistir(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla)
         {
-            HazirlikSonucu hazirlik = await HazirlikVeGeriSayimYap(operatorKullaniciId, jeton).ConfigureAwait(false);
+            HazirlikSonucu hazirlik = await HazirlikVeGeriSayimYap(operatorKullaniciId, jeton, geriSayimAtla).ConfigureAwait(false);
+
+            // Adim 2'nin KAPANIS sinyali: cikis yolu ne olursa olsun (basari,
+            // hazirlik hatasi, geri sayim sirasinda iptal, atlanmis geri sayim)
+            // istemcideki tam ekran geri sayim katmanini kapatir. Sunucu daha
+            // once yalnizca kalan=1'e kadar tik gonderiyordu (kalan=0 HICBIR
+            // ZAMAN yayinlanmiyordu); istemci "kalan<=0 -> gizle" kuralini
+            // dogru uyguluyor olsa da bu paket hic gelmedigi icin katman "1"de
+            // TAKILI kaliyordu. TEK nokta: buradan sonraki her dal (Hata/
+            // YukBaslangici) icin ayri ayri kapatma kodu YAZILMASIN diye.
+            YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_GERISAYIM, hazirlik.KosuId ?? YoraKosuDurumu.AktifKosuId,
+                new { kalan = 0, toplam = YoraAyar.GeriSayimSn });
 
             if (!hazirlik.Basarili)
             {
@@ -185,6 +203,15 @@ namespace OBSbbs.Yora.Services
             }
 
             Guid kosuId = hazirlik.KosuId.Value;
+
+            // Yuk yolu (Adim 3: motor) ve senaryolar (Adim 5) log/metrik
+            // URETMEYE baslamadan ONCE tahliye zamanlayicisi ve telemetri
+            // ornekleyicisi AYAKTA olmalidir; aksi halde ilk saniyelerin
+            // kayitlari kuyrukta birikir ama hicbir zaman bosaltilmaz/
+            // orneklenmez (ikisi de kendi ici try/catch ile exception
+            // sizdirmaz, bu yuzden ayrica sarilmaz).
+            YoraLogServisi.TahliyeBaslat();
+            YoraTelemetriServisi.Baslat(kosuId);
 
             try
             {
@@ -209,48 +236,58 @@ namespace OBSbbs.Yora.Services
         // =====================================================================
 
         /// <summary>
-        /// KosuBaslat'i arka planda baslatir ve AYNI ANDA geri sayimi yayinlar.
-        /// Tohumlama geri sayimdan UZUN surerse geri sayim 1'de BEKLER ve
-        /// "Sistem hazirlaniyor..." paketi gonderilir — sifira inip hicbir sey
-        /// olmamasi YASAKTIR (gorev talimati).
+        /// KosuBaslat'i arka planda baslatir ve (atlanmadiysa) AYNI ANDA geri
+        /// sayimi yayinlar. Tohumlama geri sayimdan UZUN surerse geri sayim
+        /// 1'de BEKLER ve "Sistem hazirlaniyor..." paketi gonderilir — sifira
+        /// inip hicbir sey olmamasi YASAKTIR (gorev talimati); geri sayimin
+        /// GERCEK kapanisi (kalan=0) <see cref="SahneAkisiniCalistir"/>'da bu
+        /// metot donduktan HEMEN sonra, TEK noktadan yayinlanir.
         /// </summary>
-        private static async Task<HazirlikSonucu> HazirlikVeGeriSayimYap(int operatorKullaniciId, CancellationToken jeton)
+        /// <param name="geriSayimAtla">true ise saniyelik tikler hic yayinlanmaz; hazirlik sessizce beklenir.</param>
+        private static async Task<HazirlikSonucu> HazirlikVeGeriSayimYap(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla)
         {
             AdimiDegistir(YoraSahneAdimi.Hazirlik, null, "Kosu baslatiliyor, golge dunya tohumlaniyor.");
 
             Task<SonucModel<Guid>> hazirlikGorevi =
                 Task.Run(() => _kosuServisi.KosuBaslat(operatorKullaniciId, SAHNE_SENARYO_ADI));
 
-            AdimiDegistir(YoraSahneAdimi.GeriSayim, null);
-
-            int toplamSn = YoraAyar.GeriSayimSn;
-
-            for (int kalan = toplamSn; kalan >= 1; kalan--)
+            if (!geriSayimAtla)
             {
-                if (jeton.IsCancellationRequested)
+                AdimiDegistir(YoraSahneAdimi.GeriSayim, null);
+
+                int toplamSn = YoraAyar.GeriSayimSn;
+
+                for (int kalan = toplamSn; kalan >= 1; kalan--)
                 {
-                    return new HazirlikSonucu { Basarili = false, Mesaj = "Sahne, geri sayim sirasinda durduruldu." };
+                    if (jeton.IsCancellationRequested)
+                    {
+                        return new HazirlikSonucu { Basarili = false, Mesaj = "Sahne, geri sayim sirasinda durduruldu." };
+                    }
+
+                    YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_GERISAYIM, YoraKosuDurumu.AktifKosuId,
+                        new { kalan = kalan, toplam = toplamSn });
+
+                    try
+                    {
+                        await Task.Delay(1000, jeton).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return new HazirlikSonucu { Basarili = false, Mesaj = "Sahne, geri sayim sirasinda durduruldu." };
+                    }
                 }
 
-                YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_GERISAYIM, YoraKosuDurumu.AktifKosuId,
-                    new { kalan = kalan, toplam = toplamSn });
-
-                try
+                if (!hazirlikGorevi.IsCompleted)
                 {
-                    await Task.Delay(1000, jeton).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    return new HazirlikSonucu { Basarili = false, Mesaj = "Sahne, geri sayim sirasinda durduruldu." };
+                    // Gorev talimati: sifira basip hicbir sey olmamasi YASAK. Geri
+                    // sayim toplam suresi doldu ama hazirlik henuz bitmedi; ekrana
+                    // acikca "hazirlaniyor" durumu bildirilir ve BEKLENIR.
+                    AdimiDegistir(YoraSahneAdimi.Hazirlik, YoraKosuDurumu.AktifKosuId, "Sistem hazırlanıyor...");
                 }
             }
-
-            if (!hazirlikGorevi.IsCompleted)
+            else if (jeton.IsCancellationRequested)
             {
-                // Gorev talimati: sifira basip hicbir sey olmamasi YASAK. Geri
-                // sayim toplam suresi doldu ama hazirlik henuz bitmedi; ekrana
-                // acikca "hazirlaniyor" durumu bildirilir ve BEKLENIR.
-                AdimiDegistir(YoraSahneAdimi.Hazirlik, YoraKosuDurumu.AktifKosuId, "Sistem hazırlanıyor...");
+                return new HazirlikSonucu { Basarili = false, Mesaj = "Sahne, hazirlik sirasinda durduruldu." };
             }
 
             SonucModel<Guid> hazirlikSonucu;

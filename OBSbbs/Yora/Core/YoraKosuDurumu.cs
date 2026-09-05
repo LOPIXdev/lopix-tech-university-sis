@@ -149,6 +149,7 @@ namespace OBSbbs.Yora.Core
                     Interlocked.Exchange(ref _basariliIslem, 0);
                     Interlocked.Exchange(ref _hataliIslem, 0);
 
+                    DurumYayinla(yeniKosuId, YoraKosuAsamasi.Hazirlaniyor, senaryoAdi);
                     return SonucModel<Guid>.BasariliSonuc(yeniKosuId, "Kosu slotu ayrildi.");
                 }
             }
@@ -172,6 +173,7 @@ namespace OBSbbs.Yora.Core
                     }
 
                     _asama = YoraKosuAsamasi.Calisiyor;
+                    DurumYayinla(_aktifKosuId, YoraKosuAsamasi.Calisiyor, _senaryoAdi);
                     return SonucModel.BasariliSonuc("Kosu calisiyor.");
                 }
             }
@@ -210,6 +212,7 @@ namespace OBSbbs.Yora.Core
                     }
 
                     _asama = YoraKosuAsamasi.Durduruldu;
+                    DurumYayinla(_aktifKosuId, YoraKosuAsamasi.Durduruldu, _senaryoAdi);
                     return SonucModel.BasariliSonuc("Kosu durduruldu.");
                 }
             }
@@ -233,6 +236,7 @@ namespace OBSbbs.Yora.Core
                     }
 
                     _asama = YoraKosuAsamasi.Tamamlandi;
+                    DurumYayinla(_aktifKosuId, YoraKosuAsamasi.Tamamlandi, _senaryoAdi);
                     return SonucModel.BasariliSonuc("Kosu tamamlandi.");
                 }
             }
@@ -251,6 +255,7 @@ namespace OBSbbs.Yora.Core
                 lock (_kilit)
                 {
                     _asama = YoraKosuAsamasi.Hata;
+                    DurumYayinla(_aktifKosuId, YoraKosuAsamasi.Hata, _senaryoAdi);
                     return SonucModel.BasariliSonuc("Kosu hata durumuna isaretlendi: " + mesaj);
                 }
             }
@@ -293,6 +298,7 @@ namespace OBSbbs.Yora.Core
                     Interlocked.Exchange(ref _basariliIslem, 0);
                     Interlocked.Exchange(ref _hataliIslem, 0);
 
+                    DurumYayinla(null, YoraKosuAsamasi.Bosta, null);
                     return SonucModel.BasariliSonuc("Kosu durumu sifirlandi.");
                 }
             }
@@ -321,6 +327,34 @@ namespace OBSbbs.Yora.Core
             catch (Exception ex)
             {
                 TraceHata("IslemKaydet", ex);
+            }
+        }
+
+        /// <summary>
+        /// Kosu asama gecisini SignalR uzerinden operator ekranina yayinlar
+        /// (<see cref="YoraYayinci.OLAY_TIPI_DURUM"/> sozlesmesi — o sinifta
+        /// TANIMLI ama sinif dokumantasyonunun kendisinin de belirttigi gibi
+        /// hicbir yerden CAGRILMIYORDU; ust bar rozeti bu yuzden yalnizca
+        /// DurumuGetir/F5 ile guncelleniyordu, canli yansimiyordu).
+        /// <para>
+        /// TEK KAYNAK burasidir: her asama gecisi (Baslat/CalisiyorIsaretle/
+        /// Durdur/Tamamla/IsaretleHata/Sifirla) kendi icinden bu metodu
+        /// cagirir, boylece hicbir gecis unutulmaz. Exception sizdirmaz.
+        /// </para>
+        /// </summary>
+        private static void DurumYayinla(Guid? kosuId, YoraKosuAsamasi asama, string senaryoAdi)
+        {
+            try
+            {
+                YoraYayinci.Ekle(YoraYayinci.OLAY_TIPI_DURUM, kosuId, new
+                {
+                    kosuDurumu = asama.ToString(),
+                    senaryoAdi = senaryoAdi
+                });
+            }
+            catch (Exception ex)
+            {
+                TraceHata("DurumYayinla", ex);
             }
         }
 

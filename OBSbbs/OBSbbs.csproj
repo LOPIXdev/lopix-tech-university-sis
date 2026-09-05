@@ -367,10 +367,13 @@
     <Compile Include="Yeda\Services\RagIndexService.cs" />
     <Compile Include="Yeda\Services\YedaAiService.cs" />
     <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />
+    <Compile Include="Yora\Controllers\YoraKumandaController.cs" />
     <Compile Include="Yora\Core\IYoraSenaryo.cs" />
     <Compile Include="Yora\Core\YoraFazKatalogu.cs" />
     <Compile Include="Yora\Core\YoraKosuDurumu.cs" />
+    <Compile Include="Yora\Core\YoraKumandaHizSiniri.cs" />
     <Compile Include="Yora\Core\YoraSenaryoMotoru.cs" />
+    <Compile Include="Yora\Filters\YoraKumandaKapisiAttribute.cs" />
     <Compile Include="Yora\Models\YoraDogrulamaRaporu.cs" />
     <Compile Include="Yora\Models\YoraGeriAlmaRaporu.cs" />
     <Compile Include="Yora\Models\YoraLogKaydi.cs" />
@@ -389,6 +392,7 @@
     <Compile Include="Yora\Senaryolar\YoraGuvenlikSenaryoTemeli.cs" />
     <Compile Include="Yora\Senaryolar\YoraSenaryoTemeli.cs" />
     <Compile Include="Yora\Services\YoraKosuServisi.cs" />
+    <Compile Include="Yora\Services\YoraKumandaServisi.cs" />
     <Compile Include="Yora\Services\YoraLogServisi.cs" />
     <Compile Include="Yora\Services\YoraSahneServisi.cs" />
     <Compile Include="Yora\Services\YoraSimSecimServisi.cs" />
@@ -677,6 +681,7 @@
     <Content Include="Yora\Sql\.gitkeep" />
     <Content Include="Yora\Views\Shared\_YoraLayout.cshtml" />
     <Content Include="Yora\Views\Yora\Merkez.cshtml" />
+    <Content Include="Yora\Views\YoraKumanda\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

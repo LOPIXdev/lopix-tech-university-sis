@@ -53,6 +53,17 @@ namespace OBSbbs.Yora.Core
 
         private const int CanliPencereSnVarsayilan = 3;
 
+        // Kumanda tavani BIR YUK PARAMETRESIDIR ama MUTLAK tavan degildir:
+        // motorun mutlak tavani daima MaksimumEszamanli'dir (bkz. KumandaTavani).
+        // Ust sinir 1000, MaksimumEszamanliUst ile AYNI tutulmustur.
+        private const int KumandaTavaniAlt = 1;
+        private const int KumandaTavaniUst = 1000;
+        private const int KumandaTavaniVarsayilan = 600;
+
+        private const int KumandaSaniyeBasiIstekAlt = 1;
+        private const int KumandaSaniyeBasiIstekUst = 100;
+        private const int KumandaSaniyeBasiIstekVarsayilan = 5;
+
         private const int TickBasinaMaksLogAlt = 10;
         private const int TickBasinaMaksLogUst = 500;
         private const int TickBasinaMaksLogVarsayilan = 60;
@@ -126,6 +137,12 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<string> _kumandaToken =
             new Lazy<string>(() => StringOku("Yora.Kumanda.Token", string.Empty).Trim());
+
+        private static readonly Lazy<int> _kumandaTavani =
+            new Lazy<int>(() => IntOkuSinirli("Yora.KumandaTavani", KumandaTavaniVarsayilan, KumandaTavaniAlt, KumandaTavaniUst));
+
+        private static readonly Lazy<int> _kumandaSaniyeBasiIstek =
+            new Lazy<int>(() => IntOkuSinirli("Yora.KumandaSaniyeBasiIstek", KumandaSaniyeBasiIstekVarsayilan, KumandaSaniyeBasiIstekAlt, KumandaSaniyeBasiIstekUst));
 
         private static readonly Lazy<string> _notionBaslik =
             new Lazy<string>(() => NotionBaslikOku());
@@ -289,10 +306,66 @@ namespace OBSbbs.Yora.Core
             get { return _canliPencereSn.Value; }
         }
 
-        /// <summary>Jüri kumanda paneli yetkilendirme token'i ("Yora.Kumanda.Token").</summary>
+        /// <summary>
+        /// Anonim juri kumandasinin paylasilan sirri ("Yora.Kumanda.Token").
+        /// <para>
+        /// <b>BOS ISE KUMANDA KAPISI TAMAMEN KAPALIDIR</b> — bkz.
+        /// <see cref="KumandaKapisiAcikMi"/>. Yapilandirilmamis bir anonim
+        /// yazma endpoint'i acik kalmamalidir; bu yuzden "bos = herkese acik"
+        /// DEGIL, "bos = herkese kapali" secilmistir.
+        /// </para>
+        /// <para>
+        /// Deger UZUN VE RASTGELE olmalidir: kapinin hiz siniri katmani
+        /// token'dan SONRA calisir, dolayisiyla tahmin denemelerini
+        /// yavaslatmaz (bkz. <c>Yora/Filters/YoraKumandaKapisiAttribute.cs</c>).
+        /// </para>
+        /// </summary>
         public static string KumandaToken
         {
             get { return _kumandaToken.Value; }
+        }
+
+        /// <summary>
+        /// Kumanda kapisi yapilandirilmis mi (token dolu mu). false ise kapi
+        /// hicbir istegi kabul etmez.
+        /// </summary>
+        public static bool KumandaKapisiAcikMi
+        {
+            get { return !string.IsNullOrEmpty(KumandaToken); }
+        }
+
+        /// <summary>
+        /// Kumandanin %100 vitesinin karsilik geldigi eszamanli kullanici
+        /// sayisi ("Yora.KumandaTavani"). 1-1000 arasina sinirlanir; sinir disi
+        /// veya parse edilemeyen deger varsayilan 600'e duser.
+        /// <para>
+        /// <b>Bu MUTLAK tavan DEGILDIR.</b> Motorun mutlak tavani daima
+        /// <see cref="MaksimumEszamanli"/>'dir: kumandanin efektif tavani
+        /// <c>min(KumandaTavani, MaksimumEszamanli)</c>'dir (bkz.
+        /// <see cref="Services.YoraKumandaServisi.EfektifTavan"/>) ve ustune
+        /// <see cref="Services.YoraYukUretici.HedefiDegistir"/> her hedefi
+        /// zaten <see cref="MaksimumEszamanli"/>'ye kirpar. Kumanda motorun
+        /// tavanini ASAMAZ (Bolum 10).
+        /// </para>
+        /// <para>
+        /// Deger Parca 3 kapasite testinin sonucuna gore ayarlanir; sabit
+        /// degildir.
+        /// </para>
+        /// </summary>
+        public static int KumandaTavani
+        {
+            get { return _kumandaTavani.Value; }
+        }
+
+        /// <summary>
+        /// Anonim kumanda kapisinda IP basina saniyede izin verilen en fazla
+        /// istek ("Yora.KumandaSaniyeBasiIstek"). 1-100 arasina sinirlanir;
+        /// sinir disi veya parse edilemeyen deger varsayilan 5'e duser.
+        /// Uygulayan: <see cref="YoraKumandaHizSiniri"/> (Katman 4).
+        /// </summary>
+        public static int KumandaSaniyeBasiIstek
+        {
+            get { return _kumandaSaniyeBasiIstek.Value; }
         }
 
         /// <summary>

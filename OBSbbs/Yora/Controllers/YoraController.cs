@@ -185,9 +185,13 @@ namespace OBSbbs.Yora.Controllers
         /// <see cref="YoraSahneServisi.SahneBaslat"/> cagirana notu) — istek is
         /// parcacigi sunum boyunca TUTULMAZ.
         /// </summary>
+        /// <param name="geriSayimAtla">
+        /// true ise Adim 2 (geri sayim) atlanir — prova/test kosulari icin
+        /// Merkez ekranindaki onay kutusundan gelir, varsayilan false.
+        /// </param>
         [HttpPost]
         [AjaxValidateAntiForgeryToken]
-        public JsonResult SahneBaslat()
+        public JsonResult SahneBaslat(bool geriSayimAtla = false)
         {
             if (!YoraAyar.Aktif)
             {
@@ -195,7 +199,7 @@ namespace OBSbbs.Yora.Controllers
             }
 
             int operatorKullaniciId = SessionHelper.KullaniciID;
-            _ = Task.Run(() => _sahneServisi.SahneBaslat(operatorKullaniciId));
+            _ = Task.Run(() => _sahneServisi.SahneBaslat(operatorKullaniciId, geriSayimAtla));
 
             return Json(SonucModel.BasariliSonuc("Sahne baslatiliyor."));
         }

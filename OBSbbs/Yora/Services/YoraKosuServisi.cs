@@ -180,6 +180,18 @@ namespace OBSbbs.Yora.Services
         {
             try
             {
+                // ASIL KAPANIS NOKTASI: hem SahneDurdur (Yora/Services/YoraSahneServisi.cs)
+                // hem SistemiEskiHalineDondur (asagida, ayni sinif) buraya delege eder;
+                // dolayisiyla bu iki cagiri BURADA, diger temizlik adimlarindan ONCE
+                // durur. Gerekce: Durdur cagrilmazsa _calisiyor bayragi true kalir ve
+                // bir sonraki koşuda YoraTelemetriServisi.Baslat SESSIZCE no-op olup
+                // metrikleri ONCEKI KosuID ile etiketlemeye devam eder — bu, kapanis
+                // raporundaki (FFB 6.1) KosuID bazli ayrimi ve "geri al sonrasi paket
+                // hala dogru" garantisini bozar. Ikisi de kendi ici try/catch ile
+                // exception sizdirmaz, ayrica sarilmaz.
+                YoraLogServisi.TahliyeDurdur();
+                YoraTelemetriServisi.Durdur();
+
                 Guid? kosuId = YoraKosuDurumu.AktifKosuId;
                 long toplam = YoraKosuDurumu.ToplamIslem;
                 long basarili = YoraKosuDurumu.BasariliIslem;

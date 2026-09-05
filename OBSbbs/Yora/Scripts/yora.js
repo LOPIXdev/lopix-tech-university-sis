@@ -41,6 +41,12 @@ var Yora = (function ($) {
 
     var GUVENLIK_SENARYOLARI = ["SQL_ENJEKSIYON", "IDOR_DENEMESI", "BRUTEFORCE", "YETKISIZ_ERISIM"];
 
+    // Sunucunun tum "log/metrik/durum/senaryo/sahne/gerisayim" paketlerini
+    // yayinladigi SignalR grubu (bkz. Yora/Core/YoraYayinci.cs -> TickCalistir,
+    // Clients.Group(...).topluPaket(...)). BU DEGER YoraSabitler.GRUP_OPERATOR
+    // ILE AYNI OLMAK ZORUNDADIR; biri degisirse digeri de degismelidir.
+    var GRUP_OPERATOR = "YoraOperatorGrubu";
+
     var _raf = window.requestAnimationFrame ||
         window.webkitRequestAnimationFrame ||
         function (cb) { return window.setTimeout(cb, 16); };
@@ -1071,6 +1077,12 @@ var Yora = (function ($) {
         _hub.reconnecting(function () { baglantiGoster("yeniden", "Yeniden bağlanıyor…"); });
         _hub.reconnected(function () {
             baglantiGoster("bagli", "Bağlı");
+            // Yeniden baglanma YENI bir SignalR baglantisi (ConnectionId
+            // degisir) demektir; onceki gruba uyelik de onunla birlikte
+            // GIDER. Katilmadan durumuGetir cagrilirsa tek seferlik durum
+            // dogru gelir ama SONRAKI hicbir "topluPaket" bu istemciye
+            // ULASMAZ (grup uyeligi yoktur) — grafikler sessizce donar.
+            _gruplaraKatil();
             _durumuGetir(); // grafikler DONMUS haldeydi; son duruma oturtulur
         });
         _hub.disconnected(function () {
@@ -1085,11 +1097,26 @@ var Yora = (function ($) {
             .done(function () {
                 baglantiGoster("bagli", "Bağlı");
                 _log("hub baglandi, tasima:", _hub.transport ? _hub.transport.name : "—");
+                // KRITIK: gruba katilmadan sunucunun toplu yayinlari
+                // (Yora/Core/YoraYayinci.cs -> Clients.Group(...).topluPaket)
+                // bu baglantiya HIC ULASMAZ. Katil() cagrisi durumuGetir'den
+                // ONCE yapilir ki katilim ile ilk anlik goruntu arasindaki
+                // dar pencerede kacan bir paket olsa bile durumuGetir zaten
+                // son hali tazeler.
+                _gruplaraKatil();
                 _durumuGetir();
             })
             .fail(function () {
                 baglantiGoster("koptu", "Bağlantı kurulamadı");
             });
+    }
+
+    function _gruplaraKatil() {
+        try {
+            if (_proxy && _proxy.server && _proxy.server.katil) {
+                _proxy.server.katil(GRUP_OPERATOR);
+            }
+        } catch (e) { _log("katil hatasi", e); }
     }
 
     function _durumuGetir() {
@@ -1106,7 +1133,9 @@ var Yora = (function ($) {
     function _butonlariBagla() {
         if (window.App && typeof App.ajaxGonder === "function") {
             $("#yoraBtnSahneBaslat").on("click", function () {
-                App.ajaxGonder("/Yora/SahneBaslat", {}, this, function (yanit) {
+                var atlaKutu = document.getElementById("yoraGeriSayimAtla");
+                var geriSayimAtla = !!(atlaKutu && atlaKutu.checked);
+                App.ajaxGonder("/Yora/SahneBaslat", { geriSayimAtla: geriSayimAtla }, this, function (yanit) {
                     _log("SahneBaslat ->", yanit);
                 });
             });

@@ -1,0 +1,636 @@
+@{
+    // Views/_ViewStart.cshtml kok dosyasi ana cekirdegin _Layout.cshtml'ini
+    // dayatir; kumanda BUNU KULLANMAZ (CLAUDE_YORA.md Bolum 3), kendi
+    // bagimsiz, TEK dosyalik sayfasidir. Bu yuzden Layout acikca null'lanir
+    // (Yora/Views/Yora/Teshis.cshtml ile AYNI desen).
+    Layout = null;
+
+    string token = ViewBag.Token as string ?? "";
+
+    // JS tarafina GUVENLI sekilde tasinir: Newtonsoft.Json ile string
+    // literal olarak kacislanir (proje kurali: sadece Newtonsoft.Json,
+    // System.Text.Json YASAK). Token EKRANDA GOSTERILMEZ, yalnizca bu JS
+    // degiskeninde durur ve sonraki isteklerin query string'ine eklenir.
+    string tokenJs = Newtonsoft.Json.JsonConvert.SerializeObject(token);
+
+    string vitesUrl = Url.Action("Vites", "YoraKumanda");
+    string durumUrl = Url.Action("Durum", "YoraKumanda");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    @* Zoom KAPATILMAZ (erisilebilirlik): maximum-scale/user-scalable=no YOK. *@
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YORA — Kumanda</title>
+    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+
+    <style>
+        /* =============================================================
+           Renk paleti Yora/Content/yora.css ile AYNI degerlerdir (kaynak
+           orasidir); bu sayfa dis dosyaya baglanmaz (tek dosya, minimum
+           bagimlilik ilkesi) — bootstrap.min.css, yora.css, jQuery ve
+           SignalR istemcisi BURADA YUKLENMEZ. Renk degisirse iki dosya
+           da elle guncellenmelidir.
+           ============================================================= */
+        :root {
+            --k-zemin: #0d1117;
+            --k-panel: #161b22;
+            --k-panel-2: #1c2128;
+            --k-cizgi: #30363d;
+            --k-metin: #c9d1d9;
+            --k-soluk: #8b949e;
+            --k-vurgu: #58a6ff;
+            --k-yesil: #3fb950;
+            --k-sari: #d29922;
+            --k-turuncu: #db6d28;
+            --k-kirmizi: #f85149;
+        }
+
+        * , *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--k-zemin);
+            color: var(--k-metin);
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* Alarm seviyesine gore YUMUSAK renk gecisi (jurinin cihazi da
+               sovun parcasi olsun) — ani flas YOK, epilepsi/fotosensitivite
+               riskine karsi yora.css'teki 600ms desenle ayni felsefe. */
+            transition: background-color 700ms ease;
+            padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+                     max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+            touch-action: manipulation;
+        }
+
+        body[data-alarm="1"] { background-color: #241d0c; }
+        body[data-alarm="2"] { background-color: #2a1a0d; }
+        body[data-alarm="3"] { background-color: #2c1210; }
+
+        .baslik {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .baslik h1 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .rozet {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--k-cizgi);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--k-soluk);
+            white-space: nowrap;
+        }
+
+        .rozet .nokta {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            flex: 0 0 auto;
+        }
+
+        .rozet.kosu-calisiyor { color: var(--k-yesil); border-color: var(--k-yesil); }
+        .rozet.kosu-durduruldu,
+        .rozet.kosu-hazirlaniyor { color: var(--k-sari); border-color: var(--k-sari); }
+        .rozet.kosu-hata { color: var(--k-kirmizi); border-color: var(--k-kirmizi); }
+        .rozet.kosu-tamamlandi { color: var(--k-vurgu); border-color: var(--k-vurgu); }
+
+        /* ---------------------------------------------------------------
+           SLIDER — dokunmatik icin buyutulmus input[type=range]
+           --------------------------------------------------------------- */
+        .slider-alan {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: stretch;
+            gap: 10px;
+            padding: 18px 6px;
+            min-height: 42vh;
+        }
+
+        #vitesSlider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 64px;
+            margin: 0;
+            background: transparent;
+            touch-action: pan-y;
+        }
+
+        #vitesSlider::-webkit-slider-runnable-track {
+            height: 26px;
+            border-radius: 13px;
+            background: linear-gradient(90deg, var(--k-vurgu) 0%, var(--k-vurgu) var(--dolu, 0%),
+                        var(--k-panel-2) var(--dolu, 0%), var(--k-panel-2) 100%);
+            border: 1px solid var(--k-cizgi);
+        }
+
+        #vitesSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 56px;
+            height: 56px;
+            margin-top: -16px;
+            border-radius: 50%;
+            background: var(--k-vurgu);
+            border: 4px solid #0b1420;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        #vitesSlider::-moz-range-track {
+            height: 26px;
+            border-radius: 13px;
+            background: var(--k-panel-2);
+            border: 1px solid var(--k-cizgi);
+        }
+
+        #vitesSlider::-moz-range-progress {
+            height: 26px;
+            border-radius: 13px;
+            background: var(--k-vurgu);
+        }
+
+        #vitesSlider::-moz-range-thumb {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--k-vurgu);
+            border: 4px solid #0b1420;
+        }
+
+        #vitesSlider:disabled::-webkit-slider-thumb { background: var(--k-soluk); }
+        #vitesSlider:disabled::-moz-range-thumb { background: var(--k-soluk); }
+
+        .buyuk-sayi {
+            text-align: center;
+        }
+
+        .buyuk-sayi .sayi {
+            font-size: 15vmin;
+            line-height: 1;
+            font-weight: 800;
+            color: var(--k-vurgu);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .buyuk-sayi .sayi-birim {
+            font-size: 13px;
+            color: var(--k-soluk);
+            margin-top: 2px;
+        }
+
+        .buyuk-sayi .yuzde {
+            font-size: 13px;
+            color: var(--k-soluk);
+            margin-top: 4px;
+        }
+
+        /* ---------------------------------------------------------------
+           HAZIR KADEME BUTONLARI
+           --------------------------------------------------------------- */
+        .kademeler {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .kademe-btn {
+            min-height: 48px;
+            border-radius: 10px;
+            border: 1px solid var(--k-cizgi);
+            background: var(--k-panel);
+            color: var(--k-metin);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .kademe-btn:active { background: var(--k-panel-2); }
+        .kademe-btn:disabled { opacity: 0.45; }
+
+        /* ---------------------------------------------------------------
+           CANLI GERI BILDIRIM PANELI
+           --------------------------------------------------------------- */
+        .geri-bildirim {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metrik-kart {
+            background: var(--k-panel);
+            border: 1px solid var(--k-cizgi);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .metrik-kart .etiket {
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--k-soluk);
+        }
+
+        .metrik-kart .deger {
+            font-size: 22px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-top: 2px;
+        }
+
+        .durum-kart {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .durum-kart .durum-metin {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .durum-kart.seviye-0 .durum-metin { color: var(--k-yesil); }
+        .durum-kart.seviye-1 .durum-metin { color: var(--k-sari); }
+        .durum-kart.seviye-2 .durum-metin { color: var(--k-turuncu); }
+        .durum-kart.seviye-3 .durum-metin { color: var(--k-kirmizi); }
+        .durum-kart.seviye-yok .durum-metin { color: var(--k-soluk); }
+
+        /* ---------------------------------------------------------------
+           BAGLANTI GOSTERGESI (hata ekrani DEGIL, sessiz kucuk uyari)
+           --------------------------------------------------------------- */
+        #baglantiUyari {
+            text-align: center;
+            font-size: 12px;
+            color: var(--k-sari);
+            min-height: 16px;
+            margin-bottom: 6px;
+        }
+
+        #baglantiUyari[hidden] { display: none; }
+
+        /* ---------------------------------------------------------------
+           KOSU BITTI / DEVRE DISI KATMANI
+           --------------------------------------------------------------- */
+        #devreDisiMesaji {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--k-soluk);
+            background: var(--k-panel);
+            border: 1px solid var(--k-cizgi);
+            border-radius: 10px;
+            padding: 14px;
+            margin: 10px 0;
+        }
+
+        #devreDisiMesaji[hidden] { display: none; }
+
+        .alt-bilgi {
+            text-align: center;
+            font-size: 11px;
+            color: var(--k-soluk);
+            padding: 10px 4px 4px;
+        }
+
+        /* Dokunma hedefleri en az 44px (erisilebilirlik). */
+        .kademe-btn, #vitesSlider::-webkit-slider-thumb, #vitesSlider::-moz-range-thumb {
+            min-height: 44px;
+        }
+
+        @@media (orientation: landscape) {
+            .slider-alan { min-height: 30vh; }
+            .buyuk-sayi .sayi { font-size: 10vmin; }
+        }
+    </style>
+</head>
+<body id="govde">
+
+    <div class="baslik">
+        <h1>YORA — Sistem Yük Kumandası</h1>
+        <span id="kosuRozet" class="rozet kosu-bosta">
+            <span class="nokta"></span>
+            <span id="kosuRozetMetin">Bağlanıyor…</span>
+        </span>
+    </div>
+
+    <div id="baglantiUyari" hidden>Bağlantı bekleniyor…</div>
+
+    <div id="devreDisiMesaji" hidden></div>
+
+    <div class="slider-alan">
+        <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
+               aria-label="Yük seviyesi yüzdesi" disabled />
+
+        <div class="buyuk-sayi">
+            <div class="sayi" id="hedefSayi">—</div>
+            <div class="sayi-birim">eşzamanlı kullanıcı (hedef)</div>
+            <div class="yuzde" id="yuzdeMetin">%— güç</div>
+        </div>
+    </div>
+
+    <div class="kademeler">
+        <button type="button" class="kademe-btn" data-yuzde="25" disabled>%25</button>
+        <button type="button" class="kademe-btn" data-yuzde="50" disabled>%50</button>
+        <button type="button" class="kademe-btn" data-yuzde="75" disabled>%75</button>
+        <button type="button" class="kademe-btn" data-yuzde="100" disabled>%100</button>
+    </div>
+
+    <div class="geri-bildirim">
+        <div class="metrik-kart">
+            <div class="etiket">Eşzamanlı Kullanıcı</div>
+            <div class="deger" id="metrikEszamanli">—</div>
+        </div>
+        <div class="metrik-kart">
+            <div class="etiket">İşlem / Saniye</div>
+            <div class="deger" id="metrikIslemSn">—</div>
+        </div>
+        <div class="metrik-kart durum-kart seviye-yok" id="durumKart">
+            <div>
+                <div class="etiket">Sistem Durumu</div>
+                <div class="durum-metin" id="durumMetin">—</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alt-bilgi">
+        Kumanda yalnızca yük seviyesini değiştirir. Sistem kontrolü operatördedir.
+    </div>
+
+    <script>
+        // =================================================================
+        // YORA Kumanda — VANILLA JS, JQUERY VE SIGNALR ISTEMCISI YUKLENMEZ.
+        //
+        // Gerekce (jQuery): telefon, tunel, juri elinde — tek slider ve
+        // fetch() ile is gorulur; ne kadar az dis kaynak yuklenirse o kadar
+        // az kirilma noktasi olur (DNS/CDN/tunel gecikmesi kumandanin hic
+        // acilmamasi demektir).
+        //
+        // Gerekce (SignalR): kumanda POLLING kullanir (1 sn'de bir Durum()).
+        // Telefon tarayicisinda WebSocket/uzun-baglanti kopmasi (ekran
+        // kilitlenmesi, ag gecisi, tunel) SignalR istemcisini sessizce
+        // dusurebilir ve yeniden baglanma gecikebilir. Kumanda SOVUN KRITIK
+        // YOLUDUR: kopan bir polling isteği bir sonraki saniyede KENDINI
+        // TOPLAR, SignalR yeniden baglanma mantigina bagimli degildir. Vites
+        // degiskenligi zaten operator ekranina AYRI bir SignalR olayiyla
+        // (YoraKumandaServisi -> "kumanda") gidiyor; bu sayfa o yolu
+        // KULLANMAZ, kendi bagimsiz polling dongusune sahiptir.
+        // =================================================================
+        (function () {
+            "use strict";
+
+            var TOKEN = @Html.Raw(tokenJs);
+            var VITES_URL = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(vitesUrl));
+            var DURUM_URL = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(durumUrl));
+
+            var POLL_MS = 1000;
+            var DEBOUNCE_MS = 200;
+            var MAKS_YENIDEN_DENEME = 2;
+
+            var slider = document.getElementById("vitesSlider");
+            var hedefSayi = document.getElementById("hedefSayi");
+            var yuzdeMetin = document.getElementById("yuzdeMetin");
+            var kademeBtnlari = document.querySelectorAll(".kademe-btn");
+            var kosuRozet = document.getElementById("kosuRozet");
+            var kosuRozetMetin = document.getElementById("kosuRozetMetin");
+            var metrikEszamanli = document.getElementById("metrikEszamanli");
+            var metrikIslemSn = document.getElementById("metrikIslemSn");
+            var durumKart = document.getElementById("durumKart");
+            var durumMetin = document.getElementById("durumMetin");
+            var baglantiUyari = document.getElementById("baglantiUyari");
+            var devreDisiMesaji = document.getElementById("devreDisiMesaji");
+            var govde = document.getElementById("govde");
+
+            var debounceZamanlayici = null;
+            var kullaniciEtkilesimBitis = 0; // Date.now() damgasi: bu ana kadar poll slider'i EZMEZ.
+            var pollAriza = 0; // ardisik basarisiz poll sayaci (sadece gostergeyi tetiklemek icin)
+
+            function urlToken(taban) {
+                var ayrac = taban.indexOf("?") >= 0 ? "&" : "?";
+                return taban + ayrac + "t=" + encodeURIComponent(TOKEN);
+            }
+
+            function fetchTekrarli(url, secenekler, kalanDeneme) {
+                return fetch(url, secenekler).then(function (yanit) {
+                    if (!yanit.ok && kalanDeneme > 0) {
+                        return fetchTekrarli(url, secenekler, kalanDeneme - 1);
+                    }
+                    return yanit;
+                }).catch(function (hata) {
+                    if (kalanDeneme > 0) {
+                        return fetchTekrarli(url, secenekler, kalanDeneme - 1);
+                    }
+                    throw hata;
+                });
+            }
+
+            // -------------------------------------------------------------
+            // Slider gorunumu (dolu bar + buyuk sayi) — SUNUCUYU BEKLEMEDEN
+            // aninda gunceller (dokunma hissi gecikmemeli). Sunucudan gelen
+            // GERCEK deger her zaman bunun uzerine yazar.
+            // -------------------------------------------------------------
+            function sliderGorunumGuncelle(yuzde) {
+                slider.style.setProperty("--dolu", yuzde + "%");
+            }
+
+            function buyukSayiGuncelle(hedef, yuzde) {
+                hedefSayi.textContent = (hedef === null || hedef === undefined) ? "—" : hedef;
+                yuzdeMetin.textContent = "%" + ((yuzde === null || yuzde === undefined) ? "—" : yuzde) + " güç";
+            }
+
+            // -------------------------------------------------------------
+            // Alarm/durum rozeti — ana ekranla AYNI renk esikleri
+            // (Yora/Services/YoraKumandaServisi.cs -> AlarmYuzdeEsik/AlarmP95Esik
+            // ile ayna). Renk TEK gosterge DEGILDIR, metin de tasinir.
+            // -------------------------------------------------------------
+            function alarmRozetGuncelle(seviye) {
+                durumKart.className = "metrik-kart durum-kart seviye-" +
+                    (seviye === null || seviye === undefined ? "yok" : seviye);
+
+                var metinler = { 0: "SAKİN", 1: "YOĞUN", 2: "BASKI ALTINDA", 3: "KRİTİK" };
+                durumMetin.textContent = (seviye === null || seviye === undefined)
+                    ? "—"
+                    : (metinler[seviye] || "—");
+
+                govde.setAttribute("data-alarm", seviye === null || seviye === undefined ? "0" : String(seviye));
+            }
+
+            function kosuRozetGuncelle(kosuDurumu) {
+                var kod = (kosuDurumu || "Bosta").toString();
+                kosuRozet.className = "rozet kosu-" + kod.toLowerCase();
+                kosuRozetMetin.textContent = kod;
+            }
+
+            function devreDisiUygula(vitesAcikMi, kosuDurumu) {
+                slider.disabled = !vitesAcikMi;
+                for (var i = 0; i < kademeBtnlari.length; i++) {
+                    kademeBtnlari[i].disabled = !vitesAcikMi;
+                }
+
+                if (vitesAcikMi) {
+                    devreDisiMesaji.hidden = true;
+                    return;
+                }
+
+                var mesajlar = {
+                    "Tamamlandi": "Simülasyon tamamlandı.",
+                    "Durduruldu": "Simülasyon durduruldu.",
+                    "Hazirlaniyor": "Simülasyon hazırlanıyor…",
+                    "Bosta": "Henüz bir koşu başlatılmadı.",
+                    "Hata": "Sistemde bir hata oluştu."
+                };
+
+                devreDisiMesaji.textContent = mesajlar[kosuDurumu] || "Kumanda şu anda devre dışı.";
+                devreDisiMesaji.hidden = false;
+            }
+
+            // -------------------------------------------------------------
+            // DURUM POLLING — 1 sn'de bir. Basarisiz olursa SON DEGER
+            // KORUNUR (sifirlama YOK), yalnizca kucuk bir uyari gosterilir.
+            // -------------------------------------------------------------
+            function durumCek() {
+                fetchTekrarli(urlToken(DURUM_URL), { method: "GET", credentials: "same-origin" }, MAKS_YENIDEN_DENEME)
+                    .then(function (yanit) {
+                        if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }
+                        return yanit.json();
+                    })
+                    .then(function (ozet) {
+                        pollAriza = 0;
+                        baglantiUyari.hidden = true;
+
+                        kosuRozetGuncelle(ozet.KosuDurumu);
+                        devreDisiUygula(!!ozet.VitesAcikMi, ozet.KosuDurumu);
+
+                        metrikEszamanli.textContent = (ozet.EszamanliKullanici === null || ozet.EszamanliKullanici === undefined)
+                            ? "—" : ozet.EszamanliKullanici;
+                        metrikIslemSn.textContent = (ozet.IslemSaniyede === null || ozet.IslemSaniyede === undefined)
+                            ? "—" : Math.round(ozet.IslemSaniyede);
+
+                        alarmRozetGuncelle(ozet.AlarmSeviyesi);
+
+                        // Kullanici az once suruklediyse (veya debounce bekliyorsa)
+                        // slider'i sunucu degeriyle EZME — parmagin altinda
+                        // zipliyormus gibi hissettirir. Grace suresi gecince
+                        // sunucu GERCEK deger olarak devralir.
+                        if (Date.now() >= kullaniciEtkilesimBitis) {
+                            if (typeof ozet.Yuzde === "number") {
+                                slider.value = ozet.Yuzde;
+                                sliderGorunumGuncelle(ozet.Yuzde);
+                            }
+                            buyukSayiGuncelle(ozet.Hedef, ozet.Yuzde);
+                        }
+                    })
+                    .catch(function () {
+                        pollAriza++;
+                        // Hata EKRANI YOK: sessiz, kucuk bir gosterge yeterli.
+                        baglantiUyari.hidden = false;
+                    });
+            }
+
+            // -------------------------------------------------------------
+            // VITES GONDERME — debounce'lu, sessiz yeniden denemeli.
+            // -------------------------------------------------------------
+            function vitesGonder(yuzde) {
+                var govdeVerisi = "yuzde=" + encodeURIComponent(yuzde);
+
+                fetchTekrarli(urlToken(VITES_URL), {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: govdeVerisi
+                }, MAKS_YENIDEN_DENEME)
+                    .then(function (yanit) {
+                        if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }
+                        return yanit.json();
+                    })
+                    .then(function (sonuc) {
+                        baglantiUyari.hidden = true;
+
+                        if (!sonuc || !sonuc.Basarili || !sonuc.Veri) {
+                            return;
+                        }
+
+                        var veri = sonuc.Veri;
+
+                        // Sunucudan donen GERCEK (uygulanmis) deger kazanir.
+                        if (typeof veri.UygulananYuzde === "number") {
+                            slider.value = veri.UygulananYuzde;
+                            sliderGorunumGuncelle(veri.UygulananYuzde);
+                        }
+                        buyukSayiGuncelle(veri.UygulananHedef, veri.UygulananYuzde);
+                    })
+                    .catch(function () {
+                        // Sessiz basarisizlik: bir sonraki poll/deneme toparlar.
+                        baglantiUyari.hidden = false;
+                    });
+            }
+
+            function debounceliGonder(yuzde) {
+                kullaniciEtkilesimBitis = Date.now() + DEBOUNCE_MS + 1000;
+
+                if (debounceZamanlayici) {
+                    clearTimeout(debounceZamanlayici);
+                }
+
+                debounceZamanlayici = setTimeout(function () {
+                    vitesGonder(yuzde);
+                }, DEBOUNCE_MS);
+            }
+
+            // -------------------------------------------------------------
+            // Olay baglama
+            // -------------------------------------------------------------
+            slider.addEventListener("input", function () {
+                var yuzde = parseInt(slider.value, 10);
+                sliderGorunumGuncelle(yuzde);
+                buyukSayiGuncelle(null, yuzde); // hedef sunucudan gelene kadar "—"
+                debounceliGonder(yuzde);
+            });
+
+            for (var i = 0; i < kademeBtnlari.length; i++) {
+                kademeBtnlari[i].addEventListener("click", function (olay) {
+                    var yuzde = parseInt(olay.currentTarget.getAttribute("data-yuzde"), 10);
+                    slider.value = yuzde;
+                    sliderGorunumGuncelle(yuzde);
+                    buyukSayiGuncelle(null, yuzde);
+                    debounceliGonder(yuzde);
+                });
+            }
+
+            // -------------------------------------------------------------
+            // Baslangic
+            // -------------------------------------------------------------
+            sliderGorunumGuncelle(0);
+            durumCek();
+            setInterval(durumCek, POLL_MS);
+        })();
+    </script>
+</body>
+</html>

@@ -4247,3 +4247,237 @@ Onaylıyor musunuz?
 **SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi; mevcut `topluPaket` / `durumGuncellendi` / `durumuGetir` sözleşmesi ve `DurumuGetir`'in döndürdüğü `sonLoglar` tüketiliyor (ilk bağlantıda bir kez oynatılır, F5 sonrası ekranı geri getirir).
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 20:38:18]
+**Dokunulacak dosyalar:**
+
+- `Yora/Filters/YoraKumandaKapisiAttribute.cs` — **Oluşturulacak** (4 katmanlı kapı: token → modül → koşu → hız sınırı)
+- `Yora/Core/YoraKumandaHizSiniri.cs` — **Oluşturulacak** (Katman 4'ün bellek içi sayacı; `Helpers/GirisHizSiniri.cs` deseninin taklidi — o dosyaya dokunulmuyor)
+- `Yora/Services/YoraKumandaServisi.cs` — **Oluşturulacak** (vites kırpma/hedef hesabı, SignalR "kumanda" yayını, `Durum()`'un ölçülmüş özeti + alarm seviyesi)
+- `Yora/Controllers/YoraKumandaController.cs` — **Oluşturulacak** (ince controller: `Index` / `Vites` / `Durum`)
+- `Yora/Core/YoraAyar.cs` — **Güncellenecek** (`KumandaTavani` 1-1000 sınırlı, `KumandaSaniyeBasiIstek`; `KumandaToken` zaten var, boş token = kapı kapalı gerekçesi XML doc'a eklenecek)
+- `Web.config` — **Güncellenecek** (`Yora.KumandaTavani=600`, `Yora.KumandaSaniyeBasiIstek=5` yorumlu olarak; `Yora.Kumanda.Token` satırının yorumu "Berk dolduracak, boş = kapı kapalı" diye netleştirilecek)
+
+**Listeye neden 2 dosya ekledim (onayınıza sunuyorum):**
+
+1. **`YoraKumandaServisi.cs`** — Görev "Controller'da LINQ / iş kuralı YOK" diyor. Ama `Vites` (yüzde kırpma + tavan çarpımı + SignalR yayını) ve `Durum` (alarm seviyesi eşik değerlendirmesi) birer iş kuralıdır. `YoraController`'ın `YoraKosuServisi`'ne delege ettiği mevcut deseni izleyerek bunları servise koyuyorum. Alarm seviyesi şu an **yalnızca `Yora/Scripts/yora.js` içinde** hesaplanıyor (CPU / kapı doluluğu / P95 eşikleri); mobil kumanda o JS'i yüklemeyeceği için aynı eşiklerin sunucu tarafı karşılığı bu servise girecek (histerezis'siz, durumsuz; yora.js'teki eşiklerin aynası olduğu XML doc'ta belirtilecek).
+2. **`YoraKumandaHizSiniri.cs`** — Ayrı dosya, çünkü `GirisHizSiniri` de ayrı bir sınıf/dosya; filtre içine gömmek yerine aynı deseni izliyorum.
+
+**Değiştirmeyeceğim, sadece doğruladığım nokta (Madde 4):**
+`Yora/Services/YoraYukUretici.cs` — `HedefiDegistir` **zaten** her hedefi `YoraAyar.MaksimumEszamanli`'ye kırpıyor (satır 247-276). Kumanda `yuzde/100 × KumandaTavani` hesaplayıp bu metodu çağıracağı için mutlak tavan aşılamıyor. Ayrıca servis, efektif tavanı `Math.Min(KumandaTavani, MaksimumEszamanli)` olarak alacak ve JSON'da **HedefiDegistir sonrası `YoraKosuDurumu.EszamanliHedef`'ten geri okunan gerçek değeri** döndürecek (Bölüm 6 — ölçülmemiş/uygulanmamış sayı basılmaz). **Bu dosyaya tek satır dokunulmayacak.**
+
+**Ayrıca dokunmayacaklarım:** `FilterConfig.cs`, `GirisHizSiniri.cs`, `_Layout.cshtml`, `Yeda/*`, `Yaza/*`. `Yeda/Core/FazHaritasi.cs`'e de satır **eklemiyorum** — mevcut `YoraController` da orada kayıtlı değil, tutarlılığı bozmayayım (isterseniz ayrıca ekleyebilirim). Kumanda arayüzü (`~/Yora/Views/YoraKumanda/Index.cshtml`) 5.2'ye ait olduğu için **oluşturulmayacak**; `Index` action'ı view yoksa exception sızdırmasın diye view varlığını kontrol edip yoksa güvenli bir metin dönecek (Bölüm 10).
+
+**Onayınızı ve gerekiyorsa yukarıdaki dosyaların güncel içeriğini bekliyorum — onay gelmeden koda başlamıyorum.**
+
+### [2026-09-05 20:53:19]
+## DÖRT KORUMA KATMANI — hangisi neyi engelliyor
+
+Sıra `Yora/Filters/YoraKumandaKapisiAttribute.cs` içinde bu düzendedir; ilk başarısızlık isteği keser.
+
+| # | Katman | Kontrol | Engellediği | Ret |
+|---|--------|---------|-------------|-----|
+| 1 | **Token** | `t` (query/form) ↔ `YoraAyar.KumandaToken`, **sabit zamanlı** karşılaştırma. Token boşsa **kapı tamamen kapalı**. | Sırrı bilmeyen herkes; zamanlama saldırısıyla token'ı karakter karakter çıkarma; **yapılandırılmamış bir anonim endpoint'in açık kalması** | 403 |
+| 2 | **Modül** | `YoraAyar.Aktif` | `Yora.Enabled=false` ile "kapatıldı" sanılan sistemde kumandanın sessizce ayakta kalması (tek anahtar geri alma planı, Bölüm 10) | 404 |
+| 3 | **Koşu** | Yazma (GET dışı) isteklerde `YoraKosuDurumu.Durum == Calisiyor`. Okuma (GET) her durumda bilgi verir. | Koşu yokken/hazırlanırken/dururken motora vites verilip durum makinesinin bozulması | 409 |
+| 4 | **Hız sınırı** | IP başına saniyede `Yora.KumandaSaniyeBasiIstek` (varsayılan 5) | F5'e yaslanan telefonun / kaba bir betiğin sunum sırasında motoru ve DB'yi sele boğması | 429 |
+
+**Katman 4 anahtarı** hem `Request.UserHostAddress` hem `X-Forwarded-For` ile üretilir: Cloudflare arkasındayız, ama XFF **okunur, güvenilmez** (spoof edilebilir). Bu yüzden bu katman bir güvenlik sınırı değil, kazara sel için emniyet supabıdır — gerçek sınır Katman 1'dir. Not XML doc'ta ve Web.config yorumunda duruyor.
+
+**`[TelemetriDisi]` GEREKÇESİ (CLAUDE_FXB.md 4.5 gereği raporlanır):** Bu controller'a gelen istekler (a) **anonim ve oturumsuz**, (b) **yüksek frekanslıdır** (ekran `Durum`'u sürekli yoklar, jüri vitesi arka arkaya çevirir). YEDA telemetrisi **seans bazlıdır**; oturumsuz istekler ya sahte/boş seansa yazılır ya da her istekte yeni seans açar — her iki durumda tampon dolar ve okuyucu panelinin bağlamı bozulur (gerçek kullanıcı akışı, anonim vites trafiğinin altında kaybolur).
+
+---
+
+## [FFB 5.1] Anonim Mobil Kumanda Kapısı
+
+- **Değişen dosyalar:** `Yora/Filters/YoraKumandaKapisiAttribute.cs` (Oluşturuldu) · `Yora/Core/YoraKumandaHizSiniri.cs` (Oluşturuldu) · `Yora/Services/YoraKumandaServisi.cs` (Oluşturuldu) · `Yora/Controllers/YoraKumandaController.cs` (Oluşturuldu) · `Yora/Core/YoraAyar.cs` (Güncellendi) · `Web.config` (Güncellendi)
+- **Amaç:** Jürinin telefonundan oturum açmadan yalnızca **vites** çevirebildiği, dört katmanlı korumalı anonim kapıyı kurmak.
+- **Neden:** Sunumda jüriye kumandayı elden vermek gerekiyor; kimlik yerine paylaşılan sır kullanılıyor ve o kimliğin yetkisi tek eyleme indirgeniyor.
+- **Değişiklik Özeti:**
+  - `YoraKumandaKapisiAttribute.cs` → 4 katmanlı `ActionFilter`; token `Request.Unvalidated` ile okunur (istek doğrulaması sarı ekran yapmasın), reddedilen her istek `[YORA][KUMANDA]` önekiyle **yalnızca Trace**'e yazılır, **token değeri asla loglanmaz**.
+  - `YoraKumandaHizSiniri.cs` → `GirisHizSiniri`'nin `ConcurrentDictionary` + kayan pencere desenini taklit eder (o dosyaya dokunulmadı; penceresi 5 dk, buradaki 1 sn), bayat kayıt temizliği ve fail-open davranışı vardır.
+  - `YoraKumandaServisi.cs` → `VitesUygula` (0-100 kırpma, `hedef = %×EfektifTavan`, `HedefiDegistir`, SignalR yayını) ve `DurumOzeti` (yüzde / eşzamanlı kullanıcı / işlem-sn / alarm seviyesi).
+  - `YoraKumandaController.cs` → `[AllowAnonymous][TelemetriDisi][YoraKumandaKapisi]`; sadece delege eder, LINQ/iş kuralı yok.
+  - `YoraAyar.cs` → `KumandaTavani` (1-1000, vars. 600), `KumandaSaniyeBasiIstek` (1-100, vars. 5), `KumandaKapisiAcikMi`; `KumandaToken` doc'u "boş = kapı kapalı" ile netleştirildi.
+- **Sonuç ve Etki:** `GET /YoraKumanda?t=…` (arayüz), `POST /YoraKumanda/Vites` (yuzde), `GET /YoraKumanda/Durum?t=…` yayında. **Tavan zinciri:** efektif tavan `min(KumandaTavani, MaksimumEszamanli)` ve `HedefiDegistir` zaten `MaksimumEszamanli`'ye kırpıyor → **kumanda motorun mutlak tavanını aşamaz**; bu yüzden `YoraYukUretici.cs`'e **tek satır dokunulmadı**. Dönen yüzde/hedef istenen değil, `YoraKosuDurumu.EszamanliHedef`'ten **geri okunan gerçek** değerdir (Bölüm 6). MSBuild ile **derleme doğrulandı** (dosyalar geçici olarak .csproj'a eklendi, build temiz geçti, .csproj geri alındı).
+- **DB Değişikliği:** Yok. Şema/EDMX/migration yok, hiçbir tabloya yazılmıyor.
+- **SignalR Etkisi:** Yeni olay tipi **`"kumanda"`** (`YoraKumandaServisi.OLAY_TIPI_KUMANDA`) — jüri vitesi çevirince operatör ekranında görünür. Zarf biçimi diğerleriyle aynı (`{tip, zamanUtc, kosuId, veri}`), `veri = {kaynak, yuzde, hedef, tavan, istenenYuzde, kirpildi}`. Yeni hub metodu **yok**; sabit bilerek `YoraYayinci.cs`'e eklenmedi (dokunma listesi dışı).
+- **YEDA/YAZA Etkisi:** Yok. `FazHaritasi.cs` güncellenmedi (mevcut `YoraController` da orada kayıtlı değil — isterseniz ikisini birlikte ekleyeyim). YAZA etkilenmedi.
+- **LIVE TEST Önerileri:**
+  - [ ] `Yora.Kumanda.Token` **boşken** `/YoraKumanda` → 403 (kapı kapalı).
+  - [ ] Token doldurulup yanlış `t` ile → 403; doğru `t` ile → arayüz yer tutucu metni.
+  - [ ] `Yora.Enabled=false` → doğru token'la bile 404.
+  - [ ] Koşu yokken `POST Vites` → 409; koşu başlatıp aynı istek → 200 ve Merkez ekranında "kumanda" olayı.
+  - [ ] 1 saniyede 10 istek → 6.'dan itibaren 429.
+  - [ ] `yuzde=250` ve `yuzde=-5` → uygulanan 100 / 0, `KirpildiMi=true`.
+  - [ ] `KumandaTavani=900` iken %100 → hedef 550'de (MaksimumEszamanli) durur.
+- **Risk ve Dikkat:**
+  1. **Katman sırası:** hız sınırı token'dan *sonra* çalışır (görevde verilen sıra), yani token tahmin denemelerini yavaşlatmaz → **`Yora.Kumanda.Token` uzun ve rastgele olmalı** (32+ karakter). Not koda ve Web.config'e yazıldı.
+  2. Token query string'de taşındığı için **IIS erişim loglarına düşer**; sunumdan sonra token'ı değiştirmenizi öneririm.
+  3. **Alarm eşikleri artık iki yerde**: `yora.js` (`ALARM_YUZDE_ESIK`/`ALARM_P95_ESIK`) ve `YoraKumandaServisi`. Biri değişirse diğeri de değişmeli — iki dosyada da uyarı notu var. (Sunucu tarafı **durumsuz** olduğu için histerezis yok; tek fark sınırda telefonun bir tick erken sakinleşmesi.)
+- **Yapılmayanlar:** Kumanda arayüzü/tasarım (5.2) · QR üretimi (Berk) · başlat/durdur/geri al/senaryo yetkisi (kasten verilmedi) · `FilterConfig.cs`, `GirisHizSiniri.cs`, `YoraYukUretici.cs`, `YoraYayinci.cs`, `_Layout.cshtml`, `/Yeda/`, `/Yaza/` dosyalarına dokunulmadı.
+
+**Include in Project (4 yeni dosya):**
+```
+Yora\Filters\YoraKumandaKapisiAttribute.cs
+Yora\Core\YoraKumandaHizSiniri.cs
+Yora\Services\YoraKumandaServisi.cs
+Yora\Controllers\YoraKumandaController.cs
+```
+(`Yora\Filters\` klasörü yeni; VS'de "Show All Files" ile klasörü de dahil edin.)
+
+---
+
+- Yora/Filters/YoraKumandaKapisiAttribute.cs & Yora/Core/YoraKumandaHizSiniri.cs & Yora/Services/YoraKumandaServisi.cs & Yora/Controllers/YoraKumandaController.cs Oluşturuldu && Yora/Core/YoraAyar.cs & Web.config Güncellendi
+Jürinin telefonundan oturum açmadan yük vitesini çevirebilmesi için projedeki tek anonim yazma yolunu açtık; bu yolu sabit zamanlı token, modül anahtarı, koşu durumu ve IP başına hız sınırından oluşan dört zorunlu katmanla kilitledik ve kumandanın yetkisini yalnızca vitesle sınırlandırdık.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 21:13:37]
+## [FFB 5.2] Kumanda Arayüzü (Index.cshtml)
+
+- **Değişen dosyalar:** `Yora/Views/YoraKumanda/Index.cshtml` (Oluşturuldu) · `Yora/Controllers/YoraKumandaController.cs` (Güncellendi, 1 satır) · `OBSbbs.csproj` (Güncellendi, Content include)
+- **Amaç:** Jürinin QR ile açtığı, oturumsuz ve tek dosyalık mobil kumanda ekranını kurmak.
+- **Neden:** Sunum anında telefon/tünel/salon Wi-Fi'si güvenilmez; en az dış bağımlılığa sahip, kendi kendini toparlayan bir arayüz gerekiyordu.
+- **Değişiklik Özeti:**
+  - `Index.cshtml` → `Layout = null`, tam bağımsız `<!DOCTYPE html>`. **jQuery ve SignalR istemcisi yüklenmiyor** — vanilla JS `fetch`; gerekçeler dosya içinde JS yorumu olarak yazıldı.
+  - Polling: `Durum()` her 1 sn'de bir; başarısız olursa (en fazla 2 sessiz yeniden deneme sonrası) küçük "Bağlantı bekleniyor…" göstergesi çıkar, **son değer korunur, sıfırlanmaz**.
+  - Vites: slider `input` olayında 200ms debounce ile `Vites()`'e POST; sunucudan dönen **gerçek uygulanmış** değer slider'ı ve büyük sayıyı ezer (kırpma/tavan sunucuda olur, istemci sadece gösterir).
+  - Alarm rozeti (SAKİN/YOĞUN/BASKI ALTINDA/KRİTİK) doğrudan `YoraKumandaServisi.DurumOzeti().AlarmSeviyesi`'nden okunur — istemci kendi eşik hesabı yapmaz; renk eşlemesi ana ekranla (`yora.css` `--yora-sari/turuncu/kirmizi`) aynı.
+  - Telefonun `<body>` arka planı `data-alarm` seviyesine göre 700ms yumuşak geçişle renklenir (ani flaş yok — ana ekrandaki alarm katmanıyla aynı felsefe).
+  - Token `t` query string ile gelir, `ViewBag.Token` → Newtonsoft.Json ile JS string literaline güvenli kaçışlanır, **ekranda hiç gösterilmez**, sonraki her `Vites`/`Durum` isteğine query string olarak eklenir.
+  - Koşu `Calisiyor` değilken slider ve kademe butonları `disabled`, duruma göre ("Simülasyon tamamlandı." / "durduruldu." / "hazırlanıyor…" vb.) gerçek durum metni gösterilir.
+  - `YoraKumandaController.Index` → kullanılmayan `ViewBag.GrupKumanda` satırı kaldırıldı (bu ekran SignalR'a hiç bağlanmıyor, o değeri hiç okumuyordu).
+- **Sonuç ve Etki:** `GET /YoraKumanda?t=…` artık gerçek bir mobil ekran döndürüyor (view bulunamazsa hâlâ metne düşen fallback korunuyor). MSBuild ile derleme doğrulandı (view Content olarak `.csproj`'a eklendi, önceki 4 kod dosyası zaten dahildi).
+- **DB Değişikliği:** Yok.
+- **SignalR Etkisi:** Yok — bu ekran **hiçbir SignalR bağlantısı açmıyor**; jüri vitesi çevirdiğinde operatör ekranına giden `"kumanda"` olayı hâlâ (5.1'de eklendiği gibi) `YoraKumandaServisi` içinden yayınlanıyor, bu view'in kendisi o mekanizmayı tetiklemiyor sadece sonucunu tüketiyor.
+- **YEDA/YAZA Etkisi:** Yok.
+- **LIVE TEST Önerileri:**
+  - [ ] Telefon + masaüstü aynı anda açık: birinden vites çevir, diğerinin (Merkez ekranı) "kumanda" olayını aldığını doğrula.
+  - [ ] Wi-Fi'yi 2-3 sn kapat/aç: "Bağlantı bekleniyor…" çıkıp kayboluyor mu, slider sıfırlanmıyor mu.
+  - [ ] Koşuyu durdur/tamamla: slider kilitlenip doğru mesaj çıkıyor mu.
+  - [ ] Yatay moda çevir: düzen bozulmuyor mu (küçük layout ayarı var).
+  - [ ] Zoom (pinch) çalışıyor mu (viewport kilitlenmedi).
+- **Risk ve Dikkat:** Alarm eşik/renk eşlemesi artık **üç yerde** (yora.js, YoraKumandaServisi, Index.cshtml JS'i) elle tutuluyor; not hem burada hem memory'de var.
+- **Yapılmayanlar:** Başlat/durdur/geri al/senaryo kontrolü · QR üretimi (Berk) · ağır kütüphane/framework/ikon seti.
+
+**Include in Project (1 yeni dosya):**
+```
+Yora\Views\YoraKumanda\Index.cshtml
+```
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 21:26:09]
+`/YoraKumanda?t=***REDACTED-K08***`
+
+### [2026-09-05 21:26:59]
+Evet. Kısa adımlar:
+
+1. Admin olarak giriş yap, `/Yora/Merkez` (komuta ekranı) sayfasını aç.
+2. Orada **"Sahne Başlat"** (veya `/Yora/Teshis`'ten **Başlat**) ile bir koşu başlat, durumun **Çalışıyor**'a geçmesini bekle.
+3. Ancak koşu **Calisiyor** iken telefonda `/YoraKumanda?t=***REDACTED-K08***`'ü aç — vites çevirebilirsin.
+
+Koşu yokken de sayfa açılır (arayüz görünür) ama slider kilitli kalır; vites isteği Katman 3'te 409 ile reddedilir.
+
+### [2026-09-05 21:35:23]
+Muhtemelen link eksik: default route `{controller}/{action}/{id}`'de action boşsa **Giris**'e düşüyor (o da `YoraKumandaController`'da yok → 404). `Index` action'ını açıkça belirt:
+
+`/YoraKumanda/Index?t=***REDACTED-K08***`
+
+Bu da 404 verirse sırada `Yora.Enabled` (Katman 2) kontrolü var — Web.config'te `Yora.Enabled=true` olduğundan emin ol.
+
+### [2026-09-05 21:56:54]
+Build temiz.
+
+## Bulgu ve Düzeltme
+
+**Kontrol sonucu:** İkisi de eksikti, sırası da tanımsızdı (hiç çağrılmıyorlardı).
+
+- **`YoraLogServisi.TahliyeBaslat()`** — Sahne akışında hiç çağrılmıyordu; sadece teşhis amaçlı `YoraController.TestYuk` action'ında vardı.
+- **`YoraTelemetriServisi.Baslat(kosuId)`** — Kod tabanının **hiçbir yerinde** çağrılmıyordu (TestYuk'te bile yok).
+
+**Eklenen yer/sıra:** `SahneAkisiniCalistir` içinde, `kosuId` elde edildikten hemen sonra, **`YukBaslatAdimi(kosuId)`'den önce**: önce `TahliyeBaslat()`, sonra `YoraTelemetriServisi.Baslat(kosuId)`. Böylece yük üreticisi ve senaryolar log/metrik üretmeye başlamadan önce tahliye zamanlayıcısı ve örnekleyici zaten ayakta oluyor.
+
+**Not (kapsam dışı, ayrı onay ister):** `TahliyeDurdur()` ve `YoraTelemetriServisi.Durdur()` da kod tabanının hiçbir yerinden çağrılmıyor. Zararsız görünüyor çünkü ikisi de kendi state'ini `Baslat` içinde resetliyor — **tek istisna:** `YoraTelemetriServisi.Baslat`, `_calisiyor` bayrağı hâlâ true ise (önceki koşudan `Durdur` hiç çağrılmadıysa) **yeni `kosuId`'yi almadan sessizce geri döner** — yani art arda iki sahne çalıştırılırsa telemetri ikinci koşuyu ilk koşunun `KosuID`'siyle etiketlemeye devam edebilir. İstersen bunu da `SahneDurdur`/`KosuDurdur`'a `Durdur()` çağrıları ekleyerek kapatabilirim; onay verirsen ayrı adım olarak yaparım.
+
+### [2026-09-05 21:58:58]
+Build temiz.
+
+## [FFB 5.1-ek] Kosu Durdurma Akışına Tahliye/Telemetri Kapanışı
+
+- **Değişen dosyalar:** `Yora/Services/YoraKosuServisi.cs` (Güncellendi) — tek dosya, `YoraSahneServisi.cs`'e ayrıca dokunulmadı çünkü zaten `KosuDurdur()`'a delege ediyor.
+- **Amaç:** `YoraLogServisi.TahliyeDurdur()` ve `YoraTelemetriServisi.Durdur()`'ı tekil kapanış noktasına eklemek.
+- **Neden:** `Durdur()` hiç çağrılmadığı için `YoraTelemetriServisi._calisiyor` bayrağı bir koşu bitse bile true kalıyordu; bir sonraki koşuda `Baslat(yeniKosuId)` "zaten çalışıyor" diyerek sessizce no-op oluyor ve örnekleyici **önceki koşunun KosuID'siyle** yazmaya devam ediyordu — bu, kapanış raporundaki (FFB 6.1) KosuID bazlı ayrımı bozar.
+- **Değişiklik Özeti:** `YoraKosuServisi.KosuDurdur()` metodunun **en başına**, diğer tüm temizlik adımlarından (RAM sayaç okuma, `YoraKosuDurumu.Durdur()`, DB güncelleme) önce iki satır eklendi: `YoraLogServisi.TahliyeDurdur(); YoraTelemetriServisi.Durdur();`.
+- **Tek nokta doğrulaması:** `SahneDurdur()` zaten `_kosuServisi.KosuDurdur()`'a, `SistemiEskiHalineDondur()` de aynı sınıf içinden `KosuDurdur()`'a delege ediyor — üçüncü giriş noktası manuel `YoraController.Durdur` de aynı yere düşüyor. Yani tek ekleme üç tetikleyiciyi de kapatıyor; `YoraSahneServisi.cs`'e ayrıca eklemeye gerek kalmadı (eklenseydi çift çağrı olurdu, zararsız ama gereksiz).
+- **Sonuç ve Etki:** Bir koşu durdurulduğunda/geri alındığında hem log tahliye zamanlayıcısı hem telemetri örnekleyicisi hemen durur; bir sonraki `SahneBaslat` çağrısı `YoraTelemetriServisi.Baslat(yeniKosuId)`'i artık **gerçekten** çalıştırır ve doğru KosuID ile örnekler.
+- **DB Değişikliği:** Yok.
+- **SignalR Etkisi:** Yok.
+- **YEDA/YAZA Etkisi:** Yok.
+- **LIVE TEST Önerileri:**
+  - [ ] Bir koşuyu başlat → durdur → tekrar başlat: ikinci koşunun `YoraMetrikOrnekleri` satırlarının **yeni** KosuID ile yazıldığını doğrula (SQL'den kontrol).
+  - [ ] Sahne akışını iki kez art arda çalıştır (Sahne Başlat → Durdur → Sahne Başlat): ikinci koşuda kumanda/Merkez ekranındaki metrikler "—" takılı kalmıyor mu.
+  - [ ] `SistemiEskiHalineDondur` (Geri Al) sonrası: rapor paketindeki KosuID ile telemetri serisinin KosuID'si eşleşiyor mu.
+- **Risk ve Dikkat:** `YoraLogServisi`'nin RAM kuyruğu (`_kuyruk`) `TahliyeDurdur`'da temizlenmiyor — zamanlayıcı durunca kuyrukta kalan (henüz flush edilmemiş) kayıtlar bir sonraki koşunun `TahliyeBaslat`'ıyla yeniden başlayan zamanlayıcı tarafından işlenecek; her kayıt kendi KosuID'sini taşıdığı için çapraz kirlenme yok, sadece flush'ı bir sonraki koşuya sarkan nadir bir gecikme senaryosu (kapsam dışı, ayrı onay gerektirir).
+- **Yapılmayanlar:** `YoraSahneServisi.SahneDurdur()`'a ayrı çağrı eklenmedi (gereksiz çift çağrı olurdu — yukarıdaki "tek nokta doğrulaması"na bakınız).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 22:10:17]
+Syntax doğrulandı.
+
+## Kontrol Sonucu
+
+`Yora.paketIsle` **sorunlu değil** — paket tipine göre dağıtım gerçek DOM/veri-model fonksiyonlarını çağırıyor: `metrik → _metrikIsle` (grafik dizilerini günceller, `_kirli=true` yapar, `requestAnimationFrame` döngüsü çizer), `durum → durumGoster` (rozet DOM'unu değiştirir), `log → _logDagit` (gerçek DOM satırı ekler), `senaryo/gerisayim/log-ozet` de aynı şekilde gerçek render. Hiçbiri `console.log`/no-op değil.
+
+**Asıl kök neden `paketIsle`'ın öncesinde:** `Yora/Core/YoraYayinci.cs`'deki `TickCalistir`, tüm paketleri **`Clients.Group(YoraSabitler.GRUP_OPERATOR)`** üzerinden yayınlıyor — ama `yora.js`'in `baglan()` fonksiyonu bu gruba **hiç katılmıyordu** (`_proxy.server.katil(...)` çağrısı yoktu). `Teshis.cshtml`'in kendi inline script'i bunu doğru yapıyordu, `Merkez.cshtml`'in kullandığı `yora.js` yapmıyordu.
+
+Bu yüzden: `DurumuGetir()` çalışıyordu çünkü sunucu onu **doğrudan çağırana** (`Clients.Caller`) gönderiyor, gruptan bağımsız — sayfa yenilenince/bağlanınca gördüğünüz doğru durum bu yoldan geliyordu. Ama gerçek zamanlı `topluPaket` yayınları sadece grup üyelerine gittiği için, gruba hiç katılmamış istemciye asla ulaşmıyordu.
+
+## [FFB-düzeltme] SignalR Grup Katılımı Eksikliği
+
+- **Değişen dosyalar:** `Yora/Scripts/yora.js` (Güncellendi)
+- **Amaç:** Merkez ekranının gerçek zamanlı log/metrik/durum/senaryo yayınlarını almasını sağlamak.
+- **Neden:** İstemci hiçbir zaman `YoraOperatorGrubu`'na katılmıyordu, bu yüzden `Clients.Group(...).topluPaket(...)` ona hiç ulaşmıyordu.
+- **Değişiklik Özeti:** `GRUP_OPERATOR` JS sabiti eklendi (`YoraSabitler.GRUP_OPERATOR` ile aynı değer, karşılıklı senkron kalması gerektiği yorumla belirtildi). Yeni `_gruplaraKatil()` yardımcı fonksiyonu `_proxy.server.katil(GRUP_OPERATOR)`'ı çağırıyor; hem ilk bağlantıda (`_hub.start().done()`) hem yeniden bağlanmada (`_hub.reconnected()`) `_durumuGetir()`'den **önce** çağrılıyor (yeniden bağlanma yeni bir ConnectionId demek, önceki grup üyeliği onunla gider).
+- **Sonuç ve Etki:** Artık gerçek zamanlı paketler Merkez ekranına ulaşacak; grafik/panel/log konsolu sayfa yenilemeden canlı güncellenecek.
+- **DB/SignalR şema Değişikliği:** Yok — sadece istemci tarafı eksik bir çağrı tamamlandı, `YoraHub.Katil` zaten mevcuttu.
+- **YEDA/YAZA Etkisi:** Yok.
+- **LIVE TEST Önerileri:**
+  - [ ] Merkez ekranını aç, bir koşu başlat: grafiklerin/panellerin sayfa yenilenmeden canlı güncellendiğini doğrula.
+  - [ ] Bağlantıyı kes/tekrar kur (F12 → Network → Offline/Online veya Wi-Fi aç-kapa): `reconnected` sonrası yayınların yine akmaya devam ettiğini doğrula.
+- **Risk ve Dikkat:** `GRUP_OPERATOR` değeri artık iki yerde (C# `YoraSabitler.GRUP_OPERATOR`, JS `yora.js`) elle senkron tutuluyor — biri değişirse diğeri de değişmeli (yorum eklendi).
+- **Yapılmayanlar:** `Teshis.cshtml`'e dokunulmadı (zaten doğru çalışıyordu, kendi inline script'i var).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 22:22:05]
+Build ve JS sözdizimi temiz.
+
+## Kontrol Sonuçları
+
+**(1) geriSayimAtla parametresi** — Eksikti, eklendi. `SahneBaslat(int operatorKullaniciId, bool geriSayimAtla = false)` → `SahneAkisiniCalistir` → `HazirlikVeGeriSayimYap`'a kadar zincirlendi; `true` ise Adım 2'nin saniyelik `gerisayim` tikleri hiç yayınlanmıyor. `_YoraLayout.cshtml`'e "Geri sayımı atla" onay kutusu, `yora.js`'e checkbox'ı okuyup `App.ajaxGonder`'a taşıyan kod eklendi.
+
+**(2) `kalan` gerçekten 0'a düşmüyordu — bulundu ve düzeltildi.** Döngü `for (int kalan = toplamSn; kalan >= 1; kalan--)` şeklindeydi; son gönderilen paket her zaman `kalan=1` idi, **`kalan=0` hiçbir zaman yayınlanmıyordu**. İstemci tarafındaki `_geriSayimIsle`'daki `Number(kalan) <= 0` kontrolü doğru yazılmış ama tetiklenecek paket hiç gelmiyordu — yani "1'de takılı kalma" istemci kodunda değil, sunucunun kapanış sinyalini hiç göndermemesinde. Düzeltme: `SahneAkisiniCalistir`'de `HazirlikVeGeriSayimYap` döndükten hemen sonra, **başarı/hata/iptal/atlanmış-geri-sayım fark etmeksizin tek noktadan** `{kalan=0, toplam=...}` paketi yayınlanıyor — böylece her çıkış yolunda katman kapanıyor, ayrıca yorum eklendi (görev talimatındaki "sıfıra inip hiçbir şey olmaması yasak" kuralına da uyumlu: kapanış artık gerçek bir olaya —hazırlığın bitmesine— bağlı).
+
+**(3) `durum` paketi hiç yayınlanmıyordu — bulundu ve düzeltildi.** `Yora.durumGoster` istemci fonksiyonu tamamen doğruydu (rozet metni + CSS sınıfını gerçekten güncelliyor). Kök neden sunucu tarafındaydı: `YoraYayinci.OLAY_TIPI_DURUM` ("durum") tanımlıydı ama **kod tabanının hiçbir yerinden `YoraYayinci.Ekle(OLAY_TIPI_DURUM, ...)` çağrılmıyordu** — sınıfın kendi XML doc'u da bunu "sözleşme tanımlı, push üretimi kapsam dışı" diye belirtiyordu. Bu yüzden rozet sadece `DurumuGetir()`'in (F5/yeniden bağlanma) döndürdüğü `durumGuncellendi` ile güncelleniyordu. Düzeltme: `YoraKosuDurumu`'nun altı aşama geçişinin hepsine (`Baslat`→Hazırlanıyor, `CalisiyorIsaretle`→Çalışıyor, `Durdur`→Durduruldu, `Tamamla`→Tamamlandı, `IsaretleHata`→Hata, `Sifirla`→Boşta) tek bir `DurumYayinla` yardımcı metodu eklendi; artık her geçiş gerçek zamanlı yayınlanıyor.
+
+## [FFB-düzeltme paketi] Geri Sayım Atlama + Geri Sayım Kapanışı + Canlı Durum Rozeti
+
+- **Değişen dosyalar:** `Yora/Services/YoraSahneServisi.cs`, `Yora/Controllers/YoraController.cs`, `Yora/Views/Shared/_YoraLayout.cshtml`, `Yora/Content/yora.css`, `Yora/Scripts/yora.js`, `Yora/Core/YoraKosuDurumu.cs` (hepsi Güncellendi)
+- **Değişiklik Özeti:**
+  - `YoraSahneServisi.SahneBaslat/SahneAkisiniCalistir/HazirlikVeGeriSayimYap` → `geriSayimAtla` parametresi eklendi + geri sayımın tek noktadan `kalan=0` kapanış paketi.
+  - `YoraController.SahneBaslat(bool geriSayimAtla = false)` → forma parametreyi ekledi.
+  - `_YoraLayout.cshtml` → "Geri sayımı atla" checkbox'ı, `.yora-onay-kutusu` stiliyle.
+  - `yora.js` → checkbox okunup istek gövdesine ekleniyor.
+  - `YoraKosuDurumu.cs` → `DurumYayinla` yardımcı metodu + 6 geçiş noktasına çağrı.
+- **DB Değişikliği:** Yok. **SignalR Etkisi:** `gerisayim` paketine artık gerçek bir `kalan=0` kapanışı ekleniyor; `durum` paketi artık gerçekten üretiliyor (önceden hiç üretilmiyordu).
+- **YEDA/YAZA Etkisi:** Yok.
+- **LIVE TEST Önerileri:**
+  - [ ] "Geri sayımı atla" işaretsizken Sahne Başlat: geri sayım normal akar, hazırlık bitince katman kapanır (1'de takılmaz).
+  - [ ] İşaretliyken Sahne Başlat: katman hiç açılmaz, doğrudan yük başlar.
+  - [ ] Bir koşuyu Başlat/Durdur/Tamamla/GeriAl: üst bar rozetinin F5'siz, anında güncellendiğini doğrula.
+- **Yapılmayanlar:** `paketIsle`'a `"sahne"` tip işleyicisi eklenmedi — Sahne adım değişiklikleri (`YoraSahneServisi.AdimiDegistir`) hâlâ istemcide işlenmiyor (paketIsle'ın `default` dalına düşüp sadece konsola loglanıyor); bu ayrı bir bulgu, görev kapsamında sorulmadığı için dokunmadım — istersen ayrı adım olarak ele alırım.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

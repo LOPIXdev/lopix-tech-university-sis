@@ -180,6 +180,20 @@
 
 .yora-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* Sahne Başlat yanındaki "geri sayımı atla" onay kutusu. */
+.yora-onay-kutusu {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--yora-soluk);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.yora-onay-kutusu input { margin: 0; cursor: pointer; }
+
 /* --------------------------------------------------------------- GOVDE */
 .yora-govde {
     flex: 1 1 auto;
