@@ -3770,3 +3770,73 @@ Son ikisi **görev listesinde yoktu** ama "düşünme süresi YoraAyar'dan" + "s
 Jüri sunumunda gerçek eşzamanlılık üretecek yük motoru kuruldu: sanal kullanıcı sayısı serbestçe yükselirken veritabanına giren işlem sayısı ayrı bir kapıyla sınırlanıyor, fazlalık ölçülebilir bir kuyruğa giriyor; vites değişimi 250 ms içinde hissediliyor ve motor durdurulduğunda hiçbir görev zorla öldürülmüyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 13:02:51]
+Derleme temiz, 0 hata/uyarı. Şimdi kapanış raporu.
+
+## [FFB 2.3] YoraTelemetriServisi — Metrik Örnekleme
+
+**Değişen dosyalar**
+- `Yora/Services/YoraTelemetriServisi.cs` — **Oluşturuldu**
+- `Yora/Services/YoraYukUretici.cs` — Güncellendi (telemetri kancaları)
+
+**Amaç:** Saniyede 1 kez gerçek ölçüm alıp `YoraMetrikOrnekleri`'ne yazan, aynı anda SignalR'a yayınlayan ve ekranın ilk açılışta çekeceği RAM anlık görüntüsünü tutan örnekleme servisi.
+
+**Neden:** Grafik 4 Hz'de canlanacak ama kalıcı kayıt saniyede 1 — 10 dakikalık koşuda 600 satır makul, 2400 satır gereksiz DB baskısı olurdu.
+
+**Metrik kaynak tablosu (gerçek ölçüm / türetilmiş ayrımı)**
+
+| Metrik | Tür | Kaynak |
+|---|---|---|
+| EszamanliKullanici | **Gerçek ölçüm** | `YoraYukUretici.Ornek.AnlikDurum().CalisanGorevSayisi` |
+| IslemSaniyede | **Gerçek ölçüm** | son 1 sn'de tamamlanan (başarılı+reddedilen) işlemin ham sayımı, halka tampondan |
+| OrtalamaGecikmeMs | Türetilmiş | aynı penceredeki ham ölçülmüş sürelerin ortalaması |
+| P95GecikmeMs | Türetilmiş | aynı penceredeki sürelerin basit sıralamayla 95. yüzdeliği |
+| KuyrukDerinligi | **Gerçek ölçüm** (yalnızca RAM/SignalR) | `AnlikDurum().KapiKuyrukDerinligi` |
+| DeadlockSayisi | **Gerçek ölçüm** | kümülatif `Interlocked` sayaç, her DEADLOCK_RETRY'de artar |
+| HavuzKullanimYuzde | Türetilmiş | `AktifDbIslemi / DbKapiKapasitesi × 100` — **SQL Server'ın gerçek connection pool'u DEĞİL**, kendi kapımızın doluluğu |
+| CpuYuzde | **Gerçek ölçüm veya NULL** | `PerformanceCounter("Processor","% Processor Time","_Total")`, kurulum/okuma başarısızsa NULL (asla 0 değil) |
+
+**Sonuç ve Etki**
+- Sıcak yol tamamen **lock-free**: iki paralel dizi (`_zamanTicks`, `_sureMs`) + `Interlocked` yazma imleci, sabit 16384 kapasiteli halka tampon (bu bir kullanıcı sayısı sabiti değil, saf teknik kapasite). Okuma tarafı (saniyede 1 kez) tam taramayla pencereyi filtreler.
+- `HavuzKullanimYuzde` public sabit `EkranEtiketiHavuzKullanim = "İşlem Kapısı Doluluğu"` ile birlikte taşınır ki ekran doğru etiketi kullansın.
+- CPU sayacı süreç ömrü boyunca **tek sefer** kurulur (`Baslat` içinde), ilk `NextValue()` atılır; kurulum başarısız olursa bir daha denenmez, `CpuYuzde` o koşu boyunca NULL kalır.
+- `YoraYukUretici.SonucuIsle` artık her tamamlanan işlemde `IslemOrnegiEkle(sureMs)` çağırıyor (yalnızca başarılıları değil, tüm tamamlananları — yoksa TPS olduğundan düşük görünürdü); deadlock dallarının ikisinde de (`SonucuIsle` ve `HataYiIsle`'nin ikinci savunma hattı) `DeadlockArttir()` çağrılıyor.
+- Sıfır işlemli pencerede `IslemSaniyede=0` (gerçek), `OrtalamaGecikmeMs=0` (şema NOT NULL olduğu için — "ölçülmedi" değil "ortalanacak işlem yoktu" anlamında, daima `IslemSaniyede=0` ile birlikte okunmalı), `P95GecikmeMs=NULL` (boş kümenin yüzdeliği gerçekten tanımsız, kolon nullable).
+
+**Ayrı zamanlayıcı kararı (sapma, gerekçeli):** Görev "YoraLogServisi'nin tahliyesiyle AYNI zamanlayıcıya bindirilebilirse tercih et" diyordu. `YoraLogServisi`'nin zamanlayıcısı `private`, dışarıdan callback kabul etmiyor ve bu dosya benim dokunma listemde değildi. Onu değiştirmek yerine kendi 1 Hz `System.Threading.Timer`'ımı kurdum — iki ayrı 1 Hz timer'ın maliyeti ihmal edilebilir, `YoraLogServisi.cs`'e dokunmaktan çok daha ucuz.
+
+**Şema bulgusu (önceden bildirdim, burada teyit):** `YoraMetrikOrnekleri` tablosunda `KuyrukDerinligi` kolonu yok (zaten dağıtılmış şema). Bu değer **kalıcı seriye yazılmıyor**, yalnızca RAM (`AnlikGoruntu`) ve SignalR yayınında taşınıyor. `SeriGetir`'in döndürdüğü `YoraMetrikOrnegi` bu alanı içermiyor; ekran modeli `YoraTelemetriAnlikGoruntusu` içeriyor.
+
+**DB Değişikliği:** Yok. Şema/EDMX/migration yok; `YoraMetrikOrnekleri` zaten var olan tabloya parametreli `ExecuteSqlCommand`/`SqlQuery<T>` ile erişiliyor.
+
+**YEDA/YAZA Etkisi:** Yok.
+
+**SignalR Etkisi:** Yok — yeni hub metodu eklenmedi. `YoraYayinci.Ekle("metrik", ...)` ile mevcut batch (≤4 Hz) yayın kanalına biniyor; olay adı `"metrik"`.
+
+**LIVE TEST Önerileri**
+- [ ] `Baslat(kosuId)` sonrası 1 sn içinde `AnlikGoruntu()` null olmaktan çıkmalı.
+- [ ] Hiç yük yokken (`HedefiDegistir(0)`) `IslemSaniyede=0`, `OrtalamaGecikmeMs=0`, `P95GecikmeMs=null` gözlenmeli.
+- [ ] Yapay bir deadlock senaryosu tetiklenip `DeadlockSayisi`'nin serinin sonraki tüm örneklerinde aynı/artan kaldığı doğrulanmalı (kümülatif).
+- [ ] IIS'te Performance Counter erişimi kısıtlıysa `CpuYuzde` sürekli NULL kalmalı, süreç çökmemeli.
+- [ ] `SeriGetir(kosuId)` satır sayısının koşu süresi (sn) ile örtüştüğü doğrulanmalı (saniyede 1 satır).
+
+**Risk ve Dikkat**
+- `IslemOrnegiEkle`'nin iki paralel diziye (torn-read riski) yazması teorik bir yarış içerir; bilinçli kabul edilmiş bir ödün (saf telemetri, iş kuralı/finansal değer değil), sınıf dokümantasyonunda açıkça belirtildi.
+- `YoraTelemetriServisi.Baslat/Durdur` henüz **hiçbir yerden çağrılmıyor** (motor gibi, orkestrasyon sonraki adımın işi — kapsam dışı bıraktım).
+- CPU sayacı kurulumu bir kez başarısız olursa süreç ömrü boyunca bir daha denenmez; IIS recycle olursa yeniden denenir (statik alan sıfırlanır).
+
+**Yapılmayanlar (kasıtlı):** Ekran/grafik (Parça 5), AI çağrısı (Parça 6), ölçülemeyen bir değeri tahmin etme/0 ile doldurma.
+
+**Yeni BR kodu:** Yok.
+
+**Doğrulama:** Roslyn `/langversion:7.3 /warn:4` ile gerçek `bin\OBSbbs.dll`'e karşı derlendi → **0 hata, 0 uyarı**.
+
+**Include in Project:**
+- `Yora\Services\YoraTelemetriServisi.cs`
+
+---
+- Yora/Services/YoraTelemetriServisi.cs Oluşturuldu && Yora/Services/YoraYukUretici.cs Güncellendi
+Jüri ekranına ve kapanış raporuna gidecek gerçek metrikleri (eşzamanlılık, TPS, gecikme ortalaması/P95, kuyruk derinliği, deadlock sayısı, kapı doluluğu, CPU) saniyede bir ölçüp lock-free şekilde toplayan ve kalıcı tabloya yazan telemetri servisi kuruldu; ölçülemeyen hiçbir değer uydurulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -378,6 +378,7 @@
     <Compile Include="Yora\Services\YoraKosuServisi.cs" />
     <Compile Include="Yora\Services\YoraLogServisi.cs" />
     <Compile Include="Yora\Services\YoraSimSecimServisi.cs" />
+    <Compile Include="Yora\Services\YoraTelemetriServisi.cs" />
     <Compile Include="Yora\Services\YoraTohumServisi.cs" />
     <Compile Include="Yora\Services\YoraYukUretici.cs" />
     <Compile Include="Yora\YoraSabitler.cs" />

@@ -730,15 +730,23 @@ namespace OBSbbs.Yora.Services
             {
                 // Servis sozlesmesi geregi buraya gelinmez; gelinirse GERCEK bir
                 // altyapi olayidir, gizlenmez.
+                int olculenSureMs = SureyiKirp(olculenMs);
                 YoraLogServisi.SistemOlayi(kosuId, null,
-                    "Simulasyon secimi sonucsuz dondu (Veri=null).", false, SureyiKirp(olculenMs));
+                    "Simulasyon secimi sonucsuz dondu (Veri=null).", false, olculenSureMs);
                 YoraKosuDurumu.IslemKaydet(false);
+                YoraTelemetriServisi.IslemOrnegiEkle(olculenSureMs);
                 return;
             }
 
             // Sure servisin kendi olctugu degerdir (tum retry denemelerini kapsar);
             // yalnizca o yoksa bizim kronometremize duseriz. Ikisi de OLCULMUS'tur.
             int sureMs = veri.SureMs > 0 ? veri.SureMs : SureyiKirp(olculenMs);
+
+            // FFB 2.3: telemetri servisi TUM tamamlanan (basarili+reddedilen)
+            // islemleri gorsun ki IslemSaniyede/OrtalamaGecikmeMs/P95GecikmeMs
+            // gercek bir olcum olsun (yalnizca basarililari saymak TPS'i
+            // olduğundan dusuk gosterirdi).
+            YoraTelemetriServisi.IslemOrnegiEkle(sureMs);
 
             if (veri.Basarili)
             {
@@ -754,6 +762,7 @@ namespace OBSbbs.Yora.Services
                 // Jüriye GOSTERILECEK gercek bir olay: retry hakki tukendi.
                 YoraLogServisi.SistemOlayi(kosuId, "DEADLOCK_RETRY",
                     "Deadlock/timeout: " + veri.Mesaj, false, sureMs);
+                YoraTelemetriServisi.DeadlockArttir();
                 return;
             }
 
@@ -820,6 +829,7 @@ namespace OBSbbs.Yora.Services
                     YoraLogServisi.SistemOlayi(kosuId, "DEADLOCK_RETRY",
                         "Sanal kullanici #" + yuvaIndeksi + " deadlock/timeout aldi (SQL " +
                         sqlEx.Number + "): " + ex.Message);
+                    YoraTelemetriServisi.DeadlockArttir();
                     return;
                 }
 
