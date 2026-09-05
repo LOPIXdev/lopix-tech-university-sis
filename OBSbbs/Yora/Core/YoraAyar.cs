@@ -53,6 +53,27 @@ namespace OBSbbs.Yora.Core
 
         private const int CanliPencereSnVarsayilan = 3;
 
+        // Canli spikerin AI cagrisina taninan sure. Ust sinir 30'dur: bu deger
+        // ZATEN pencere suresiyle kirpilir (bkz. YoraSpikerServisi.ZamanAsimiMs),
+        // buradaki sinir yalnizca yapilandirma hatasina karsi kaba bir tavandir.
+        private const int SpikerZamanAsimiSnAlt = 1;
+        private const int SpikerZamanAsimiSnUst = 30;
+        private const int SpikerZamanAsimiSnVarsayilan = 4;
+
+        // Katman 1'i gecici olarak devre disi birakan ardisik basarisizlik sayisi.
+        // Alt sinir 1: "ilk hatada dus" mesru bir tercihtir. Ust sinir 20: daha
+        // yukarisi olu bir API'ye onlarca pencere boyunca cagri atmak demektir.
+        private const int SpikerHataEsigiAlt = 1;
+        private const int SpikerHataEsigiUst = 20;
+        private const int SpikerHataEsigiVarsayilan = 3;
+
+        // Esik asildiktan sonra Katman 1'in kapali kalacagi sure. Alt sinir 5 sn:
+        // daha kisasi korumayi anlamsizlastirir. Ust sinir 3600 sn: bir sunum
+        // boyunca AI'yi sessizce olu birakmamak icin.
+        private const int SpikerKapaliSnAlt = 5;
+        private const int SpikerKapaliSnUst = 3600;
+        private const int SpikerKapaliSnVarsayilan = 60;
+
         // Kumanda tavani BIR YUK PARAMETRESIDIR ama MUTLAK tavan degildir:
         // motorun mutlak tavani daima MaksimumEszamanli'dir (bkz. KumandaTavani).
         // Ust sinir 1000, MaksimumEszamanliUst ile AYNI tutulmustur.
@@ -142,6 +163,15 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<int> _canliPencereSn =
             new Lazy<int>(() => IntOku("Yora.Ai.CanliPencereSn", CanliPencereSnVarsayilan));
+
+        private static readonly Lazy<int> _spikerZamanAsimiSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.SpikerZamanAsimiSn", SpikerZamanAsimiSnVarsayilan, SpikerZamanAsimiSnAlt, SpikerZamanAsimiSnUst));
+
+        private static readonly Lazy<int> _spikerHataEsigi =
+            new Lazy<int>(() => IntOkuSinirli("Yora.SpikerHataEsigi", SpikerHataEsigiVarsayilan, SpikerHataEsigiAlt, SpikerHataEsigiUst));
+
+        private static readonly Lazy<int> _spikerKapaliSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.SpikerKapaliSn", SpikerKapaliSnVarsayilan, SpikerKapaliSnAlt, SpikerKapaliSnUst));
 
         private static readonly Lazy<int> _pinGecerlilikDakika =
             new Lazy<int>(() => IntOkuSinirli("Yora.PinGecerlilikDakika", PinGecerlilikDakikaVarsayilan, PinGecerlilikDakikaAlt, PinGecerlilikDakikaUst));
@@ -293,7 +323,13 @@ namespace OBSbbs.Yora.Core
             get { return Aktif && _aiAktif.Value; }
         }
 
-        /// <summary>Canli spikerin kullanacagi hizli AI model adi ("Yora.Ai.CanliModel").</summary>
+        /// <summary>
+        /// Canli spikerin kullanacagi hizli AI model adi ("Yora.Ai.CanliModel").
+        /// Bos birakilabilir: <c>YoraSpikerServisi</c> bu durumda YEDA'nin
+        /// model ayarina (<c>YedaAyar.ApiModel</c>) duser, o da bossa Katman 1
+        /// hic denenmez ve dogrudan yerel spiker kullanilir. Koda gomulu
+        /// varsayilan model adi YASAKTIR (CLAUDE_YORA.md Bolum 8).
+        /// </summary>
         public static string CanliModel
         {
             get { return _canliModel.Value; }
@@ -312,6 +348,46 @@ namespace OBSbbs.Yora.Core
         public static int CanliPencereSn
         {
             get { return _canliPencereSn.Value; }
+        }
+
+        /// <summary>
+        /// Canli spikerin AI cagrisina taninan sure, saniye
+        /// ("Yora.SpikerZamanAsimiSn"). 1-30 arasina sinirlanir; sinir disi
+        /// veya parse edilemeyen deger varsayilan 4'e duser.
+        /// <para>
+        /// <b>Bu deger PENCEREDEN UZUN OLAMAZ:</b> <c>YoraSpikerServisi</c>
+        /// sureyi <see cref="CanliPencereSn"/>'ye gore kirpar. Gerekce: pencere
+        /// bitince cevap zaten "gec gelen cevap" sayilip atilir; ondan uzun bir
+        /// zaman asimi yalnizca bir sonraki pencerenin cagrisini geciktirir.
+        /// </para>
+        /// </summary>
+        public static int SpikerZamanAsimiSn
+        {
+            get { return _spikerZamanAsimiSn.Value; }
+        }
+
+        /// <summary>
+        /// Canli spikerde Katman 1'i (LLM) gecici olarak devre disi birakan
+        /// ardisik basarisizlik sayisi ("Yora.SpikerHataEsigi"). 1-20 arasina
+        /// sinirlanir; sinir disi veya parse edilemeyen deger varsayilan 3'e
+        /// duser. Esik asilinca <see cref="SpikerKapaliSn"/> kadar yalnizca
+        /// yerel sablon uretici kullanilir.
+        /// </summary>
+        public static int SpikerHataEsigi
+        {
+            get { return _spikerHataEsigi.Value; }
+        }
+
+        /// <summary>
+        /// <see cref="SpikerHataEsigi"/> asildiktan sonra Katman 1'in kapali
+        /// kalacagi sure, saniye ("Yora.SpikerKapaliSn"). 5-3600 arasina
+        /// sinirlanir; sinir disi veya parse edilemeyen deger varsayilan 60'a
+        /// duser. Gerekce: erisilemeyen bir API'ye pencere basina cagri atmak
+        /// hem kotayi hem CPU'yu bosa harcar.
+        /// </summary>
+        public static int SpikerKapaliSn
+        {
+            get { return _spikerKapaliSn.Value; }
         }
 
         /// <summary>

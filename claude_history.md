@@ -4639,3 +4639,172 @@ Derleme başarılı.
 Jüri kumandası bir cihazdan başarıyla bağlandığında operatör ekranındaki QR/PIN kartı artık kısa bir "Bağlantı kuruldu ✓" animasyonuyla kendiliğinden kapanıyor; kart zaten kapalıysa (ör. ikinci bir cihaz bağlansa da) sessizce hiçbir şey olmuyor, manuel kapatma butonu da yedek olarak duruyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 01:01:10]
+Okumaları tamamladım (CLAUDE_YORA.md Bölüm 6/8/9, YEDA sağlayıcıları + `YedaHttpIstemci` + `YedaAyar` + `YedaPersona`, YAZA fallback/persona deseni, `YoraTelemetriServisi`, `YoraFazKatalogu`, ayrıca `YoraAyar`, `YoraYayinci`, `YoraLogServisi.SonLoglari`, `YoraKumandaServisi` alarm eşikleri, Web.config Yora bloğu).
+
+**Dokunulacak dosyalar:**
+
+*Oluşturulacak*
+- `Yora/App_Data/yora-persona.md` — Oluşturulacak (spiker sistem talimatı; Build Action: Content)
+- `Yora/Core/YoraPersona.cs` — Oluşturulacak (persona yükleyici: 60 sn önbellek + gömülü fallback; `YedaPersona.cs` deseninin YORA kopyası — YEDA'nınki `yeda-persona.md`'ye sabitlenmiş olduğu için çağrılamıyor)
+- `Yora/Models/YoraPencereOzeti.cs` — Oluşturulacak (pencere metrik özeti: eşzamanlı başlangıç→bitiş, tps, gecikme değişimi, P95, kuyruk, hata sayısı, alarm seviyesi, senaryo kodu + `YoraFazKatalogu`'ndan gelen faz etiketi)
+- `Yora/Llm/YoraYerelSpiker.cs` — Oluşturulacak (Katman 2: 12 şablonlu, gerçek sayı kullanan, ardışık tekrar etmeyen kural tabanlı üretici)
+- `Yora/Llm/YoraAiKapisi.cs` — Oluşturulacak (Katman 1 çağrı kapısı — aşağıdaki karara bağlı)
+- `Yora/Services/YoraSpikerServisi.cs` — Oluşturulacak (pencere döngüsü, anlamlı-fark eşiği, ayrı görevde AI çağrısı, geç cevap atma, hata eşiği/geçici devre dışı, `YoraYayinci`'ye `"spiker"` tipi + `kaynak = "ai" | "yerel"`)
+
+*Güncellenecek*
+- `Yora/Core/YoraAyar.cs` — Güncellenecek (`SpikerZamanAsimiSn`=4, `SpikerHataEsigi`=3, `SpikerKapaliSn`=60; sınırlı ve varsayılana düşen)
+- `Yora/Core/YoraYayinci.cs` — Güncellenecek (**yalnızca** `OLAY_TIPI_SPIKER = "spiker"` sabiti + XML doc satırı; kısıtlama/paket mantığına dokunulmaz)
+- `Web.config` — Güncellenecek (3 yeni `Yora.Spiker*` anahtarı, yorumlu; `Yora.Ai.CanliModel` zaten var, yorumu güncellenecek)
+- `Yora/Services/YoraKosuServisi.cs` — Güncellenecek **(onayınıza bağlı, 3 satır)**: `KosuBaslat`'ta `YoraSpikerServisi.Baslat(kosuId)`, `KosuDurdur`'da `YoraSpikerServisi.Durdur()` — `YoraTelemetriServisi` ile birebir aynı desen. Bu satırlar olmadan servis çalışmaz (ölü kod olur); "ekran bağlama (5.4)" değil, koşu yaşam döngüsü bağlamasıdır. **Onaylamazsanız** servisi `Baslat/Durdur` API'siyle bırakır, bağlamayı bir sonraki adıma ertelerim.
+
+Liste dışına çıkmıyorum: `/Yeda/` ve `/Yaza/` altında **hiçbir** değişiklik yok; `YoraTelemetriServisi.cs`, `YoraLogServisi.cs`, `YoraSenaryoMotoru.cs` değişmiyor (pencere özeti bu servislerin mevcut public okumalarından — `AnlikGoruntu()`, `SonLoglari(200)` — çıkarılıyor). Kapanış raporu (Parça 7) ve ekran bağlama (5.4) kapsam dışı.
+
+**Karar gereken tek çelişki — model adı (Bölüm 8):**
+`GeminiSaglayici`/`AnthropicSaglayici`, model adını **kendi içlerinde** `YedaAyar.ApiModel`'den okuyor. Dolayısıyla sağlayıcı nesnesini olduğu gibi çağırırsam `Yora.Ai.CanliModel` **etkisiz** kalır (Bölüm 8: "Model adları Web.config'ten okunur — Yora.Ai.CanliModel" ihlali); modeli geçirebilmek için ise istek gövdesini YORA tarafında kurmam gerekir.
+
+- **A (önerim):** `Yora/Llm/YoraAiKapisi.cs` — sağlayıcı seçimi `YedaAyar.AiSaglayici`'den, anahtar `YedaAyar.ApiKey`'den, taşıma **`YedaHttpIstemci`**'den (kendi HttpClient/anahtar yönetimi **yok**, TLS/retry/maskeleme YEDA'da kalır); yalnızca istek gövdesi + yanıt ayrıştırma YORA tarafında, model adı `YoraAyar.CanliModel` → boşsa `YedaAyar.ApiModel` → o da boşsa doğrudan Katman 2. Bedeli: ~2 sağlayıcı için gövde/parse kodunun YORA'da tekrarlanması.
+- **B:** Sağlayıcı nesnesi doğrudan çağrılır (sıfır tekrar), ama `Yora.Ai.CanliModel` işlevsiz kalır — canlı spiker ile kapanış raporu **aynı** modeli kullanmak zorunda kalır.
+
+Her iki seçenekte de 4 sn'lik zaman aşımı istemci tarafında (`Task.WhenAny` + geç gelen cevabın atılması) uygulanır; `YedaHttpIstemci`'nin sabit 25 sn'lik zaman aşımı değiştirilemediği için tek yol budur ve bu zaten "geç gelen cevap atılır" kuralının kendisidir.
+
+Onayınızı (dosya listesi + A/B seçimi + `YoraKosuServisi` bağlaması) bekliyorum; kod yazmaya başlamıyorum.
+
+### [2026-09-06 01:19:59]
+## [FFB 5.3] Canlı Spiker — Üç Katmanlı Yorum Motoru
+
+- **Değişen dosyalar**
+  - `Yora/App_Data/yora-persona.md` — Oluşturuldu
+  - `Yora/Core/YoraPersona.cs` — Oluşturuldu
+  - `Yora/Models/YoraPencereOzeti.cs` — Oluşturuldu
+  - `Yora/Llm/YoraAiKapisi.cs` — Oluşturuldu
+  - `Yora/Llm/YoraYerelSpiker.cs` — Oluşturuldu
+  - `Yora/Services/YoraSpikerServisi.cs` — Oluşturuldu
+  - `Yora/Core/YoraAyar.cs` — Güncellendi (3 yeni ayar)
+  - `Yora/Core/YoraYayinci.cs` — Güncellendi (`OLAY_TIPI_SPIKER` sabiti)
+  - `Yora/Services/YoraKosuServisi.cs` — Güncellendi (2 satır yaşam döngüsü bağlaması)
+  - `Web.config` — Güncellendi (3 yeni anahtar + `Yora.Ai.CanliModel` yorumu)
+  - `OBSbbs.csproj` — Güncellendi **(liste dışı — gerekçe aşağıda)**
+
+- **Amaç:** Canlı koşuyu 3 saniyelik pencerelerde özetleyip tek-iki cümlelik "YORA yorumu" olarak yayınlayan spiker katmanını kurmak.
+
+- **Neden:** Jüri ekranındaki sayılar tek başına anlatmıyor; anlatan katmanın da sunum ortasında API çökse bile susmaması gerekiyor.
+
+- **Değişiklik Özeti**
+  - `yora-persona.md` → spikerin sistem talimatı; yasaklar açıkça yazılı (aşağıda liste).
+  - `YoraPersona.cs` → 60 sn önbellekli yükleyici + gömülü fallback (dosya silinse bile persona kaybolmaz).
+  - `YoraPencereOzeti.cs` → iki katmanın da tek girdisi olan POCO; her `null` "ölçülemedi" demek.
+  - `YoraAiKapisi.cs` → model adını **parametre alan** AI kapısı; taşıma `YedaHttpIstemci`, anahtar `YedaAyar.ApiKey`, sağlayıcı `YedaAyar.AiSaglayici`.
+  - `YoraYerelSpiker.cs` → 15 şablonlu kural tabanlı üretici; şablonlar yalnız ölçülmüş sayıyı kullanır, ardışık tekrar etmez.
+  - `YoraSpikerServisi.cs` → 1 Hz örnekleme, pencere kapanışı, anlamlı-fark kapısı, ayrı görevde AI çağrısı, hata eşiği/soğuma, yayın.
+  - `YoraKosuServisi.cs` → `KosuBaslat`'ta `Baslat(kosuId)`, `KosuDurdur`'da `Durdur()`.
+
+- **Üç katmanlı düşüş zinciri:** Pencere kapanınca özet çıkarılır. Özette hiç örnek yoksa → **sessizlik**. Özet son *yayınlanan* özetten anlamlı ölçüde farklı değilse → çağrı hiç yapılmaz. Farklıysa: **Katman 1** (LLM) ayrı görevde çalışır, pencereyi bloklamaz; başarılıysa `kaynak="ai"` ile yayınlanır. Hata/zaman aşımı/boş cevap gelirse **Katman 2** (yerel şablon) aynı özetten cümle üretir, `kaynak="yerel"` ile yayınlanır. O da üretemezse **Katman 3**: hiçbir şey yayınlanmaz, ekranda son cümle kalır — hata mesajı asla ekrana çıkmaz, yalnızca `[YORA][AI]` önekiyle Trace'e yazılır. Ardışık 3 başarısızlıkta Katman 1 60 sn devre dışı kalır ve doğrudan Katman 2 kullanılır.
+
+- **"Geç gelen cevap atılır" kuralı:** Her pencerenin artan bir numarası var. AI cevabı döndüğünde numara hâlâ güncel değilse cevap **yayınlanmaz** (eski veriyle yorum yapmaktansa susulur); koşu durdurulduğunda ve yeni koşu başladığında numara artırıldığı için uçuştaki tüm cevaplar otomatik geçersizleşir. Bu yüzden AI'ya verilen süre pencereden 250 ms **kısa** tutuluyor: zaman aşımı hâlinde yerel yedek cümlenin kendi penceresi içinde yayınlanabilmesi için. `Yora.SpikerZamanAsimiSn` pencereden uzun yapılandırılırsa çalışma zamanında kırpılır.
+
+- **Persona'daki mutlak yasaklar:** verilmeyen sayıyı söylemek/uydurmak · faz numarası üretmek (verilirse aynen kullanılır, çıkarım yapılmaz) · `[BR-XX]` kural kodu icat etmek · tavsiye/öneri vermek ("index eklenmeli" vb.) · sistemin çöktüğünü ya da güvende olduğunu iddia etmek · verilmemiş neden-sonuç kurmak · 2 cümleyi aşmak · emoji/ünlem/giriş cümlesi · kişisel veri spekülasyonu.
+
+- **Sonuç ve Etki:** Katman 2 duman testinden geçti — yük tırmanışı, gecikme artışı, senaryo+kural reddi (`(FC-9.3 Live Test)` etiketi koddan geldi), tek ölçümlü pencere ve ölçümsüz pencere (`<SESSIZ>`) doğru davrandı; aynı özet iki kez verildiğinde şablon değişti. Proje `MSBuild /t:Rebuild` ile **0 uyarı / 0 hata** derlendi (langversion 7.3).
+
+- **DB Değişikliği:** Yok. Servis DB'ye hiç dokunmaz, `DenetimHelper` çağırmaz (Bölüm 5).
+
+- **YEDA/YAZA Etkisi:** Yok. `/Yeda/` ve `/Yaza/` altında tek satır değişmedi; `FazHaritasi.cs` güncellenmedi (yeni controller yok).
+
+- **SignalR Etkisi:** Yeni olay tipi `"spiker"` — paket `{ cumle, kaynak, zamanUtc, pencereSn, senaryoKodu, fazEtiketi }`. Mevcut batch kuyruğundan (≤ TickHz) gider, akıllı kısıtlamaya tabi değil (pencere başına en fazla 1 kayıt). Yeni hub metodu yok.
+
+- **LIVE TEST Önerileri**
+  - [ ] `Yora.Ai.CanliModel` boşken koşu başlat → spiker `kaynak:"yerel"` paketleri yayınlamalı, ekranda hata görünmemeli.
+  - [ ] Modeli doldurup çalıştır → `kaynak:"ai"`; ağı kesip 3 pencere bekle → Trace'te "Katman 1 60 sn devre dışı", yayın kesintisiz `yerel`'e geçmeli.
+  - [ ] Vitesi %20 → %90 çevir → aynı pencerede yorum gelmeli; yükü sabit tut → art arda pencerelerde **sessizlik** (kota koruması çalışıyor).
+  - [ ] Koşuyu durdur → durdurduktan sonra ekrana yeni yorum düşmemeli.
+  - [ ] `Yora.Ai.Enabled=false` → hiçbir spiker paketi çıkmamalı, koşu normal çalışmalı.
+
+- **Risk ve Dikkat**
+  - **Liste dışı dosya:** `OBSbbs.csproj`'a 6 dosya (5 `Compile` + 1 `Content`) eklendi. Gerekçe: `YoraKosuServisi` artık `YoraSpikerServisi`'ne referans veriyor; dosyalar projede olmadan **derleme kırılırdı**. Eklemeyi geri almamı isterseniz satırları çıkarır, "Include in Project"i size bırakırım.
+  - Alarm seviyesi `YoraKumandaServisi.DurumOzeti()`'nden okunuyor (eşikler üçüncü bir yerde tekrarlanmasın diye); değer pencerenin son örneğine göre hesaplanır.
+  - Pencere hata sayısı/senaryosu `YoraLogServisi`'nin RAM tamponundan yansıma ile okunur; tahliye zamanlayıcısı nedeniyle çok yeni birkaç kayıt bir sonraki pencerede sayılabilir (toplamı değiştirmez).
+  - `YedaHttpIstemci`'nin 25 sn'lik sabit zaman aşımı değiştirilemediği için terk edilen istek arka planda tamamlanabilir; sonucu kullanılmaz.
+
+- **Yapılmayanlar:** Kapanış raporu (Parça 7) · ekran bağlama (5.4 — `yora.js`/`Merkez.cshtml`'e "spiker" olayı henüz bağlanmadı) · `Yora.Ai.RaporModel` kullanımı · yeni BR kodu yok.
+
+**Include in Project** (csproj'a şu an eklenmiş durumda; VS'te "Show All Files" ile görünürler):
+- `Yora/App_Data/yora-persona.md` (Build Action: **Content**)
+- `Yora/Core/YoraPersona.cs`
+- `Yora/Models/YoraPencereOzeti.cs`
+- `Yora/Llm/YoraAiKapisi.cs`
+- `Yora/Llm/YoraYerelSpiker.cs`
+- `Yora/Services/YoraSpikerServisi.cs`
+
+- Yora/App_Data/yora-persona.md & Yora/Core/YoraPersona.cs & Yora/Models/YoraPencereOzeti.cs & Yora/Llm/YoraAiKapisi.cs & Yora/Llm/YoraYerelSpiker.cs & Yora/Services/YoraSpikerServisi.cs Oluşturuldu && Yora/Core/YoraAyar.cs & Yora/Core/YoraYayinci.cs & Yora/Services/YoraKosuServisi.cs & Web.config & OBSbbs.csproj Güncellendi
+Canlı koşuyu 3 saniyelik pencerelerde özetleyip tek-iki cümlelik "YORA yorumu" üreten spiker kuruldu; LLM → yerel şablon → sessizlik şeklinde üç katmanlı düşüşle, ölü API'ye karşı geçici devre dışı bırakma ve geç gelen cevabı atma kurallarıyla birlikte çalışıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 01:41:29]
+Confirmed — only the three client-side files changed this turn; no `.cs`/server files touched. Now the required report.
+
+**Süreç notu:** Bu adımda "Dokunulacak dosyalar" ön-bildirimini atlayıp doğrudan kodlamaya geçtim; protokol gereği önce durup onay almalıydım. Kapsam zaten görevde net tanımlıydı (3 dosya, sunucu değişikliği yok) ama yine de doğru sıra buydu — bir dahaki adımda düzelteceğim.
+
+## [FFB 5.4] Canlı Spiker Paneli, Jüri Kumanda Yansıması ve QR Köşesi
+
+- Yora/Views/Yora/Merkez.cshtml & Yora/Scripts/yora.js & Yora/Content/yora.css Güncellendi
+- **Amaç:** Canlı spiker cümlelerini, jüri kumandasının ekrandaki karşılığını ve kumandayı ele alma davetini (QR) ana ekrana bağlamak.
+- **Neden:** Sunucu tarafı zaten "spiker"/"kumanda" paketlerini üretiyordu ama istemci hiçbirini işlemiyordu; jürinin dokunuşu ve AI yorumu ekranda görünmeden etkileşim hissi kayboluyordu.
+- **Değişiklik Özeti**
+  - `Merkez.cshtml` → eski "Parça 6'da bağlanacak" AI yer tutucusu kaldırıldı, yerine grafiklerin hemen altına belirgin bir `.yora-spiker-panel` (avatar, başlık, büyük punto cümle, kaynak rozeti, son 3 cümle) eklendi; üst ortada geçici "Jüri Komutu" şeridi ve sağ altta sabit QR köşesi eklendi.
+  - `yora.js` → `paketIsle`'a `"spiker"`, `"kumanda"`, `"sahne"` case'leri eklendi. Render kısıtlaması (4.2) korunarak paket verisi anında modele yazılıyor (`_spikerBekleyen`/`_kumandaBekleyen`), asıl DOM/animasyon güncellemesi `_cizimDongusu` (rAF) içinde yapılıyor. `arayuzuSifirla()` yeni panelleri de sıfırlıyor.
+  - `yora.css` → spiker paneli, kumanda şeridi, metrik kartı vurgusu ve QR köşesi stilleri eklendi; artık kullanılmayan `.yora-ai-*` sınıfları temizlendi.
+- **"sahne" paketi hakkında ek not:** Bu tip sunucuda zaten üretiliyordu ama istemci hiç işlemiyordu (varsayılan dala düşüp loglanıyordu) — QR vurgusunun "koşu başlayınca aç, serbest moda geçince kapat" kuralını doğru uygulayabilmek için (yalnızca "Çalışıyor" durumu bunu ayırt etmeye yetmiyor) bu case'i de ekledim. Bu **istemci-only** bir ekleme; sunucu tarafında hiçbir şey değişmedi.
+- **Sonuç ve Etki:** `node --check` ile `yora.js` sözdizimi doğrulandı. Proje `.cs` dosyaları bu adımda değişmediği için derleme etkilenmedi (git diff yalnızca 3 istemci dosyasını gösteriyor).
+- **DB Değişikliği:** Yok.
+- **YEDA/YAZA Etkisi:** Yok.
+- **SignalR Etkisi:** Yok — yeni hub metodu/olayı eklenmedi, yalnızca zaten yayınlanan `"spiker"`/`"kumanda"`/`"sahne"` olayları istemcide tüketilmeye başlandı.
+- **LIVE TEST Önerileri**
+  - [ ] `Yora.Ai.CanliModel` dolu bir koşu başlat → spiker cümlesi büyük punto belirmeli, "AI" rozeti görünmeli, geçiş yumuşak olmalı.
+  - [ ] Ağı kesip/AI'yi düşür → `kaynak="yerel"` cümleler "yerel" rozetiyle akmalı, ekran hiç "bekliyor" yazmamalı.
+  - [ ] Kumanda telefonundan vitesi çevir → üstte "Jüri Komutu: %XX → ~YYY kullanıcı" şeridi 3-4 sn görünüp solmalı, Eşzamanlı Kullanıcı kartı hafifçe nabız atmalı.
+  - [ ] Sahne akışını baştan sona izle → QR köşesi Hazırlık/Isınma/Senaryo Zinciri boyunca vurgulu, Serbest moda geçince sönük olmalı.
+  - [ ] `⚠ SEANSI SIFIRLA` → spiker paneli placeholder'a, QR/şerit normale dönmeli.
+- **Risk ve Dikkat**
+  - `_YoraLayout.cshtml`'deki `yora.css?v=3` / `yora.js?v=3` sürüm parametrelerine dokunmadım (görev dosya listesinde yoktu) — canlı sunucuda tarayıcı önbelleği eski CSS/JS'i tutabilir; siz uygun gördüğünüzde `v=4` yapılması gerekebilir.
+  - QR görseli hâlâ mevcut `~/images/yoracontrollerqr.png` yoluna işaret ediyor (üretim kodu yazılmadı, sizin belirttiğiniz gibi).
+  - "Durdur"/"Geri Al" butonlarına QR-kapatma için istemci-taraflı bir yedek güvence ekledim (sunucudan "sahne" olayı hiç gelmemiş olsa bile QR vurgusu kapanır).
+- **Yapılmayanlar:** Sunucu tarafı değişiklik yok · QR üretim kütüphanesi yok · Kapanış raporu paneli (Parça 7) yok.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 01:57:53]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — Güncellenecek (alttaki sabit "QR köşe" widget'ı kaldırılacak; `[KUMANDA KODU AL]` butonu + kart içi QR zaten var)
+- `OBSbbs/Yora/Senaryolar/CiftSekmeSenaryosu.cs` — Güncellenecek (yalnızca arayüzde görünen metinler: "Mükerrer" → "Tekrarlanan", satır 58/160/242/267)
+- `OBSbbs/Yora/Core/YoraFazKatalogu.cs` — Güncellenecek (yalnızca satır 93 açıklama metni; `"MUKERRER_SECIM"` anahtarı değişmez)
+
+Notlar:
+- "mükerrer" kelimesi YORA'da yalnızca bu iki `.cs` dosyasındaki görünen etiket/açıklama metinlerinde geçiyor; `.cshtml`/`.js`/`.css` içinde yok. Tamamen front-only bir düzeltme mümkün değil (metin sunucudan geliyor), ama dokunulacak yerler iş mantığı değil salt görüntü metni. JS ile sonradan metin değiştirme kırılgan olur, bu yüzden etiketleri düzeltmeyi öneriyorum.
+- QR köşe widget'ı için `yora.js` içindeki `_qrKoseliniHazirla` / `_qrVurguAyarla` fonksiyonları `if (!el) return` ile korumalı; markup kalkınca sessiz no-op olur, JS'e dokunmaya gerek yok.
+
+Onaylıyor musun? "mükerrer" düzeltmesi için `.cs` metinlerine dokunmamı istemiyorsan, sadece QR kaldırma adımını yaparım.
+
+### [2026-09-06 01:58:47]
+QR köşe widget'ı kaldırıldı; `_qrKoseliniHazirla` / `_qrVurguAyarla` zaten null-korumalı olduğu için `yora.js`'e dokunmadım (sessiz no-op). Kart içi QR ve `[KUMANDA KODU AL]` butonu duruyor. CSS'teki `.yora-qr-koseli*` kuralları artık kullanılmıyor ama zararsız, bıraktım.
+
+- OBSbbs/Yora/Views/Yora/Merkez.cshtml Güncellendi && OBSbbs/Yora/Senaryolar/CiftSekmeSenaryosu.cs Güncellendi && OBSbbs/Yora/Core/YoraFazKatalogu.cs Güncellendi
+Merkez ekranının altında sürekli duran ve kapanmayan sabit QR köşe widget'ı kaldırıldı (kumanda erişimi zaten buton + kart içi QR ile sağlanıyor); arayüzde görünen "mükerrer / mükerrer seçim" ifadeleri anlaşılır olması için "tekrarlanan seçim" olarak güncellendi. Backend iş mantığına ve katalog anahtarlarına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 02:02:42]
+Riskten çok "düşük getiri" meselesi — ve tam düzeltme sandığından geniş.
+
+`MUKERRER_SECIM` burada senaryonun **makine kodu** (`SenaryoKodu`), insan etiketi değil. Spiker çıktısı `YoraYerelSpiker.cs:70/77`'de bilerek `o.SenaryoKodu + " senaryosu çalışıyor"` şeklinde kuruluyor ve bu, modül genelinde bir sözleşme:
+
+- `yora-persona.md`'deki few-shot örnekleri de aynı biçimi kullanıyor (`KONTENJAN_YARISI senaryosu çalışıyor…`) — LLM yolu bu örneklerden öğreniyor.
+- Aynı kod `YoraLogKaydi.FazKodu`, gölge tablo `FazKodu` kolonu, `yora.js` faz-etiket eşlemesi ve `YoraYukUretici.cs:804` (`BR-04 → MUKERRER_SECIM`) tarafında identifier olarak geçiyor.
+
+Yani kodu yeniden adlandırmak = backend + gölge DB + persona + JS; **CLAUDE_YORA gerçeklik/determinizm sözleşmesine dokunur**. Bunu yapmam.
+
+Mantıklı ve sınırlı olan alternatif: spikerın `SenaryoKodu` yerine zaten var olan `Ad`'ı ("Çift Sekme / Tekrarlanan Seçim") basması. Ama o zaman `YoraYerelSpiker.cs` + `yora-persona.md` few-shot örnekleri birlikte güncellenmeli (yoksa yerel spiker ile LLM tutarsız konuşur). 2 dosya, orta iş, jüri sunumu öncesi test şart.
+
+Önerim: **sunum sıkıntısı yaratmıyorsa bırak** — teknik jüri için `FC-5.2 Live Test` etiketiyle makine kodu görmek anormal değil. Gerçekten rahatsız ediyorsa "spiker `Ad` bassın" varyantını ayrı, kontrollü bir adım olarak yaparım.

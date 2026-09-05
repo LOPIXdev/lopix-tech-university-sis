@@ -87,6 +87,17 @@ namespace OBSbbs.Yora.Core
         public const string OLAY_TIPI_SAHNE = "sahne";
 
         /// <summary>
+        /// Canli spikerin (bkz. <see cref="Services.YoraSpikerServisi"/>) pencere
+        /// yorumu. <c>veri</c>
+        /// <c>{ cumle, kaynak, zamanUtc, pencereSn, senaryoKodu, fazEtiketi }</c>
+        /// bicimindedir ve <c>kaynak</c> alani ZORUNLUDUR ("ai" | "yerel"):
+        /// ekran bu cumleyi bir METRIK olarak degil "YORA yorumu" olarak
+        /// etiketler (CLAUDE_YORA.md Bolum 8). Akilli kisitlamaya (log-ozet)
+        /// TABI DEGILDIR — pencere basina en fazla bir tane uretilir.
+        /// </summary>
+        public const string OLAY_TIPI_SPIKER = "spiker";
+
+        /// <summary>
         /// Sahnenin Adim 2'sindeki saniyelik geri sayim tick'i (bkz.
         /// <see cref="Services.YoraSahneServisi"/>). <c>veri</c>
         /// <c>{ kalan, toplam }</c> bicimindedir. Akilli kisitlamaya TABI DEGILDIR.

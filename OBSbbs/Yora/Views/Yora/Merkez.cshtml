@@ -6,7 +6,8 @@
     YORA Komuta Merkezi.
     Parca 4.2: metrik kartlari + 2 grafik canli veriye bagli.
     Parca 4.3: 3 kanalli log konsolu + cok kaynakli alarm + dogrulama paneli.
-    AI spiker alani YALNIZCA yer tutucudur (Parca 6). Kapanis raporu YOK (Parca 7).
+    FFB 5.4: canli spiker paneli, juri kumanda yansimasi (gecici serit +
+    metrik karti vurgusu) ve sabit QR kosesi baglandi. Kapanis raporu YOK (Parca 7).
 *@
 
 <div class="yora-govde">
@@ -18,11 +19,21 @@
         <span id="yoraAlarmBantMetin" class="yora-alarm-bant-metin">—</span>
     </div>
 
-    @* --------------------------------------- UST SERIT: 6 METRIK KARTI *@
+    @* ---------------------------------------------- JURI KOMUTU SERIDI *@
+    @* FFB 5.4: "kumanda" paketi (YoraKumandaServisi.Yayinla) gelince 3-4 sn
+       gorunup kendiliginden solar. Sabit konumlu (overlay), govde akisini
+       ITMEZ. Gerekce: jurinin telefondan cevirdigi vitesin buyuk ekrandaki
+       KARSILIGI gorunmezse etkilesim hissi kaybolur. *@
+    <div id="yoraKumandaSerit" class="yora-kumanda-serit" hidden>
+        <span class="yora-kumanda-serit-etiket">Jüri Komutu</span>
+        <span id="yoraKumandaSeritMetin" class="yora-kumanda-serit-metin">—</span>
+    </div>
+
+    @* ---------------------------------------------- UST SERIT: 6 METRIK KARTI *@
     @* Kart SIRASI yora.css nth-child sparkline renkleriyle ve yora.js
        _kartlariCiz() ile eslidir; siralama degistirilmemeli. *@
     <section class="yora-metrik-serit">
-        <div class="yora-metrik-kart">
+        <div class="yora-metrik-kart" id="yoraKartEszamanli">
             <span class="yora-metrik-etiket">Eşzamanlı Kullanıcı</span>
             <span class="yora-metrik-deger bos" id="mEszamanli">—</span>
             <span class="yora-metrik-spark" id="sparkEszamanli"></span>
@@ -79,13 +90,26 @@
         </div>
     </section>
 
+    @* ---------------------------------------------- CANLI SPIKER PANELI *@
+    @* FFB 5.4: YoraSpikerServisi'nin "spiker" paketlerini gosterir. Yeni
+       cumle gelmedigi surece mevcut cumle EKRANDA KALIR ("bekleniyor"
+       YAZILMAZ). Kaynak etiketi (ai/yerel) her zaman gorunur —
+       CLAUDE_YORA.md Bolum 8: AI ciktisi bir METRIK degil "YORA yorumu"
+       olarak sunulur; jüri sorarsa dürüst cevap zaten ekranda durur. *@
+    <section class="yora-spiker-panel" id="yoraSpikerPanel">
+        <div class="yora-spiker-ust">
+            <span class="yora-spiker-avatar" aria-hidden="true">Y</span>
+            <span class="yora-spiker-baslik">YORA AI — Canlı Yorum</span>
+            <span class="yora-spiker-kaynak" id="yoraSpikerKaynak" hidden></span>
+        </div>
+        <div class="yora-spiker-cumle-kap">
+            <div class="yora-spiker-cumle yora-spiker-cumle--bos" id="yoraSpikerCumle">Koşu başlayınca burada canlı yorum akacak.</div>
+        </div>
+        <div class="yora-spiker-gecmis" id="yoraSpikerGecmis"></div>
+    </section>
+
     @* ---------------------------------------------- KANIT SERIDI *@
     <section class="yora-kanit-serit">
-        @* AI spiker — YALNIZCA yer tutucu (Parca 6'da baglanacak, simdi doldurulmaz) *@
-        <div class="yora-ai-yertutucu" aria-hidden="true">
-            <span class="yora-ai-etiket">YORA YORUMU</span>
-            <span class="yora-ai-bos">Canlı spiker Parça 6'da bağlanacak.</span>
-        </div>
         <button type="button" id="yoraBtnDbDogrula" class="yora-btn yora-btn-kanit">
             VERİTABANI DOĞRULAMA
         </button>

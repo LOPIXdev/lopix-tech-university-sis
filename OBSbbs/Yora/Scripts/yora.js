@@ -19,7 +19,21 @@
 //     sabiti; histerezis x0.90; banda tetikleyen sinyal + gercek deger.
 //   - Faz etiketi DAIMA sunucudan gelir (veri.fazKodu), istemcide URETILMEZ
 //     (CLAUDE_YORA.md Bolum 9).
-// AI spiker alani Parca 6'da; kapanis raporu Parca 7'de. Burada YOK.
+//
+// PARCA 5.4: canli spiker paneli + juri kumanda yansimasi + sabit QR kosesi.
+//   - "spiker" paketi: buyuk punto cumle, yumusak gecis (fade/slide), altta
+//     son 3 cumle soluk, kaynak etiketi (ai/yerel) HER ZAMAN gorunur
+//     (CLAUDE_YORA.md Bolum 8). Yeni cumle gelmezse eskisi KALIR, "bekleniyor"
+//     YAZILMAZ.
+//   - "kumanda" paketi: ust ortada gecici serit (3-4 sn) + ilgili metrik
+//     kartinda abartisiz vurgu — jurinin dokunusunun buyuk ekran karsiligi.
+//   - "sahne" paketi (server zaten yayinliyordu, istemci simdiye kadar hic
+//     islemiyordu): yalnizca sabit QR kosesinin vurgusunu (Serbest asamasi
+//     HARIC calisirken acik) surmek icin okunur; adim KODDAN gelir, istemci
+//     yorum URETMEZ (Bolum 9).
+// Render kisitlamasi (4.2) burada da GECERLIDIR: paket verisi ANINDA
+// modele yazilir, gorsel guncelleme rAF donugusundeki _cizimDongusu'nda olur.
+// Kapanis raporu Parca 7'de. Burada YOK.
 // =====================================================================
 var Yora = (function ($) {
     "use strict";
@@ -85,6 +99,22 @@ var Yora = (function ($) {
     // ---- Alarm durumu ----
     var _alarmSeviye = 0;
     var _alarmMetin = "";
+
+    // ---- Spiker durumu (Parca 5.4) ----
+    // Paket gelince ANINDA yalniz burada saklanir (_kirli=true); gercek DOM
+    // guncellemesi _cizimDongusu icinde yapilir (render kisitlamasi 4.2).
+    var _spikerBekleyen = null;
+
+    // ---- Kumanda seridi durumu (Parca 5.4) ----
+    var _kumandaBekleyen = null;
+    var _kumandaSeritZamanlayici = null;
+    var _kumandaSeritGizlemeZamanlayici = null;
+
+    // ---- QR kose vurgusu (Parca 5.4) ----
+    // "sahne" paketindeki adim KODDAN gelir; istemci burada yalniz OKUR,
+    // "serbest mod" yorumunu URETMEZ (CLAUDE_YORA.md Bolum 9).
+    var _serbestModAktif = false;
+    var _AKTIF_SAHNE_ADIMLARI = ["Hazirlik", "GeriSayim", "YukBaslangici", "Isinma", "SenaryoZinciri"];
 
     // ---- Ilk DurumuGetir loglari yalnizca bir kez oynatilir (F5 sonrasi geri getirir) ----
     var _ilkLoglarAlindi = false;
@@ -336,6 +366,9 @@ var Yora = (function ($) {
                 case "log-ozet":  _ozetEkle(eleman.veri, eleman.zamanUtc); break;
                 case "senaryo":   _senaryoIsle(eleman.veri); break;
                 case "kumandaBaglandi": _kumandaBaglandiIsle(eleman.veri); break;
+                case "spiker":    _spikerAlindi(eleman.veri); break;
+                case "kumanda":   _kumandaAlindi(eleman.veri); break;
+                case "sahne":     _sahneIsle(eleman.veri); break;
                 default:          _log("bilinmeyen paket ogesi", eleman); break;
             }
         }
@@ -366,6 +399,204 @@ var Yora = (function ($) {
         _sonMetrik = veri;
         _alarmDegerlendir(veri);
         _kirli = true;
+    }
+
+    // =================================================================
+    // PARCA 5.4 — Canli spiker (veri kabulu; cizim _cizimDongusu'nda)
+    // =================================================================
+    function _spikerAlindi(veri) {
+        if (!veri || !veri.cumle) { return; }
+        _spikerBekleyen = veri;
+        _kirli = true;
+    }
+
+    function _spikerCiz(veri) {
+        var cumleEl = document.getElementById("yoraSpikerCumle");
+        var kaynakEl = document.getElementById("yoraSpikerKaynak");
+        if (!cumleEl) { return; }
+
+        var yeniCumle = String(veri.cumle);
+        var oncekiBos = cumleEl.classList.contains("yora-spiker-cumle--bos");
+        var oncekiCumle = cumleEl.textContent;
+
+        if (kaynakEl) {
+            if (veri.kaynak === "ai" || veri.kaynak === "yerel") {
+                kaynakEl.textContent = veri.kaynak === "ai" ? "AI" : "yerel";
+                kaynakEl.className = "yora-spiker-kaynak yora-spiker-kaynak--" + veri.kaynak;
+                kaynakEl.hidden = false;
+            } else {
+                kaynakEl.hidden = true;
+            }
+        }
+
+        // Ayni cumle tekrar gelirse (yerel uretici tek sablonu tekrarlayabilir)
+        // yeniden animasyon yapma; kaynak etiketi yine de yukarida guncellendi.
+        if (!oncekiBos && oncekiCumle === yeniCumle) { return; }
+
+        // Gecmise yalnizca GERCEK bir onceki cumle eklenir, yer tutucu degil.
+        if (!oncekiBos && oncekiCumle) {
+            _spikerGecmiseEkle(oncekiCumle);
+        }
+
+        // Yumusak gecis: once soluklastir/kaydir, sonra metni degistirip
+        // yumusakca geri getir. Ani degisim jurinin cumleyi kacirmasina yol acar.
+        cumleEl.classList.add("yora-spiker-cumle--cikis");
+        window.setTimeout(function () {
+            cumleEl.textContent = yeniCumle;
+            cumleEl.classList.remove("yora-spiker-cumle--bos");
+            cumleEl.classList.remove("yora-spiker-cumle--cikis");
+            cumleEl.classList.add("yora-spiker-cumle--giris");
+            window.setTimeout(function () {
+                cumleEl.classList.remove("yora-spiker-cumle--giris");
+            }, 320);
+        }, 200);
+    }
+
+    function _spikerGecmiseEkle(cumle) {
+        var liste = document.getElementById("yoraSpikerGecmis");
+        if (!liste) { return; }
+
+        var satir = document.createElement("div");
+        satir.className = "yora-spiker-gecmis-satir";
+        satir.textContent = cumle;
+        liste.insertBefore(satir, liste.firstChild);
+
+        while (liste.children.length > 3) {
+            liste.removeChild(liste.lastChild);
+        }
+    }
+
+    function _spikerPaneliSifirla() {
+        var cumleEl = document.getElementById("yoraSpikerCumle");
+        if (cumleEl) {
+            cumleEl.textContent = "Koşu başlayınca burada canlı yorum akacak.";
+            cumleEl.className = "yora-spiker-cumle yora-spiker-cumle--bos";
+        }
+
+        var kaynakEl = document.getElementById("yoraSpikerKaynak");
+        if (kaynakEl) { kaynakEl.hidden = true; }
+
+        var gecmisEl = document.getElementById("yoraSpikerGecmis");
+        if (gecmisEl) { _bosalt(gecmisEl); }
+
+        _spikerBekleyen = null;
+    }
+
+    // =================================================================
+    // PARCA 5.4 — Juri kumanda yansimasi (veri kabulu; cizim _cizimDongusu'nda)
+    // =================================================================
+    function _kumandaAlindi(veri) {
+        if (!veri) { return; }
+        _kumandaBekleyen = veri;
+        _kirli = true;
+    }
+
+    function _kumandaCiz(veri) {
+        var serit = document.getElementById("yoraKumandaSerit");
+        var metin = document.getElementById("yoraKumandaSeritMetin");
+        if (!serit || !metin) { return; }
+
+        var yuzde = _grafikDeger(veri.yuzde);
+        var hedef = _grafikDeger(veri.hedef);
+
+        var parcalar = [];
+        parcalar.push(yuzde === null ? "—" : ("%" + Math.round(yuzde)));
+        parcalar.push(hedef === null ? "— kullanıcı" : ("~" + Math.round(hedef) + " kullanıcı"));
+        metin.textContent = parcalar.join(" → ");
+
+        if (_kumandaSeritZamanlayici) { window.clearTimeout(_kumandaSeritZamanlayici); _kumandaSeritZamanlayici = null; }
+        if (_kumandaSeritGizlemeZamanlayici) { window.clearTimeout(_kumandaSeritGizlemeZamanlayici); _kumandaSeritGizlemeZamanlayici = null; }
+
+        serit.hidden = false;
+        // Onceki gosterim hala solmakta olabilir; sinifi kaldirip bir sonraki
+        // frame'de tekrar eklemek gecisin HER SEFERINDE calismasini saglar
+        // (ust uste hizli vites degisimlerinde serit "takilmaz").
+        serit.classList.remove("yora-kumanda-serit--gorunur");
+        _raf(function () {
+            _raf(function () { serit.classList.add("yora-kumanda-serit--gorunur"); });
+        });
+
+        _kumandaSeritZamanlayici = window.setTimeout(function () {
+            serit.classList.remove("yora-kumanda-serit--gorunur");
+            _kumandaSeritGizlemeZamanlayici = window.setTimeout(function () {
+                serit.hidden = true;
+            }, 320); // .yora-kumanda-serit CSS transition suresiyle AYNI
+        }, 3500);
+
+        _kartVurgula("yoraKartEszamanli");
+    }
+
+    /// Bir metrik kartina kisa, abartisiz bir vurgu animasyonu uygular.
+    function _kartVurgula(kartId) {
+        var kart = document.getElementById(kartId);
+        if (!kart) { return; }
+
+        kart.classList.remove("yora-metrik-kart--vurgu");
+        // Reflow zorlanir ki sinif ust uste eklenirse animasyon HER SEFERINDE
+        // yeniden baslasin (CSS animation ayni sinifin tekrarinda tetiklenmez).
+        void kart.offsetWidth;
+        kart.classList.add("yora-metrik-kart--vurgu");
+
+        window.setTimeout(function () {
+            kart.classList.remove("yora-metrik-kart--vurgu");
+        }, 900);
+    }
+
+    function _kumandaSeridiSifirla() {
+        if (_kumandaSeritZamanlayici) { window.clearTimeout(_kumandaSeritZamanlayici); _kumandaSeritZamanlayici = null; }
+        if (_kumandaSeritGizlemeZamanlayici) { window.clearTimeout(_kumandaSeritGizlemeZamanlayici); _kumandaSeritGizlemeZamanlayici = null; }
+
+        var serit = document.getElementById("yoraKumandaSerit");
+        if (serit) {
+            serit.hidden = true;
+            serit.classList.remove("yora-kumanda-serit--gorunur");
+        }
+
+        _kumandaBekleyen = null;
+    }
+
+    // =================================================================
+    // PARCA 5.4 — QR kose vurgusu (sahne adiminin YALNIZCA OKUNMASI)
+    // =================================================================
+    function _qrVurguAyarla(aktif) {
+        var el = document.getElementById("yoraQrKoseli");
+        if (!el) { return; }
+        if (aktif) { el.classList.add("yora-qr-koseli--vurgu"); }
+        else { el.classList.remove("yora-qr-koseli--vurgu"); }
+    }
+
+    // "sahne" paketi: { adim, bilgi }. Adim KODDAN gelir (YoraSahneAdimi
+    // enum adi); istemci burada yalniz eslemeyi okur, faz/durum URETMEZ.
+    function _sahneIsle(veri) {
+        if (!veri) { return; }
+        var adim = veri.adim || "";
+
+        if (adim === "Serbest") {
+            _serbestModAktif = true;
+            _qrVurguAyarla(false);
+            return;
+        }
+
+        _serbestModAktif = false;
+
+        var aktifMi = false;
+        for (var i = 0; i < _AKTIF_SAHNE_ADIMLARI.length; i++) {
+            if (_AKTIF_SAHNE_ADIMLARI[i] === adim) { aktifMi = true; break; }
+        }
+        _qrVurguAyarla(aktifMi);
+    }
+
+    function _qrKoseliniHazirla() {
+        var img = document.getElementById("yoraQrKoseliImg");
+        var yok = document.getElementById("yoraQrKoseliYok");
+        if (!img) { return; }
+
+        // Gorsel yuklenemezse (Berk henuz koymadiysa) widget BOZULMAZ:
+        // img gizlenir, yerine sessiz bir yer tutucu gelir.
+        img.addEventListener("error", function () {
+            img.hidden = true;
+            if (yok) { yok.hidden = false; }
+        });
     }
 
     // =================================================================
@@ -770,6 +1001,20 @@ var Yora = (function ($) {
             _kartlariCiz();
             _alarmCiz();
 
+            // PARCA 5.4: veri paketIsle'de ANINDA modele yazildi (_spikerBekleyen /
+            // _kumandaBekleyen), asil DOM/animasyon guncellemesi burada, rAF
+            // ritminde yapilir (render kisitlamasi 4.2 spiker/kumanda icin de gecerli).
+            if (_spikerBekleyen) {
+                var _sb = _spikerBekleyen;
+                _spikerBekleyen = null;
+                _spikerCiz(_sb);
+            }
+            if (_kumandaBekleyen) {
+                var _kb = _kumandaBekleyen;
+                _kumandaBekleyen = null;
+                _kumandaCiz(_kb);
+            }
+
             if (_grafiklerHazir) {
                 _suggestedMaxAyarla(_grafik1, ["y"], [_g.eszamanli]);
                 _suggestedMaxAyarla(_grafik1, ["y1"], [_g.islemSn]);
@@ -938,9 +1183,11 @@ var Yora = (function ($) {
             // --- Alarm seviyesi ---
             _alarmSifirla();
 
-            // --- Spiker paneli (Parca 6 henuz baglanmadi; yer tutucu metni geri getirir) ---
-            var aiBos = document.querySelector(".yora-ai-bos");
-            if (aiBos) { aiBos.textContent = "Canlı spiker Parça 6'da bağlanacak."; }
+            // --- Spiker paneli, kumanda seridi, QR vurgusu (Parca 5.4) ---
+            _spikerPaneliSifirla();
+            _kumandaSeridiSifirla();
+            _serbestModAktif = false;
+            _qrVurguAyarla(false);
 
             // --- Ust bar: durum rozeti + kronometre ---
             kronometreDurdur();
@@ -1447,6 +1694,11 @@ var Yora = (function ($) {
                     _log("SahneDurdur ->", yanit);
                     kronometreDurdur();
                     _alarmSifirla();
+                    // Yedek guvence: sunucunun "sahne" olayi bu koşuda hic
+                    // gelmemis olsa bile (orn. /yora/teshis uzerinden elle
+                    // baslatilmis bir yuk) QR vurgusu durunca kapansin.
+                    _serbestModAktif = false;
+                    _qrVurguAyarla(false);
                 });
             });
 
@@ -1457,6 +1709,8 @@ var Yora = (function ($) {
                         _log("GeriAl ->", yanit);
                         kronometreDurdur();
                         _alarmSifirla();
+                        _serbestModAktif = false;
+                        _qrVurguAyarla(false);
                     });
                 };
                 if (window.App && typeof App.onayModal === "function") {
@@ -1530,6 +1784,7 @@ var Yora = (function ($) {
     $(function () {
         _butonlariBagla();
         _grafikleriKur();
+        _qrKoseliniHazirla();
         if (!_rafBasladi) { _rafBasladi = true; _raf(_cizimDongusu); }
         baglan();
     });

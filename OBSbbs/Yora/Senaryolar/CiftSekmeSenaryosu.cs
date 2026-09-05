@@ -55,7 +55,7 @@ namespace OBSbbs.Yora.Senaryolar
 
         public override string Ad
         {
-            get { return "Çift Sekme / Mükerrer Seçim"; }
+            get { return "Çift Sekme / Tekrarlanan Seçim"; }
         }
 
         public override string Aciklama
@@ -157,7 +157,7 @@ namespace OBSbbs.Yora.Senaryolar
                          "öğrenci: " + ogrenci.OgrenciNo + ".");
             bulgular.Add("SAHNE: ölçülen Kontenjan=" + sahne.Kontenjan + ", DoluKontenjan=" + sahne.DoluKontenjan +
                          ". Kontenjan bilerek boş bırakıldı; reddin sebebi kontenjan olmasın, sınanan kural " +
-                         "mükerrer seçim reddi olsun diye.");
+                         "tekrarlanan seçim reddi olsun diye.");
 
             // -----------------------------------------------------------------
             // 3) Bariyer: AYNI ogrenci, AYNI ders, 2 istek
@@ -239,7 +239,7 @@ namespace OBSbbs.Yora.Senaryolar
             else
             {
                 bulgular.Add("Filtreli eşsiz indeks (UX_YoraSimSecimleri_Aktif) devreye GİRMEDİ: red, zincirin " +
-                             "Adım 6 mükerrer kontrolünden geldi. Beklenen davranış budur — Adım 0'daki " +
+                             "Adım 6 tekrar kontrolünden geldi. Beklenen davranış budur — Adım 0'daki " +
                              "UPDLOCK/HOLDLOCK aynı öğrenci satırı için iki isteği sıraya soktuğundan ikinci " +
                              "istek birincinin kaydını görür. İndeks, kilidin aşılması hâlinde devreye girecek " +
                              "son savunma hattıdır.");
@@ -264,7 +264,7 @@ namespace OBSbbs.Yora.Senaryolar
             if (aktifSatir != 1)
             {
                 string kritikMesaj = "KRİTİK: aynı öğrenci+ders için aktif satır sayısı " + aktifSatir +
-                                     " ölçüldü; tam 1 olmalıydı. Mükerrer koruma tutmadı.";
+                                     " ölçüldü; tam 1 olmalıydı. Tekrarlanan seçim koruması tutmadı.";
 
                 bulgular.Add(kritikMesaj + " Bu, sistemin çöktüğü anlamına gelir ve gizlenmez.");
                 baglam.Log.Sistem(kritikMesaj, true);

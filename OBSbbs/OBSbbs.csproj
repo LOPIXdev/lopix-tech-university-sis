@@ -398,6 +398,11 @@
     <Compile Include="Yora\Services\YoraSahneServisi.cs" />
     <Compile Include="Yora\Services\YoraSimSecimServisi.cs" />
     <Compile Include="Yora\Services\YoraTelemetriServisi.cs" />
+    <Compile Include="Yora\Core\YoraPersona.cs" />
+    <Compile Include="Yora\Models\YoraPencereOzeti.cs" />
+    <Compile Include="Yora\Llm\YoraAiKapisi.cs" />
+    <Compile Include="Yora\Llm\YoraYerelSpiker.cs" />
+    <Compile Include="Yora\Services\YoraSpikerServisi.cs" />
     <Compile Include="Yora\Services\YoraTohumServisi.cs" />
     <Compile Include="Yora\Services\YoraYukUretici.cs" />
     <Compile Include="Yora\YoraSabitler.cs" />
@@ -655,6 +660,7 @@
     <Content Include="Yeda\Views\Gateway\.gitkeep" />
     <Content Include="Yeda\Views\Shared\.gitkeep" />
     <Content Include="Yeda\App_Data\yeda-persona.md" />
+    <Content Include="Yora\App_Data\yora-persona.md" />
     <Content Include="Yaza\Views\Web.config" />
     <Content Include="Yaza\Views\YazaGateway\Giris.cshtml" />
     <Content Include="Yaza\Views\YazaGateway\Konsol.cshtml" />

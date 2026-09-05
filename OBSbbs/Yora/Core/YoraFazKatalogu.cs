@@ -90,7 +90,7 @@ namespace OBSbbs.Yora.Core
                     "MUKERRER_SECIM",
                     new YoraFazKaydi("MUKERRER_SECIM", "FC-5.2", "İş Kuralları Motoru",
                         new[] { "BR-04" },
-                        "Aynı kosuda aynı dersin mükerrer seçim denemesi reddediliyor.")
+                        "Aynı kosuda aynı dersin tekrarlanan seçim denemesi reddediliyor.")
                 },
                 {
                     "ALTTAN_DERS_ONCELIK",

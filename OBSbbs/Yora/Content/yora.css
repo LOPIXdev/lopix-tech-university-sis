@@ -532,7 +532,9 @@
 .yora-alarm-bant--3 { border-color: var(--yora-kirmizi); background: rgba(248, 81, 73, 0.16);  color: var(--yora-kirmizi); }
 
 /* ================================================================
-   PARCA 4.3 — KANIT SERIDI (AI yer tutucu + veritabani dogrulama)
+   PARCA 4.3 — KANIT SERIDI (veritabani dogrulama)
+   AI spiker alani FFB 5.4'te ayri bir panele (.yora-spiker-panel)
+   tasindi; bu seritte artik yalniz kanit butonlari kaldi.
    ================================================================ */
 .yora-kanit-serit {
     flex: 0 0 auto;
@@ -540,28 +542,6 @@
     align-items: stretch;
     gap: 12px;
 }
-
-.yora-ai-yertutucu {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border: 1px dashed var(--yora-cizgi);
-    border-radius: 8px;
-    background: var(--yora-panel);
-    color: var(--yora-soluk);
-}
-
-.yora-ai-etiket {
-    flex: 0 0 auto;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--yora-vurgu);
-}
-
-.yora-ai-bos { font-size: 12px; font-style: italic; }
 
 .yora-btn-kanit {
     flex: 0 0 auto;
@@ -993,3 +973,250 @@
 }
 
 .yora-dogrulama-zaman { font-size: 10px; color: var(--yora-soluk); }
+
+/* ================================================================
+   FFB 5.4 — CANLI SPIKER PANELI
+   Grafiklerin hemen altinda, BELIRGIN: buyuk punto cumle, yumusak gecis
+   (ani degisim YOK — jüri cumleyi kacirmasin), kaynak etiketi HER ZAMAN
+   gorunur (CLAUDE_YORA.md Bolum 8 — AI ciktisi metrik degil "YORA yorumu").
+   Yeni cumle gelmedigi surece mevcut cumle KALIR, "bekleniyor" YAZILMAZ.
+   ================================================================ */
+.yora-spiker-panel {
+    flex: 0 0 auto;
+    border: 1px solid var(--yora-cizgi);
+    border-left: 4px solid var(--yora-vurgu);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(88, 166, 255, 0.08), var(--yora-panel) 65%);
+    padding: 14px 20px;
+}
+
+.yora-spiker-ust {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.yora-spiker-avatar {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #04101f;
+    background: var(--yora-vurgu);
+}
+
+.yora-spiker-baslik {
+    flex: 1 1 auto;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+/* Kaynak etiketi goze BATMAZ ama HER ZAMAN VARDIR (jüri sorarsa dürüst
+   cevap ekranda dursun). "ai" vurgu rengiyle, "yerel" soluk renkle. */
+.yora-spiker-kaynak {
+    flex: 0 0 auto;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+
+.yora-spiker-kaynak[hidden] { display: none; }
+
+.yora-spiker-kaynak--ai    { color: var(--yora-vurgu); }
+.yora-spiker-kaynak--yerel { color: var(--yora-soluk); }
+
+.yora-spiker-cumle-kap {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+}
+
+/* Juri UZAKTAN okuyacak -> BUYUK punto. */
+.yora-spiker-cumle {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--yora-metin);
+    transition: opacity 220ms ease, transform 220ms ease;
+    opacity: 1;
+    transform: none;
+}
+
+.yora-spiker-cumle--bos {
+    font-size: 15px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--yora-soluk);
+}
+
+/* Yeni cumle gelirken KISA bir "cikis" (soluklasma + yukari kayma), sonra
+   metin degisip "giris" animasyonuyla geri gelir. Toplam ~520ms — yumusak,
+   ani sicrama yok. */
+.yora-spiker-cumle--cikis {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.yora-spiker-cumle--giris {
+    animation: yora-spiker-giris 320ms ease-out;
+}
+
+@keyframes yora-spiker-giris {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.yora-spiker-gecmis {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.yora-spiker-gecmis-satir {
+    font-size: 11.5px;
+    color: var(--yora-soluk);
+    opacity: 0.75;
+    line-height: 1.4;
+}
+
+/* ================================================================
+   FFB 5.4 — JURI KOMUTU SERIDI (kumanda -> ekran GERCEK bagi)
+   Overlay: govde akisini ITMEZ (position:fixed), 3-4 sn gorunup kendiliginden
+   solar. Jurinin telefondan cevirdigi vitesin buyuk ekrandaki KARSILIGI
+   gorunmezse etkilesim hissi kaybolur.
+   ================================================================ */
+.yora-kumanda-serit {
+    position: fixed;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--yora-vurgu);
+    background: rgba(13, 17, 23, 0.94);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color: var(--yora-vurgu);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.yora-kumanda-serit[hidden] { display: none; }
+
+.yora-kumanda-serit--gorunur {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.yora-kumanda-serit-etiket {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+.yora-kumanda-serit-metin {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Vites degisince ilgili metrik kartinin hafif, ABARTISIZ vurgusu — sert
+   yanip sonme yerine tek, sonup giden bir "nabiz". */
+@keyframes yora-kart-vurgu {
+    0%   { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.55); border-color: var(--yora-vurgu); }
+    70%  { box-shadow: 0 0 0 10px rgba(88, 166, 255, 0); border-color: var(--yora-vurgu); }
+    100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0); border-color: var(--yora-cizgi); }
+}
+
+.yora-metrik-kart--vurgu {
+    animation: yora-kart-vurgu 900ms ease-out;
+}
+
+/* ================================================================
+   FFB 5.4 — QR KOSE (sabit, her zaman gorunur)
+   Gorseli Berk koyacak; burada yalniz yer tutucu + vurgu durumu var.
+   Koşu calisirken (Serbest asamasi HARIC) vurgulanir, serbest moda
+   gecince (jüri kontrolu devraldiginda) normale doner (bkz. yora.js
+   _sahneIsle — adim bilgisi KODDAN gelir, istemci URETMEZ).
+   ================================================================ */
+.yora-qr-koseli {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--yora-cizgi);
+    background: var(--yora-panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    transition: border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.yora-qr-koseli-panel {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    /* QR okunurlugu icin AYRI BEYAZ zemin (koyu kokpit kontrasti). */
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.yora-qr-koseli-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.yora-qr-koseli-yok {
+    font-size: 9px;
+    color: #6b7681;
+    text-align: center;
+    padding: 4px;
+}
+
+.yora-qr-koseli-not {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--yora-soluk);
+    text-align: center;
+}
+
+.yora-qr-koseli--vurgu {
+    border-color: var(--yora-vurgu);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(88, 166, 255, 0.35);
+    animation: yora-qr-nabiz 2.2s ease-in-out infinite;
+}
+
+.yora-qr-koseli--vurgu .yora-qr-koseli-not { color: var(--yora-vurgu); }
+
+@keyframes yora-qr-nabiz {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(88, 166, 255, 0.35); }
+    50%      { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 7px rgba(88, 166, 255, 0.12); }
+}

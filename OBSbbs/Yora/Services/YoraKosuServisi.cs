@@ -133,6 +133,16 @@ namespace OBSbbs.Yora.Services
                     return SonucModel<Guid>.HataSonuc(calisiyorSonuc.Mesaj);
                 }
 
+                // 4b) Canli spikeri baslat. BURADA baslatilir (sahne akisindaki
+                //     YoraTelemetriServisi.Baslat satirinda degil) cunku KosuBaslat
+                //     hem tek dugmeli sahnenin hem /yora/teshis uzerinden elle
+                //     baslatmanin ORTAK gecis noktasidir. Telemetri ornekleyicisi
+                //     henuz ayakta olmayabilir; spiker bu durumda ornek bulamaz ve
+                //     SESSIZ kalir (Katman 3) — hazirlik/geri sayim boyunca hicbir
+                //     sey yayinlamaz. Yora.Ai.Enabled=false ise metot kendisi
+                //     sessizce cikar; exception sizdirmaz.
+                YoraSpikerServisi.Baslat(kosuId);
+
                 // 5) Kosu TABANINI yakala (dogrulama paneli kiyaslamasi icin).
                 //    Salt-okuma; basarisiz olursa panel "taban yok" gosterir, kosu DURMAZ.
                 try
@@ -194,6 +204,11 @@ namespace OBSbbs.Yora.Services
                 // exception sizdirmaz, ayrica sarilmaz.
                 YoraLogServisi.TahliyeDurdur();
                 YoraTelemetriServisi.Durdur();
+
+                // Spiker de burada durur: ucusta olan bir AI cevabi varsa
+                // pencere numarasi degistigi icin "gec gelen cevap" sayilip
+                // ATILIR — kosu bittikten sonra ekrana yorum dusmez.
+                YoraSpikerServisi.Durdur();
 
                 // FFB 5.1-ek5: PIN yasam dongusu KOSU yasam dongusunden
                 // BAGIMSIZDIR — burada ARTIK YoraPinYoneticisi.Temizle()
