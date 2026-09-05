@@ -1,0 +1,161 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>YORA - SignalR Teşhis</title>
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+    <style>
+        body { padding: 24px; background-color: #1b1e21; color: #e9ecef; }
+        .yora-panel { max-width: 900px; margin: 0 auto; }
+        #yoraKonsol {
+            background-color: #0d0f11;
+            color: #7ee787;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            height: 320px;
+            overflow-y: auto;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .rozet-buyuk { font-size: 1rem; padding: 0.5em 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="yora-panel">
+        <h3>YORA — SignalR Teşhis Ekranı</h3>
+        <p class="text-muted">Bu ekran yalnızca bağlantı, taşıma katmanı ve toplu yayın (batching) davranışını doğrulamak içindir.</p>
+
+        <div class="mb-3">
+            <strong>Bağlantı Durumu:</strong>
+            <span id="rozetDurum" class="badge badge-secondary rozet-buyuk">Bağlanıyor...</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>Taşıma Katmanı:</strong>
+            <span id="rozetTasima" class="badge badge-dark rozet-buyuk">—</span>
+        </div>
+
+        <div class="mb-3">
+            <button id="btnPing" class="btn btn-primary" disabled>Ping</button>
+            <span id="pingSonuc" class="ml-2"></span>
+        </div>
+
+        <div class="mb-3">
+            <button id="btnTestYayini" class="btn btn-warning" disabled>Test Yayını (100 olay)</button>
+            <span id="testYayiniSonuc" class="ml-2"></span>
+        </div>
+
+        <h5>Ham Paket Akışı</h5>
+        <div id="yoraKonsol"></div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        $(function () {
+            var $rozetDurum = $("#rozetDurum");
+            var $rozetTasima = $("#rozetTasima");
+            var $btnPing = $("#btnPing");
+            var $btnTestYayini = $("#btnTestYayini");
+            var $pingSonuc = $("#pingSonuc");
+            var $testYayiniSonuc = $("#testYayiniSonuc");
+            var $konsol = $("#yoraKonsol");
+
+            var pingBaslangic = null;
+            var testPaketSayisi = 0;
+            var testOlaySayisi = 0;
+            var testSayimAktif = false;
+
+            function konsolaYaz(satir) {
+                var zaman = new Date().toISOString().substr(11, 12);
+                $konsol.append("[" + zaman + "] " + satir + "\n");
+                $konsol.scrollTop($konsol[0].scrollHeight);
+            }
+
+            function durumRozetiGuncelle(metin, sinif) {
+                $rozetDurum.text(metin).attr("class", "badge rozet-buyuk " + sinif);
+            }
+
+            var hub = $.connection.yoraHub;
+
+            hub.client.pong = function (yanit) {
+                if (pingBaslangic !== null) {
+                    var gecenMs = Date.now() - pingBaslangic;
+                    $pingSonuc.text("Gidiş-dönüş: " + gecenMs + " ms (sunucu UTC: " + yanit.sunucuZamaniUtc + ")");
+                    pingBaslangic = null;
+                }
+                konsolaYaz("PONG: " + JSON.stringify(yanit));
+            };
+
+            hub.client.durumGuncellendi = function (durum) {
+                konsolaYaz("DURUM: " + JSON.stringify(durum));
+            };
+
+            hub.client.topluPaket = function (paket) {
+                konsolaYaz("TOPLU PAKET (" + paket.length + " olay)");
+
+                if (testSayimAktif) {
+                    testPaketSayisi += 1;
+                    testOlaySayisi += paket.length;
+                    $testYayiniSonuc.text(testPaketSayisi + " paket / " + testOlaySayisi + " olay geldi.");
+                }
+            };
+
+            var grupOperator = "@ViewBag.GrupOperator";
+
+            $.connection.hub.start()
+                .done(function () {
+                    durumRozetiGuncelle("Bağlı", "badge-success");
+                    $rozetTasima.text($.connection.hub.transport ? $.connection.hub.transport.name : "—");
+                    $btnPing.prop("disabled", false);
+                    $btnTestYayini.prop("disabled", false);
+                    konsolaYaz("Bağlantı kuruldu.");
+                    hub.server.katil(grupOperator);
+                })
+                .fail(function () {
+                    durumRozetiGuncelle("Koptu", "badge-danger");
+                    konsolaYaz("Bağlantı kurulamadı.");
+                });
+
+            $.connection.hub.reconnecting(function () {
+                durumRozetiGuncelle("Yeniden bağlanıyor", "badge-warning");
+                konsolaYaz("Yeniden bağlanıyor...");
+            });
+
+            $.connection.hub.reconnected(function () {
+                durumRozetiGuncelle("Bağlı", "badge-success");
+                $rozetTasima.text($.connection.hub.transport ? $.connection.hub.transport.name : "—");
+                konsolaYaz("Yeniden bağlandı.");
+                hub.server.katil(grupOperator);
+                hub.server.durumuGetir();
+            });
+
+            $.connection.hub.disconnected(function () {
+                durumRozetiGuncelle("Koptu", "badge-danger");
+                $btnPing.prop("disabled", true);
+                $btnTestYayini.prop("disabled", true);
+                konsolaYaz("Bağlantı koptu.");
+            });
+
+            $btnPing.on("click", function () {
+                pingBaslangic = Date.now();
+                $pingSonuc.text("Ölçülüyor...");
+                hub.server.ping();
+            });
+
+            $btnTestYayini.on("click", function () {
+                testPaketSayisi = 0;
+                testOlaySayisi = 0;
+                testSayimAktif = true;
+                $testYayiniSonuc.text("Gönderiliyor...");
+                hub.server.testYayini(100);
+            });
+        });
+    </script>
+</body>
+</html>

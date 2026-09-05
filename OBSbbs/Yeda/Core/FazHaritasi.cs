@@ -46,7 +46,8 @@ namespace OBSbbs.Yeda.Core
                 { "hata",          new[] { "2.4", "8.2" } },
                 { "home",          new[] { "2.3" } },
                 { "adminlog",      new[] { "8.3" } },
-                { "devsandbox",    new[] { "8.4" } }
+                { "devsandbox",    new[] { "8.4" } },
+                { "yora",          new[] { "0.4" } }
             };
 
         /// <summary>

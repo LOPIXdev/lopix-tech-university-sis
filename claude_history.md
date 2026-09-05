@@ -3500,3 +3500,24 @@ YORA'nın iskelet katmanı kuruldu: sabitler, Web.config okuyan tek kapı (`Yora
 **SignalR Etkisi:** Yok — bu adımda hub/controller/servis yazılmadı, yalnızca view motoru ve ayar okuma katmanı kuruldu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 09:50:44]
+**Include in Project:**
+- `Yora/Hubs/YoraHub.cs`
+- `Yora/Core/YoraYayinci.cs`
+- `Yora/Controllers/YoraController.cs`
+- `Yora/Views/Yora/Teshis.cshtml`
+- `Scripts/jquery.signalR-2.4.3.js`, `Scripts/jquery.signalR-2.4.3.min.js` (SignalR.JS paketinin normalde VS kurulumunda otomatik kopyaladığı istemci dosyaları; NuGet manuel geri yükleme yapıldığından elle kopyalanıp eklendi)
+
+---
+
+- [Yora/Hubs/YoraHub.cs, Yora/Core/YoraYayinci.cs, Yora/Controllers/YoraController.cs, Yora/Views/Yora/Teshis.cshtml Oluşturuldu && Yora/YoraBootstrap.cs, Yeda/Core/FazHaritasi.cs, OBSbbs.csproj Güncellendi]
+YORA'nın tek SignalR hub'ı (durumsuz, exception sızdırmayan) ve toplu yayın kapısı (`YoraYayinci`, RAM kuyruğu + `YoraAyar.TickHz` frekansında zamanlayıcı, boş tick'te trafik üretmeyen) kuruldu; `YoraBootstrap` bu zamanlayıcıyı `Aktif` olduğunda başlatacak şekilde genişletildi. Admin'e kapalı, YEDA telemetrisinden muaf bir teşhis ekranı eklendi: bağlantı durumu, gerçek taşıma katmanı adı, Ping gidiş-dönüş süresi ve 100 olayın kaç pakette geldiğini gösteren Test Yayını — batching'in gerçekten çalıştığının kanıtı.
+
+**SignalR Etkisi:**
+- Hub adı: `yoraHub` (`[HubName("yoraHub")]`, `Yora/Hubs/YoraHub.cs`)
+- Gruplar: `YoraOperatorGrubu` (operatör/teşhis ekranı), `YoraKumandaGrubu` (kumanda paneli, bu adımda kullanılmıyor)
+- Eklenen 4 hub metodu: `Katil(string grupAdi)`, `DurumuGetir()`, `Ping()`, `TestYayini(int adet)` (yalnızca teşhis amaçlı, XML doc'ta belirtildi)
+- Yayın: `YoraYayinci` tek kapı üzerinden `Clients.Group("YoraOperatorGrubu").topluPaket(paket)` ile toplu; olay başına çağrı yok.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -46,6 +46,10 @@ namespace OBSbbs.Yora
                     }
 
                     GorunumMotoruKaydet();
+
+                    // Toplu yayin zamanlayicisi: kuyrukta olay birikse bile
+                    // zamanlayici calismiyorsa hicbir paket istemciye ulasmaz.
+                    YoraYayinci.Baslat();
                 }
                 catch (Exception ex)
                 {
