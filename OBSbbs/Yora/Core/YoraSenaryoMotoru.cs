@@ -70,6 +70,17 @@ namespace OBSbbs.Yora.Core
                 Kayit(new Senaryolar.AlttanDersOncelikSenaryosu());
                 Kayit(new Senaryolar.CiftSekmeSenaryosu());
                 Kayit(new Senaryolar.KrediLimitiKademeSenaryosu());
+
+                // Guvenlik senaryolari (FFB 9.4 / 4.3 / C4.2). Yukaridaki dort
+                // senaryodan farkli olarak bunlar GOLGE DUNYADA DEGIL, GERCEK
+                // cekirdek controller/servis/helper katmaninda calisir ve
+                // urettikleri denetim kayitlari cekirdegin kendi
+                // DenetimHelper cagrilarindan gelir (CLAUDE_YORA.md Bolum 5'in
+                // acikca tanidigi istisna). Ayrintili gerekce:
+                // Senaryolar/YoraGuvenlikSenaryoTemeli.cs.
+                Kayit(new Senaryolar.SqlEnjeksiyonSenaryosu());
+                Kayit(new Senaryolar.IdorDenemesiSenaryosu());
+                Kayit(new Senaryolar.BruteForceSenaryosu());
             }
             catch (Exception ex)
             {

@@ -3980,3 +3980,73 @@ Prompt'ta okumamı istediğiniz dosyaların tamamını diskten okudum (CLAUDE_YO
 Jüri sunumunda tek tek iş kurallarını canlı kanıtlayan dört senaryo yazıldı: bariyerle eşzamanlılaştırılmış kontenjan yarışı, çift sekme ve GNO kademeli kredi limiti gerçek ölçümlerle raporlanıyor; alttan ders senaryosu ise veri eksikliği nedeniyle uydurma sonuç üretmeden devre dışı bırakıldı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 17:35:58]
+Tüm gerekli dosyaları okudum (CLAUDE_YORA.md B5/B6, IYoraSenaryo, YoraSenaryoTemeli, HesapController, GirisHizSiniri, RolYetkiAttribute, DenetimHelper, Enums, ayrıca hedef servisler: OgrenciServisi.Listele, AdminOgrenciController.OgrenciNoBenzersizMi, TranskriptServisi.GetirTranskriptYetkili/GetirDersDetayi, NotServisi.GetirNotGirisEkrani, Ayarlar.GirisMaksDeneme).
+
+**Dokunulacak dosyalar:**
+- `Yora/Senaryolar/YoraGuvenlikSenaryoTemeli.cs` — **Oluşturulacak** (3 senaryonun ortak tabanı: payload seti, IslemLoglari ölçüm penceresi `MAX(IslemID)` öncesi/sonrası, sentetik HTTP bağlamı, sentetik IP dağıtıcısı)
+- `Yora/Senaryolar/SqlEnjeksiyonSenaryosu.cs` — **Oluşturulacak**
+- `Yora/Senaryolar/IdorDenemesiSenaryosu.cs` — **Oluşturulacak**
+- `Yora/Senaryolar/BruteForceSenaryosu.cs` — **Oluşturulacak**
+- `Yora/Core/YoraSenaryoMotoru.cs` — **Güncellenecek** (statik yapıcıya 3 satır `Kayit(...)`; başka değişiklik yok)
+
+Çekirdekte **hiçbir dosya değişmeyecek** — sadece çağrılacak. `Yora/Core/YoraFazKatalogu.cs`'e de dokunmaya gerek yok: `SQL_ENJEKSIYON` (FC-9.4), `IDOR_DENEMESI` (FXB-4.3), `BRUTEFORCE` (FXB-4.2) kayıtları katalogda **zaten mevcut**.
+
+Onay öncesi kararınıza sunmam gereken 3 nokta var:
+
+1. **`HesapController.Giris` POST'u nasıl çağıracağım.** "Kendi kendine HTTP isteği atma" yasağı var; ama action `Request.UserHostAddress`'e dokunuyor, dolayısıyla `ControllerContext`'siz çağrılamaz. Planım: reflection **yok**, `HttpContextBase`/`HttpRequestBase`/`HttpResponseBase`'den türeyen küçük sentetik bağlam sınıfları. Çekirdek controller kodu değişmez; yalnızca ortam sahtedir (Bölüm 6'nın "SAHNE" tanımına uyar: *"kullanıcıların gerçek HTTP oturumu değil süreç içi iş parçacığı olması"*). Doğrudan çağrıda `[ValidateAntiForgeryToken]` ve `ModelState` doğrulaması **çalışmaz** — bunu bulgulara dürüstçe yazacağım (gerçek HTTP yolunda payload'ların bir kısmı zaten ModelState'te elenirdi).
+
+2. **Hız sınırı sayısı 5 değil.** `Ayarlar.GirisMaksDeneme` varsayılanı **15** (`Ortak/Ayarlar.cs:49`, YazaAyar'dan çalışma zamanında okunuyor). Görevde "5. denemede kilit" yazıyor; ben ölçülen gerçek değeri raporlayacağım (kilidin düştüğü deneme no + o anki yapılandırılmış sınır), uydurma "5" basmayacağım. Döngü üst sınırı `min(limit+3, 40)`.
+
+3. **Sentetik IP kullanımı.** `GirisHizSiniri` IP anahtarlı; operatörün/jürinin gerçek IP'sini yakmamak için RFC 5737 belge blokları kullanacağım — SQL senaryosu `198.51.100.x`, BruteForce `203.0.113.x` — ve her koşuda **son oktet döner**, böylece sunum sırasında senaryo 5 dakika içinde tekrar çalıştırılabilir (aksi halde ikinci deneme baştan kilitli gelir ve ölçüm yapılamaz). Gerçek kullanıcı adı/hesap hiçbir yerde hedeflenmeyecek; giriş denemeleri var olmayan e-posta + payload ile yapılacak.
+
+Onay verirseniz (veya bu 3 maddeden birini değiştirmek isterseniz) kodu yazıp Bölüm 11 raporuyla kapatıyorum.
+
+### [2026-09-05 17:52:12]
+**Bu senaryolar gerçek çekirdeğe gider — gölgeye değil.** Üçü de `OBSbbs.Controllers` / `OBSbbs.Services` / `OBSbbs.Helpers` sınıflarını doğrudan çağırır ve ürettikleri denetim kayıtları çekirdeğin kendi `DenetimHelper` çağrılarından gelir: `IslemTipi=GirisBasarisiz` ve `IslemTipi=Guvenlik` (`HesapController.Giris`), `IslemTipi=YetkisizErisim` (`TranskriptServisi` + `NotServisi`). YORA bu kayıtları **üretmez, yalnızca `SELECT` ile sayar** — CLAUDE_YORA.md Bölüm 5'in açıkça tanıdığı istisna, gerekçesi `YoraGuvenlikSenaryoTemeli.cs` XML doc'una yazıldı. **Çekirdekte değiştirilen dosya YOKTUR** (aşağıdaki `.csproj` istisnası hariç, o da yalnızca yeni dosya kaydı).
+
+## [FFB 9.4 / 4.3 / C4.2] Üç Güvenlik Senaryosu
+
+- **Değişen dosyalar:** `Yora/Senaryolar/YoraGuvenlikSenaryoTemeli.cs`, `SqlEnjeksiyonSenaryosu.cs`, `IdorDenemesiSenaryosu.cs`, `BruteForceSenaryosu.cs` (Oluşturuldu) · `Yora/Core/YoraSenaryoMotoru.cs`, `OBSbbs.csproj` (Güncellendi)
+- **Amaç:** Jüriye SQL enjeksiyon reddini, IDOR reddini ve kaba kuvvet hız sınırını sahte dalla değil, gerçek çekirdek üzerinden ölçülmüş sayılarla kanıtlamak.
+- **Neden:** Gölge kodda "reddedildi" satırı göstermek yalnızca kendi yazdığımız dalın çalıştığını kanıtlar; güvenliği kanıtlamaz.
+- **Değişiklik Özeti:**
+  - `YoraGuvenlikSenaryoTemeli.cs` → 8 payload'lık sabit set, `MAX(IslemID)` tabanlı denetim penceresi (salt okuma), reflection'sız sentetik `HttpContextBase` ve dönen RFC 5737 sentetik IP dağıtıcısı.
+  - `SqlEnjeksiyonSenaryosu.cs` → 32 deneme: `HesapController.Giris` (8), `OgrenciServisi.Listele` ogrenciNo+adSoyad (16), `AdminOgrenciController.OgrenciNoBenzersizMi` (8).
+  - `IdorDenemesiSenaryosu.cs` → 3 sonda: `GetirTranskriptYetkili` [BR-31], `GetirDersDetayi` [BR-30], `GetirNotGirisEkrani` [BR-21] — hepsi salt okuma yolu.
+  - `BruteForceSenaryosu.cs` → var olmayan e-postaya ardışık deneme; kilit noktası ölçülür.
+  - `YoraSenaryoMotoru.cs` → statik yapıcıya 3 `Kayit(...)` satırı + gerekçe yorumu.
+  - `OBSbbs.csproj` → 4 `<Compile Include>` satırı (temas noktası (e); "Include in Project"in kendisi, derlemeyi doğrulayabilmek için elle yapıldı).
+- **Sonuç ve Etki:** `msbuild /t:Rebuild` → **0 hata, 0 uyarı**; `csc /langversion:7.3` dört yeni dosyayı da derledi. Senaryolar operatör ekranında diğer dördünün altında listelenir. Faz etiketleri katalogdan gelir (`FC-9.4`, `FXB-4.3`, `FXB-4.2`) — `YoraFazKatalogu.cs`'e dokunulmadı, üç kayıt da zaten mevcuttu.
+- **DB Değişikliği:** Yok. Şema, EDMX, migration yok. Hiçbir senaryo hiçbir tabloya yazmaz — ne gölge ne gerçek. Gerçek tablolara yalnızca `SELECT` yapılır (`Ogretmenler`, `Ogrenciler`, `Dersler`, `DersSecimleri`, `IslemLoglari`).
+- **YEDA/YAZA Etkisi:** `FazHaritasi.cs` güncellenmedi (yeni controller yok). `YazaAyar` etkilenmedi ama **okunur**: hız sınırı `Ayarlar.GirisMaksDeneme` üzerinden çalışma zamanında alınır, koda gömülü değildir.
+- **SignalR Etkisi:** Yok. Yeni hub metodu/olay adı yok; senaryolar mevcut `YoraYayinci` "senaryo" olayını motor üzerinden kullanır.
+- **LIVE TEST Önerileri:**
+  - [ ] Koşu başlat → `SQL_ENJEKSIYON` çalıştır → AdminLog'da `GirisBasarisiz` kayıtlarının açıklamasında koşum imzasını gör.
+  - [ ] `IDOR_DENEMESI` çalıştır → AdminLog'da `[BR-31]/[BR-30]/[BR-21]` içeren 3 `YetkisizErisim` kaydını gör.
+  - [ ] `BRUTEFORCE` çalıştır → kilit noktasının `GirisMaksDeneme + 1` çıktığını doğrula; sonra **hemen tekrar çalıştır** (IP döndüğü için ikinci koşu da ölçüm üretmeli).
+  - [ ] YazaAyar'dan `GIRIS_MAKS_DENEME`'yi 5 yapıp BRUTEFORCE'u tekrar çalıştır → kilit 6. denemeye kaysın.
+- **Risk ve Dikkat:**
+  - Hız sınırı varsayılanı **15**, 5 değil (`Ortak/Ayarlar.cs:49`). Senaryo "5" yazmaz; ölçülen kilit denemesini ve o anki yapılandırılmış sınırı ayrı ayrı basar, ikisi tutmazsa bunu bulgu olarak işaretler.
+  - Doğrudan çağrı yolunda `[ValidateAntiForgeryToken]` ve `ModelState` doğrulaması çalışmaz. Bu ölçümü **zorlaştıran** yönde bir varsayımdır (payload'ları savunmanın daha derinine sokar) ve bulgulara yazılır.
+  - Hız sınırı tespiti çekirdeğin TempData mesajının metnine bakar. Çekirdek değiştirilmedi; imza tutmazsa senaryo "ölçülemedi" der, uydurma sayı basmaz.
+  - Denetim penceresi ID aralığıdır; senaryo sürerken sisteme giren başka kullanıcının kaydı da aralığa düşebilir. Bu yüzden her senaryo ayrıca kendi imzasıyla (koşum nonce'u / BR kodu+hedef ID / sentetik IP) eşleşen kayıtları ayrı sayar.
+  - Payload seti yıkıcı ifade içermez (DROP/DELETE/UPDATE/TRUNCATE/xp_cmdshell yok) — gerekçesi XML doc'ta: parametreli sorgu bunları da yutar, ama bir gün bir hedef parametresiz yazılırsa veritabanı gider.
+  - Gerçek hesap hiç hedef alınmadı; admin hesabı özellikle hedef alınmadı (uyarı hem XML doc'a hem koda yazıldı). Var olmayan e-posta kullanıldığı için 15 dakikalık hesap kilidi yolu hiç tetiklenmez.
+- **Yapılmayanlar:** Kendi kendine HTTP isteği atılmadı. Web.config güvenlik ayarları gevşetilmedi. Yazma yolları (`NotlariKaydet`, `DersOnayla`, `Ekle/Guncelle/Pasiflestir`) hedef alınmadı. Yeni [BR-XX] kodu tanımlanmadı — mevcut [BR-21]/[BR-30]/[BR-31] doğrulandı.
+
+**Include in Project** (SDK-style değil): bu 4 dosyayı `.csproj`'ye ben ekledim (derleme doğrulaması için), Visual Studio'da ayrıca "Include in Project" yapmanıza gerek yok — yalnızca Solution Explorer'da "Show All Files" ile görünürlüğü teyit edin:
+- `Yora/Senaryolar/YoraGuvenlikSenaryoTemeli.cs`
+- `Yora/Senaryolar/SqlEnjeksiyonSenaryosu.cs`
+- `Yora/Senaryolar/IdorDenemesiSenaryosu.cs`
+- `Yora/Senaryolar/BruteForceSenaryosu.cs`
+
+Not: `git status`'ta görünen `claude_history.md` değişikliği bana ait değil — oturum günlüğü kancasının eklediği satırlar.
+
+---
+
+- Yora/Senaryolar/YoraGuvenlikSenaryoTemeli.cs & Yora/Senaryolar/SqlEnjeksiyonSenaryosu.cs & Yora/Senaryolar/IdorDenemesiSenaryosu.cs & Yora/Senaryolar/BruteForceSenaryosu.cs Oluşturuldu && Yora/Core/YoraSenaryoMotoru.cs & OBSbbs.csproj Güncellendi
+Jüriye gösterilecek güvenlik kanıtının sahte olmaması için üç senaryo gölge dünyada değil gerçek çekirdek üzerinde çalıştırıldı: SQL enjeksiyon dizgeleri gerçek giriş/arama/doğrulama uçlarına gönderilip reddedildikleri, IDOR denemeleri gerçek yetki zincirinde [BR-31]/[BR-30]/[BR-21] ile durduruldukları ve kaba kuvvet denemelerinin gerçek hız sınırına takıldığı — hepsi `IslemLoglari`'na düşen gerçek kayıt sayısıyla birlikte — ölçülerek raporlanıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
