@@ -46,6 +46,19 @@ namespace OBSbbs.Yora.Controllers
             return View("~/Yora/Views/Yora/Teshis.cshtml");
         }
 
+        /// <summary>YORA komuta merkezi (juri sunum ekrani). Kendi koyu layout'unu kullanir.</summary>
+        [HttpGet]
+        public ActionResult Merkez()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return HttpNotFound();
+            }
+
+            ViewBag.GrupOperator = YoraSabitler.GRUP_OPERATOR;
+            return View("~/Yora/Views/Yora/Merkez.cshtml");
+        }
+
         /// <summary>Yeni bir simulasyon kosusu baslatir.</summary>
         [HttpPost]
         [AjaxValidateAntiForgeryToken]

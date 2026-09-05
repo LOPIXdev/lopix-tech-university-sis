@@ -1,0 +1,454 @@
+/* =====================================================================
+   YORA Komuta Merkezi - bagimsiz stil dosyasi
+   Ana projenin Site.css'ini ETKILEMEZ: tum seciciler .yora- onekli
+   ya da #yora-kokpit altinda. Yaza/Content/yaza.css organizasyonunu
+   taklit eder.
+
+   ERISILEBILIRLIK NOTU: renk TEK ayirt edici degildir. Her log satiri
+   ve her alarm durumu ayrica metin/ikon rozeti tasir. Projeksiyon
+   perdesi kirmizi ile turuncuyu ayirt ettirmeyebilir; juri salonu
+   icin metin sart.
+   ===================================================================== */
+
+#yora-kokpit {
+    /* ---------------- RENK PALETI (:root yerine kok kapsayici) ------- */
+    --yora-yesil:   #3fb950; /* islem basarili */
+    --yora-sari:    #d29922; /* is kurali reddi (beklenen ret) */
+    --yora-turuncu: #db6d28; /* yuksek gecikme / uyari esigi */
+    --yora-kirmizi: #f85149; /* hata / beklenmeyen basarisizlik */
+    --yora-mor:     #a371f7; /* kritik / guvenlik olayi */
+
+    --yora-zemin:   #0d1117;
+    --yora-panel:   #161b22;
+    --yora-panel-2: #1c2128;
+    --yora-cizgi:   #30363d;
+    --yora-metin:   #c9d1d9;
+    --yora-soluk:   #8b949e;
+    --yora-vurgu:   #58a6ff;
+
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--yora-zemin);
+    color: var(--yora-metin);
+    font-family: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+#yora-kokpit *,
+#yora-kokpit *::before,
+#yora-kokpit *::after {
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------- UST BAR */
+.yora-ustbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--yora-cizgi);
+    background: var(--yora-panel);
+    z-index: 5;
+}
+
+.yora-ustbar-sol {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.yora-logo {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--yora-vurgu);
+}
+
+.yora-logo-alt {
+    font-size: 10px;
+    color: var(--yora-soluk);
+    letter-spacing: 2px;
+}
+
+.yora-ustbar-orta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+/* kosu durumu rozeti */
+.yora-durum-rozet {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+.yora-durum-rozet .yora-durum-ikon { font-style: normal; }
+
+.yora-durum-rozet.durum-calisiyor { color: var(--yora-yesil); border-color: var(--yora-yesil); }
+.yora-durum-rozet.durum-hazir     { color: var(--yora-soluk); }
+.yora-durum-rozet.durum-durduruldu { color: var(--yora-sari); border-color: var(--yora-sari); }
+.yora-durum-rozet.durum-tamamlandi { color: var(--yora-vurgu); border-color: var(--yora-vurgu); }
+.yora-durum-rozet.durum-hata       { color: var(--yora-kirmizi); border-color: var(--yora-kirmizi); }
+
+/* kronometre */
+.yora-kronometre {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yora-metin);
+}
+
+/* baglanti durumu */
+.yora-baglanti {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+.yora-baglanti-nokta {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--yora-soluk);
+    flex: 0 0 auto;
+}
+
+.yora-baglanti.bagli .yora-baglanti-nokta {
+    background: var(--yora-yesil);
+    animation: yora-nabiz 2.4s ease-out infinite;
+}
+
+.yora-baglanti.koptu .yora-baglanti-nokta { background: var(--yora-kirmizi); }
+.yora-baglanti.yeniden .yora-baglanti-nokta { background: var(--yora-sari); }
+
+@keyframes yora-nabiz {
+    0%   { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.45); }
+    70%  { box-shadow: 0 0 0 7px rgba(63, 185, 80, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+}
+
+.yora-ustbar-sag {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* --------------------------------------------------------- KONTROL BUTONLARI */
+.yora-btn {
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    padding: 7px 13px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--yora-metin);
+    border: 1px solid var(--yora-cizgi);
+}
+
+.yora-btn:hover { border-color: var(--yora-vurgu); color: var(--yora-vurgu); }
+
+.yora-btn-basla  { border-color: var(--yora-yesil); color: var(--yora-yesil); }
+.yora-btn-basla:hover  { background: rgba(63, 185, 80, 0.10); color: var(--yora-yesil); }
+.yora-btn-durdur { border-color: var(--yora-sari); color: var(--yora-sari); }
+.yora-btn-durdur:hover { background: rgba(210, 153, 34, 0.10); color: var(--yora-sari); }
+.yora-btn-gerial { border-color: var(--yora-kirmizi); color: var(--yora-kirmizi); }
+.yora-btn-gerial:hover { background: rgba(248, 81, 73, 0.10); color: var(--yora-kirmizi); }
+
+.yora-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* --------------------------------------------------------------- GOVDE */
+.yora-govde {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 18px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+/* ------------------------------------------------- UST SERIT: METRIK KARTLARI */
+.yora-metrik-serit {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+.yora-metrik-kart {
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 8px;
+    background: var(--yora-panel);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.yora-metrik-etiket {
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+.yora-metrik-deger {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--yora-metin);
+    line-height: 1.1;
+    word-break: break-word;
+}
+
+.yora-metrik-deger.bos { color: var(--yora-soluk); }
+
+.yora-metrik-birim {
+    font-size: 10px;
+    color: var(--yora-soluk);
+}
+
+@media (max-width: 1200px) {
+    .yora-metrik-serit { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ------------------------------------------------------- ORTA: GRAFIK PANELLERI */
+.yora-grafik-serit {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.yora-panel-kart {
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 8px;
+    background: var(--yora-panel);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.yora-panel-baslik {
+    flex: 0 0 auto;
+    padding: 9px 13px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+    border-bottom: 1px solid var(--yora-cizgi);
+}
+
+.yora-grafik-govde {
+    position: relative;
+    padding: 10px 12px;
+    height: 220px;
+}
+
+.yora-grafik-govde canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.yora-grafik-bos {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--yora-soluk);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 1200px) {
+    .yora-grafik-serit { grid-template-columns: 1fr; }
+}
+
+/* --------------------------------------------------------- ALT: LOG ALANI */
+.yora-log-serit {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    min-height: 220px;
+}
+
+.yora-log-kart {
+    border: 1px solid var(--yora-cizgi);
+    border-radius: 8px;
+    background: var(--yora-panel);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.yora-log-liste {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 8px 10px;
+    background: var(--yora-zemin);
+    border-radius: 0 0 8px 8px;
+    font-size: 11.5px;
+}
+
+.yora-log-bos {
+    color: var(--yora-soluk);
+    padding: 6px 2px;
+}
+
+/* --- log satiri --- */
+.yora-log-satir {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 2px;
+    border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+    word-break: break-word;
+}
+
+.yora-log-satir:last-child { border-bottom: 0; }
+
+.yora-log-saat {
+    flex: 0 0 auto;
+    color: var(--yora-soluk);
+}
+
+/* seviye rozeti: renk TEK ayirt edici degil, metin de var */
+.yora-log-rozet {
+    flex: 0 0 auto;
+    display: inline-block;
+    min-width: 44px;
+    text-align: center;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+}
+
+.yora-log-metin { flex: 1 1 auto; }
+
+/* seviye renkleri (rozet + metin birlikte) */
+.yora-log-seviye-0 { color: var(--yora-soluk); }
+.yora-log-seviye-1 .yora-log-rozet,
+.yora-log-seviye-1 .yora-log-metin { color: var(--yora-yesil); }
+.yora-log-seviye-2 .yora-log-rozet,
+.yora-log-seviye-2 .yora-log-metin { color: var(--yora-sari); }
+.yora-log-seviye-3 .yora-log-rozet,
+.yora-log-seviye-3 .yora-log-metin { color: var(--yora-kirmizi); }
+.yora-log-seviye-4 .yora-log-rozet,
+.yora-log-seviye-4 .yora-log-metin { color: var(--yora-mor); font-weight: 700; }
+
+@media (max-width: 1200px) {
+    .yora-log-serit { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   ALARM KATMANI
+   <body> icinde en disda, position:fixed, pointer-events:none.
+   4 kenarda ic gölge (inset box-shadow) ile gradient glow.
+   Sinif degisimiyle seviye alir.
+
+   ANI FLAS YOK: gecis CSS transition ile ~600ms yumusaktir.
+   Gerekce: (1) ani tam ekran flas epilepsi/fotosensitivite riski
+   tasir; (2) sert yanip sonme ucuz/alarm-simulasyonu gibi durur,
+   juri gozunde guveni dusurur. Yumusak "nefes alan" glow hem
+   guvenli hem daha inandirici.
+   ================================================================ */
+.yora-alarm-katman {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
+    transition: box-shadow 600ms ease;
+}
+
+.yora-alarm-0 {
+    box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.yora-alarm-1 {
+    box-shadow:
+        inset 0  90px 90px -70px rgba(210, 153, 34, 0.55),
+        inset 0 -90px 90px -70px rgba(210, 153, 34, 0.55),
+        inset  90px 0 90px -70px rgba(210, 153, 34, 0.45),
+        inset -90px 0 90px -70px rgba(210, 153, 34, 0.45);
+}
+
+.yora-alarm-2 {
+    box-shadow:
+        inset 0  120px 110px -70px rgba(219, 109, 40, 0.65),
+        inset 0 -120px 110px -70px rgba(219, 109, 40, 0.65),
+        inset  120px 0 110px -70px rgba(219, 109, 40, 0.55),
+        inset -120px 0 110px -70px rgba(219, 109, 40, 0.55);
+}
+
+.yora-alarm-3 {
+    box-shadow:
+        inset 0  150px 130px -60px rgba(248, 81, 73, 0.78),
+        inset 0 -150px 130px -60px rgba(248, 81, 73, 0.78),
+        inset  150px 0 130px -60px rgba(248, 81, 73, 0.68),
+        inset -150px 0 130px -60px rgba(248, 81, 73, 0.68);
+}
+
+/* ================================================================
+   TAM EKRAN GERI SAYIM KATMANI (varsayilan gizli)
+   ================================================================ */
+.yora-gerisayim-katman {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(13, 17, 23, 0.96);
+    color: var(--yora-metin);
+}
+
+.yora-gerisayim-baslik {
+    font-size: 16px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yora-soluk);
+}
+
+.yora-gerisayim-rakam {
+    font-size: 22vmin;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--yora-vurgu);
+}
+
+.yora-gerisayim-notu {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--yora-soluk);
+}

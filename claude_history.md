@@ -4101,3 +4101,58 @@ Jüriye gösterilecek güvenlik kanıtının sahte olmaması için üç senaryo 
 Jüri sunumunun tek dügmeli sahne akışı (hazırlık+geri sayım eşzamanlı → düşük hedefli yük → ısınma → senaryo zinciri → serbest mod) tek bir servise dizildi; her adım kendi hata izolasyonuna sahip, yalnızca tohumlama başarısızlığı akışı açıkça durduruyor, operatör durdurması ise kasıtlı iptal olarak ayrı ele alınıyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 18:24:06]
+Gerekli dosyaları okudum. CLAUDE_YORA.md Bölüm 3 ve 10, YoraViewEngine, Teshis.cshtml, YoraController, _NavbarPartial, yaza.css ve Site.css paletini inceledim.
+
+## Dokunulacak dosyalar:
+
+- **OBSbbs/Yora/Views/Shared/_YoraLayout.cshtml** — Oluşturulacak
+  Bağımsız koyu tema layout. `_Layout.cshtml`'i kullanmaz. Üst bar (logo, koşu rozeti, kronometre, bağlantı durumu), `@RenderBody`, `position:fixed` alarm katmanı (`.yora-alarm-0..-3`, CSS transition ile yumuşak geçiş). Script sırası: jQuery → jquery.signalR-2.4.3 → /signalr/hubs → chart.min.js → site.js → yora.js. `global-csrf-token` div'i (App.ajaxGonder için).
+
+- **OBSbbs/Yora/Content/yora.css** — Oluşturulacak
+  Tek CSS. `yaza.css` organizasyonunu taklit eder. `:root` değişkenleri (yeşil/sarı/kırmızı/mor/zemin/panel/metin), 4 seviyeli alarm katmanı, panel/kart iskeletleri, log satırı sınıfları + seviye rozeti (renk tek ayırt edici değil), büyük metrik göstergesi, tam ekran geri sayım. Yazdırma stili yok.
+
+- **OBSbbs/Yora/Views/Yora/Merkez.cshtml** — Oluşturulacak
+  `Layout = "~/Yora/Views/Shared/_YoraLayout.cshtml"`. Sadece iskelet: 6 metrik kartı, 2 grafik `<canvas>` yer tutucusu, 3 sütunlu log alanı, sağ üstte kontrol butonları (Sahne Başlat/Durdur/Geri Al/Doğrula), gizli tam ekran geri sayım katmanı. Veri bağlama yok — hepsi "—".
+
+- **OBSbbs/Yora/Scripts/yora.js** — Oluşturulacak
+  ES5/jQuery üslubunda IIFE namespace. `Yora.baglan()`, `Yora.paketIsle(p)` (şimdilik console.log), `Yora.alarmAyarla(seviye)`, `Yora.durumGoster(durum)`. Butonlar `App.ajaxGonder` kullanır, ham `$.ajax` yok.
+
+- **OBSbbs/Views/Shared/_NavbarPartial.cshtml** — Güncellenecek
+  Admin bloğuna TEK link: "YORA Komuta Merkezi" → `/Yora/Merkez`, `target="_blank"`. Mevcut satırlara dokunulmaz.
+
+- **OBSbbs/Yora/Controllers/YoraController.cs** — Güncellenecek
+  `[HttpGet] Merkez()` action eklenir → `View("~/Yora/Views/Yora/Merkez.cshtml")`, `YoraAyar.Aktif` false ise `HttpNotFound()`. `Teshis()` korunur.
+
+- **OBSbbs/Yeda/Core/FazHaritasi.cs** — Değişiklik gerekmiyor
+  `"yora"` kaydı zaten mevcut (satır 50). Merkez yeni bir action olduğu için `_anahtarKelimeler`'e istenirse `yora|merkez` satırı eklenebilir — onaylarsanız eklerim, yoksa dokunmam.
+
+**Teyit:** `Views/Shared/_Layout.cshtml`, `App_Start/FilterConfig.cs`, `/Yeda/` ve `/Yaza/` altındaki dosyalar DEĞİŞTİRİLMEYECEK. Chart.js global yüklenmeyecek (sadece _YoraLayout'ta). Yeni JS kütüphanesi eklenmeyecek. Grafik çizimi/log bağlama (4.2, 4.3) yapılmayacak.
+
+Onay verirseniz (ve varsa güncel dosya içeriklerini paylaşırsanız) koda başlıyorum.
+
+### [2026-09-05 18:27:24]
+Tamamlandı. FazHaritasi.cs'e dokunulmadı (`"yora"` kaydı zaten satır 50'de mevcut).
+
+**Include in Project:**
+- `Yora/Content/yora.css`
+- `Yora/Views/Shared/_YoraLayout.cshtml`
+- `Yora/Views/Yora/Merkez.cshtml`
+- `Yora/Scripts/yora.js`
+
+---
+
+**[FFB 4.1] YORA Kabuğu**
+
+- Yora/Content/yora.css & Yora/Views/Shared/_YoraLayout.cshtml & Yora/Views/Yora/Merkez.cshtml & Yora/Scripts/yora.js Oluşturuldu && Yora/Controllers/YoraController.cs & Views/Shared/_NavbarPartial.cshtml Güncellendi
+
+YORA komuta merkezinin görsel kabuğu kuruldu: bağımsız koyu tema layout (üst bar + koşu rozeti + kronometre + bağlantı durumu + 4 seviyeli yumuşak geçişli alarm katmanı), erişilebilir tek CSS dosyası (renk + metin rozeti birlikte), boş metrik/grafik/log iskeleti (hepsi "—") ve ES5 jQuery üslubunda iskelet JS modülü (SignalR bağlan/yeniden bağlan, `App.ajaxGonder` ile buton kablolaması). Veri bağlama ve grafik çizimi bilinçli olarak yapılmadı (4.2/4.3).
+
+**Temas noktaları:** `_NavbarPartial.cshtml` admin bloğuna tek link (`/Yora/Merkez`, `target="_blank"`), `YoraController`'a `Merkez()` action'ı. `Teshis()` korundu.
+
+**_Layout.cshtml'e dokunulmadı** — YORA ekranları kendi `_YoraLayout.cshtml`'ini kullanıyor; çekirdek layout, `FilterConfig.cs`, `/Yeda/` ve `/Yaza/` dosyaları değişmedi. Chart.js global yüklenmedi, yalnızca `_YoraLayout` içinde.
+
+**SignalR Etkisi:** Yok (yeni hub metodu/olayı eklenmedi; istemci mevcut `topluPaket` / `durumGuncellendi` / `durumuGetir` sözleşmesine bağlanır).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

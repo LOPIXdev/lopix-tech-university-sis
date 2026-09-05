@@ -1,0 +1,73 @@
+@*
+    YORA Komuta Merkezi - BAGIMSIZ layout.
+    Views/Shared/_Layout.cshtml'i KULLANMAZ, ona DOKUNMAZ (CLAUDE_YORA.md Bolum 3).
+    Koyu "kokpit" temasi. Chart.js SADECE burada yuklenir, cekirdek _Layout'ta degil.
+*@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " — YORA" : "YORA Komuta Merkezi")</title>
+
+    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Yora/Content/yora.css?v=1" rel="stylesheet" />
+
+    @RenderSection("styles", required: false)
+</head>
+<body>
+    <div id="yora-kokpit">
+
+        @* ---------------------------------------------------------- UST BAR *@
+        <header class="yora-ustbar">
+            <div class="yora-ustbar-sol">
+                <span class="yora-logo">YORA</span>
+                <span class="yora-logo-alt">KOMUTA MERKEZİ</span>
+            </div>
+
+            <div class="yora-ustbar-orta">
+                <span id="yoraDurumRozet" class="yora-durum-rozet durum-hazir">
+                    <i class="yora-durum-ikon">●</i>
+                    <span id="yoraDurumMetin">Hazır</span>
+                </span>
+                <span id="yoraKronometre" class="yora-kronometre">00:00:00</span>
+                <span id="yoraBaglanti" class="yora-baglanti koptu">
+                    <span class="yora-baglanti-nokta"></span>
+                    <span id="yoraBaglantiMetin">Bağlanıyor…</span>
+                </span>
+            </div>
+
+            <div class="yora-ustbar-sag">
+                <button type="button" id="yoraBtnSahneBaslat" class="yora-btn yora-btn-basla">Sahne Başlat</button>
+                <button type="button" id="yoraBtnDurdur" class="yora-btn yora-btn-durdur">Durdur</button>
+                <button type="button" id="yoraBtnGeriAl" class="yora-btn yora-btn-gerial">Geri Al</button>
+                <button type="button" id="yoraBtnDogrula" class="yora-btn">Doğrula</button>
+            </div>
+        </header>
+
+        @* ------------------------------------------------------------- GOVDE *@
+        @RenderBody()
+
+    </div>
+
+    @* ALARM KATMANI: en disda, seviye sinifi yora.js tarafindan degistirilir *@
+    <div id="yoraAlarmKatman" class="yora-alarm-katman yora-alarm-0"></div>
+
+    @* --- GLOBAL CSRF TOKEN (App.ajaxGonder bu dugumu okur) --- *@
+    <div id="global-csrf-token" style="display:none;">
+        @Html.AntiForgeryToken()
+    </div>
+
+    @* --- SCRIPT YUKLEME SIRASI (CLAUDE_YORA.md Bolum 7) --- *@
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script src="~/Scripts/chart.min.js"></script>
+    <script src="~/Scripts/site.js?v=4"></script>
+    <script src="~/Yora/Scripts/yora.js?v=1"></script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

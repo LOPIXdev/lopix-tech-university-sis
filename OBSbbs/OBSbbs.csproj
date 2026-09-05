@@ -663,6 +663,8 @@
     <Content Include="Views\AdminNot\Index.cshtml" />
     <Content Include="Views\Ogretmen\OgrenciAkademik.cshtml" />
     <Content Include="Views\AdminOgrenci\MezuniyetDenetim.cshtml" />
+    <Content Include="Yora\Content\yora.css" />
+    <Content Include="Yora\Scripts\yora.js" />
     <Content Include="Yora\Views\Web.config" />
     <Content Include="Yora\Views\Yora\Teshis.cshtml" />
     <Content Include="Yora\Models\.gitkeep" />
@@ -673,6 +675,8 @@
     <Content Include="Yora\Content\.gitkeep" />
     <Content Include="Yora\Scripts\.gitkeep" />
     <Content Include="Yora\Sql\.gitkeep" />
+    <Content Include="Yora\Views\Shared\_YoraLayout.cshtml" />
+    <Content Include="Yora\Views\Yora\Merkez.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

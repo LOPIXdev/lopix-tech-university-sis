@@ -1,0 +1,91 @@
+@{
+    ViewBag.Title = "Komuta Merkezi";
+    Layout = "~/Yora/Views/Shared/_YoraLayout.cshtml";
+}
+@*
+    YORA Komuta Merkezi - ISKELET.
+    Veri baglama YOK (Parca 4.2). Tum degerler "—" ya da bos.
+    Grafik cizimi / log akisi YOK (Parca 4.2, 4.3).
+*@
+
+<div class="yora-govde">
+
+    @* --------------------------------------- UST SERIT: 6 METRIK KARTI *@
+    <section class="yora-metrik-serit">
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">Eşzamanlı Kullanıcı</span>
+            <span class="yora-metrik-deger bos" id="mEszamanli">—</span>
+        </div>
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">İşlem / sn</span>
+            <span class="yora-metrik-deger bos" id="mIslemSn">—</span>
+        </div>
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">Ort. Gecikme</span>
+            <span class="yora-metrik-deger bos" id="mOrtGecikme">—</span>
+            <span class="yora-metrik-birim">ms</span>
+        </div>
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">P95 Gecikme</span>
+            <span class="yora-metrik-deger bos" id="mP95">—</span>
+            <span class="yora-metrik-birim">ms</span>
+        </div>
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">Kapı Doluluğu</span>
+            <span class="yora-metrik-deger bos" id="mKapi">—</span>
+        </div>
+        <div class="yora-metrik-kart">
+            <span class="yora-metrik-etiket">CPU</span>
+            <span class="yora-metrik-deger bos" id="mCpu">—</span>
+            <span class="yora-metrik-birim">%</span>
+        </div>
+    </section>
+
+    @* --------------------------------------------- ORTA: 2 GRAFIK PANELI *@
+    <section class="yora-grafik-serit">
+        <div class="yora-panel-kart">
+            <div class="yora-panel-baslik">Yük ve İşlem Hacmi</div>
+            <div class="yora-grafik-govde">
+                <canvas id="grafikYuk"></canvas>
+                <div class="yora-grafik-bos" id="grafikYukBos">Grafik verisi bekleniyor</div>
+            </div>
+        </div>
+        <div class="yora-panel-kart">
+            <div class="yora-panel-baslik">Gecikme Dağılımı</div>
+            <div class="yora-grafik-govde">
+                <canvas id="grafikGecikme"></canvas>
+                <div class="yora-grafik-bos" id="grafikGecikmeBos">Grafik verisi bekleniyor</div>
+            </div>
+        </div>
+    </section>
+
+    @* ---------------------------------------- ALT: 3 SUTUNLU LOG ALANI *@
+    <section class="yora-log-serit">
+        <div class="yora-log-kart">
+            <div class="yora-panel-baslik">Ana Akış</div>
+            <div class="yora-log-liste" id="logAna">
+                <div class="yora-log-bos">Koşu başlatılınca olaylar burada akacak.</div>
+            </div>
+        </div>
+        <div class="yora-log-kart">
+            <div class="yora-panel-baslik">Senaryo Şeridi</div>
+            <div class="yora-log-liste" id="logSenaryo">
+                <div class="yora-log-bos">—</div>
+            </div>
+        </div>
+        <div class="yora-log-kart">
+            <div class="yora-panel-baslik">Güvenlik Şeridi</div>
+            <div class="yora-log-liste" id="logGuvenlik">
+                <div class="yora-log-bos">—</div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@* --------------------------------- TAM EKRAN GERI SAYIM (varsayilan gizli) *@
+<div id="yoraGeriSayim" class="yora-gerisayim-katman" hidden>
+    <div class="yora-gerisayim-baslik">Sahne Başlıyor</div>
+    <div class="yora-gerisayim-rakam" id="yoraGeriSayimRakam">—</div>
+    <div class="yora-gerisayim-notu">Hazırlık tamamlanıyor…</div>
+</div>
