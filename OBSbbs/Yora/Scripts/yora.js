@@ -335,6 +335,7 @@ var Yora = (function ($) {
                 case "log":       _logDagit(eleman.veri, eleman.zamanUtc); break;
                 case "log-ozet":  _ozetEkle(eleman.veri, eleman.zamanUtc); break;
                 case "senaryo":   _senaryoIsle(eleman.veri); break;
+                case "kumandaBaglandi": _kumandaBaglandiIsle(eleman.veri); break;
                 default:          _log("bilinmeyen paket ogesi", eleman); break;
             }
         }
@@ -461,6 +462,26 @@ var Yora = (function ($) {
         satir.appendChild(m);
 
         _anaAkisEkle(satir);
+    }
+
+    // =================================================================
+    // KUMANDA BAGLANTI BILDIRIMI (FFB 5.1-ek6)
+    // -----------------------------------------------------------------
+    // Sunucu (YoraKumandaController.PinDogrula basarili donunce) bu olayi
+    // YoraYayinci uzerinden (normal batching kuyrugu, seansSifirlandi'nin
+    // AKSINE dogrudan Clients.All DEGIL) operator grubuna yollar. Kart'in
+    // kendi DOM/animasyon mantigi Merkez.cshtml'in yerel IIFE'sinde kalir
+    // (bkz. o dosyanin "KUMANDA KODU KARTI DAVRANISI" bolumu); burada
+    // yalnizca dar bir kancaya YONLENDIRME yapilir.
+    // =================================================================
+    function _kumandaBaglandiIsle(veri) {
+        try {
+            if (window.YoraKumandaKart && typeof window.YoraKumandaKart.kumandaBaglandiIsle === "function") {
+                window.YoraKumandaKart.kumandaBaglandiIsle(veri);
+            }
+        } catch (e) {
+            _log("kumandaBaglandi isleme hatasi", e);
+        }
     }
 
     // =================================================================

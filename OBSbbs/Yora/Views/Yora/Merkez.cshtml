@@ -223,6 +223,15 @@
         <div class="yora-kod-pin" id="yoraKodPin">— — — —</div>
         <div class="yora-kod-not" id="yoraKodNot">Kod alınıyor…</div>
         <div class="yora-kod-eski" id="yoraKodEski" hidden></div>
+
+        @* FFB 5.1-ek6 — bağlantı kuruldu bildirimi. Kart uzerinde tam kaplayan
+           bir overlay: PinDogrula basarili donunce sunucu "kumandaBaglandi"
+           olayini yayinlar, bu overlay kisaca gorunup kart KENDILIGINDEN
+           kapanir. Kart zaten kapaliysa bu overlay HIC gorunmez (bkz. script). *@
+        <div id="yoraKodBaglandi" class="yora-kod-baglandi" hidden>
+            <span class="yora-kod-baglandi-ikon" aria-hidden="true">✓</span>
+            <span class="yora-kod-baglandi-metin">Bağlantı kuruldu</span>
+        </div>
     </div>
 </div>
 
@@ -349,6 +358,53 @@
 
         .yora-kod-eski[hidden] { display: none !important; }
 
+        /* FFB 5.1-ek6 — [kumandaBaglandi] overlay'i. Kart PANELININ TAMAMINI
+           kaplar (position: absolute, .yora-kod-panel zaten position context'i
+           saglar), yumusak opacity gecisi ile belirir/kaybolur. Yesil = basari,
+           projedeki diger basari renkleriyle (--k-yesil/#3fb950) AYNIDIR. */
+        .yora-kod-panel { position: relative; }
+
+        .yora-kod-baglandi {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #161b22;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 320ms ease;
+        }
+
+        .yora-kod-baglandi[hidden] { display: none !important; }
+
+        .yora-kod-baglandi.yora-kod-baglandi--gorunur {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .yora-kod-baglandi-ikon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: 800;
+            color: #0b1420;
+            background: #3fb950;
+        }
+
+        .yora-kod-baglandi-metin {
+            font-size: 15px;
+            font-weight: 700;
+            color: #3fb950;
+        }
+
         /* FFB 5.1-ek5 — [⚠ SEANSI SIFIRLA]. Diğer .yora-btn'lerden BİLEREK
            ayrışır: kırmızı çerçeve/metin, yanlışlıkla tıklanmayı zorlaştıran
            belirgin görünüm. Yıkıcılığın onayı App.onayModal'dadır; bu stil
@@ -376,10 +432,15 @@
 @section scripts {
     <script>
         // =============================================================
-        // FFB 5.1-ek4 — [KUMANDA KODU AL].
+        // FFB 5.1-ek4 — [KUMANDA KODU AL]. FFB 5.1-ek6 ile "kumandaBaglandi"
+        // bildirimi eklendi.
         //
-        // Bu blok yora.js'e EKLENMEDI: yora.js telemetri/grafik/log
-        // yolunun dosyasidir ve bu gorevin dokunma listesinde degildir.
+        // Kartin DOM/animasyon mantigi BILEREK bu blokta kalir (yora.js'e
+        // TASINMADI): yora.js telemetri/grafik/log/SignalR borusu dosyasidir.
+        // FFB 5.1-ek6 SignalR'dan bir olay dinlemeyi gerektirdigi icin
+        // yora.js'e KUCUK bir yonlendirme eklendi (paketIsle -> "kumandaBaglandi"
+        // case'i), o da burada tanimlanan window.YoraKumandaKart.kumandaBaglandiIsle
+        // kancasini cagirir — kart'in ic durumu yora.js'e SIZMAZ.
         // Ham $.ajax KULLANILMAZ; CSRF token'i ve buton kilidi icin
         // App.ajaxGonder (site.js) uzerinden gidilir — proje kurali.
         //
@@ -391,6 +452,8 @@
 
             var DURUM_TARAMA_MS = 1000;
             var ESKI_KOD_NOT_MS = 6000;
+            var BAGLANDI_GORUNUR_MS = 1500;
+            var BAGLANDI_GECIS_MS = 320; // .yora-kod-baglandi CSS transition ile AYNI olmali
 
             var btn = document.getElementById("yoraBtnKumandaKodu");
             var kart = document.getElementById("yoraKumandaKoduKart");
@@ -401,6 +464,7 @@
             var qrEl = document.getElementById("yoraKodQr");
             var qrYokEl = document.getElementById("yoraKodQrYok");
             var durumEl = document.getElementById("yoraDurumMetin");
+            var baglandiEl = document.getElementById("yoraKodBaglandi");
 
             if (!btn || !kart) { return; }
 
@@ -492,6 +556,49 @@
             kart.addEventListener("click", function (olay) {
                 if (olay.target === kart) { kartiKapat(); }
             });
+
+            // -------------------------------------------------------------
+            // FFB 5.1-ek6 — "kumandaBaglandi" bildirimi. yora.js (SignalR
+            // borusu) bu fonksiyonu window.YoraKumandaKart uzerinden cagirir;
+            // kart'a ozel DOM/animasyon mantigi BURADA kalir (mevcut mimari).
+            // -------------------------------------------------------------
+            var baglandiZamanlayici1 = null;
+            var baglandiZamanlayici2 = null;
+
+            function baglandiAnimasyonuGoster() {
+                // Kart zaten kapaliysa (operator onceden kapatmis ya da hic
+                // acilmamissa) SESSIZCE yok say — gorev talimati budur.
+                if (!kart || kart.hidden || !baglandiEl) {
+                    return;
+                }
+
+                if (baglandiZamanlayici1) { window.clearTimeout(baglandiZamanlayici1); baglandiZamanlayici1 = null; }
+                if (baglandiZamanlayici2) { window.clearTimeout(baglandiZamanlayici2); baglandiZamanlayici2 = null; }
+
+                baglandiEl.hidden = false;
+                // Bir sonraki frame'de sinif eklenir ki opacity gecisi (CSS
+                // transition) tetiklensin — ayni anda hidden kaldirip sinif
+                // eklemek tarayicida gecisi atlayabilir.
+                window.requestAnimationFrame(function () {
+                    baglandiEl.classList.add("yora-kod-baglandi--gorunur");
+                });
+
+                baglandiZamanlayici1 = window.setTimeout(function () {
+                    baglandiEl.classList.remove("yora-kod-baglandi--gorunur");
+
+                    baglandiZamanlayici2 = window.setTimeout(function () {
+                        baglandiEl.hidden = true;
+                        kartiKapat();
+                    }, BAGLANDI_GECIS_MS);
+                }, BAGLANDI_GORUNUR_MS);
+            }
+
+            // yora.js'in (SignalR olaylarini isleyen tek dosya) erisebilmesi
+            // icin dar bir dis yuzey. Kart'in ic durumu (kart/baglandiEl vb.)
+            // disariya SIZMAZ, yalnizca bu tek metot cagrilabilir.
+            window.YoraKumandaKart = {
+                kumandaBaglandiIsle: baglandiAnimasyonuGoster
+            };
 
             butonTazele();
             window.setInterval(butonTazele, DURUM_TARAMA_MS);

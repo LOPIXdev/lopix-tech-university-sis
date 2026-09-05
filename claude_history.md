@@ -4600,3 +4600,42 @@ Doğru — gerçek çağrı yalnızca `SeansiSifirla` içinde (satır 431, artı
 PIN'in geçersiz kılınması koşu yaşam döngüsünden ayrıldı: artık `Durdur`/`Geri Al` PIN'e dokunmuyor, operatör aynı jüri koduyla koşuyu durdurup tekrar başlatabiliyor; PIN'i (ve tüm açık kumanda oturumlarını) tamamen öldürmek isteyen operatör için ise veri+PIN+arayüzü tek seferde sıfırlayan yeni bir "Seansı Sıfırla" yıkıcı eylemi eklendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 00:49:57]
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Yora/Controllers/YoraKumandaController.cs` — **Güncellenecek** (`PinDogrula` başarılı belirteç ürettiğinde, `YoraYayinci.Ekle` ile operatör ekranına yeni `"kumandaBaglandi"` tipi paket yayınlanacak; sabit adı controller içinde yerel `const` olarak tutulacak — `YoraKumandaServisi.OLAY_TIPI_KUMANDA` ile aynı desen, `YoraYayinci.cs`'e dokunulmayacak)
+- `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — **Güncellenecek** (kumanda kodu kartına yeşil check + "Bağlantı kuruldu ✓" overlay'i eklenecek; kartın kendi IIFE'sine `window.YoraKumandaKart.kumandaBaglandiIsle()` adıyla dışa açık bir kanca eklenecek — kart zaten kapalıysa no-op; stiller mevcut `@section styles` bloğuna eklenecek)
+- `OBSbbs/Yora/Scripts/yora.js` — **Güncellenecek** (`paketIsle` switch'ine `case "kumandaBaglandi"` eklenecek, bu da `window.YoraKumandaKart.kumandaBaglandiIsle` varsa çağıracak — kart mantığının kendisi yora.js'e taşınmayacak, yalnızca SignalR olayını ilgili yere iletecek)
+
+`YoraYayinci.cs`, `YoraHub.cs` ve `YoraKumandaServisi.cs`'ye dokunulmayacak. Manuel kapatma butonu (`#yoraKodKapat`) aynen kalacak.
+
+Onayınızı bekliyorum.
+
+### [2026-09-06 00:52:14]
+Derleme başarılı.
+
+## Rapor (Bölüm 11 şablonu) — [FFB 5.1-ek6]
+
+**Akış:**
+1. Jüri telefonu doğru PIN'i girer → `YoraKumandaController.PinDogrula` başarılı belirteç üretir.
+2. Aynı anda `YoraYayinci.Ekle("kumandaBaglandi", ...)` çağrılır — normal (batching) kuyruğuna gider, `YoraKumandaServisi.OLAY_TIPI_KUMANDA` (vites) ile karışmaz, ayrı bir olay tipidir.
+3. Operatör ekranında `yora.js`'in `paketIsle` switch'i `"kumandaBaglandi"` case'ini yakalar → `window.YoraKumandaKart.kumandaBaglandiIsle()` kancasına yönlendirir.
+4. Bu kanca (Merkez.cshtml'in kendi IIFE'sinde tanımlı): kart **zaten kapalıysa hiçbir şey yapmadan sessizce çıkar** (görev talimatı — ikinci cihaz bağlansa da görsel tetiklenmez); kart açıksa yeşil check + "Bağlantı kuruldu" overlay'ini 320 ms'lik yumuşak geçişle gösterir, ~1.5 sn görünür kalır, sonra geçişle kaybolup kartı otomatik kapatır.
+5. Manuel kapatma butonu (`#yoraKodKapat`) hâlâ çalışır — otomasyon gecikirse veya hiç bağlantı gelmezse operatör elle kapatabilir.
+
+**Neden yalnızca ilk bağlantıda görünür:** Sunucu her başarılı `PinDogrula`'da olayı yayınlar (özel bir "ilk mi" takibi yok), ama istemci tarafı kontrol `kart.hidden` kontrolüdür — kart bir kez kapandıktan sonra sonraki `kumandaBaglandi` olayları no-op'tur. Bu, istenen davranışı (arka arkaya açılıp kapanmama) sunucu tarafında ekstra durum tutmadan sağlıyor.
+
+**Dokunulmayanlar:** `YoraYayinci.cs`, `YoraHub.cs`, `YoraKumandaServisi.cs` — hiçbiri değişmedi. Kart'ın DOM/animasyon mantığı bilerek Merkez.cshtml'in kendi IIFE'sinde kaldı; yora.js'e yalnızca dar bir yönlendirme fonksiyonu eklendi.
+
+**SignalR Etkisi:** Yeni olay tipi `"kumandaBaglandi"` — `YoraYayinci`'nin mevcut batching/toplu paket mekanizmasından gider (seansSifirlandi'nin aksine `Clients.All` ile anlık değil, `YoraOperatorGrubu`'na normal tick ile).
+
+**Doğrulama:** MSBuild ile derlendi, hata yok — `OBSbbs -> bin\OBSbbs.dll`.
+
+---
+
+- Yora/Controllers/YoraKumandaController.cs & Yora/Views/Yora/Merkez.cshtml & Yora/Scripts/yora.js Güncellendi
+
+Jüri kumandası bir cihazdan başarıyla bağlandığında operatör ekranındaki QR/PIN kartı artık kısa bir "Bağlantı kuruldu ✓" animasyonuyla kendiliğinden kapanıyor; kart zaten kapalıysa (ör. ikinci bir cihaz bağlansa da) sessizce hiçbir şey olmuyor, manuel kapatma butonu da yedek olarak duruyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

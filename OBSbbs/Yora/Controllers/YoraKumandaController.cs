@@ -70,6 +70,21 @@ namespace OBSbbs.Yora.Controllers
         /// <summary>Kumanda arayuzunun view yolu (PIN ekrani + vites ekrani ayni dosyadadir).</summary>
         private const string ARAYUZ_YOLU = "~/Yora/Views/YoraKumanda/Index.cshtml";
 
+        /// <summary>
+        /// Bir kumanda oturumunun BASARIYLA kurulduğunu operator ekranina
+        /// bildiren SignalR olay tipi (FFB 5.1-ek6). <see cref="YoraKumandaServisi.OLAY_TIPI_KUMANDA"/>
+        /// ("kumanda" — VITES degisimi) ile KARISTIRILMAMALIDIR; bu ayri bir
+        /// olaydir ve yalnizca <see cref="PinDogrula"/> basarili donunce
+        /// (yani bir belirtec URETILDIGINDE) bir kez yayinlanir.
+        /// <para>
+        /// Sabit bilerek burada durur, <see cref="YoraYayinci"/>'ye
+        /// EKLENMEMISTIR — <see cref="YoraKumandaServisi.OLAY_TIPI_KUMANDA"/>
+        /// ile AYNI desen (CLAUDE_YORA.md "dur, sor" kurali: o dosya bu
+        /// gorevin dokunma listesinde degildir).
+        /// </para>
+        /// </summary>
+        public const string OLAY_TIPI_KUMANDA_BAGLANDI = "kumandaBaglandi";
+
         private readonly YoraKumandaServisi _kumandaServisi = new YoraKumandaServisi();
 
         /// <summary>
@@ -150,6 +165,12 @@ namespace OBSbbs.Yora.Controllers
                     // PIN dogruydu ama arada gecersiz kilindi (koşu durdu vb.).
                     return Json(SonucModel.HataSonuc("Kod geçersiz, tekrar deneyin."));
                 }
+
+                // FFB 5.1-ek6: operator ekranina "bir kumanda baglandi" haberi.
+                // YoraYayinci'nin normal (batching) kuyrugundan gider — bu olay
+                // her PIN dogrulamasinda bir kez olusur, saniyede binlerce
+                // OLMADIGI icin akilli kisitlamaya/anlik yayina IHTIYAC yoktur.
+                YoraYayinci.Ekle(OLAY_TIPI_KUMANDA_BAGLANDI, YoraKosuDurumu.AktifKosuId, new { });
 
                 var sonuc = SonucModel.BasariliSonuc("Kumanda açıldı.");
                 sonuc.Veri = new
