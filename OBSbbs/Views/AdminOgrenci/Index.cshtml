@@ -148,6 +148,98 @@
             color: #ffffff;
             border-color: #dc2626;
         }
+
+    /* ============ MOBİL UYUMLULUK (<= 768px) ============ */
+    @@media (max-width: 768px) {
+        /* 1. Üst aksiyon buton grubunu mobilde tek satıra sığdırma */
+        .ydcu-ust-aksiyon-grubu {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+        }
+
+        /* 2. Filtreler ve Mezuniyet Denetimi butonlarını kompakt tutma */
+        .ydcu-ust-aksiyon-grubu .btn,
+        .ydcu-ust-aksiyon-grubu a.btn {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 0.45rem !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.25rem !important;
+        }
+
+        .ydcu-ust-aksiyon-grubu .btn .svg-ikon,
+        .ydcu-ust-aksiyon-grubu a.btn .svg-ikon {
+            width: 14px !important;
+            height: 14px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .ydcu-ust-aksiyon-grubu .btn span,
+        .ydcu-ust-aksiyon-grubu a.btn span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 3. "Yeni Öğrenci Ekle" butonu: Mobilde sadece artı ikonu (36x36px kare buton) */
+        .ydcu-ust-aksiyon-grubu a.btn-primary,
+        .ydcu-ust-aksiyon-grubu .btn-primary {
+            flex: 0 0 36px !important;
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 !important;
+            border-radius: 6px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .ydcu-ust-aksiyon-grubu a.btn-primary span,
+        .ydcu-ust-aksiyon-grubu .btn-primary span {
+            display: none !important;
+        }
+
+        .ydcu-ust-aksiyon-grubu a.btn-primary .svg-ikon,
+        .ydcu-ust-aksiyon-grubu .btn-primary .svg-ikon {
+            width: 16px !important;
+            height: 16px !important;
+            margin: 0 !important;
+        }
+
+        /* 4. #mobileScrollFab butonuna yumuşak opacity ve scale geçiş efekti */
+        #mobileScrollFab {
+            transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                        top 0.3s ease,
+                        bottom 0.3s ease,
+                        background-color 0.2s ease !important;
+            opacity: 0.88;
+            transform: scale(1);
+        }
+
+        #mobileScrollFab:hover {
+            opacity: 1;
+            transform: scale(1.06);
+        }
+
+        #mobileScrollFab:active {
+            opacity: 1;
+            transform: scale(0.92) !important;
+        }
+    }
 </style>
 @{
     ViewBag.Title = "Öğrenci Yönetimi";

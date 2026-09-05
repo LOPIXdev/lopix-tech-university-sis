@@ -1,23 +1,23 @@
-$claudeMd = @'
 # OBSbbs — Proje Kuralları
 
 ASP.NET MVC 5 / .NET Framework 4.7.2.
 
-## AKTİF ÇALIŞMA ALANI: FXB
-YEDA ve YAZA modülleri tamamlanmış sayılır (bu dosyadaki YEDA/YAZA kuralları
-sadece ileride o modüllere dönülürse geçerlidir, referans olarak duruyor).
+## AKTİF ÇALIŞMA ALANI: FFB (YORA)
+YEDA, YAZA ve FXB modülleri tamamlanmış sayılır (bu dosyadaki YEDA/YAZA
+kuralları ile CLAUDE_FXB.md'deki çekirdek kuralları referans olarak
+duruyor, ileride o modüllere/alanlara dönülürse geçerlidir).
 
-Şu andan itibaren tüm görevler FXB (Faz Extra Backend) kapsamındadır —
-ana OBS çekirdeğinde not sistemi, GNO, müfredat, ders seçim kuralları veya
-yeni admin ekranları geliştirilir.
+Şu andan itibaren aktif iş FFB (Faz Final Backend) / YORA modülüdür —
+jüri sunumunda çalışacak canlı yük simülasyonu, telemetri yayını ve AI
+spikerlik/raporlama sidecar'ı geliştirilir.
 
-**Her FXB görevine başlamadan önce proje kökündeki CLAUDE_FXB.md dosyasını
-oku.** Çekirdek geliştirmenin kırmızı çizgileri, veritabanı protokolü ve
-güncel kod gerçekleri oradadır. DersSecimServisi.cs'e dokunan adımlarda
-ayrıca CLAUDE_FXB_REFERANS.md Bölüm R2'yi de oku.
+**Her YORA görevine başlamadan önce proje kökündeki CLAUDE_YORA.md
+dosyasını oku.** YORA'nın temas noktaları, gölge bölge doktrini,
+denetim kuralı ve sunum dayanıklılığı kuralları oradadır.
 
 Çakışma halinde: /Yeda/ ve /Yaza/ altındaki işler için BU dosya,
-çekirdek (FXB) işleri için CLAUDE_FXB.md geçerlidir.
+çekirdek (FXB) işleri için CLAUDE_FXB.md, /Yora/ altındaki işler için
+CLAUDE_YORA.md geçerlidir.
 
 ## ORTAK (her görev)
 - C# 7.3 üstü sözdizimi yok (record, init, top-level statements, global using, `string?`, raw string literal).
@@ -87,6 +87,17 @@ Sayfayı yeniden yüklemeye gerek kalmadan veri alışverişini hızlandırmak a
 - **View**: kendi `YazaViewEngine`'i (`~/Yaza/Views/{1}/{0}.cshtml`), ana ViewEngine listesine `Insert` ile eklenir, `Clear` edilmez. `_Layout`'tan çağrılan partial'lar try/catch ile korunur, hatada sessizce boş döner.
 - **Hata dayanıklılığı**: hiçbir public YAZA metodu exception sızdırmaz. LLM timeout/erişilemezse sessizce yerel çözücüye düşer. Ayar tabloları erişilemezse varsayılana düşer.
 - **Denetim**: öneri/sandbox/canlı/onay/geri alma/**red** dahil her işlem `Yaza/Core/YazaDenetim.cs` üzerinden `DenetimHelper`'a loglanır (doğrudan çağrılmaz). `DenetimHelper.cs` salt-okunur. Log öneki `[YAZA]`.
-'@
 
-Set-Content -Path "C:\BERK\staj.projefux\OBSbbs\CLAUDE.md" -Value $claudeMd -Encoding UTF8
+---
+
+## YORA (SignalR tabanlı simülasyon ve telemetri modülü) — AKTİF
+> YEDA/YAZA'dan farkı: DB'ye yazmaz (kendi gölge tabloları hariç),
+> gerçek zamanlı yük simülasyonu + SignalR telemetri + AI spikerlik yapar.
+
+- Tüm dosyalar `/Yora/`, namespace `OBSbbs.Yora.*`. `/Yeda/` ve `/Yaza/`'ya dokunma (FazHaritasi.cs'e satır eklemek hariç).
+- Ana çekirdeğe **6 temas noktası dışında dokunma**: (a) `Global.asax.cs` 1 satır bootstrap, (b) yeni `Startup.cs` (OWIN entry point), (c) `Web.config` → `Yora.*` appSettings + pool size + SignalR/OWIN binding'leri, (d) `Yeda/Core/FazHaritasi.cs`'e satır ekleme, (e) `packages.config`/`OBSbbs.csproj` NuGet referansları, (f) `_NavbarPartial.cshtml` admin bloğuna 1 link. `_Layout.cshtml`'e ve `FilterConfig.cs`'e dokunulmaz.
+- **Gölge bölge doktrini**: yalnızca `YoraSim*`/`Yora*` önekli kendi tablolarında TRUNCATE, fiziksel DELETE ve AktifMi'siz kayıt serbesttir; bu istisna Kırmızı Bölge tablolarına (Kullanicilar, Roller, Ogrenciler, Ogretmenler, DersSecimleri, IslemLoglari, Loglar, SecimDurumlari, Donemler, Bolumler, Dersler) genişletilemez — onlar YORA için salt okunurdur.
+- **Denetim**: simülasyon işlemleri `IslemLoglari`'na yazılmaz, yük yolunda `DenetimHelper` çağrılmaz (kendi `YoraKosuLoglari` + RAM tamponu kullanılır); tek istisna koşu başlangıç/bitişinin `DenetimHelper.YazBagimsiz` ile loglanması.
+- **Gerçeklik sözleşmesi**: eşzamanlılık, kilitler, kredi/kontenjan kontrolleri ve ölçülen süreler gerçek olmalı; ölçülmemiş sayı ekrana basılmaz ("—" gösterilir).
+- **SignalR**: tek hub (`Yora/Hubs/YoraHub.cs`), yayın daima batch (≤4 Hz), hub metotları exception sızdırmaz, istemci kopsa da koşu durmaz.
+- Detay için **CLAUDE_YORA.md**'yi oku (temas noktaları, AI/model kuralları, determinizm kuralı, sunum dayanıklılığı ve yasaklar tam listesi orada).

@@ -3384,3 +3384,29 @@ Tek adımda 30+ dosya riskli. **3 faz** öneriyorum:
 Sistem genelinde form doğrulama ile akıcı sabit tablo başlıkları için ortak altyapı `site.js`/`Site.css` içine kuruldu; sabit başlıklar hemen devreye girdi, bağlama duyarlı doğrulama motoru formlar V2/V3'te bağlanana kadar uykuda ve mevcut davranışı bozmuyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-04 23:23:26]
+git status doğrulandı — sadece bu iki dosya değişti (`CLAUDE.md` değiştirildi, `CLAUDE_YORA.md` yeni oluşturuldu). Başka hiçbir dosyaya dokunulmadı.
+
+**CLAUDE_YORA.md (145 satır) — bölüm başlıkları:**
+1. Rol ve Kapsam
+2. Künye
+3. Temas Noktaları
+4. Gölge Bölge Doktrini
+5. Denetim Kuralı
+6. Gerçeklik Sözleşmesi
+7. SignalR Kuralları
+8. AI Kuralları
+9. Determinizm Kuralı
+10. Sunum Dayanıklılığı ve Yasaklar
+11. Rapor Şablonu
+
+**CLAUDE.md (103 satır) — değişiklik teyidi:**
+- `## AKTİF ÇALIŞMA ALANI` başlığı ve altındaki paragraf → değişti (FXB → FFB/YORA, YEDA/YAZA/FXB artık referans, çakışma yönlendirmesine CLAUDE_YORA.md eklendi)
+- PowerShell here-string sarmalayıcısı (`$claudeMd = @' ... Set-Content ...`) → kaldırıldı, dosya düz Markdown
+- `## ORTAK`, `### ÖN BİLDİRİM PROTOKOLÜ`, `### ZORUNLU KAPANIŞ VE ÖZET FORMATI` → aynen korundu
+- `## YEDA` bölümü → aynen korundu
+- `## YAZA` bölümü → aynen korundu
+- Sona `## YORA (SignalR tabanlı simülasyon ve telemetri modülü) — AKTİF` bloğu eklendi (6 temas noktası + gölge bölge doktrini özeti, detay için CLAUDE_YORA.md'ye yönlendirme)
+
+`.cs`/`.cshtml`/`.sql` dosyalarına hiç dokunulmadı; `CLAUDE_FXB.md` ve `CLAUDE_FXB_REFERANS.md` aynen bırakıldı.
