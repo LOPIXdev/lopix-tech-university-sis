@@ -4481,3 +4481,30 @@ Build ve JS sözdizimi temiz.
 - **Yapılmayanlar:** `paketIsle`'a `"sahne"` tip işleyicisi eklenmedi — Sahne adım değişiklikleri (`YoraSahneServisi.AdimiDegistir`) hâlâ istemcide işlenmiyor (paketIsle'ın `default` dalına düşüp sadece konsola loglanıyor); bu ayrı bir bulgu, görev kapsamında sorulmadığı için dokunmadım — istersen ayrı adım olarak ele alırım.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 22:47:51]
+## [FFB 5.3] Senaryo seçim/çalıştırma akışı — görsel netlik
+
+**Yapılanlar**
+
+1. **Seçim onay banner'ı.** Dropdown'dan senaryo seçilince artık anında çalışmıyor. `_senaryoOge` tıklaması menüyü kapatıp `_senaryoBannerGoster()` çağırıyor: `.yora-govde`'nin en üstüne, senaryo adı (23px), faz etiketi, açıklama ve **[Çalıştır] [Vazgeç]** taşıyan geniş bir bant `insertBefore` ile ekleniyor. Çift `requestAnimationFrame` ile `--acik` sınıfı sonradan bindiriliyor → `opacity`+`translateY` üzerinden ~240 ms yumuşak geçiş, ani sıçrama yok. **Vazgeç** sınıfı kaldırıp 280 ms sonra düğümü siliyor (fade-out); menü zaten kapalı olduğu için dropdown'da sıfırlanacak durum kalmıyor.
+
+2. **Banner → kart dönüşümü: DOM taşıma (transition değil).** `_senaryoBannerCalistir` aynı `<div>` düğümünü alıyor, `id`'sini atıp sınıfını `yora-senaryo-kart yora-senaryo-kart--girus` yapıyor ve `#logSenaryo`'nun ilk çocuğu olarak `insertBefore` ediyor. Düğüm `_senaryoKartlari[kod]` ve `_senaryoSira`'ya kaydediliyor, sonra `_senaryoKartDoldur(..., durum:"calisiyor")` ile standart kart yapısına dolduruluyor. Böylece sonradan gelen `"basliyor"` / `"sonuc"` SignalR paketleri `_senaryoIsle` içinde bu **aynı elemanı** buluyor ve güncelliyor — ayrı bir kart oluşmuyor. Taşımayı seçtim çünkü FLIP/boyut animasyonundan hem daha basit hem de "banner kaybolmaz, karta dönüşür" kuralını birebir karşılıyor (tek ve sürekli bir DOM kimliği). Girişte `yora-senaryo-kart-girus` keyframe'i (fade + hafif yukarıdan kayma) pop hissini engelliyor; `_senaryoKartDoldur` yeniden doldururken `--girus` sınıfını koruyor.
+
+3. **Çalışırken/sonuçta.** Kart çalışırken mevcut `--calisiyor` nabız animasyonunu taşıyor (gölgeyle birlikte güçlendirildi), rozet metni **Çalışıyor/Başarılı/Başarısız** (renk tek gösterge değil — Bölüm 4 korundu). Sonuçlanınca Bulgular listesi **15.5px** ile madde madde, süre bilgisi ve varsa hata ekleniyor. Motor erken reddederse (aktif koşu yok / başka senaryo çalışıyor) SignalR paketi gelmediği için sonucu `SenaryoCalistir` POST yanıtından (`_senaryoSonucIsle`) işliyorum.
+
+4. **Kanal B kart boyutu + davranış.** Kart punto (14px taban, ad 19px, bulgular 15.5px — log satırı 11.5px'ten ayrı ölçek), iç padding (16–18px), belirgin gölge + 5px sol kenarlık. En yeni kart artık **en üstte** (`insertBefore` + `scrollTop = 0`); eski `appendChild` + `scrollTop = scrollHeight` (kayan his) kaldırıldı. "Birikir, akmaz" kuralı korunuyor; eskiyen kart eviction'ı listenin dibinden.
+
+5. **Faz etiketi kaynağı.** Determinizm kuralı (Bölüm 9) gereği istemci faz numarası üretmiyor: `Merkez.cshtml` render anında `YoraFazKatalogu.TumKayitlar()`/`Etiket()` ile `window.YoraFazEtiketleri` sözlüğünü gömüyor (tek kaynak, sunucu tarafı mantık değişmedi). Banner ve kartlar bu sözlükten okuyor, SignalR'ın gönderdiği ham `FazKodu`'na göre önceliği bunda.
+
+**Test notu:** MVC5/.NET Framework projesi bu ortamda ayağa kaldırılamadığı için tarayıcıda görsel doğrulama yapılamadı; değişiklikler `/Yora/` içinde izole ve `Yora.Enabled=false`'ta çekirdek davranışı etkilemiyor.
+
+**SignalR Etkisi:** Yok (yeni hub metodu/olayı yok; mevcut `"senaryo"` paketleri değişmeden kullanılıyor).
+
+---
+
+- Yora/Views/Yora/Merkez.cshtml Güncellendi && Yora/Scripts/yora.js Güncellendi && Yora/Content/yora.css Güncellendi && Yora/Views/Shared/_YoraLayout.cshtml Güncellendi
+
+Senaryo seçimi artık çalıştırmadan önce göz alıcı bir onay banner'ı gösteriyor; [Çalıştır]'da bu banner aynı DOM elemanı olarak Kanal B'nin en üst kartına dönüşüyor, kartlar jüri okunabilirliği için belirgin şekilde büyütüldü ve en yeni kart üstte sabit kalıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

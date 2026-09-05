@@ -188,3 +188,21 @@
     <div class="yora-gerisayim-rakam" id="yoraGeriSayimRakam">—</div>
     <div class="yora-gerisayim-notu" id="yoraGeriSayimNot">Hazırlık tamamlanıyor…</div>
 </div>
+
+@*
+    FAZ ETIKET HARITASI — senaryo kodu -> "(Faz X Live Test)" bicimli etiket.
+    Determinizm kurali (CLAUDE_YORA.md Bolum 9): faz etiketi KODDAN gelir.
+    Burada YoraFazKatalogu'nun KENDISI (tek kaynak) render aninda okunur;
+    istemci bu etiketi URETMEZ, yalniz gosterir. Sunucu mantigi degismez.
+*@
+@{
+    var _yoraFazMap = new System.Collections.Generic.Dictionary<string, string>();
+    foreach (var _fk in YoraFazKatalogu.TumKayitlar())
+    {
+        if (_fk == null || string.IsNullOrWhiteSpace(_fk.SenaryoKodu)) { continue; }
+        _yoraFazMap[_fk.SenaryoKodu] = YoraFazKatalogu.Etiket(_fk.SenaryoKodu);
+    }
+}
+<script>
+    window.YoraFazEtiketleri = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(_yoraFazMap));
+</script>

@@ -609,20 +609,35 @@
 
 /* ================================================================
    PARCA 4.3 — KANAL B: Senaryo Seridi (JURI BURAYI OKUR -> BUYUK font)
+   FFB gorsel netlik guncellemesi: kartlar log satirindan AYRI, belirgin
+   daha buyuk bir olcek kullanir; en yeni kart en ustte SABIT kalir
+   (yora.js insertBefore + scrollTop=0), "kayan" his YOK.
    ================================================================ */
 .yora-senaryo-liste {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px;
+    gap: 14px;
+    padding: 14px;
 }
 
 .yora-senaryo-kart {
     border: 1px solid var(--yora-cizgi);
-    border-left: 3px solid var(--yora-soluk);
-    border-radius: 6px;
+    border-left: 5px solid var(--yora-soluk);
+    border-radius: 8px;
     background: var(--yora-panel-2);
-    padding: 10px 12px;
+    padding: 16px 18px;
+    /* log satirlarindan AYRI, kendi buyuk olcegi */
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+}
+
+.yora-senaryo-kart--girus {
+    animation: yora-senaryo-kart-girus 320ms ease-out;
+}
+
+@keyframes yora-senaryo-kart-girus {
+    from { opacity: 0; transform: translateY(-12px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
 }
 
 .yora-senaryo-kart--calisiyor {
@@ -634,39 +649,41 @@
 .yora-senaryo-kart--basarisiz { border-left-color: var(--yora-kirmizi); }
 
 @keyframes yora-nabiz-kart {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.0); }
-    50%      { box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.16); }
+    0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), 0 0 0 0 rgba(88, 166, 255, 0.0); }
+    50%      { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), 0 0 0 5px rgba(88, 166, 255, 0.18); }
 }
 
 .yora-senaryo-ust {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 10px;
+    margin-bottom: 8px;
 }
 
 .yora-senaryo-ad {
     flex: 1 1 auto;
-    font-size: 15px;
+    font-size: 19px;
     font-weight: 700;
     color: var(--yora-metin);
 }
 
 .yora-senaryo-faz {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 13px;
+    font-weight: 700;
     color: var(--yora-vurgu);
 }
 
 .yora-senaryo-rozet {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    padding: 2px 9px;
+    padding: 3px 11px;
     border-radius: 999px;
     border: 1px solid currentColor;
+    font-weight: 700;
 }
 
 .yora-senaryo-rozet--calisiyor { color: var(--yora-vurgu); }
@@ -674,32 +691,97 @@
 .yora-senaryo-rozet--basarisiz { color: var(--yora-kirmizi); }
 
 .yora-senaryo-bulgular {
-    margin: 6px 0 0;
-    padding-left: 20px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin: 8px 0 0;
+    padding-left: 22px;
+    /* juri okur -> BUYUK punto */
+    font-size: 15.5px;
+    line-height: 1.7;
     color: var(--yora-metin);
 }
 
-.yora-senaryo-bulgular li { margin: 2px 0; }
+.yora-senaryo-bulgular li { margin: 3px 0; }
 
 .yora-senaryo-aciklama {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--yora-soluk);
     font-style: italic;
 }
 
 .yora-senaryo-hata {
-    margin-top: 6px;
-    font-size: 12px;
+    margin-top: 8px;
+    font-size: 13.5px;
     color: var(--yora-kirmizi);
 }
 
 .yora-senaryo-sure {
-    margin-top: 6px;
-    font-size: 11px;
+    margin-top: 8px;
+    font-size: 12.5px;
     color: var(--yora-soluk);
     text-align: right;
+}
+
+/* ================================================================
+   FFB — SENARYO SECIM ONAY BANNER'I
+   Dropdown'dan senaryo secilince (CALISTIR'dan ONCE) govdenin ustunde
+   genis, yumusak geciste beliren onay bandi. [Calistir]'da ayni DOM
+   elemani Kanal B'nin en ust kartina donusur (yora.js insertBefore).
+   Ani sicrama YOK: opacity + translateY gecisi ~240ms.
+   ================================================================ */
+.yora-senaryo-banner {
+    flex: 0 0 auto;
+    border: 1px solid var(--yora-vurgu);
+    border-left: 5px solid var(--yora-vurgu);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(88, 166, 255, 0.16), rgba(88, 166, 255, 0.05));
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    padding: 18px 22px;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.yora-senaryo-banner--acik {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.yora-senaryo-banner-ust {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 8px;
+}
+
+.yora-senaryo-banner-ad {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--yora-metin);
+}
+
+.yora-senaryo-banner-faz {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yora-vurgu);
+}
+
+.yora-senaryo-banner-aciklama {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--yora-metin);
+    max-width: 78ch;
+    margin-bottom: 16px;
+}
+
+.yora-senaryo-banner-butonlar {
+    display: flex;
+    gap: 10px;
+}
+
+.yora-senaryo-banner-butonlar .yora-btn {
+    font-size: 12px;
+    padding: 9px 20px;
 }
 
 /* ================================================================

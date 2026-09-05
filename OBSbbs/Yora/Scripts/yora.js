@@ -77,6 +77,7 @@ var Yora = (function ($) {
     // ---- Kanal B durumu ----
     var _senaryoKartlari = {};   // kod -> DOM
     var _senaryoSira = [];       // eklenme sirasi (sinir icin)
+    var _bannerSenaryo = null;   // secim onay banner'inda bekleyen senaryo {kod,ad,aciklama,etiket}
 
     // ---- Kanal C durumu ----
     var _guvenlikSayac = 0;
@@ -124,6 +125,17 @@ var Yora = (function ($) {
         if (!o) { return undefined; }
         if (o[camel] !== undefined && o[camel] !== null) { return o[camel]; }
         return o[pascal];
+    }
+
+    // Senaryo kodu -> "(Faz X Live Test)" etiketi. Kaynak: Merkez.cshtml'in
+    // render aninda YoraFazKatalogu'ndan gomdugu window.YoraFazEtiketleri
+    // (CLAUDE_YORA.md Bolum 9 — istemci etiketi URETMEZ, yalniz okur).
+    function _fazEtiket(kod) {
+        try {
+            var m = window.YoraFazEtiketleri;
+            if (m && kod && m[kod]) { return m[kod]; }
+        } catch (e) { /* yut */ }
+        return "";
     }
 
     function _grafikDeger(x) {
@@ -469,8 +481,9 @@ var Yora = (function ($) {
         var kart = _senaryoKartlari[kod];
         if (!kart) {
             kart = document.createElement("div");
-            kart.className = "yora-senaryo-kart";
-            liste.appendChild(kart);
+            kart.className = "yora-senaryo-kart yora-senaryo-kart--girus";
+            // Kanal B: en yeni kart EN USTTE (birikir, akmaz) — appendChild degil.
+            liste.insertBefore(kart, liste.firstChild);
             _senaryoKartlari[kod] = kart;
             _senaryoSira.push(kod);
 
@@ -485,7 +498,7 @@ var Yora = (function ($) {
         if (basliyor) {
             _senaryoKartDoldur(kart, {
                 ad: _al(veri, "ad", "Ad") || kod,
-                faz: null,
+                faz: _fazEtiket(kod) || null,
                 durum: "calisiyor",
                 aciklama: _al(veri, "aciklama", "Aciklama") || "",
                 bulgular: [],
@@ -496,7 +509,7 @@ var Yora = (function ($) {
             var basarili = _al(veri, "basarili", "Basarili");
             _senaryoKartDoldur(kart, {
                 ad: _al(veri, "ad", "Ad") || kod,
-                faz: _al(veri, "fazKodu", "FazKodu") || null,
+                faz: _fazEtiket(kod) || _al(veri, "fazKodu", "FazKodu") || null,
                 durum: basarili ? "basarili" : "basarisiz",
                 aciklama: "",
                 bulgular: _al(veri, "bulgular", "Bulgular") || [],
@@ -505,11 +518,15 @@ var Yora = (function ($) {
             });
         }
 
-        liste.scrollTop = liste.scrollHeight;
+        // En yeni kart ustte ve SABIT kalir; liste yukari kaydirilmaz.
+        liste.scrollTop = 0;
     }
 
     function _senaryoKartDoldur(kart, m) {
-        kart.className = "yora-senaryo-kart yora-senaryo-kart--" + m.durum;
+        // Giris animasyonu sinifini (varsa) koru — yeniden doldurma onu iptal etmesin.
+        var girus = (kart.className.indexOf("yora-senaryo-kart--girus") !== -1)
+            ? " yora-senaryo-kart--girus" : "";
+        kart.className = "yora-senaryo-kart yora-senaryo-kart--" + m.durum + girus;
         _bosalt(kart);
 
         var ust = document.createElement("div");
@@ -1036,11 +1053,169 @@ var Yora = (function ($) {
         o.addEventListener("click", function () {
             var menu = document.getElementById("yoraSenaryoMenu");
             if (menu) { menu.hidden = true; }
-            App.ajaxGonder("/Yora/SenaryoCalistir", { kod: s.kod }, o, function (yanit) {
-                _log("SenaryoCalistir ->", yanit);
-            });
+            // CALISTIR'a basmadan ONCE: secim onay banner'i.
+            _senaryoBannerGoster({ kod: s.kod, ad: s.ad || s.kod, aciklama: s.aciklama || "" });
         });
         return o;
+    }
+
+    // =================================================================
+    // SENARYO SECIM ONAY BANNER'I  (dropdown secimi -> [Calistir]/[Vazgec])
+    // [Calistir]'da banner KAYBOLMAZ: ayni DOM elemani Kanal B'nin en ust
+    // kartina TASINIR (insertBefore) ve senaryo kart kaydina baglanir; boylece
+    // gelen "basliyor"/"sonuc" SignalR paketleri ayni elemani gunceller.
+    // =================================================================
+    function _bannerKaldir() {
+        var b = document.getElementById("yoraSenaryoBanner");
+        if (b && b.parentNode) { b.parentNode.removeChild(b); }
+    }
+
+    function _senaryoBannerGizle() {
+        var b = document.getElementById("yoraSenaryoBanner");
+        _bannerSenaryo = null;
+        if (!b) { return; }
+        b.classList.remove("yora-senaryo-banner--acik");
+        window.setTimeout(function () {
+            if (b && b.parentNode && b.id === "yoraSenaryoBanner") { b.parentNode.removeChild(b); }
+        }, 280);
+    }
+
+    function _senaryoBannerGoster(s) {
+        if (!s || !s.kod) { return; }
+        _bannerKaldir();
+
+        var govde = document.querySelector(".yora-govde");
+        if (!govde) {
+            // Govde yoksa (beklenmez) sessizce dogrudan calistir.
+            App.ajaxGonder("/Yora/SenaryoCalistir", { kod: s.kod }, null, function (y) { _senaryoSonucIsle(y); });
+            return;
+        }
+
+        s.etiket = _fazEtiket(s.kod);
+        _bannerSenaryo = s;
+
+        var b = document.createElement("div");
+        b.id = "yoraSenaryoBanner";
+        b.className = "yora-senaryo-banner";
+
+        var ust = document.createElement("div");
+        ust.className = "yora-senaryo-banner-ust";
+
+        var ad = document.createElement("span");
+        ad.className = "yora-senaryo-banner-ad";
+        ad.textContent = s.ad;
+        ust.appendChild(ad);
+
+        if (s.etiket) {
+            var faz = document.createElement("span");
+            faz.className = "yora-senaryo-banner-faz";
+            faz.textContent = s.etiket;
+            ust.appendChild(faz);
+        }
+        b.appendChild(ust);
+
+        if (s.aciklama) {
+            var ac = document.createElement("div");
+            ac.className = "yora-senaryo-banner-aciklama";
+            ac.textContent = s.aciklama;
+            b.appendChild(ac);
+        }
+
+        var btnKap = document.createElement("div");
+        btnKap.className = "yora-senaryo-banner-butonlar";
+
+        var bCalistir = document.createElement("button");
+        bCalistir.type = "button";
+        bCalistir.className = "yora-btn yora-btn-basla";
+        bCalistir.textContent = "Çalıştır";
+        bCalistir.addEventListener("click", _senaryoBannerCalistir);
+        btnKap.appendChild(bCalistir);
+
+        var bVazgec = document.createElement("button");
+        bVazgec.type = "button";
+        bVazgec.className = "yora-btn";
+        bVazgec.textContent = "Vazgeç";
+        bVazgec.addEventListener("click", _senaryoBannerGizle);
+        btnKap.appendChild(bVazgec);
+
+        b.appendChild(btnKap);
+
+        govde.insertBefore(b, govde.firstChild);
+        // Iki raf: eleman once opacity:0/translateY ile yerlesir, sonra
+        // "--acik" ile yumusak gecise girer (ani sicrama olmasin).
+        _raf(function () { _raf(function () { b.classList.add("yora-senaryo-banner--acik"); }); });
+    }
+
+    function _senaryoBannerCalistir() {
+        var s = _bannerSenaryo;
+        var banner = document.getElementById("yoraSenaryoBanner");
+        if (!s || !banner) { return; }
+        _bannerSenaryo = null;
+
+        var liste = document.getElementById("logSenaryo");
+        if (!liste) {
+            _senaryoBannerGizle();
+            App.ajaxGonder("/Yora/SenaryoCalistir", { kod: s.kod }, null, function (y) { _senaryoSonucIsle(y); });
+            return;
+        }
+        _bosMesajTemizle(liste);
+
+        // Ayni koddan onceki kart varsa kaldir (banner onun yerine gecer).
+        var eski = _senaryoKartlari[s.kod];
+        if (eski && eski.parentNode) { eski.parentNode.removeChild(eski); }
+        var eskiIx = _senaryoSira.indexOf(s.kod);
+        if (eskiIx !== -1) { _senaryoSira.splice(eskiIx, 1); }
+
+        // Banner -> kart: ayni DOM elemani, Kanal B'nin en ustune tasinir.
+        banner.removeAttribute("id");
+        banner.className = "yora-senaryo-kart yora-senaryo-kart--girus";
+        liste.insertBefore(banner, liste.firstChild);
+        liste.scrollTop = 0;
+
+        _senaryoKartlari[s.kod] = banner;
+        _senaryoSira.push(s.kod);
+        while (_senaryoSira.length > SENARYO_KART_SINIR) {
+            var enEski = _senaryoSira.shift();
+            var enEskiDom = _senaryoKartlari[enEski];
+            if (enEskiDom && enEskiDom.parentNode) { enEskiDom.parentNode.removeChild(enEskiDom); }
+            delete _senaryoKartlari[enEski];
+        }
+
+        _senaryoKartDoldur(banner, {
+            ad: s.ad,
+            faz: s.etiket || null,
+            durum: "calisiyor",
+            aciklama: s.aciklama || "",
+            bulgular: [],
+            sureMs: null,
+            hata: null
+        });
+
+        // Motor reddederse (aktif kosu yok / baska senaryo calisiyor) SignalR
+        // paketi GELMEZ; sonucu dogrudan yanittan isleriz.
+        App.ajaxGonder("/Yora/SenaryoCalistir", { kod: s.kod }, null, function (y) {
+            _log("SenaryoCalistir ->", y);
+            _senaryoSonucIsle(y);
+        });
+    }
+
+    // SenaryoCalistir POST yaniti (YoraSenaryoSonucu) -> ilgili karti guncelle.
+    function _senaryoSonucIsle(y) {
+        if (!y) { return; }
+        var kod = _al(y, "kod", "Kod");
+        if (!kod) { return; }
+        var kart = _senaryoKartlari[kod];
+        if (!kart) { return; }
+        var basarili = _al(y, "basarili", "Basarili");
+        _senaryoKartDoldur(kart, {
+            ad: _al(y, "ad", "Ad") || kod,
+            faz: _fazEtiket(kod) || _al(y, "fazKodu", "FazKodu") || null,
+            durum: basarili ? "basarili" : "basarisiz",
+            aciklama: "",
+            bulgular: _al(y, "bulgular", "Bulgular") || [],
+            sureMs: _al(y, "sureMs", "SureMs"),
+            hata: _al(y, "hataMesaji", "HataMesaji") || null
+        });
     }
 
     // =================================================================

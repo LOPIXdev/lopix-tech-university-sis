@@ -6,6 +6,182 @@
     int toplamSayisi = Model != null ? Model.Count : 0;
 }
 
+<style>
+    /* ============ MOBİL CİLA & MİKRO İYİLEŞTİRMELER (<= 768px) ============ */
+    @@media (max-width: 768px) {
+        /* 1. Başlık Alanı & Üst Aksiyon Butonu */
+        .container-fluid > .d-flex.flex-column.flex-md-row.mb-4 {
+            margin-bottom: 0.85rem !important;
+        }
+
+        .container-fluid > .d-flex.flex-column.flex-md-row h1.h4 {
+            font-size: 1.15rem !important;
+            margin-bottom: 0.15rem !important;
+        }
+
+        .container-fluid > .d-flex.flex-column.flex-md-row p.text-muted {
+            font-size: 0.76rem !important;
+        }
+
+        .container-fluid > .d-flex.flex-column.flex-md-row a.btn-primary {
+            height: 36px !important;
+            padding: 0.45rem 0.75rem !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+        }
+
+        /* 2. Üst Kontrol Kutusu: Sekmeler & Arama */
+        .ydcu-tablo-kontrol-kutusu {
+            margin-bottom: 0.75rem !important;
+            border-radius: 10px !important;
+        }
+
+        .ydcu-underline-sekmeler {
+            width: 100% !important;
+            display: flex !important;
+            justify-content: flex-start !important;
+            gap: 0.75rem !important;
+            padding: 0 0.25rem !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .ydcu-underline-sekmeler::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ydcu-underline-sekmeler .sekme-oge {
+            padding: 0.45rem 0.2rem !important;
+            font-size: 0.82rem !important;
+            white-space: nowrap !important;
+            gap: 0.35rem !important;
+        }
+
+        .ydcu-underline-sekmeler .sekme-sayac {
+            font-size: 0.7rem !important;
+            padding: 2px 6px !important;
+        }
+
+        .ydcu-tablo-arama-sarmal {
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+
+        .ydcu-tablo-arama-sarmal .arama-input {
+            height: 36px !important;
+            font-size: 0.82rem !important;
+            border-radius: 8px !important;
+        }
+
+        /* 3. Dönem Tablosu ve Kapsayıcı Kart */
+        .card.border-0.shadow-sm {
+            border-radius: 10px !important;
+        }
+
+        .card > .table-responsive {
+            overflow-x: hidden !important;
+        }
+
+        #donemlerTablosu {
+            table-layout: fixed !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            margin-bottom: 0 !important;
+        }
+
+        #donemlerTablosu th,
+        #donemlerTablosu td {
+            padding: 0.65rem 0.55rem !important;
+            white-space: normal !important;
+            vertical-align: middle !important;
+        }
+
+        /* 1. Sütun: Dönem Bilgisi */
+        #donemlerTablosu th:not(.d-none):not(.d-md-none) {
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.4px !important;
+            color: #64748b !important;
+        }
+
+        #donemlerTablosu td:not(.d-none):not(.d-md-none) {
+            width: 52% !important;
+        }
+
+        #donemlerTablosu td:not(.d-none):not(.d-md-none) > .d-flex > span:first-child {
+            font-size: 0.85rem !important;
+            line-height: 1.25 !important;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        #donemlerTablosu .ydcu-tip-rozet {
+            padding: 2px 7px !important;
+            font-size: 0.68rem !important;
+            line-height: 1.2 !important;
+        }
+
+        /* 2. Sütun: Hızlı İşlem & Erişim */
+        #donemlerTablosu th.d-md-none {
+            width: 48% !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.4px !important;
+            color: #64748b !important;
+            padding-right: 0.55rem !important;
+        }
+
+        #donemlerTablosu td.d-md-none {
+            width: 48% !important;
+            padding-right: 0.55rem !important;
+        }
+
+        #donemlerTablosu td.d-md-none .d-inline-flex {
+            flex-wrap: nowrap !important;
+            gap: 0.3rem !important;
+        }
+
+        /* Buton ve Rozet Mikro Ölçekleme */
+        #donemlerTablosu .ydcu-durum-rozet {
+            padding: 2px 8px !important;
+            font-size: 0.68rem !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            gap: 0.35rem !important;
+        }
+
+        #donemlerTablosu .ydcu-durum-rozet .durum-nokta {
+            width: 5px !important;
+            height: 5px !important;
+        }
+
+        #donemlerTablosu .ydcu-toggle-switch {
+            transform: scale(0.88);
+            transform-origin: right center;
+            margin: 0 !important;
+        }
+
+        #donemlerTablosu .btn-tablo-ikon {
+            width: 30px !important;
+            height: 30px !important;
+        }
+
+        #donemlerTablosu .btn-tablo-ikon .svg-ikon {
+            width: 15px !important;
+            height: 15px !important;
+        }
+
+        /* Boş Durum Satırı */
+        #donemlerTablosu td.py-5 {
+            padding-top: 2rem !important;
+            padding-bottom: 2rem !important;
+            font-size: 0.84rem !important;
+        }
+    }
+</style>
+
 <div class="container-fluid px-0">
     <!-- Başlık Çubuğu -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
