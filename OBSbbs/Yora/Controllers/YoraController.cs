@@ -97,5 +97,7 @@ namespace OBSbbs.Yora.Controllers
             var sonuc = _kosuServisi.DogrulamaRaporu();
             return Json(sonuc, JsonRequestBehavior.AllowGet);
         }
+
+
     }
 }

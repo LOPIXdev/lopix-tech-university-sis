@@ -3651,3 +3651,52 @@ Simülasyonun tek gerçek RAM durumu (`YoraKosuDurumu`, tek-koşu kuralı, saya�
 - Yora/Models/YoraGeriAlmaRaporu.cs
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-05 11:56:10]
+Yeterli bağlamı topladım. Şimdi dosya planımı bildiriyorum ve onay bekliyorum.
+
+**Dokunulacak dosyalar:**
+- Yora/Core/YoraFazKatalogu.cs — Oluşturulacak
+- Yora/Models/YoraLogKaydi.cs — Oluşturulacak
+- Yora/Services/YoraLogServisi.cs — Oluşturulacak
+- Yora/YoraSabitler.cs — Güncellenecek (yalnızca log kuyruğu üst sınırı için 1 yeni sabit eklenecek; mevcut satırlara dokunulmayacak)
+
+Onay bekliyorum (görev talimatınızda "onay/dosya geldikten sonra işi yap" deniyor — mevcut 4 dosyayı zaten okudum, ek dosyaya ihtiyacım yok). Onaylarsanız hemen yazmaya başlıyorum.
+
+### [2026-09-05 11:58:52]
+**Include in Project:**
+- OBSbbs/Yora/Core/YoraFazKatalogu.cs
+- OBSbbs/Yora/Models/YoraLogKaydi.cs
+- OBSbbs/Yora/Services/YoraLogServisi.cs
+
+---
+
+- [Yora/Core/YoraFazKatalogu.cs & Yora/Models/YoraLogKaydi.cs Oluşturuldu && Yora/Services/YoraLogServisi.cs Oluşturuldu && Yora/YoraSabitler.cs Güncellendi]
+14 senaryo/olay kodunu (KONTENJAN_YARISI, CIFT_SEKME, KREDI_LIMITI, KREDI_LIMITI_KADEME, SAAT_CAKISMASI, MUKERRER_SECIM, ALTTAN_DERS_ONCELIK, GECILMIS_DERS_REDDI, IDOR_DENEMESI, YETKISIZ_ERISIM, SQL_ENJEKSIYON, BRUTEFORCE, SECIM_PENCERESI, DEADLOCK_RETRY) faz numaralarına sabit eşleyen elle bakımlı katalog kuruldu; simülasyon logları için RAM kuyruğu → saniyede 1 tahliye ile YoraKosuLoglari'na toplu (SqlBulkCopy) yazan ve aynı tahliyede SignalR kuyruğuna da veren tek yazma kapısı (YoraLogServisi) eklendi. Yük üretimi, metrik ölçümü ve DenetimHelper çağrısı bu adımın kapsamı dışında bırakıldı.
+
+## Rapor (Bölüm 11 şablonu — [FFB X.Y])
+
+**Faz Katalogu (14 kayıt):**
+
+| SenaryoKodu | FazKodu | FazAdi | BrKodlari |
+|---|---|---|---|
+| KONTENJAN_YARISI | 9.3 | Yarış Durumu Doğrulaması | BR-08 |
+| CIFT_SEKME | 5.5 | Öğrenci Modülü Doğrulaması | BR-04 |
+| KREDI_LIMITI | 7.2 | Dinamik Kredi Limiti | BR-06 |
+| KREDI_LIMITI_KADEME | 7.4 | GNO Kademeli Limit | BR-06 |
+| SAAT_CAKISMASI | 5.3 | Ders Seçim Ekranı | BR-07 |
+| MUKERRER_SECIM | 5.2 | İş Kuralları Motoru | BR-04 |
+| ALTTAN_DERS_ONCELIK | 8.2 | Alttan Ders ve Tekrar Mantığı | BR-32 |
+| GECILMIS_DERS_REDDI | 8.2 | Alttan Ders ve Tekrar Mantığı | BR-32 |
+| IDOR_DENEMESI | 4.3 | Not Giriş Yetki Zinciri | BR-13 |
+| YETKISIZ_ERISIM | 9.4 | Güvenlik Sertleştirme | (yok) |
+| SQL_ENJEKSIYON | 9.4 | Güvenlik Sertleştirme | (yok) |
+| BRUTEFORCE | C4.2 | Oturum Sertleştirmesi | (yok) |
+| SECIM_PENCERESI | 5.1 | Öğrenci Dashboard | BR-02 |
+| DEADLOCK_RETRY | C2 | EF Retry Stratejisi | (yok) |
+
+**SignalR Etkisi:** Yeni hub metodu yok; `YoraYayinci.Ekle("log", ...)` mevcut toplu (≤4 Hz) yayın yoluna her tahliyede kayıt başına bir çağrı olarak eklendi (kendisi de kendi kuyruğunda toplanıp tek pakette gönderiliyor — olay başına `Clients.Group` çağrısı yok).
+
+**Risk ve Dikkat:** RAM kuyruğu `YoraSabitler.LogKuyrukBoyutu` (5000) sınırını aşarsa en eski kayıt FIFO düşürülür ve `YoraLogServisi.DusurulenKayitSayisi` sayacı artar — bu sayaç kapanış raporunda gösterilmeli ki veri kaybı gizlenmesin. Tahliye (DB yazma) hatası simülasyonu durdurmaz; dequeue edilmiş kayıtlar kuyruğa geri konur ve bir sonraki saniyede tekrar denenir, ancak bu geri koyma sırasında da kuyruk üst sınırı aşılırsa (DB uzun süre erişilemezse) düşme riski devam eder.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

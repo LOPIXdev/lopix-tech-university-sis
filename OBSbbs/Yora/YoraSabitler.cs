@@ -27,6 +27,13 @@ namespace OBSbbs.Yora
         /// <summary>RAM icindeki telemetri halka tamponunun (ring buffer) boyutu.</summary>
         public const int TelemetriTamponBoyutu = 2000;
 
+        /// <summary>
+        /// YoraLogServisi'nin RAM kuyrugunun ust siniri. Asilirsa en eski kayit
+        /// FIFO olarak dusurulur ve dusurulen kayit sayaci artar (bkz.
+        /// Services/YoraLogServisi.cs, YoraLogServisi.DusurulenKayitSayisi).
+        /// </summary>
+        public const int LogKuyrukBoyutu = 5000;
+
         // -----------------------------------------------------------------
         // SignalR
         // -----------------------------------------------------------------
