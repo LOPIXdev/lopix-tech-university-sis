@@ -3876,3 +3876,41 @@ Yayın hattı sabit bir zarfa ({tip, zamanUtc, kosuId, veri}) oturtuldu; log/met
 **Not (kapsam dışı bırakılan):** "durum" olayının **push** ile (koşu Başladı/Durdu/Tamamlandı/Hata anında) otomatik yayınlanması `YoraKosuServisi.cs`/`YoraKosuDurumu.cs`'e dokunmayı gerektirir — onaylanan dokunma listesinde yoktu, bu yüzden yalnızca **pull** (DurumuGetir çağrıldığında) olarak karşılandı. İstenirse ayrı bir onay turuyla eklenebilir.
 
 Bu değişiklikleri derleyip test etmek için Visual Studio/msbuild gerekiyor; bu ortamda derleme çalıştırılmadı — kod gözden geçirmesi ve tutarlılık kontrolleri elle yapıldı.
+
+### [2026-09-05 13:52:47]
+Now I have enough context on the shadow catalog access pattern, log service, publisher envelope, and controller conventions. Let me check the `YoraKosuAsamasi` import path and confirm nothing else is needed, then write the files.
+
+**Dokunulacak dosyalar:**
+- `Yora/Core/IYoraSenaryo.cs` — Oluşturulacak
+- `Yora/Models/YoraSenaryoBaglami.cs` — Oluşturulacak (içinde `YoraSenaryoLogYazici` yardımcı sınıfı da olacak)
+- `Yora/Models/YoraSenaryoSonucu.cs` — Oluşturulacak
+- `Yora/Core/YoraSenaryoMotoru.cs` — Oluşturulacak
+- `Yora/Core/YoraYayinci.cs` — Güncellenecek (yeni "senaryo" olay tipi sabiti eklenecek, mevcut zarf/kısıtlama mantığına dokunulmayacak)
+- `Yora/Controllers/YoraController.cs` — Güncellenecek (SenaryoCalistir/SenaryoListesi action'ları eklenecek, iş kuralı yok)
+
+Bunların hepsi `/Yora/` altında zaten var olan dosyalar veya yeni dosyalar; çekirdeğe dokunulmuyor. Onay bekliyorum — onay gelince uygulamaya geçeceğim.
+
+### [2026-09-05 13:56:23]
+**Dokunulacak dosyalar** listesindeki her şey tamamlandı. Kısa özet:
+
+- `IYoraSenaryo` sözleşmesi kuruldu: `Kod/Ad/Aciklama/TahminiSureSn` + `Task<YoraSenaryoSonucu> CalistirAsync(YoraSenaryoBaglami)`.
+- `YoraSenaryoBaglami` senaryoya DbContext yerine `KosuID`, `IptalJetonu`, taze okunmuş salt-okunur `GolgeOgrenciIdleri`/`GolgeDersIdleri` ve `Log` (KosuID/SenaryoKodu önceden doldurulmuş `YoraLogServisi` cephesi, `YoraSenaryoLogYazici`) veriyor.
+- `YoraSenaryoSonucu` istenen tüm alanlarla kuruldu; `FazKodu` senaryo gövdesi tarafından değil, motor tarafından `YoraFazKatalogu`'dan otomatik çözülüyor.
+- `YoraSenaryoMotoru`: kayıt listesi kendi statik yapıcısında (reflection yok, şu an kasten boş), `TumSenaryolar()`, ve `CalistirAsync(kod, jeton)` — sırasıyla: senaryo bulunamama → hata; kosu "Calisiyor" değilse → hata; aynı anda ikinci senaryo → reddedilir; başlangıç logu + "senaryo" yayın paketi ("basliyor"); gövde try/catch içinde çalıştırılır ve süre ölçülür; **gövde çökerse senaryo BAŞARISIZ işaretlenir, Seviye 3 loglanır, motor ve koşu DEVAM EDER** (bu kritik izolasyon davranışı hem XML doc'ta hem kodda açık).
+- `YoraYayinci`'ye mevcut zarf/kısıtlama mantığına dokunmadan `OLAY_TIPI_SENARYO = "senaryo"` eklendi.
+- `YoraController`'a `SenaryoCalistir`/`SenaryoListesi` action'ları eklendi — ikisi de doğrudan motora delege ediyor, controller'da iş kuralı yok.
+
+**Hata izolasyonu davranışı:** `YoraSenaryoMotoru.CalistirIcAsync` içindeki tek `try/catch`, senaryo gövdesinin fırlattığı her exception'ı yakalayıp `YoraSenaryoSonucu.Basarili=false` + `HataMesaji` üretir, `LogHelper.Hata` ve Seviye 3 `YoraLogServisi.SistemOlayi` ile loglar, sonra normal akışa devam edip sonuç paketini yine de yayınlar. `_calisiyorBayrak` her koşulda `finally` ile sıfırlanır, dolayısıyla bir sonraki senaryo çağrısı kilitli kalmaz — motor kendi kendine iyileşir, koşu asla durdurulmaz.
+
+---
+
+- Yora/Core/IYoraSenaryo.cs & Yora/Models/YoraSenaryoBaglami.cs & Yora/Models/YoraSenaryoSonucu.cs & Yora/Core/YoraSenaryoMotoru.cs Oluşturuldu && Yora/Core/YoraYayinci.cs & Yora/Controllers/YoraController.cs Güncellendi
+Senaryoların (kontenjan yarışı, çift sekme vb.) uyacağı ortak sözleşmeyi, tek çalıştırma kapısını (aynı anda tek senaryo, hata izolasyonu, otomatik faz etiketleme) ve ekrana giden "senaryo" SignalR olayını kurduk; senaryoların kendi gövdeleri bilerek yazılmadı (FFB 3.2/3.3'e bırakıldı).
+
+**Include in Project:**
+- Yora/Core/IYoraSenaryo.cs
+- Yora/Core/YoraSenaryoMotoru.cs
+- Yora/Models/YoraSenaryoBaglami.cs
+- Yora/Models/YoraSenaryoSonucu.cs
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

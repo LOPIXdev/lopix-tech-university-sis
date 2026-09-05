@@ -144,6 +144,40 @@ namespace OBSbbs.Yora.Controllers
             }, JsonRequestBehavior.AllowGet);
         }
 
+        /// <summary>Kodu verilen senaryoyu calistirir. Is kurali burada YOKTUR, tamami <see cref="YoraSenaryoMotoru"/>'ne delege edilir.</summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public async Task<JsonResult> SenaryoCalistir(string kod)
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
 
+            var sonuc = await YoraSenaryoMotoru.CalistirAsync(kod, YoraKosuDurumu.IptalTokenu);
+            return Json(sonuc);
+        }
+
+        /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>
+        [HttpGet]
+        public JsonResult SenaryoListesi()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
+            }
+
+            var liste = YoraSenaryoMotoru.TumSenaryolar()
+                .Select(s => new
+                {
+                    kod = s.Kod,
+                    ad = s.Ad,
+                    aciklama = s.Aciklama,
+                    tahminiSureSn = s.TahminiSureSn
+                })
+                .ToList();
+
+            return Json(liste, JsonRequestBehavior.AllowGet);
+        }
     }
 }

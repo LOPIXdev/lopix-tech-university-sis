@@ -71,6 +71,14 @@ namespace OBSbbs.Yora.Core
         /// <summary>Akilli kisitlama tarafindan uretilen ozet satiri (bkz. sinif dokumantasyonu).</summary>
         public const string OLAY_TIPI_LOG_OZET = "log-ozet";
 
+        /// <summary>
+        /// Bir senaryo calistirmasinin olayi (bkz. <see cref="YoraSenaryoMotoru"/>).
+        /// <c>veri</c> senaryo baslarken kucuk bir "basliyor" anonim nesnesi,
+        /// bitince <see cref="Models.YoraSenaryoSonucu"/>'dur. Zarf bicimi
+        /// digerleriyle AYNIDIR, akilli kisitlamaya (log-ozet) TABI DEGILDIR.
+        /// </summary>
+        public const string OLAY_TIPI_SENARYO = "senaryo";
+
         /// <summary>Kuyruga atilan tek bir olay.</summary>
         private sealed class OlayKaydi
         {

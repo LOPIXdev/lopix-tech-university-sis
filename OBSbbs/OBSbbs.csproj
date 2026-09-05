@@ -367,12 +367,16 @@
     <Compile Include="Yeda\Services\RagIndexService.cs" />
     <Compile Include="Yeda\Services\YedaAiService.cs" />
     <Compile Include="Yeda\Services\YedaHttpIstemci.cs" />
+    <Compile Include="Yora\Core\IYoraSenaryo.cs" />
     <Compile Include="Yora\Core\YoraFazKatalogu.cs" />
     <Compile Include="Yora\Core\YoraKosuDurumu.cs" />
+    <Compile Include="Yora\Core\YoraSenaryoMotoru.cs" />
     <Compile Include="Yora\Models\YoraDogrulamaRaporu.cs" />
     <Compile Include="Yora\Models\YoraGeriAlmaRaporu.cs" />
     <Compile Include="Yora\Models\YoraLogKaydi.cs" />
     <Compile Include="Yora\Models\YoraSecimSonucu.cs" />
+    <Compile Include="Yora\Models\YoraSenaryoBaglami.cs" />
+    <Compile Include="Yora\Models\YoraSenaryoSonucu.cs" />
     <Compile Include="Yora\Models\YoraTohumAyari.cs" />
     <Compile Include="Yora\Models\YoraTohumSonucu.cs" />
     <Compile Include="Yora\Services\YoraKosuServisi.cs" />
