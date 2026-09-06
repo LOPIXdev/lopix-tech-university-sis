@@ -377,9 +377,14 @@ namespace OBSbbs.Yora.Controllers
         [AjaxValidateAntiForgeryToken]
         public async Task<JsonResult> RaporUret(Guid? kosuId)
         {
+            // DIKKAT: yanit DOGRUDAN anonim nesne olarak donulur, SonucModel<T>
+            // ILE DEGIL. Gerekce: SonucModel<T> taban siniftaki 'object Veri'yi
+            // 'new T Veri' ile ezdigi icin JavaScriptSerializer JSON'a IKI adet
+            // "Veri" basiyor (biri dolu YoraAnalizSonucu, digeri null taban alan);
+            // tarayici hangisini aldigi belirsiz oluyor ve res.Veri null gelebiliyor.
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(new { Basarili = false, Mesaj = "YORA modulu kapali.", Veri = (object)null });
             }
 
             Guid? hedef = kosuId;
@@ -392,11 +397,21 @@ namespace OBSbbs.Yora.Controllers
 
             if (!hedef.HasValue)
             {
-                return Json(SonucModel.HataSonuc("Raporlanacak kosu bulunamadi; once bir kosu sonlandirilmali."));
+                return Json(new
+                {
+                    Basarili = false,
+                    Mesaj = "Raporlanacak kosu bulunamadi; once bir kosu sonlandirilmali.",
+                    Veri = (object)null
+                });
             }
 
-            var sonuc = await YoraAnalizServisi.RaporUret(hedef.Value);
-            return Json(sonuc);
+            SonucModel<YoraAnalizSonucu> sonuc = await YoraAnalizServisi.RaporUret(hedef.Value);
+            return Json(new
+            {
+                Basarili = sonuc.Basarili,
+                Mesaj = sonuc.Mesaj,
+                Veri = sonuc.Veri
+            });
         }
 
         /// <summary>
@@ -434,9 +449,14 @@ namespace OBSbbs.Yora.Controllers
         /// Is kurali burada YOKTUR, tamami servise delege edilir.
         /// <para>
         /// <paramref name="kosuId"/> NULLABLE'dir (bkz. <see cref="RaporUret"/>
-        /// gerekcesi); verilmezse EN SON dondurulen paketin kosusuna duser.
-        /// Yanit <c>SonucModel&lt;string&gt;</c>'tir: <c>Basarili</c>, <c>Mesaj</c>
-        /// ve basarida <c>Veri</c> = eklenen rapor blogunun URL'si.
+        /// gerekcesi); null/bos gelirse <c>YoraRaporPaketiServisi.SonPaket()</c>
+        /// uzerinden EN SON kosuya duser.
+        /// </para>
+        /// <para>
+        /// Yanit DOGRUDAN anonim nesnedir (<c>SonucModel&lt;string&gt;</c> ILE
+        /// DEGIL): <c>Basarili</c>, <c>Mesaj</c>, ve basarida <c>Veri</c> =
+        /// eklenen rapor blogunun URL'si. Gerekce icin bkz. <see cref="RaporUret"/>
+        /// — cift "Veri" serilestirme cakismasi.
         /// </para>
         /// </summary>
         [HttpPost]
@@ -445,25 +465,35 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel<string>.HataSonuc("YORA modulu kapali."));
+                return Json(new { Basarili = false, Mesaj = "YORA modulu kapali.", Veri = (object)null });
             }
 
             Guid? hedef = kosuId;
 
-            if (!hedef.HasValue)
+            // kosuId null/bos gelirse son kosuya otomatik dus — islemi guvene al.
+            if (!hedef.HasValue || hedef.Value == Guid.Empty)
             {
                 YoraRaporPaketi sonPaket = YoraRaporPaketiServisi.SonPaket();
                 hedef = sonPaket != null ? (Guid?)sonPaket.KosuID : null;
             }
 
-            if (!hedef.HasValue)
+            if (!hedef.HasValue || hedef.Value == Guid.Empty)
             {
-                return Json(SonucModel<string>.HataSonuc(
-                    "Gonderilecek kosu bulunamadi; once bir kosu sonlandirilip [KAPANIS RAPORU AL] ile rapor uretilmeli."));
+                return Json(new
+                {
+                    Basarili = false,
+                    Mesaj = "Gonderilecek kosu bulunamadi; once bir kosu sonlandirilip [KAPANIS RAPORU AL] ile rapor uretilmeli.",
+                    Veri = (object)null
+                });
             }
 
             SonucModel<string> sonuc = await YoraNotionServisi.GonderAsync(hedef.Value);
-            return Json(sonuc);
+            return Json(new
+            {
+                Basarili = sonuc.Basarili,
+                Mesaj = sonuc.Mesaj,
+                Veri = sonuc.Veri
+            });
         }
 
         /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>

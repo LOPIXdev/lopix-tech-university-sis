@@ -5380,3 +5380,33 @@ Operatör Merkez ekranına, koşuyu sonlandırıp kapanış raporunu (AI → yer
 Jüri sunumunun kapanışında operatörün tek tuşla kapanış raporunu üretip karartılmış odada projeksiyondan okunacak bir modalda görmesini ve isterse (otomatik değil, elle) YEDA'ya hiç dokunmadan YORA'nın bağımsız Notion sayfasındaki "YORA TEST RAPORLARI" başlığı altına aktarmasını sağlayan tam akış kuruldu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 16:11:47]
+## [FFB 6.3-ek1] — Çift "Veri" serileştirme bug'ı + Notion ID aktarımı düzeltmesi
+
+**Dokunulan dosyalar:**
+- `Yora/Controllers/YoraController.cs` — Güncellendi (`RaporUret`, `NotionaGonder`)
+- `Yora/Scripts/yora.js` — Güncellendi (`_raporModelCoz`, `_raporModalDoldur`, `notionaGonder`, buton bağlaması)
+
+**Ne yapıldı:**
+
+1. **Serileştirme çakışması (kök neden):** `SonucModel<T>` taban sınıftaki `object Veri`'yi `new T Veri` ile ezdiği için `JavaScriptSerializer` JSON'a iki `"Veri"` alanı basıyordu (biri dolu model, biri null taban alan); tarayıcı null olanı alıp `res.Veri` boş kalabiliyordu. `RaporUret` ve `NotionaGonder` artık `SonucModel<T>` yerine **doğrudan anonim nesne** döndürüyor: `new { Basarili, Mesaj, Veri }`. Servisten dönen `SonucModel` içeriden çözülüp bu üç alana kopyalanıyor. Hata dallarındaki `SonucModel.HataSonuc(...)` çağrıları da aynı anonim biçime çevrildi.
+
+2. **NotionaGonder ID güvencesi:** `kosuId` parametresi `null` **veya `Guid.Empty`** gelirse `YoraRaporPaketiServisi.SonPaket().KosuID` üzerinden son koşuya otomatik düşüyor; o da yoksa açık hata mesajı dönüyor.
+
+3. **yora.js dayanıklılığı:** Yeni `_raporModelCoz(yanit)` yardımcısı yanıtı normalize ediyor — `res.Veri` zarfı olsun/olmasın, PascalCase/camelCase fark etmeksizin `md`/`kaynak`/`modelAdi`/`kosuId` çözülüyor; `md` yoksa `null` dönüp hata akışına giriyor. Böylece hem eski hem yeni yanıt şekli çalışıyor.
+
+4. **[NOTION'A GÖNDER] ID bağlaması:** Modal doldurulurken butona `data-kosu-id` yazılıyor ve buton aktifleştiriliyor. Tıklama olayı bu attribute'u birincil, `_sonRaporKosuId`'yi yedek kaynak olarak kullanıp `notionaGonder(id)`'ye iletiyor. `notionaGonder` içinde öncelik: çağrı argümanı → `data-kosu-id` → `_sonRaporKosuId` → (hiçbiri yoksa sunucu `SonPaket()`'e düşer).
+
+5. **Notion durum rozeti:** "Notion'a Aktarılıyor…" (parlayan kehribar) → başarıda "Aktarıldı — …" (yeşil) → hatada kırmızı mesaj. Dönen URL (`res.Veri`, zarflı veya düz string) konsola loglanıyor.
+
+**Derleme:** `MSBuild OBSbbs.csproj` — başarılı (`OBSbbs -> bin\OBSbbs.dll`), uyarısız.
+
+**SignalR Etkisi:** Yok.
+
+---
+
+- Yora/Controllers/YoraController.cs & Yora/Scripts/yora.js Güncellendi
+`SonucModel<T>`'nin çift "Veri" serileştirme hatası nedeniyle tarayıcıya null gelen rapor verisi, action'ları doğrudan anonim nesne döndürerek düzeltildi; kapanış raporunun koşu kimliği modal açılırken [NOTION'A GÖNDER] butonuna `data-kosu-id` ile bağlanıp gönderim akışına doğru aktarıldı ve Notion durum rozeti "Aktarılıyor → Aktarıldı" olarak güncellendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

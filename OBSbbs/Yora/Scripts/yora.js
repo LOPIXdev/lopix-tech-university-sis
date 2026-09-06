@@ -1925,7 +1925,13 @@ var Yora = (function ($) {
                 if (btn) { btn.disabled = false; }
                 _raporUretiliyor = false;
 
-                if (hata || !yanit || !yanit.Basarili || !yanit.Veri || !yanit.Veri.Markdown) {
+                // Controller artik DOGRUDAN anonim nesne donuyor (cift "Veri"
+                // serilestirme bug'i icin). Yine de HEM res.Veri HEM de duz model
+                // kontrolu korunur: eski/yeni yanit sekli, Pascal/camel casing
+                // ve "Veri" zarfi olsun olmasin calisir.
+                var model = _raporModelCoz(yanit);
+
+                if (hata || !yanit || !yanit.Basarili || !model) {
                     var msg = (yanit && yanit.Mesaj) ? yanit.Mesaj :
                         (hata === "timeout" ? "Rapor üretimi zaman aşımına uğradı." : "Kapanış raporu üretilemedi.");
                     if (window.App) { App.bildirimGoster(msg, "danger"); }
@@ -1933,31 +1939,57 @@ var Yora = (function ($) {
                     return;
                 }
 
-                _sonRaporMd = String(yanit.Veri.Markdown);
-                _sonRaporKosuId = yanit.Veri.KosuID || null;
-                _raporModalDoldur(yanit.Veri);
+                _sonRaporMd = model.md;
+                _sonRaporKosuId = model.kosuId;
+                _raporModalDoldur(model);
                 _raporModalAc();
                 _spikerDurumBas("Kapanış raporu hazır.");
             });
         });
     }
 
-    function _raporModalDoldur(veri) {
+    // Rapor yanitini normalize eder: res.Veri (zarf) VEYA dogrudan model,
+    // PascalCase VEYA camelCase kabul edilir. md yoksa null doner.
+    function _raporModelCoz(yanit) {
+        if (!yanit) { return null; }
+        var v = yanit.Veri || yanit.veri || yanit;
+        var md = _al(v, "markdown", "Markdown");
+        if (md === undefined || md === null || md === "") { return null; }
+        return {
+            md: String(md),
+            kaynak: _al(v, "kaynak", "Kaynak") || null,
+            modelAdi: _al(v, "modelAdi", "ModelAdi") || null,
+            kosuId: _al(v, "kosuID", "KosuID") || _al(v, "kosuId", "KosuId") || null
+        };
+    }
+
+    function _raporModalDoldur(model) {
+        model = model || {};
+
         var govde = document.getElementById("yoraRaporGovde");
         if (govde) { govde.innerHTML = _mdToHtml(_sonRaporMd); }
 
         var kaynakEl = document.getElementById("yoraRaporKaynak");
         if (kaynakEl) {
-            var k = veri.Kaynak;
+            var k = model.kaynak;
             if (k === "ai" || k === "yerel") {
                 kaynakEl.textContent = (k === "ai")
-                    ? ("YORA yorumu · AI" + (veri.ModelAdi ? " (" + veri.ModelAdi + ")" : ""))
+                    ? ("YORA yorumu · AI" + (model.modelAdi ? " (" + model.modelAdi + ")" : ""))
                     : "YEREL ANALİST";
                 kaynakEl.className = "yora-rapor-kaynak yora-rapor-kaynak--" + k;
                 kaynakEl.hidden = false;
             } else {
                 kaynakEl.hidden = true;
             }
+        }
+
+        // [NOTION'A GÖNDER] butonuna bu raporun kosuId'sini BAGLA (tıklamada
+        // data-kosu-id birincil kaynak; _sonRaporKosuId yedek).
+        var ngBtn = document.getElementById("yoraBtnNotionGonder");
+        if (ngBtn) {
+            if (_sonRaporKosuId) { ngBtn.setAttribute("data-kosu-id", _sonRaporKosuId); }
+            else { ngBtn.removeAttribute("data-kosu-id"); }
+            ngBtn.disabled = false;
         }
 
         _notionRozetAyarla(null, "");
@@ -1970,10 +2002,13 @@ var Yora = (function ($) {
 
         var btn = document.getElementById("yoraBtnNotionGonder");
         _notionGonderiliyor = true;
-        _notionRozetAyarla("gonderiliyor", "Notion'a aktarılıyor…");
+        _notionRozetAyarla("gonderiliyor", "Notion'a Aktarılıyor…");
 
+        // kosuId onceligi: cagriya gelen deger -> butonun data-kosu-id'si ->
+        // _sonRaporKosuId. Hicbiri yoksa controller SonPaket()'e duser.
         var data = {};
-        var hedef = kosuId || _sonRaporKosuId;
+        var btnId = btn ? btn.getAttribute("data-kosu-id") : null;
+        var hedef = kosuId || btnId || _sonRaporKosuId;
         if (hedef) { data.kosuId = hedef; }
 
         _uzunAjax("/Yora/NotionaGonder", data, btn, NOTION_TIMEOUT_MS, function (yanit, hata) {
@@ -1984,7 +2019,10 @@ var Yora = (function ($) {
                 _notionRozetAyarla("hata", msg);
                 return;
             }
-            _notionRozetAyarla("basari", yanit.Mesaj || "YORA TEST RAPORLARI altına eklendi");
+            // res.Veri (zarf) VEYA duz string — ikisi de URL olabilir.
+            var url = (yanit.Veri || yanit.veri || null);
+            _notionRozetAyarla("basari", "Aktarıldı — " + (yanit.Mesaj || "\"YORA TEST RAPORLARI\" altına eklendi"));
+            if (url && typeof url === "string") { _log("Notion blok URL:", url); }
         });
     }
 
@@ -2329,7 +2367,10 @@ var Yora = (function ($) {
         // --- Kapanis raporu (FFB 6.3) — _uzunAjax kendi CSRF/timeout'unu yonetir,
         //     App.ajaxGonder'e bagli degildir ---
         $("#yoraBtnKapanisRapor").on("click", function () { raporUret(); });
-        $("#yoraBtnNotionGonder").on("click", function () { notionaGonder(); });
+        $("#yoraBtnNotionGonder").on("click", function () {
+            var id = this.getAttribute("data-kosu-id") || _sonRaporKosuId || null;
+            notionaGonder(id);
+        });
         $("#yoraBtnRaporKopyala").on("click", _panoyaKopyala);
         $("#yoraRaporKapat, #yoraBtnRaporModalKapat").on("click", _raporModalKapat);
         $("#yoraRaporModal").on("click", function (e) {

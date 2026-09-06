@@ -391,26 +391,72 @@
     background: rgba(10, 16, 30, 0.55);
 }
 
-/* "Geri sayımı atla" onay kutusu. */
+/* --- YORA Taktiksel Kontrol / Onay Kutusu --- */
 .yora-onay-kutusu {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 10px;
-    color: var(--yora-soluk);
-    letter-spacing: 0.5px;
+    gap: 8px;
+    font-family: Consolas, "SF Mono", Monaco, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--yora-soluk, rgba(148, 163, 184, 0.7));
+    letter-spacing: 0.8px;
     text-transform: uppercase;
     cursor: pointer;
     user-select: none;
+    transition: color 0.2s ease;
 }
 
-.yora-onay-kutusu input {
-    margin: 0;
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-    accent-color: var(--yora-cyan);
-}
+    .yora-onay-kutusu:hover {
+        color: #e2e8f0;
+    }
+
+    /* Tarayıcının ham kutusunu kaldır, siber-cam zemin yerleştir */
+    .yora-onay-kutusu input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        background: rgba(10, 16, 30, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 3px;
+        cursor: pointer;
+        position: relative;
+        display: inline-grid;
+        place-content: center;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Üzerine gelindiğinde hafif reaktif ışık */
+    .yora-onay-kutusu:hover input[type="checkbox"] {
+        border-color: rgba(255, 170, 0, 0.5);
+        box-shadow: 0 0 8px rgba(255, 170, 0, 0.2);
+    }
+
+    /* Tıklandığında / Onaylandığında Kutu */
+    .yora-onay-kutusu input[type="checkbox"]:checked {
+        background: rgba(255, 170, 0, 0.14);
+        border-color: #ffaa00;
+        box-shadow: 0 0 10px rgba(255, 170, 0, 0.35), inset 0 0 4px rgba(255, 170, 0, 0.2);
+    }
+
+        /* Opak blok yerine ince, şık neon kehribar tik işareti */
+        .yora-onay-kutusu input[type="checkbox"]:checked::after {
+            content: '';
+            width: 3.5px;
+            height: 7px;
+            border: solid #ffaa00;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-0.5px, -1px);
+            box-shadow: 0 0 6px rgba(255, 170, 0, 0.7);
+            display: block;
+        }
+
+    /* Seçili olduğunda metin canlılığı */
+    .yora-onay-kutusu:has(input:checked) {
+        color: #f1f5f9;
+    }
 
 /* =====================================================================
    4. GÖVDE — TEK EKRAN (kaydırmasız) TAKTİKSEL DÜZEN
