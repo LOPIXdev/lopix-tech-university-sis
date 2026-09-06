@@ -78,7 +78,14 @@ var Yora = (function ($) {
     };
 
     var _sonMetrik = null;
-    var _kirli = false;
+    // PERF: tek paylasilan "_kirli" yerine 4 bagimsiz bayrak. Her alt-render
+    // _cizimDongusu icinde SADECE kendi bayragina bakar; boylece bir spiker
+    // veya kumanda paketi artik gereksiz yere tam grafik + 6 sparkline
+    // yeniden cizimini tetiklemez.
+    var _metrikKirli = false;
+    var _spikerKirli = false;
+    var _kumandaKirli = false;
+    var _alarmKirli = false;
     var _grafik1 = null;
     var _grafik2 = null;
     var _grafiklerHazir = false;
@@ -87,6 +94,10 @@ var Yora = (function ($) {
     // ---- Kanal A durumu ----
     var _anaKilitli = false;     // kullanici yukari kaydirdi mi?
     var _anaBekleyen = 0;
+    // PERF: batch icindeki tum satirlar once bu fragmana toplanir, paketIsle
+    // sonunda TEK appendChild + TEK budama + TEK scrollTop ile akitilir.
+    var _anaFragman = null;
+    var _anaFragmanSayi = 0;
 
     // ---- Kanal B durumu ----
     var _senaryoKartlari = {};   // kod -> DOM
@@ -95,20 +106,27 @@ var Yora = (function ($) {
 
     // ---- Kanal C durumu ----
     var _guvenlikSayac = 0;
+    // PERF: Kanal A ile ayni toplulastirma deseni.
+    var _guvenlikFragman = null;
+    var _guvenlikYeniSayac = 0;
 
     // ---- Alarm durumu ----
     var _alarmSeviye = 0;
     var _alarmMetin = "";
 
     // ---- Spiker durumu (Parca 5.4) ----
-    // Paket gelince ANINDA yalniz burada saklanir (_kirli=true); gercek DOM
-    // guncellemesi _cizimDongusu icinde yapilir (render kisitlamasi 4.2).
+    // Paket gelince ANINDA yalniz burada saklanir (_spikerKirli=true); gercek
+    // DOM guncellemesi _cizimDongusu icinde yapilir (render kisitlamasi 4.2).
     var _spikerBekleyen = null;
 
     // ---- Kumanda seridi durumu (Parca 5.4) ----
     var _kumandaBekleyen = null;
     var _kumandaSeritZamanlayici = null;
     var _kumandaSeritGizlemeZamanlayici = null;
+    // PERF: ust uste binen setTimeout zincirlerini onlemek icin referanslar.
+    var _spikerZ1 = null;   // cikis -> metin degistirme zamanlayicisi
+    var _spikerZ2 = null;   // giris sinifini kaldiran zamanlayici
+    var _kartVurguZ = null; // metrik kart vurgu temizleme zamanlayicisi
 
     // ---- QR kose vurgusu (Parca 5.4) ----
     // "sahne" paketindeki adim KODDAN gelir; istemci burada yalniz OKUR,
@@ -372,6 +390,9 @@ var Yora = (function ($) {
                 default:          _log("bilinmeyen paket ogesi", eleman); break;
             }
         }
+
+        // PERF: batch boyunca biriken log satirlari tek seferde DOM'a yazilir.
+        _logKanallariniAkit();
     }
 
     function _ekle(dizi, deger) {
@@ -397,8 +418,17 @@ var Yora = (function ($) {
         _ekle(_g.kuyruk, _grafikDeger(veri.kuyrukDerinligi));
 
         _sonMetrik = veri;
+
+        // PERF: alarm katmani/bandi yalnizca seviye ya da metin FIILEN
+        // degistiginde yeniden cizilsin (eskiden her kirli frame'de calisirdi).
+        var _oncekiAlarmSeviye = _alarmSeviye;
+        var _oncekiAlarmMetin = _alarmMetin;
         _alarmDegerlendir(veri);
-        _kirli = true;
+        if (_alarmSeviye !== _oncekiAlarmSeviye || _alarmMetin !== _oncekiAlarmMetin) {
+            _alarmKirli = true;
+        }
+
+        _metrikKirli = true;
     }
 
     // =================================================================
@@ -407,7 +437,7 @@ var Yora = (function ($) {
     function _spikerAlindi(veri) {
         if (!veri || !veri.cumle) { return; }
         _spikerBekleyen = veri;
-        _kirli = true;
+        _spikerKirli = true;
     }
 
     function _spikerCiz(veri) {
@@ -438,15 +468,24 @@ var Yora = (function ($) {
             _spikerGecmiseEkle(oncekiCumle);
         }
 
+        // PERF/yaris: onceki gecis zinciri hala calisiyor olabilir. Iptal edip
+        // gorsel siniflari temiz baslangica cek, sonra yeniden basla — boylece
+        // ust uste binen zincir ve "yarim kalmis" gorsel durum olusmaz.
+        if (_spikerZ1) { window.clearTimeout(_spikerZ1); _spikerZ1 = null; }
+        if (_spikerZ2) { window.clearTimeout(_spikerZ2); _spikerZ2 = null; }
+        cumleEl.classList.remove("yora-spiker-cumle--giris");
+
         // Yumusak gecis: once soluklastir/kaydir, sonra metni degistirip
         // yumusakca geri getir. Ani degisim jurinin cumleyi kacirmasina yol acar.
         cumleEl.classList.add("yora-spiker-cumle--cikis");
-        window.setTimeout(function () {
+        _spikerZ1 = window.setTimeout(function () {
+            _spikerZ1 = null;
             cumleEl.textContent = yeniCumle;
             cumleEl.classList.remove("yora-spiker-cumle--bos");
             cumleEl.classList.remove("yora-spiker-cumle--cikis");
             cumleEl.classList.add("yora-spiker-cumle--giris");
-            window.setTimeout(function () {
+            _spikerZ2 = window.setTimeout(function () {
+                _spikerZ2 = null;
                 cumleEl.classList.remove("yora-spiker-cumle--giris");
             }, 320);
         }, 200);
@@ -455,6 +494,10 @@ var Yora = (function ($) {
     function _spikerGecmiseEkle(cumle) {
         var liste = document.getElementById("yoraSpikerGecmis");
         if (!liste) { return; }
+
+        // Hizli ardisik spiker paketlerinde (gecis daha bitmeden yeni cumle)
+        // ayni cumle iki kez arsivlenebiliyordu; ayni metni ust uste ekleme.
+        if (liste.firstChild && liste.firstChild.textContent === cumle) { return; }
 
         var satir = document.createElement("div");
         satir.className = "yora-spiker-gecmis-satir";
@@ -479,7 +522,10 @@ var Yora = (function ($) {
         var gecmisEl = document.getElementById("yoraSpikerGecmis");
         if (gecmisEl) { _bosalt(gecmisEl); }
 
+        if (_spikerZ1) { window.clearTimeout(_spikerZ1); _spikerZ1 = null; }
+        if (_spikerZ2) { window.clearTimeout(_spikerZ2); _spikerZ2 = null; }
         _spikerBekleyen = null;
+        _spikerKirli = false;
     }
 
     // =================================================================
@@ -488,7 +534,7 @@ var Yora = (function ($) {
     function _kumandaAlindi(veri) {
         if (!veri) { return; }
         _kumandaBekleyen = veri;
-        _kirli = true;
+        _kumandaKirli = true;
     }
 
     function _kumandaCiz(veri) {
@@ -531,13 +577,18 @@ var Yora = (function ($) {
         var kart = document.getElementById(kartId);
         if (!kart) { return; }
 
+        // PERF/yaris: onceki temizleme zamanlayicisini iptal et; yoksa 900 ms
+        // icinde iki kumanda paketi gelirse iki timeout sinifi cakisir.
+        if (_kartVurguZ) { window.clearTimeout(_kartVurguZ); _kartVurguZ = null; }
+
         kart.classList.remove("yora-metrik-kart--vurgu");
         // Reflow zorlanir ki sinif ust uste eklenirse animasyon HER SEFERINDE
         // yeniden baslasin (CSS animation ayni sinifin tekrarinda tetiklenmez).
         void kart.offsetWidth;
         kart.classList.add("yora-metrik-kart--vurgu");
 
-        window.setTimeout(function () {
+        _kartVurguZ = window.setTimeout(function () {
+            _kartVurguZ = null;
             kart.classList.remove("yora-metrik-kart--vurgu");
         }, 900);
     }
@@ -545,6 +596,7 @@ var Yora = (function ($) {
     function _kumandaSeridiSifirla() {
         if (_kumandaSeritZamanlayici) { window.clearTimeout(_kumandaSeritZamanlayici); _kumandaSeritZamanlayici = null; }
         if (_kumandaSeritGizlemeZamanlayici) { window.clearTimeout(_kumandaSeritGizlemeZamanlayici); _kumandaSeritGizlemeZamanlayici = null; }
+        if (_kartVurguZ) { window.clearTimeout(_kartVurguZ); _kartVurguZ = null; }
 
         var serit = document.getElementById("yoraKumandaSerit");
         if (serit) {
@@ -552,7 +604,11 @@ var Yora = (function ($) {
             serit.classList.remove("yora-kumanda-serit--gorunur");
         }
 
+        var vurguluKart = document.getElementById("yoraKartEszamanli");
+        if (vurguluKart) { vurguluKart.classList.remove("yora-metrik-kart--vurgu"); }
+
         _kumandaBekleyen = null;
+        _kumandaKirli = false;
     }
 
     // =================================================================
@@ -648,22 +704,43 @@ var Yora = (function ($) {
         return satir;
     }
 
+    // PERF: satir DOM'a HEMEN yazilmaz; batch fragmanina birikir.
     function _anaAkisEkle(satirDom) {
+        if (!_anaFragman) { _anaFragman = document.createDocumentFragment(); }
+        _anaFragman.appendChild(satirDom);
+        _anaFragmanSayi++;
+    }
+
+    // PERF: batch sonunda TEK appendChild + TEK budama + TEK scrollTop.
+    function _anaAkisAkit() {
+        if (!_anaFragman) { return; }
+        var frag = _anaFragman;
+        var eklenen = _anaFragmanSayi;
+        _anaFragman = null;
+        _anaFragmanSayi = 0;
+
         var liste = document.getElementById("logAna");
         if (!liste) { return; }
         _bosMesajTemizle(liste);
 
-        liste.appendChild(satirDom);
-        while (liste.children.length > ANA_DOM_SINIR) {
-            liste.removeChild(liste.firstChild);
-        }
+        liste.appendChild(frag);
+
+        var fazla = liste.children.length - ANA_DOM_SINIR;
+        for (var i = 0; i < fazla; i++) { liste.removeChild(liste.firstChild); }
 
         if (_anaKilitli) {
-            _anaBekleyen++;
+            _anaBekleyen += eklenen;
             _anaRozetGuncelle();
         } else {
             liste.scrollTop = liste.scrollHeight;
         }
+    }
+
+    // Kanal A + Kanal C fragmanlarini birlikte akitir (paketIsle sonunda ve
+    // ilk DurumuGetir log tekrar oynatiminin sonunda cagrilir).
+    function _logKanallariniAkit() {
+        _anaAkisAkit();
+        _guvenlikAkit();
     }
 
     function _anaRozetGuncelle() {
@@ -775,6 +852,18 @@ var Yora = (function ($) {
     }
 
     function _senaryoKartDoldur(kart, m) {
+        // PERF: ayni icerik tekrar gelirse (ayni batch icinde birden fazla
+        // "sonuc" repaint'i, ya da "basliyor" sonrasi ayni durum) karti
+        // sifirdan yikip yeniden kurma — DOM'a hic dokunma. Frekans dusuk
+        // oldugu icin tam alan-bazli diff yerine imza karsilastirmasi yeter
+        // (bir sonraki adimda bu DOM zaten kokten degisecek).
+        var bulguImza = (m.bulgular && m.bulgular.length) ? m.bulgular.join("\x1e") : "";
+        var imza = m.durum + "\x1f" + (m.ad || "") + "\x1f" + (m.faz || "") + "\x1f" +
+            (m.hata || "") + "\x1f" + (m.sureMs == null ? "" : m.sureMs) + "\x1f" +
+            (m.aciklama || "") + "\x1f" + bulguImza;
+        if (kart._yoraImza === imza) { return; }
+        kart._yoraImza = imza;
+
         // Giris animasyonu sinifini (varsa) koru — yeniden doldurma onu iptal etmesin.
         var girus = (kart.className.indexOf("yora-senaryo-kart--girus") !== -1)
             ? " yora-senaryo-kart--girus" : "";
@@ -848,11 +937,8 @@ var Yora = (function ($) {
         return false;
     }
 
+    // PERF: satiri kurar ama DOM'a HEMEN yazmaz; batch fragmanina birikir.
     function _guvenlikEkle(veri, zamanUtc, sayaciArtir) {
-        var liste = document.getElementById("logGuvenlik");
-        if (!liste) { return; }
-        _bosMesajTemizle(liste);
-
         var satir = document.createElement("div");
         satir.className = "yora-log-satir yora-guvenlik-satir";
 
@@ -874,14 +960,32 @@ var Yora = (function ($) {
             satir.appendChild(k);
         }
 
-        liste.appendChild(satir);
-        while (liste.children.length > GUVENLIK_DOM_SINIR) {
-            liste.removeChild(liste.firstChild);
-        }
+        if (!_guvenlikFragman) { _guvenlikFragman = document.createDocumentFragment(); }
+        _guvenlikFragman.appendChild(satir);
+        if (sayaciArtir) { _guvenlikYeniSayac++; }
+    }
+
+    // PERF: batch sonunda TEK appendChild + TEK budama + TEK scrollTop + tek
+    // sayac guncellemesi.
+    function _guvenlikAkit() {
+        if (!_guvenlikFragman) { return; }
+        var frag = _guvenlikFragman;
+        var yeniSayac = _guvenlikYeniSayac;
+        _guvenlikFragman = null;
+        _guvenlikYeniSayac = 0;
+
+        var liste = document.getElementById("logGuvenlik");
+        if (!liste) { return; }
+        _bosMesajTemizle(liste);
+
+        liste.appendChild(frag);
+
+        var fazla = liste.children.length - GUVENLIK_DOM_SINIR;
+        for (var i = 0; i < fazla; i++) { liste.removeChild(liste.firstChild); }
         liste.scrollTop = liste.scrollHeight;
 
-        if (sayaciArtir) {
-            _guvenlikSayac++;
+        if (yeniSayac > 0) {
+            _guvenlikSayac += yeniSayac;
             var s = document.getElementById("logGuvenlikSayac");
             if (s) { s.textContent = _guvenlikSayac; }
         }
@@ -994,35 +1098,50 @@ var Yora = (function ($) {
     function _cizimDongusu() {
         _raf(_cizimDongusu);
 
-        if (!_kirli) { return; }
-        _kirli = false;
+        if (!_metrikKirli && !_spikerKirli && !_kumandaKirli && !_alarmKirli) { return; }
 
         try {
-            _kartlariCiz();
-            _alarmCiz();
+            // --- Metrik: kartlar + sparkline + iki grafik ---
+            // Yalnizca YENI metrik verisi geldiginde. Bir spiker/kumanda paketi
+            // artik grafik/sparkline yeniden cizimini TETIKLEMEZ.
+            if (_metrikKirli) {
+                _metrikKirli = false;
+                _kartlariCiz();
+                if (_grafiklerHazir) {
+                    _suggestedMaxAyarla(_grafik1, ["y"], [_g.eszamanli]);
+                    _suggestedMaxAyarla(_grafik1, ["y1"], [_g.islemSn]);
+                    _suggestedMaxAyarla(_grafik2, ["y"], [_g.ortGecikme, _g.p95]);
+                    _suggestedMaxAyarla(_grafik2, ["y1"], [_g.kuyruk]);
+                    _grafik1.update("none");
+                    _grafik2.update("none");
+                    _bosKatmaniGizle();
+                }
+            }
+
+            // --- Alarm katmani/bandi: yalnizca seviye/metin fiilen degistiyse ---
+            if (_alarmKirli) {
+                _alarmKirli = false;
+                _alarmCiz();
+            }
 
             // PARCA 5.4: veri paketIsle'de ANINDA modele yazildi (_spikerBekleyen /
             // _kumandaBekleyen), asil DOM/animasyon guncellemesi burada, rAF
             // ritminde yapilir (render kisitlamasi 4.2 spiker/kumanda icin de gecerli).
-            if (_spikerBekleyen) {
-                var _sb = _spikerBekleyen;
-                _spikerBekleyen = null;
-                _spikerCiz(_sb);
+            if (_spikerKirli) {
+                _spikerKirli = false;
+                if (_spikerBekleyen) {
+                    var _sb = _spikerBekleyen;
+                    _spikerBekleyen = null;
+                    _spikerCiz(_sb);
+                }
             }
-            if (_kumandaBekleyen) {
-                var _kb = _kumandaBekleyen;
-                _kumandaBekleyen = null;
-                _kumandaCiz(_kb);
-            }
-
-            if (_grafiklerHazir) {
-                _suggestedMaxAyarla(_grafik1, ["y"], [_g.eszamanli]);
-                _suggestedMaxAyarla(_grafik1, ["y1"], [_g.islemSn]);
-                _suggestedMaxAyarla(_grafik2, ["y"], [_g.ortGecikme, _g.p95]);
-                _suggestedMaxAyarla(_grafik2, ["y1"], [_g.kuyruk]);
-                _grafik1.update("none");
-                _grafik2.update("none");
-                _bosKatmaniGizle();
+            if (_kumandaKirli) {
+                _kumandaKirli = false;
+                if (_kumandaBekleyen) {
+                    var _kb = _kumandaBekleyen;
+                    _kumandaBekleyen = null;
+                    _kumandaCiz(_kb);
+                }
             }
         } catch (e) {
             _log("cizim dongusu hatasi", e);
@@ -1138,6 +1257,17 @@ var Yora = (function ($) {
     // =================================================================
     function arayuzuSifirla() {
         try {
+            // --- Bekleyen render/log tamponlari: sifirlamadan onceki batch
+            //     artiklari taze ekrana sizmasin ---
+            _anaFragman = null;
+            _anaFragmanSayi = 0;
+            _guvenlikFragman = null;
+            _guvenlikYeniSayac = 0;
+            _metrikKirli = false;
+            _spikerKirli = false;
+            _kumandaKirli = false;
+            _alarmKirli = false;
+
             // --- Grafik dizileri (kayan pencere) + sparkline'lar ---
             _g.zaman.length = 0;
             _g.eszamanli.length = 0;
@@ -1619,6 +1749,8 @@ var Yora = (function ($) {
                     for (var i = 0; i < durum.sonLoglar.length; i++) {
                         _logDagit(durum.sonLoglar[i], durum.sonLoglar[i].zamanUtc);
                     }
+                    // PERF: paketIsle disindaki tek log yolu — burada da tek seferde akit.
+                    _logKanallariniAkit();
                 }
             } catch (e) { _log("durumGuncellendi hatasi", e); }
         };
@@ -1785,6 +1917,10 @@ var Yora = (function ($) {
         _butonlariBagla();
         _grafikleriKur();
         _qrKoseliniHazirla();
+        // Alarm katmani/bandi baslangic durumuna normalize edilir. Eskiden bunu
+        // ilk kirli frame'deki kosulsuz _alarmCiz() yapardi; artik _alarmCiz
+        // yalniz seviye degisince calistigi icin acilista bir kez elle cagrilir.
+        _alarmCiz();
         if (!_rafBasladi) { _rafBasladi = true; _raf(_cizimDongusu); }
         baglan();
     });

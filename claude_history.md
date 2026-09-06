@@ -4808,3 +4808,186 @@ Yani kodu yeniden adlandırmak = backend + gölge DB + persona + JS; **CLAUDE_YO
 Mantıklı ve sınırlı olan alternatif: spikerın `SenaryoKodu` yerine zaten var olan `Ad`'ı ("Çift Sekme / Tekrarlanan Seçim") basması. Ama o zaman `YoraYerelSpiker.cs` + `yora-persona.md` few-shot örnekleri birlikte güncellenmeli (yoksa yerel spiker ile LLM tutarsız konuşur). 2 dosya, orta iş, jüri sunumu öncesi test şart.
 
 Önerim: **sunum sıkıntısı yaratmıyorsa bırak** — teknik jüri için `FC-5.2 Live Test` etiketiyle makine kodu görmek anormal değil. Gerçekten rahatsız ediyorsa "spiker `Ad` bassın" varyantını ayrı, kontrollü bir adım olarak yaparım.
+
+### [2026-09-06 02:10:24]
+Hayır.
+
+### [2026-09-06 08:23:39]
+## YORA istemci render analizi — `OBSbbs/Yora/Scripts/yora.js`
+
+Kod değiştirilmedi, yalnızca inceleme. Aşağıdaki satır numaraları bu dosyaya aittir.
+
+---
+
+### 1. Paket tipi → DOM güncelleme yolu (doğrudan mı, rAF kısıtlı mı?)
+
+`paketIsle` switch'i (`yora.js:356-375`) her batch (`topluPaket`, ≤4 Hz, `yora.js:1598`) için senkron döner.
+
+| Paket | İşleyici | DOM yolu | Kısıtlama |
+|---|---|---|---|
+| **metrik** | `_metrikIsle` (`:382`) | Sadece `_g.*` dizilerine yazar + `_alarmDegerlendir` + `_kirli=true`. **DOM'a dokunmaz.** | ✅ rAF (`_cizimDongusu` → `_kartlariCiz`/`_alarmCiz`/`chart.update`) |
+| **spiker** | `_spikerAlindi` (`:407`) | Sadece `_spikerBekleyen = veri` + `_kirli=true` | ✅ rAF — ama çizim `_spikerCiz` içinde iç içe `setTimeout(200)`→`setTimeout(320)` ile CSS geçişi tetikler (`:443-452`) |
+| **kumanda** | `_kumandaAlindi` (`:488`) | Sadece `_kumandaBekleyen = veri` + `_kirli=true` | ✅ rAF — ama `_kumandaCiz` çift rAF + `setTimeout(3500)` + `_kartVurgula` (zorlanmış reflow) (`:494-527`) |
+| **durum** | `durumGoster` (`:221`) | **Doğrudan** jQuery `.text()` + `.attr("class")` | ❌ anında (düşük frekans, ucuz) |
+| **gerisayim** | `_geriSayimIsle` (`:330`) | **Doğrudan** `textContent` | ❌ anında (düşük frekans, ucuz) |
+| **log** | `_logDagit` → `_anaSatirDom` + `_anaAkisEkle` (+ `_guvenlikEkle`) | **Doğrudan**: element ağacı kur → `appendChild` → `while removeChild` → `scrollTop = scrollHeight` | ❌ **anında, kısıtlamasız, batch'teki her satır için ayrı** |
+| **log-ozet** | `_ozetEkle` → `_anaAkisEkle` (`:681`) | **Doğrudan**, log ile aynı | ❌ anında |
+| **senaryo** | `_senaryoIsle` → `_senaryoKartDoldur` (`:721`) | **Doğrudan**: `_bosalt` (kartı tamamen boşalt) + kartı sıfırdan yeniden kur + `scrollTop = 0` | ❌ anında (frekans düşük) |
+| **kumandaBaglandi** | dış `window.YoraKumandaKart`'a devreder (`:708`) | Doğrudan (dışarıda) | ❌ anında, çok seyrek |
+| **sahne** | `_sahneIsle` (`:570`) | **Doğrudan** `classList.add/remove` (QR köşesi) | ❌ anında, ucuz, seyrek |
+
+**Özet:** yalnızca **metrik / spiker / kumanda** rAF ritmine bağlı. Yük yolundaki en yüksek hacimli kanal olan **log (Kanal A + Kanal C) tamamen kısıtlamasız ve batch içi toplulaştırmasız.**
+
+---
+
+### 2. Chart.js `update()` — her pakette mi, render döngüsünde mi?
+
+**Render döngüsüne bağlı.** `_grafik1.update("none")` / `_grafik2.update("none")` yalnızca `_cizimDongusu` içinde, `_kirli` guard'ı altında çağrılıyor (`yora.js:1023-1024`). Ayrıca `animation:false` (`:918`) + `update("none")` → düzen animasyonu yok. Bu kısım doğru kurgulanmış.
+
+**Ancak iki ciddi sorun:**
+
+- **`_kirli` tek bir paylaşılan bayrak.** `metrik`, `spiker`, `kumanda` — hepsi aynı `_kirli=true`'yu set ediyor. Sonuç: bir **spiker cümlesi** veya bir **kumanda paketi** geldiğinde de `_cizimDongusu` şunların tamamını çalıştırıyor (`:1000-1026`): `_kartlariCiz()` (6 kart yazımı + **6 sparkline `innerHTML` SVG yeniden kurulumu**), `_alarmCiz()`, `_suggestedMaxAyarla` ×4, **`_grafik1.update()` + `_grafik2.update()`** — grafik verisi hiç değişmemiş olsa bile. AI spiker eklendikten sonra her cümlede tam grafik + 6 sparkline yeniden render'ı = "düşük yükte bile kasma" belirtisinin ana kaynağı.
+- Grafik verisi gerçekten değiştiğinde bile **iki grafik de** her kirli frame'de güncelleniyor; hangi eksenin/dizinin değiştiği ayrımı yok.
+- `_suggestedMaxAyarla` → `_rollingMax` her frame'de 120 noktalık pencerelerin tümünü ölçekliyor (`:1032-1052`) — küçük ama gereksiz tekrar.
+
+---
+
+### 3. Log kanalı DOM ekleme/silme — satır satır mı, toplu mu?
+
+**Satır satır.** Toplulaştırma yok:
+
+- `_anaAkisEkle` (`:651-667`): tek `appendChild`, ardından `while (children.length > 150) removeChild(firstChild)` — teker teker. `DocumentFragment` yok.
+- Batch (`topluPaket`) içinde N adet `log` öğesi varsa, `paketIsle` döngüsü `_anaAkisEkle`'yi **N kez** çağırır → N ayrı `appendChild` + her birinde `liste.scrollTop = liste.scrollHeight` (`:665`). `scrollHeight` okuması + `scrollTop` yazması **zorlanmış senkron layout (reflow)** demek → tek tick'te N reflow (layout thrashing).
+- Kanal C (`_guvenlikEkle`, `:851-888`) birebir aynı desen: satır satır `appendChild` + `scrollTop = scrollHeight` her satırda.
+- Yüksek yükte (kumanda %80+, senaryo zinciri) batch başına ~20-40 log satırı → her 250 ms'de 20-40 reflow, sonra bir sonraki tick'te tekrar. **"Tam yükte belirgin takılma" bu.**
+- Kanal B (`_senaryoKartDoldur`, `:777-836`): her senaryo paketinde `_bosalt` ile kartı komple yıkıp yeniden kuruyor (`ust`, `rozet`, `ul/li` listesi, `hata`, `sure` — hepsi yeniden `createElement`). "basliyor" → "sonuc" geçişinde bile tam teardown. Frekansı düşük olduğu için maliyeti sınırlı.
+
+---
+
+### 4. CSS transition çakışması / kuyruklanması
+
+- **Kumanda şeridi (`_kumandaCiz`, `:494-527`):** iyi yönetilmiş — iki zamanlayıcı da temizleniyor, `--gorunur` sınıfı kaldırılıp çift rAF ile yeniden ekleniyor. Hızlı ardışık kumanda paketlerinde şerit "takılmaz". ✅
+- **`_kartVurgula` (`:530-543`):** `setTimeout(900)` **saklanmıyor/temizlenmiyor.** 900 ms içinde iki kumanda paketi gelirse iki bekleyen timeout da `--vurgu` sınıfını kaldırır; ikincisi `void kart.offsetWidth` reflow + yeniden ekleme ile çakışır. Görsel titreme, ağır maliyet değil. Ayrıca her çağrıda **zorlanmış reflow** (`void kart.offsetWidth`).
+- **Spiker (`_spikerCiz`, `:443-452`):** iç içe `setTimeout(200)` → `setTimeout(320)` zinciri **temizlenmiyor.** Cümleler 520 ms'den sık gelirse zincirler üst üste biner: eski timer `textContent`'i yazarken yeni zincir sınıf ekler/çıkarır → yarış. `oncekiCumle === yeniCumle` guard'ı (`:434`) yalnızca birebir tekrarları eler. Yerel üretici tek şablonu döndürdüğünde kısmen korur, AI modunda korumaz.
+- **Alarm katmanı (`_alarmCiz`, `:316-325`):** `#yoraAlarmKatman`'a her kirli frame'de `className` yeniden atanıyor. Histerezis (`:54`, x0.90) eşikte salınımı azaltıyor ama seviye yine de frame'den frame'e değişebiliyor. Tam ekran glow/blur/box-shadow üzerinde transition olan bir katmanın sürekli yeniden tetiklenmesi **paint/composite açısından pahalı** ve yine `_kirli` bayrağına bağlı olduğu için metrik dışı paketlerde de tetikleniyor.
+- Başlık yorumunda geçen "çalışan kart nabız animasyonu" (Kanal B) sürekli çalışan bir CSS animation; tek başına ucuz ama alarm glow + spiker geçişi + kart vurgusu ile aynı anda katman sayısını artırıyor.
+
+---
+
+### Maliyet sıralaması (tahmin)
+
+1. **EN YÜKSEK — Kanal A/C log satırlarının kısıtlamasız, toplulaştırmasız DOM eklenmesi + her satırda `scrollTop = scrollHeight` zorlanmış reflow'u** (`:651-667`, `:877-881`). Maliyet doğrudan yük ile (log paket hızı ile) ölçekleniyor → "tam yükte belirgin takılma"nın birincil sebebi. Batch başına onlarca senkron layout.
+
+2. **YÜKSEK — Paylaşılan tek `_kirli` bayrağı yüzünden Chart.js `update()` ×2 + 6 sparkline `innerHTML` yeniden kurulumunun alakasız paketlere (spiker, kumanda) bağlanması** (`:997-1026`). Grafik verisi değişmese bile her spiker cümlesinde tam grafik render'ı → "AI spiker eklenince düşük yükte bile arayüz kasıyor" belirtisinin sebebi.
+
+3. **ORTA — Tam ekran alarm glow katmanının her kirli frame'de `className` + transition yeniden tetiklenmesi** (`:316-325`). Sürekli paint/composite yükü, yine `_kirli`'ye bağlı.
+
+4. **DÜŞÜK-ORTA — `_senaryoKartDoldur`'un her senaryo paketinde kartı komple yıkıp yeniden kurması** (`:777-836`). Frekans düşük olduğu için toplam etki sınırlı.
+
+5. **DÜŞÜK — `_spikerCiz` / `_kartVurgula` içindeki temizlenmeyen `setTimeout` zincirleri** (`:444-452`, `:540-542`). Ağırlıklı olarak görsel titreme/yarış; CPU maliyeti küçük.
+
+Ek gözlem: `_cizimDongusu` kendi kendini rAF ile besleyip doğru şekilde frame'e oturuyor (`:995`), ancak "ne kadarının kirli olduğu" tek bir boolean. Alt sistem bazlı kirli bayrakları (metrik / spiker / kumanda / alarm ayrı) her render alt-işini bağımsız tetiklerdi ve 2. maddedeki israfı ortadan kaldırırdı.
+
+---
+
+- [Dosya değiştirilmedi — yalnızca `OBSbbs/Yora/Scripts/yora.js` incelendi]
+Render maliyet analizi çıkarıldı: log kanalı DOM churn'ü (kısıtlamasız + reflow) ve paylaşılan `_kirli` bayrağı yüzünden spiker/kumanda paketlerinin tam grafik+sparkline render'ını tetiklemesi en yüksek iki maliyet kalemi olarak tespit edildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 08:32:03]
+YORA'yı değiştir.
+
+Gerekçe: YAZA "tamamlandı/referans, dondurulmuş" durumda — ona dokunmak kapalı bir modülü yeniden açmak olur. YORA ise aktif çalışma alanı ve zaten jüri sunumunda büyük ekranda canlı görünecek olan yüz. Görsel yatırımın karşılığını orada alırsın; YAZA olduğu gibi kalsın.
+
+### [2026-09-06 08:40:41]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yora/Scripts/yora.js` — Güncellenecek
+
+Başka dosyaya (CSS, .cshtml, sunucu) dokunulmayacak. Görsel/DOM yapısı ve CSS sınıf adları aynen korunacak.
+
+---
+
+`yora.js` (1802 satır) ve önceki render analizini okudum. Planlanan 5 düzeltmenin kapsamı (kod yok, sadece niyet):
+
+**1. Log kanalı toplulaştırma — `_anaAkisEkle` / `_guvenlikEkle` / `_logDagit` / `_ozetEkle` / `paketIsle`**
+`paketIsle` döngüsü artık her `log`/`log-ozet` öğesinde tek tek `_anaAkisEkle` çağırmayacak. Bunun yerine batch içindeki tüm Kanal A satırları bir `DocumentFragment`'ta, Kanal C satırları ayrı bir fragment'ta toplanacak; `paketIsle` bittiğinde `_logKanallariniAkit()` çağrılıp her fragment tek `appendChild`, 150-sınırı budaması tek `while` turu, `scrollTop = scrollHeight` kanal başına **bir kez** yapılacak. `_anaKilitli` / `_anaBekleyen` rozet muhasebesi eklenen gerçek satır sayısıyla korunacak. Tekil yol (ör. `durumGuncellendi` içindeki ilk `sonLoglar` oynatımı, `_senaryoSonucIsle` değil) da aynı flush'a bağlanacak.
+
+**2. `_kirli` → 4 ayrı bayrak (`_metrikKirli`, `_spikerKirli`, `_kumandaKirli`, `_alarmKirli`)**
+- `_metrikIsle`: `_metrikKirli = true`; alarm seviyesi `_alarmDegerlendir` sonrası **fiilen değiştiyse** `_alarmKirli = true`.
+- `_spikerAlindi` → `_spikerKirli`; `_kumandaAlindi` → `_kumandaKirli`.
+- `_cizimDongusu`: `_metrikKirli` ise `_kartlariCiz` + `_suggestedMaxAyarla` ×4 + `_grafik1/2.update("none")` + `_bosKatmaniGizle`; `_alarmKirli` ise `_alarmCiz`; `_spikerKirli` ise spiker çizimi; `_kumandaKirli` ise kumanda çizimi. Her blok yalnızca kendi bayrağını `false` yapacak. Hiçbiri kirli değilse eskisi gibi erken çıkış.
+- `arayuzuSifirla` tüm 4 bayrağı sıfırlayacak.
+
+**3. `_suggestedMaxAyarla`**
+Madde 2 sayesinde zaten yalnızca `_metrikKirli` yolunda çağrılacak. Ek mikro-optimizasyon gerekli görünmüyor; teyit edip raporda belirteceğim.
+
+**4. Temizlenmeyen `setTimeout` zincirleri — `_spikerCiz`, `_kartVurgula`**
+Modül düzeyinde `_spikerCikisZ`, `_spikerGirisZ`, `_kartVurguZ` referansları tutulacak. Her `_spikerCiz` başında önceki iki zamanlayıcı `clearTimeout` edilip görsel sınıflar (`--cikis`, `--giris`, `--bos`) temiz başlangıca sıfırlanacak, sonra yeni zincir kurulacak — yarım kalan geçiş varsa yarış olmadan yeniden başlayacak. `_kartVurgula` benzer şekilde önceki zamanlayıcıyı iptal edecek. `_spikerPaneliSifirla` / `_kumandaSeridiSifirla` bu referansları da temizleyecek.
+
+**5. `_senaryoKartDoldur` diff (DÜŞÜK öncelik)**
+1–4 net tamamlanırsa: kartı `_bosalt` ile komple yıkmak yerine alt-elemanları (ad, faz, rozet, bulgular `ul`, açıklama, hata, süre) ilk kurulumda referanslayıp sonraki dolumda yalnızca değişen alanı güncelleyecek. 1–4 sağlam oturmazsa buna dokunmayacağım.
+
+Onay verirsen (veya dosyanın güncel halini ayrıca iletirsen) uygulamaya geçip Bölüm 11 şablonuyla raporlarım.
+
+### [2026-09-06 08:53:03]
+5 düzeltme de uygulandı, `node --check` temiz. Aşağıda Bölüm 11 (= CLAUDE_FXB Bölüm 7) şablonuyla rapor.
+
+---
+
+## [FFB 5.5] Render Performans Düzelticileri (tasarım değişikliğinden önce)
+
+- **Değişen dosyalar:** `OBSbbs/Yora/Scripts/yora.js` — Güncellendi
+- **Amaç:** yora.js'in çizim/DOM verimliliğini artırmak; görsel çıktı birebir korunuyor.
+- **Neden:** Merkez ekranı tam yükte (kumanda %80+ + senaryo) belirgin takılıyordu; AI spiker eklendikten sonra düşük yükte bile arayüz kasıyordu. Kök nedenler: log satırlarının toplulaştırılmaması, tek paylaşılan `_kirli` bayrağının alakasız paketlerde tam grafik render'ı tetiklemesi, alarm katmanının her frame yeniden çizilmesi, temizlenmeyen `setTimeout` zincirleri.
+- **DB Değişikliği:** Yok.
+- **SignalR Etkisi:** Yok (yeni hub metodu/olayı yok; `topluPaket` / `durumGuncellendi` / `seansSifirlandi` sözleşmeleri değişmedi).
+- **YEDA/YAZA Etkisi:** Yok (FazHaritasi'na dokunulmadı, YazaAyar etkilenmedi).
+- **Yeni [BR-XX]:** Yok.
+
+### Madde madde önce/sonra
+
+1. **Log kanalı toplulaştırma (Kanal A + Kanal C).**
+   *Önce:* Batch'teki her `log`/`log-ozet` satırı ayrı `appendChild` + her satırda `scrollTop = scrollHeight` (zorlanmış reflow). 30 satırlık batch → 30 reflow, her 250 ms'de tekrar.
+   *Sonra:* `_anaAkisEkle` / `_guvenlikEkle` satırı yalnızca bir `DocumentFragment`'a koyar. `paketIsle` (ve ilk `DurumuGetir` log tekrarı) bitince `_logKanallariniAkit()` → kanal başına **1** `appendChild`, **1** turda 150-sınırı budaması, **1** `scrollTop`. Reflow sayısı batch başına O(satır) → O(1). "Yeni N kayıt" rozet sayacı ve otomatik-kaydırma kilidi aynen çalışıyor (artış tek seferde `_anaBekleyen += eklenen`).
+
+2. **`_kirli` → 4 bağımsız bayrak (`_metrikKirli`, `_spikerKirli`, `_kumandaKirli`, `_alarmKirli`).**
+   *Önce:* Spiker veya kumanda paketi de `_kirli=true` yapıyordu; `_cizimDongusu` her kirli frame'de `_kartlariCiz` (6 kart + 6 sparkline SVG yeniden kurulumu) + `_alarmCiz` + `_grafik1/2.update()` çalıştırıyordu — veri değişmese bile.
+   *Sonra:* Her alt-render yalnızca kendi bayrağına bakar. Bir spiker cümlesi artık **sadece** spiker DOM'unu günceller; grafik/sparkline/kart/alarm'a dokunmaz. Grafik güncellemesi yalnızca gerçek yeni metrik geldiğinde. Her blok kendi bayrağını `false`'a çeker.
+
+3. **`_suggestedMaxAyarla` gereksiz tekrarı.**
+   *Önce:* Her kirli frame'de (spiker/kumanda dahil) 4 kez çağrılıyordu.
+   *Sonra:* Madde 2'nin doğal sonucu — yalnızca `_metrikKirli` bloğunda. Metrik paketi 4 Hz'de gerçekten yeni veri taşıdığı için ek gating gereksiz; `_rollingMax` ≤120 elemanlık pencerede çalıştığı için kalan maliyet ihmal edilebilir. Ayrı optimizasyon yapılmadı.
+
+4. **Temizlenmeyen `setTimeout` zincirleri (`_spikerCiz`, `_kartVurgula`).**
+   *Önce:* `_spikerCiz` her çağrıda yeni `setTimeout(200)`→`setTimeout(320)` zinciri kuruyordu; öncekiler iptal edilmiyordu. Hızlı ardışık cümlelerde zincirler üst üste biniyor, geçmişe aynı cümle iki kez ekleniyordu. `_kartVurgula`'da `setTimeout(900)` saklanmıyordu.
+   *Sonra:* `_spikerZ1`/`_spikerZ2`/`_kartVurguZ` modül değişkenlerinde tutuluyor; yeni çağrı önce `clearTimeout` yapıp görsel sınıfları (`--giris`/`--cikis`) temiz başlangıca çekiyor, sonra yeniden başlatıyor. `_spikerGecmiseEkle` aynı metni üst üste arşivlemiyor. `_spikerPaneliSifirla` / `_kumandaSeridiSifirla` bu zamanlayıcıları da temizliyor.
+
+5. **`_senaryoKartDoldur` diff (düşük öncelik).**
+   *Önce:* Her senaryo paketinde kart `_bosalt` ile komple yıkılıp yeniden kuruluyordu ("başlıyor"→"sonuç" arası ve mükerrer repaint'lerde de).
+   *Sonra:* Kartın üstünde bir imza (`durum|ad|faz|hata|süre|açıklama|bulgular`) tutuluyor; içerik birebir aynıysa DOM'a hiç dokunulmuyor. Tam alan-bazlı düğüm diff'i yapılmadı — bir sonraki adımda bu DOM zaten kökten değişeceği için imza guard'ı yeterli ve güvenli.
+
+### Ek: alarm katmanı davranışı
+`_alarmKirli` yalnızca `_alarmDegerlendir` sonrası seviye **veya** bant metni fiilen değiştiğinde set ediliyor (yorumdaki "sadece seviye" yönergesine ek olarak metni de dahil ettim: aksi halde bant "CPU %81" derken grafik %88 gösterip yanıltıcı olurdu — Bölüm 6 gerçeklik sözleşmesi). Pahalı olan tam ekran glow katmanı zaten yalnızca seviye değişince (`alarmAyarla` farklı sınıf) yeniden boyanıyor; metin-only güncelleme küçük bir text düğümü. Açılışta bir kez `_alarmCiz()` çağrısı eklendi (eskiden ilk kirli frame yapıyordu).
+
+### Risk ve Dikkat
+- Görsel çıktı (renk, yerleşim, animasyon hissi) değişmedi; yalnızca gereksiz iş elendi. `_kartlariCiz`/`_alarmCiz` çıktısı ilgili modelin fonksiyonu olduğu için, atlanan frame'lerde üretilecek DOM zaten byte-aynıydı.
+- `_kartVurgula` tek `_kartVurguZ` değişkeni kullanıyor; şu an tek çağrı yeri (`yoraKartEszamanli`) olduğu için sorun yok, ileride farklı kart id'siyle çağrılırsa gözden geçirilmeli.
+- Tüm paket tipleri (metrik/spiker/kumanda/durum/gerisayim/log/log-ozet/senaryo/kumandaBaglandi/sahne) eski yollarından işleniyor; `seansSifirlandi`/`arayuzuSifirla` bekleyen fragman ve bayrakları da temizliyor.
+
+### Yapılmayanlar
+- `_senaryoKartDoldur` için düğüm bazlı (alan alan) gerçek diff — redesign öncesi gereksiz.
+- CSS/DOM yapısı, sınıf adları — dokunulmadı (redesign ayrı prompt).
+
+### LIVE TEST Önerileri (Berk — F12 Performance karşılaştırması)
+- [ ] **Senaryo:** Merkez ekranını aç → Sahne Başlat → kumandadan yükü **%80+**'e çıkar → yük ısındıktan sonra **senaryo zinciri / güvenlik senaryosu** çalıştır → AI canlı spiker aktifken (Web.config `Yora.Ai.CanliModel` dolu) bu durumda **~20 sn F12 → Performance kaydı** al.
+- [ ] Aynı kaydı bir de senaryo çalışırken **log yoğunluğu en yüksekken** (öğrenci işlemleri akarken) al; "Scripting" ve "Rendering/Painting" sürelerini eski sürümle kıyasla — beklenen düşüş özellikle uzun "Recalculate Style / Layout" bloklarında.
+- [ ] Spiker panelinde cümleler geçerken (düşük yük): eskiden her cümlede grafikler "sıçrıyordu", artık grafik tik'i yalnızca metrik paketinde. FPS sayacı (F12 → Rendering → Frame Rendering Stats) ile bak.
+- [ ] Fonksiyonel regres kontrolü: F5 sonrası son loglar geri geliyor mu, "yeni N kayıt" rozeti + otomatik kaydırma, senaryo kartı "başlıyor→başarılı" geçişi, kumanda şeridi + kart vurgusu, alarm bandı seviye geçişleri, [Seansı Sıfırla] sonrası temiz durum.
+
+---
+
+- `OBSbbs/Yora/Scripts/yora.js` Güncellendi
+Log kanallarına batch toplulaştırma (DocumentFragment + tek reflow), tek `_kirli` bayrağının 4 bağımsız bayrağa bölünmesi (spiker/kumanda paketleri artık grafik render'ı tetiklemez), alarm katmanının yalnızca seviye/metin değişince çizilmesi, spiker/kart-vurgu `setTimeout` zincirlerinin iptal-edilir hale getirilmesi ve senaryo kartı için imza-guard'ı eklendi; görünüm aynen korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
