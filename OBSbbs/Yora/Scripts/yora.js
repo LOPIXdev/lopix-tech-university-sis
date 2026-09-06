@@ -1067,7 +1067,7 @@ var Yora = (function ($) {
         return $.extend(true, {
             beginAtZero: true,
             ticks: { color: "#61769c", maxTicksLimit: 5, font: { family: "ui-monospace, Consolas, monospace", size: 10 } },
-            grid: { color: "rgba(0, 240, 255, 0.07)", drawBorder: false },
+            grid: { color: "rgba(255, 170, 0, 0.07)", drawBorder: false },
             border: { color: "rgba(120, 165, 220, 0.20)" },
             title: { color: "#61769c", display: true, font: { size: 10 } }
         }, ekstra || {});
@@ -1102,9 +1102,9 @@ var Yora = (function ($) {
                 tooltip: {
                     enabled: true,
                     backgroundColor: "rgba(6, 11, 22, 0.95)",
-                    borderColor: "rgba(0, 240, 255, 0.45)",
+                    borderColor: "rgba(255, 170, 0, 0.45)",
                     borderWidth: 1,
-                    titleColor: "#00f0ff",
+                    titleColor: "#ffaa00",
                     bodyColor: "#e8f1ff",
                     titleFont: { family: "ui-monospace, Consolas, monospace", size: 11 },
                     bodyFont: { family: "ui-monospace, Consolas, monospace", size: 11 },
@@ -1127,8 +1127,8 @@ var Yora = (function ($) {
         var c2 = document.getElementById("grafikGecikme");
         if (!c1 || !c2) { return; }
 
-        // Dataset renkleri yora.css v=4 renk hiyerarsisiyle ESLI:
-        //   Eszamanli Kullanici -> siber cyan (#00f0ff)
+        // Dataset renkleri yora.css v=5 renk hiyerarsisiyle ESLI:
+        //   Eszamanli Kullanici -> taktiksel kehribar (#ffaa00, birincil vurgu)
         //   Islem / sn          -> fosforlu zumru yesil (#00ff9d)
         //   Ort. Gecikme        -> amber/kehribar (#ffb703)
         //   P95 Gecikme         -> turuncu (#ff7a1f, kesik cizgi)
@@ -1140,7 +1140,7 @@ var Yora = (function ($) {
                 datasets: [
                     {
                         label: "Eşzamanlı Kullanıcı", data: _g.eszamanli, yAxisID: "y",
-                        borderColor: "#00f0ff", backgroundColor: "rgba(0, 240, 255, 0.14)",
+                        borderColor: "#ffaa00", backgroundColor: "rgba(255, 170, 0, 0.14)",
                         borderWidth: 2, fill: true, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {

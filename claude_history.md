@@ -5088,3 +5088,41 @@ Tüm dosyalar uygulandı, C# derlemesi **0 hata / 0 uyarı**, CSS/JS lint temiz,
 YORA Merkez ve Kumanda arayüzleri "Premium Siber Komuta" temasına geçirildi (CSS değişken sistemi, cam paneller, neon veri renkleri, tek-ekran taktiksel grid, siber modal, premium mobil slider); çalışmayan kronometre canlı hale getirildi, Chart.js yeni temaya entegre edildi ve Merkez'in canlı YORA AI spiker cümlesi salt-okuma bir accessor ile mobil kumandaya ticker olarak yansıtıldı — SignalR/rAF/kirli-bayrak çekirdek render mantığı ve YAZA aynen korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 10:19:56]
+3 mikro-dokunuş uygulandı. C# derleme **0 hata/0 uyarı**, CSS/JS lint temiz, YAZA'ya dokunulmadı.
+
+**Not:** Logo metni `Merkez.cshtml`'de değil `_YoraLayout.cshtml` üst barındadır (asıl "YORA" metni orada) — split oraya yapıldı; işlev aynı.
+
+---
+
+## [FFB 5.7] YORA Görsel Mikro-Rötuşlar
+
+- **Değişen dosyalar:**
+  - `OBSbbs/Yora/Views/Shared/_YoraLayout.cshtml` — Güncellendi (logo span böl + `?v=4`→`?v=5` × 2)
+  - `OBSbbs/Yora/Content/yora.css` — Güncellendi (`.yora-logo-yo/-ra` + amber palet)
+  - `OBSbbs/Yora/Scripts/yora.js` — Güncellendi (Chart.js glow renkleri amber)
+  - `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — Güncellendi (gömülü QR/PIN stili amber)
+  - `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` — Güncellendi (amber palet + alarm ambiyansı)
+
+- **Amaç:** 3 görsel rötuş — parçalı logo, birincil vurgu renginin YAZA'dan tam ayrışması için kehribar/altına çekilmesi, mobilde alarm durumunda hissedilir dip ışıması.
+
+- **Değişiklik Özeti:**
+  1. **Logo:** `<span class="yora-logo">YO<sup>yeşil</sup>RA<sup>kırmızı</sup></span>` — `.yora-logo-yo { #00ff9d }` / `.yora-logo-ra { #ff0055 }` (`!important` + glow) yora.css'e eklendi.
+  2. **Palet:** birincil vurgu `#00f0ff` (cyan) → `#ffaa00` (Taktiksel Kehribar). `yora.css` `:root`'a `--yora-primary: #ffaa00` + `--yora-gold: #ff7700` eklendi; `--yora-cyan`/`--yora-vurgu` değerleri `#ffaa00`'a çekildi (isimler korundu → `var(--yora-cyan)` kullanan her yer otomatik amber). Tüm `rgba(0,240,255,…)` glow'ları `rgba(255,170,0,…)`'a mekanik olarak dönüştürüldü (yora.css + yora.js Chart config + Merkez gömülü stil + mobil). Mobilde `--k-cyan`/`--k-vurgu` aynı şekilde; slider gradient/thumb cyan-komşu tonları (`#00ffc3`, `#7ff6ff`, `#00c2d6`, `#00b6c8`) altın tonlarına.
+  3. **Mobil alarm ambiyansı:** `body.durum-yogun` (amber radial) / `body.durum-baski` (kırmızı radial + `kumandaPulse 2s` opacity nefesi) + `@@keyframes kumandaPulse` gömülü `<style>`'a **verilen snippet birebir** eklendi. `alarmRozetGuncelle()` içine 2 satır: `seviye===1 → durum-yogun`, `seviye===2||3 → durum-baski` (`govde.classList.toggle`); `pinEkraninaDon()` sınıfları temizler. `prefers-reduced-motion` bloğu pulse'u zaten söndürüyor.
+
+- **DB Değişikliği:** Yok.
+- **SignalR Etkisi:** Yok.
+- **YEDA/YAZA Etkisi:** Yok — `git diff -- Yaza/` boş.
+- **Risk ve Dikkat:** `body.durum-baski` animasyonu `<body>` opacity'sini 0.85↔1 nefesletir (tüm sayfa hafif solar) — verilen snippet böyle; jüride "çok" gelirse `animation` satırı tek satırla kaldırılabilir. `body.durum-*` `background !important` basınç durumlarında zemin ızgara dokusunu geçici gizler (dramatik etki için kabul).
+- **Yapılmayanlar:** Mobil PIN ekranındaki "YORA KUMANDA" metni bölünmedi (istenmedi; `--k-cyan` üzerinden amber oldu). Chart.js dataset renk çakışması (grafik1 "Eşzamanlı" `#ffaa00` ≈ grafik2 "Ort. Gecikme" `#ffb703`) — ayrı grafiklerde olduğu için dokunulmadı.
+
+- **LIVE TEST:** [ ] `/Yora/Merkez` → logo YO yeşil / RA kırmızı, tüm vurgular kehribar, grafik "Eşzamanlı Kullanıcı" çizgisi amber. [ ] `/Yora/Kumanda` → alarm sv.1'de amber dip ışıması, sv.2/3'te kırmızı nefes alan ışıma; slider altın.
+
+---
+
+- `_YoraLayout.cshtml` & `yora.css` & `yora.js` & `Merkez.cshtml` & `YoraKumanda/Index.cshtml` Güncellendi
+Logo "YO/RA" yeşil-kırmızı bölündü; birincil vurgu rengi cyan'dan Taktiksel Kehribar (#ffaa00) tonuna çekilerek YORA görsel olarak YAZA'dan tamamen ayrıştırıldı; mobil kumandada "YOĞUN/BASKI ALTINDA" durumlarında dipten nefes alan belirgin bir radial ışıma eklendi — mimari, JS render mantığı ve YAZA korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -32,15 +32,21 @@
    ===================================================================== */
 :root {
     /* --- VERİ RENKLERİ (anlam tasir) --- */
-    --yora-cyan:    #00f0ff;   /* aktif durum · Eszamanli Kullanici · AI */
+    /* BIRINCIL VURGU: "Taktiksel Kehribar/Altin" (#ffaa00) — YAZA'nin
+       mavi/gri kimliginden tam ayrisma. Eski --yora-cyan adi korunur
+       (deger degisti) ki tum var(--yora-cyan) kullanimlari otomatik
+       amber'e doner. */
+    --yora-primary: #ffaa00;   /* birincil vurgu (kehribar) */
+    --yora-gold:    #ff7700;   /* ikincil altin ton (glow derinligi) */
+    --yora-cyan:    #ffaa00;   /* aktif durum · Eszamanli Kullanici · AI */
     --yora-yesil:   #00ff9d;   /* temiz islem · "DEGISMEDI" · basarili TPS */
     --yora-sari:    #ffb703;   /* yigilma · uyari · alarm seviye 1-2 */
     --yora-turuncu: #ff7a1f;   /* yuksek gecikme / P95 · alarm ara ton */
     --yora-kirmizi: #ff0055;   /* saldiri · alarm seviye 3 · iptal islemi */
     --yora-mor:     #b98cff;   /* kritik (seviye-4 log) · guvenlik olayi */
 
-    /* Eski kodun bekledigi alias (mavi vurgu -> cyan). */
-    --yora-vurgu:   #00f0ff;
+    /* Eski kodun bekledigi alias -> birincil vurgu. */
+    --yora-vurgu:   #ffaa00;
 
     /* --- ZEMİN & YÜZEY --- */
     --yora-zemin:      #050811;   /* derin karbon/obsidyen taban */
@@ -59,7 +65,7 @@
     --yora-cok-soluk:  #61769c;
 
     /* --- GLOW (statik, hafif — projeksiyonda metni yutmayacak sekilde) --- */
-    --yora-glow-cyan:    0 0 10px rgba(0, 240, 255, 0.30);
+    --yora-glow-cyan:    0 0 10px rgba(255, 170, 0, 0.30);
     --yora-glow-yesil:   0 0 10px rgba(0, 255, 157, 0.28);
     --yora-glow-sari:    0 0 10px rgba(255, 183, 3, 0.28);
     --yora-glow-kirmizi: 0 0 12px rgba(255, 0, 85, 0.38);
@@ -93,7 +99,7 @@
     /* Radar hissi: en ustte cok hafif bir cyan tarama parlamasi + %4-5
        opaklikta ince izgara. Statik (background-image), animasyon YOK. */
     background-image:
-        radial-gradient(115% 70% at 50% -10%, rgba(0, 240, 255, 0.055), rgba(0, 240, 255, 0) 60%),
+        radial-gradient(115% 70% at 50% -10%, rgba(255, 170, 0, 0.055), rgba(255, 170, 0, 0) 60%),
         radial-gradient(90% 60% at 100% 100%, rgba(185, 140, 255, 0.045), rgba(185, 140, 255, 0) 55%),
         linear-gradient(rgba(120, 165, 220, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(120, 165, 220, 0.045) 1px, transparent 1px);
@@ -110,11 +116,11 @@
 #yora-kokpit ::-webkit-scrollbar { width: 9px; height: 9px; }
 #yora-kokpit ::-webkit-scrollbar-track { background: transparent; }
 #yora-kokpit ::-webkit-scrollbar-thumb {
-    background: rgba(0, 240, 255, 0.20);
+    background: rgba(255, 170, 0, 0.20);
     border-radius: 999px;
 }
-#yora-kokpit ::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 255, 0.38); }
-#yora-kokpit * { scrollbar-width: thin; scrollbar-color: rgba(0, 240, 255, 0.25) transparent; }
+#yora-kokpit ::-webkit-scrollbar-thumb:hover { background: rgba(255, 170, 0, 0.38); }
+#yora-kokpit * { scrollbar-width: thin; scrollbar-color: rgba(255, 170, 0, 0.25) transparent; }
 
 #yora-kokpit input,
 #yora-kokpit button,
@@ -173,7 +179,7 @@
     right: 0;
     bottom: -1px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.55), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 170, 0, 0.55), transparent);
 }
 
 .yora-ustbar-sol {
@@ -189,6 +195,10 @@
     color: var(--yora-cyan);
     text-shadow: var(--yora-glow-cyan);
 }
+
+/* YO = zumru yesil, RA = lazer kirmizi (YEDA/YDCÜ kimlik vurgusu). */
+.yora-logo-yo { color: #00ff9d !important; text-shadow: 0 0 12px rgba(0,255,157,0.7); }
+.yora-logo-ra { color: #ff0055 !important; text-shadow: 0 0 12px rgba(255,0,85,0.7); }
 
 .yora-logo-alt {
     font-size: 9.5px;
@@ -230,8 +240,8 @@
 
 .yora-durum-rozet.durum-calisiyor {
     color: var(--yora-cyan);
-    border-color: rgba(0, 240, 255, 0.55);
-    box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.12), 0 0 10px rgba(0, 240, 255, 0.20);
+    border-color: rgba(255, 170, 0, 0.55);
+    box-shadow: inset 0 0 12px rgba(255, 170, 0, 0.12), 0 0 10px rgba(255, 170, 0, 0.20);
 }
 .yora-durum-rozet.durum-hazir      { color: var(--yora-soluk); }
 .yora-durum-rozet.durum-durduruldu {
@@ -336,7 +346,7 @@
 .yora-btn:hover {
     border-color: var(--yora-cyan);
     color: var(--yora-cyan);
-    box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.10), 0 0 10px rgba(0, 240, 255, 0.18);
+    box-shadow: inset 0 0 14px rgba(255, 170, 0, 0.10), 0 0 10px rgba(255, 170, 0, 0.18);
 }
 
 .yora-btn:active { transform: translateY(1px); }
@@ -551,7 +561,7 @@
 .yora-metrik-serit .yora-metrik-kart:nth-child(1) .yora-metrik-deger:not(.bos) { color: var(--yora-cyan);    text-shadow: var(--yora-glow-cyan); }
 .yora-metrik-serit .yora-metrik-kart:nth-child(1) .yora-metrik-spark            { color: var(--yora-cyan); }
 .yora-metrik-serit .yora-metrik-kart:nth-child(1)::before,
-.yora-metrik-serit .yora-metrik-kart:nth-child(1)::after                        { border-color: rgba(0, 240, 255, 0.45); }
+.yora-metrik-serit .yora-metrik-kart:nth-child(1)::after                        { border-color: rgba(255, 170, 0, 0.45); }
 
 .yora-metrik-serit .yora-metrik-kart:nth-child(2) .yora-metrik-deger:not(.bos) { color: var(--yora-yesil);   text-shadow: var(--yora-glow-yesil); }
 .yora-metrik-serit .yora-metrik-kart:nth-child(2) .yora-metrik-spark            { color: var(--yora-yesil); }
@@ -612,7 +622,7 @@
     text-transform: uppercase;
     color: var(--yora-soluk);
     border-bottom: 1px solid var(--yora-cizgi);
-    background: linear-gradient(180deg, rgba(0, 240, 255, 0.06), transparent);
+    background: linear-gradient(180deg, rgba(255, 170, 0, 0.06), transparent);
 }
 
 .yora-grafik-govde {
@@ -648,17 +658,17 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(0, 240, 255, 0.30);
+    border: 1px solid rgba(255, 170, 0, 0.30);
     border-radius: var(--yora-r);
     background:
-        linear-gradient(180deg, rgba(0, 240, 255, 0.10), rgba(10, 16, 30, 0.72) 55%),
+        linear-gradient(180deg, rgba(255, 170, 0, 0.10), rgba(10, 16, 30, 0.72) 55%),
         var(--yora-cam);
     -webkit-backdrop-filter: blur(16px) saturate(125%);
     backdrop-filter: blur(16px) saturate(125%);
     padding: 14px 16px 12px;
     min-height: 0;
     overflow: hidden;
-    box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.06);
+    box-shadow: inset 0 0 24px rgba(255, 170, 0, 0.06);
 }
 
 .yora-spiker-panel::before {
@@ -668,8 +678,8 @@
     top: 0;
     bottom: 0;
     width: 2px;
-    background: linear-gradient(180deg, var(--yora-cyan), rgba(0, 240, 255, 0.1));
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    background: linear-gradient(180deg, var(--yora-cyan), rgba(255, 170, 0, 0.1));
+    box-shadow: 0 0 12px rgba(255, 170, 0, 0.5);
 }
 
 .yora-spiker-ust {
@@ -695,7 +705,7 @@
     height: 100%;
     border-radius: 2px;
     background: var(--yora-cyan);
-    box-shadow: 0 0 6px rgba(0, 240, 255, 0.55);
+    box-shadow: 0 0 6px rgba(255, 170, 0, 0.55);
     transform: scaleY(0.35);
     transform-origin: center;
     animation: yora-dalga 1.4s ease-in-out infinite;
@@ -727,7 +737,7 @@
     font-weight: 800;
     color: #04101f;
     background: var(--yora-cyan);
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 12px rgba(255, 170, 0, 0.5);
 }
 
 .yora-spiker-avatar::after {
@@ -735,7 +745,7 @@
     position: absolute;
     inset: -4px;
     border-radius: 50%;
-    border: 1px solid rgba(0, 240, 255, 0.5);
+    border: 1px solid rgba(255, 170, 0, 0.5);
     animation: yora-halka 3.2s ease-out infinite;
 }
 
@@ -770,7 +780,7 @@
 
 .yora-spiker-kaynak[hidden] { display: none; }
 
-.yora-spiker-kaynak--ai    { color: var(--yora-cyan); box-shadow: 0 0 8px rgba(0, 240, 255, 0.25); }
+.yora-spiker-kaynak--ai    { color: var(--yora-cyan); box-shadow: 0 0 8px rgba(255, 170, 0, 0.25); }
 .yora-spiker-kaynak--yerel { color: var(--yora-soluk); }
 
 .yora-spiker-cumle-kap {
@@ -793,7 +803,7 @@
     transition: opacity 200ms ease, transform 200ms ease;
     opacity: 1;
     transform: none;
-    text-shadow: 0 0 14px rgba(0, 240, 255, 0.14);
+    text-shadow: 0 0 14px rgba(255, 170, 0, 0.14);
 }
 
 .yora-spiker-cumle--bos {
@@ -852,14 +862,14 @@
 
 .yora-btn-kanit {
     flex: 0 0 auto;
-    border-color: rgba(0, 240, 255, 0.45);
+    border-color: rgba(255, 170, 0, 0.45);
     color: var(--yora-cyan);
     letter-spacing: 2.5px;
-    background: rgba(0, 240, 255, 0.06);
+    background: rgba(255, 170, 0, 0.06);
 }
 
 .yora-btn-kanit:hover {
-    background: rgba(0, 240, 255, 0.14);
+    background: rgba(255, 170, 0, 0.14);
     color: var(--yora-cyan);
     border-color: var(--yora-cyan);
 }
@@ -915,7 +925,7 @@
     width: 2px;
     z-index: 1;
 }
-.yora-log-kart--ana::before      { background: linear-gradient(180deg, var(--yora-cyan), rgba(0, 240, 255, 0.08)); }
+.yora-log-kart--ana::before      { background: linear-gradient(180deg, var(--yora-cyan), rgba(255, 170, 0, 0.08)); }
 .yora-log-kart--senaryo::before  { background: linear-gradient(180deg, var(--yora-yesil), rgba(0, 255, 157, 0.08)); }
 .yora-log-kart--guvenlik::before { background: linear-gradient(180deg, var(--yora-mor), rgba(185, 140, 255, 0.08)); }
 
@@ -993,11 +1003,11 @@
     text-transform: uppercase;
     border: 1px solid var(--yora-cyan);
     color: var(--yora-cyan);
-    background: rgba(0, 240, 255, 0.12);
+    background: rgba(255, 170, 0, 0.12);
     border-radius: 999px;
     padding: 2px 9px;
     cursor: pointer;
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    box-shadow: 0 0 10px rgba(255, 170, 0, 0.2);
 }
 
 .yora-log-yeni-rozet[hidden] { display: none; }
@@ -1010,7 +1020,7 @@
 }
 
 .yora-log-ozet-satir {
-    background: rgba(0, 240, 255, 0.05);
+    background: rgba(255, 170, 0, 0.05);
     border-left: 2px solid var(--yora-cok-soluk);
     font-style: italic;
     color: var(--yora-soluk);
@@ -1051,7 +1061,7 @@
 
 .yora-senaryo-kart--calisiyor {
     border-left-color: var(--yora-cyan);
-    background: linear-gradient(180deg, rgba(0, 240, 255, 0.07), var(--yora-kati-2) 60%);
+    background: linear-gradient(180deg, rgba(255, 170, 0, 0.07), var(--yora-kati-2) 60%);
 }
 
 /* Calisan kart nabzi: sadece opacity (GPU) — box-shadow animasyonu DEGIL. */
@@ -1110,7 +1120,7 @@
     border: 1px solid currentColor;
 }
 
-.yora-senaryo-rozet--calisiyor { color: var(--yora-cyan); box-shadow: 0 0 10px rgba(0, 240, 255, 0.22); }
+.yora-senaryo-rozet--calisiyor { color: var(--yora-cyan); box-shadow: 0 0 10px rgba(255, 170, 0, 0.22); }
 .yora-senaryo-rozet--basarili  { color: var(--yora-yesil); }
 .yora-senaryo-rozet--basarisiz { color: var(--yora-kirmizi); }
 
@@ -1152,15 +1162,15 @@
    ===================================================================== */
 .yora-senaryo-banner {
     align-self: start;
-    border: 1px solid rgba(0, 240, 255, 0.4);
+    border: 1px solid rgba(255, 170, 0, 0.4);
     border-left: 4px solid var(--yora-cyan);
     border-radius: var(--yora-r);
     background:
-        linear-gradient(180deg, rgba(0, 240, 255, 0.16), rgba(10, 16, 30, 0.7)),
+        linear-gradient(180deg, rgba(255, 170, 0, 0.16), rgba(10, 16, 30, 0.7)),
         var(--yora-cam);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 240, 255, 0.12);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 170, 0, 0.12);
     padding: 16px 20px;
     opacity: 0;
     transform: translateY(-12px);
@@ -1267,7 +1277,7 @@
     border: 1px solid var(--yora-cizgi-2);
     border-radius: var(--yora-r);
     padding: 6px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 240, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 170, 0, 0.08);
 }
 
 .yora-drop-menu[hidden] { display: none; }
@@ -1288,7 +1298,7 @@
 }
 
 .yora-drop-oge:hover {
-    background: rgba(0, 240, 255, 0.10);
+    background: rgba(255, 170, 0, 0.10);
     color: var(--yora-cyan);
 }
 
@@ -1312,9 +1322,9 @@
     gap: 12px;
     padding: 9px 22px;
     border-radius: 999px;
-    border: 1px solid rgba(0, 240, 255, 0.55);
+    border: 1px solid rgba(255, 170, 0, 0.55);
     background: rgba(6, 11, 22, 0.94);
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 240, 255, 0.28);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 170, 0, 0.28);
     color: var(--yora-cyan);
     opacity: 0;
     pointer-events: none;
@@ -1346,9 +1356,9 @@
 
 /* Vites degisince ilgili metrik kartina tek, sonup giden "nabiz". */
 @keyframes yora-kart-vurgu {
-    0%   { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.55); border-color: var(--yora-cyan); }
-    70%  { box-shadow: 0 0 0 10px rgba(0, 240, 255, 0); border-color: var(--yora-cyan); }
-    100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); border-color: var(--yora-cizgi); }
+    0%   { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.55); border-color: var(--yora-cyan); }
+    70%  { box-shadow: 0 0 0 10px rgba(255, 170, 0, 0); border-color: var(--yora-cyan); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0); border-color: var(--yora-cizgi); }
 }
 
 .yora-metrik-kart--vurgu {
@@ -1444,7 +1454,7 @@
     justify-content: center;
     gap: 18px;
     background:
-        radial-gradient(60% 60% at 50% 50%, rgba(0, 240, 255, 0.08), transparent 70%),
+        radial-gradient(60% 60% at 50% 50%, rgba(255, 170, 0, 0.08), transparent 70%),
         rgba(5, 8, 17, 0.97);
     color: var(--yora-metin);
 }
@@ -1465,7 +1475,7 @@
     line-height: 1;
     color: var(--yora-cyan);
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 40px rgba(0, 240, 255, 0.45);
+    text-shadow: 0 0 40px rgba(255, 170, 0, 0.45);
 }
 
 .yora-gerisayim-notu {
@@ -1499,9 +1509,9 @@
     background: var(--yora-cam);
     -webkit-backdrop-filter: blur(20px) saturate(125%);
     backdrop-filter: blur(20px) saturate(125%);
-    border: 1px solid rgba(0, 240, 255, 0.28);
+    border: 1px solid rgba(255, 170, 0, 0.28);
     border-radius: var(--yora-r-3);
-    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 240, 255, 0.12);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 170, 0, 0.12);
     display: flex;
     flex-direction: column;
 }
@@ -1696,15 +1706,15 @@
 
 .yora-qr-koseli--vurgu {
     border-color: var(--yora-cyan);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(0, 240, 255, 0.35);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 170, 0, 0.35);
     animation: yora-qr-nabiz 2.4s ease-in-out infinite;
 }
 
 .yora-qr-koseli--vurgu .yora-qr-koseli-not { color: var(--yora-cyan); }
 
 @keyframes yora-qr-nabiz {
-    0%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(0, 240, 255, 0.35); }
-    50%      { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 7px rgba(0, 240, 255, 0.12); }
+    0%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 170, 0, 0.35); }
+    50%      { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 7px rgba(255, 170, 0, 0.12); }
 }
 
 /* =====================================================================

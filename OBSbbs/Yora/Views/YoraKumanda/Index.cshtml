@@ -37,15 +37,18 @@
            anlam tasir; ani flas YOK — 700ms yumusak gecis).
            ============================================================= */
         :root {
-            /* Veri renkleri (Merkez ile ayna) */
-            --k-cyan: #00f0ff;
+            /* Veri renkleri (Merkez ile ayna) — birincil vurgu "Taktiksel
+               Kehribar/Altin" (#ffaa00); --k-cyan adi korundu, degeri degisti. */
+            --k-primary: #ffaa00;
+            --k-gold: #ff7700;
+            --k-cyan: #ffaa00;
             --k-yesil: #00ff9d;
             --k-sari: #ffb703;
             --k-turuncu: #ff7a1f;
             --k-kirmizi: #ff0055;
             --k-mor: #b98cff;
 
-            --k-vurgu: #00f0ff;   /* eski kodun bekledigi alias */
+            --k-vurgu: #ffaa00;   /* eski kodun bekledigi alias */
 
             --k-zemin: #050811;
             --k-panel: rgba(12, 19, 34, 0.72);
@@ -75,7 +78,7 @@
             flex-direction: column;
             background: var(--k-zemin);
             background-image:
-                radial-gradient(120% 60% at 50% -10%, rgba(0, 240, 255, 0.06), transparent 60%),
+                radial-gradient(120% 60% at 50% -10%, rgba(255, 170, 0, 0.06), transparent 60%),
                 linear-gradient(rgba(120, 165, 220, 0.04) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(120, 165, 220, 0.04) 1px, transparent 1px);
             background-size: 100% 100%, 42px 42px, 42px 42px;
@@ -99,7 +102,7 @@
             pointer-events: none;
             z-index: 0;
             border-radius: 50%;
-            background: radial-gradient(closest-side, var(--amb, rgba(0, 240, 255, 0.10)), transparent 72%);
+            background: radial-gradient(closest-side, var(--amb, rgba(255, 170, 0, 0.10)), transparent 72%);
             opacity: 0.55;
             transition: background 700ms ease, opacity 700ms ease;
             animation: k-ambient 6s ease-in-out infinite;
@@ -110,10 +113,26 @@
             50%      { opacity: 0.68; }
         }
 
-        body { --amb: rgba(0, 240, 255, 0.10); }
+        body { --amb: rgba(255, 170, 0, 0.10); }
         body[data-alarm="1"] { --amb: rgba(255, 183, 3, 0.20); background-color: #0a0a06; }
         body[data-alarm="2"] { --amb: rgba(255, 122, 31, 0.24); background-color: #0c0805; }
         body[data-alarm="3"] { --amb: rgba(255, 0, 85, 0.30);  background-color: #0d0509; }
+
+        /* HİSSEDİLİR IŞIMA — sistem durumu "YOĞUN" / "BASKI ALTINDA (+ KRİTİK)"
+           iken dipten nefes alan belirgin radial glow. alarmRozetGuncelle()
+           bu siniflari <body>'ye ekler/kaldirir. */
+        body.durum-yogun {
+            background: radial-gradient(circle at 50% 100%, rgba(255, 170, 0, 0.22) 0%, #050811 75%) !important;
+        }
+        body.durum-baski {
+            background: radial-gradient(circle at 50% 100%, rgba(255, 0, 85, 0.28) 0%, #050811 75%) !important;
+            animation: kumandaPulse 2s infinite ease-in-out;
+        }
+
+        @@keyframes kumandaPulse {
+            0%, 100% { opacity: 0.85; }
+            50%      { opacity: 1; }
+        }
 
         /* Icerik ambient glow'un ustunde. */
         #ekranPin, #ekranKumanda { position: relative; z-index: 1; }
@@ -141,7 +160,7 @@
             font-weight: 800;
             letter-spacing: 6px;
             color: var(--k-cyan);
-            text-shadow: 0 0 16px rgba(0, 240, 255, 0.4);
+            text-shadow: 0 0 16px rgba(255, 170, 0, 0.4);
         }
 
         #ekranPin .pin-aciklama {
@@ -163,7 +182,7 @@
             border-radius: 14px;
             border: 1px solid var(--k-cizgi-2);
             background:
-                linear-gradient(180deg, rgba(0, 240, 255, 0.05), rgba(10, 16, 30, 0.6));
+                linear-gradient(180deg, rgba(255, 170, 0, 0.05), rgba(10, 16, 30, 0.6));
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             color: var(--k-metin);
@@ -179,19 +198,19 @@
         .pin-hane:focus {
             outline: none;
             border-color: var(--k-cyan);
-            background: linear-gradient(180deg, rgba(0, 240, 255, 0.14), rgba(10, 16, 30, 0.6));
+            background: linear-gradient(180deg, rgba(255, 170, 0, 0.14), rgba(10, 16, 30, 0.6));
             box-shadow:
-                0 0 0 3px rgba(0, 240, 255, 0.22),
-                0 0 22px rgba(0, 240, 255, 0.35),
-                inset 0 0 18px rgba(0, 240, 255, 0.12);
+                0 0 0 3px rgba(255, 170, 0, 0.22),
+                0 0 22px rgba(255, 170, 0, 0.35),
+                inset 0 0 18px rgba(255, 170, 0, 0.12);
             transform: translateY(-2px);
         }
 
         .pin-hane.dolu {
-            border-color: rgba(0, 240, 255, 0.7);
+            border-color: rgba(255, 170, 0, 0.7);
             color: var(--k-cyan);
-            text-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
-            box-shadow: 0 0 16px rgba(0, 240, 255, 0.22), inset 0 0 14px rgba(0, 240, 255, 0.10);
+            text-shadow: 0 0 18px rgba(255, 170, 0, 0.5);
+            box-shadow: 0 0 16px rgba(255, 170, 0, 0.22), inset 0 0 14px rgba(255, 170, 0, 0.10);
         }
 
         #pinHata {
@@ -207,7 +226,7 @@
             min-width: 220px;
             border-radius: 14px;
             border: 1px solid var(--k-cyan);
-            background: linear-gradient(180deg, #00f0ff, #00c2d6);
+            background: linear-gradient(180deg, #ffaa00, #cc7a00);
             color: #04101f;
             font-family: var(--k-mono);
             font-size: 15px;
@@ -215,7 +234,7 @@
             letter-spacing: 3px;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 0 26px rgba(0, 240, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 26px rgba(255, 170, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
             transition: transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
         }
 
@@ -276,7 +295,7 @@
             box-shadow: 0 0 8px currentColor;
         }
 
-        .rozet.kosu-calisiyor { color: var(--k-cyan); border-color: rgba(0, 240, 255, 0.55); box-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
+        .rozet.kosu-calisiyor { color: var(--k-cyan); border-color: rgba(255, 170, 0, 0.55); box-shadow: 0 0 12px rgba(255, 170, 0, 0.18); }
         .rozet.kosu-durduruldu,
         .rozet.kosu-hazirlaniyor { color: var(--k-sari); border-color: rgba(255, 183, 3, 0.55); }
         .rozet.kosu-hata { color: #ff5c8f; border-color: rgba(255, 0, 85, 0.6); }
@@ -303,10 +322,10 @@
             border-radius: 22px;
             border: 1px solid var(--k-cizgi-2);
             background:
-                linear-gradient(180deg, rgba(0, 240, 255, 0.06), rgba(10, 16, 30, 0.55));
+                linear-gradient(180deg, rgba(255, 170, 0, 0.06), rgba(10, 16, 30, 0.55));
             -webkit-backdrop-filter: blur(14px);
             backdrop-filter: blur(14px);
-            box-shadow: inset 0 0 30px rgba(0, 240, 255, 0.05), 0 12px 34px rgba(0, 0, 0, 0.45);
+            box-shadow: inset 0 0 30px rgba(255, 170, 0, 0.05), 0 12px 34px rgba(0, 0, 0, 0.45);
         }
 
         #vitesSlider {
@@ -324,12 +343,12 @@
             border-radius: 14px;
             background:
                 linear-gradient(90deg,
-                    #00f0ff 0%, #00ffc3 var(--dolu, 0%),
+                    #ffaa00 0%, #ffcc33 var(--dolu, 0%),
                     rgba(18, 27, 46, 0.9) var(--dolu, 0%), rgba(18, 27, 46, 0.9) 100%);
             border: 1px solid var(--k-cizgi-2);
             box-shadow:
                 inset 0 2px 6px rgba(0, 0, 0, 0.5),
-                0 0 16px rgba(0, 240, 255, 0.14);
+                0 0 16px rgba(255, 170, 0, 0.14);
         }
 
         #vitesSlider::-webkit-slider-thumb {
@@ -339,20 +358,20 @@
             margin-top: -15px;
             border-radius: 50%;
             background:
-                radial-gradient(circle at 38% 35%, #ffffff 0%, #7ff6ff 18%, #00f0ff 55%, #00b6c8 100%);
+                radial-gradient(circle at 38% 35%, #ffffff 0%, #ffdd88 18%, #ffaa00 55%, #cc7a00 100%);
             border: 3px solid rgba(6, 11, 22, 0.9);
             box-shadow:
-                0 0 0 4px rgba(0, 240, 255, 0.18),
+                0 0 0 4px rgba(255, 170, 0, 0.18),
                 0 4px 14px rgba(0, 0, 0, 0.55),
-                0 0 26px rgba(0, 240, 255, 0.55);
+                0 0 26px rgba(255, 170, 0, 0.55);
             transition: box-shadow 120ms ease;
         }
 
         #vitesSlider:active::-webkit-slider-thumb {
             box-shadow:
-                0 0 0 7px rgba(0, 240, 255, 0.22),
+                0 0 0 7px rgba(255, 170, 0, 0.22),
                 0 4px 16px rgba(0, 0, 0, 0.6),
-                0 0 34px rgba(0, 240, 255, 0.7);
+                0 0 34px rgba(255, 170, 0, 0.7);
         }
 
         #vitesSlider::-moz-range-track {
@@ -366,8 +385,8 @@
         #vitesSlider::-moz-range-progress {
             height: 28px;
             border-radius: 14px;
-            background: linear-gradient(90deg, #00f0ff, #00ffc3);
-            box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+            background: linear-gradient(90deg, #ffaa00, #ffcc33);
+            box-shadow: 0 0 16px rgba(255, 170, 0, 0.45);
         }
 
         #vitesSlider::-moz-range-thumb {
@@ -375,9 +394,9 @@
             height: 56px;
             border-radius: 50%;
             background:
-                radial-gradient(circle at 38% 35%, #ffffff 0%, #7ff6ff 18%, #00f0ff 55%, #00b6c8 100%);
+                radial-gradient(circle at 38% 35%, #ffffff 0%, #ffdd88 18%, #ffaa00 55%, #cc7a00 100%);
             border: 3px solid rgba(6, 11, 22, 0.9);
-            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.18), 0 0 26px rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 0 4px rgba(255, 170, 0, 0.18), 0 0 26px rgba(255, 170, 0, 0.55);
         }
 
         #vitesSlider:disabled::-webkit-slider-thumb {
@@ -406,7 +425,7 @@
             font-weight: 800;
             color: var(--k-cyan);
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 32px rgba(0, 240, 255, 0.45);
+            text-shadow: 0 0 32px rgba(255, 170, 0, 0.45);
         }
 
         .buyuk-sayi .sayi-birim {
@@ -454,7 +473,7 @@
             transform: translateY(1px) scale(0.97);
             border-color: var(--k-cyan);
             color: var(--k-cyan);
-            box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.16), 0 0 18px rgba(0, 240, 255, 0.3);
+            box-shadow: inset 0 0 18px rgba(255, 170, 0, 0.16), 0 0 18px rgba(255, 170, 0, 0.3);
         }
         .kademe-btn:disabled { opacity: 0.4; }
         .kademe-btn:disabled:active { transform: none; box-shadow: none; border-color: var(--k-cizgi-2); color: var(--k-metin); }
@@ -470,8 +489,8 @@
             margin: 0 0 12px;
             padding: 10px 14px;
             border-radius: 14px;
-            border: 1px solid rgba(0, 240, 255, 0.28);
-            background: linear-gradient(180deg, rgba(0, 240, 255, 0.08), rgba(10, 16, 30, 0.6));
+            border: 1px solid rgba(255, 170, 0, 0.28);
+            background: linear-gradient(180deg, rgba(255, 170, 0, 0.08), rgba(10, 16, 30, 0.6));
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             overflow: hidden;
@@ -490,7 +509,7 @@
             fill: none;
             stroke: var(--k-cyan);
             stroke-width: 1.5;
-            filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.6));
+            filter: drop-shadow(0 0 3px rgba(255, 170, 0, 0.6));
         }
 
         .feed-etiket {
@@ -502,9 +521,9 @@
             letter-spacing: 1.5px;
             color: var(--k-cyan);
             padding: 2px 7px;
-            border: 1px solid rgba(0, 240, 255, 0.4);
+            border: 1px solid rgba(255, 170, 0, 0.4);
             border-radius: 999px;
-            text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+            text-shadow: 0 0 8px rgba(255, 170, 0, 0.4);
         }
 
         .feed-metin {
@@ -569,7 +588,7 @@
             bottom: 0;
             width: 2px;
             background: var(--k-cyan);
-            box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.4);
         }
 
         .metrik-kart .etiket {
@@ -908,6 +927,7 @@
                 ekranKumanda.hidden = true;
                 ekranPin.hidden = false;
                 govde.setAttribute("data-alarm", "0");
+                govde.classList.remove("durum-yogun", "durum-baski");
                 feedSifirla();
                 pinTemizle(true);
                 pinHataGoster(mesaj);
@@ -1095,6 +1115,10 @@
                     : (metinler[seviye] || "—");
 
                 govde.setAttribute("data-alarm", seviye === null || seviye === undefined ? "0" : String(seviye));
+
+                // Hissedilir isima siniflari (CSS: body.durum-yogun / .durum-baski).
+                govde.classList.toggle("durum-yogun", seviye === 1);
+                govde.classList.toggle("durum-baski", seviye === 2 || seviye === 3);
             }
 
             function kosuRozetGuncelle(kosuDurumu) {
