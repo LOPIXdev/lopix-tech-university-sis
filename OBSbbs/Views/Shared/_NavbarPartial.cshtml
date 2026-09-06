@@ -31,10 +31,10 @@
 </div>
 
 <nav class="sidebar-nav">
-    <a class="sidebar-link @(aktifMi("Home") ? "aktif" : "")" href="@Url.Action("Index", "Home")" title="Ana Sayfa">
+    @*<a class="sidebar-link @(aktifMi("Home") ? "aktif" : "")" href="@Url.Action("Index", "Home")" title="Ana Sayfa" >
         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v10h14V10" /></svg>
         <span>Ana Sayfa</span>
-    </a>
+        </a>*@
 
     @if (SessionHelper.OturumAcikMi)
     {
@@ -98,11 +98,11 @@
         }
         else if (SessionHelper.Rol == RolTipi.Admin)
         {
-            <div class="sidebar-baslik">Yönetim Paneli</div>
+            <div class="sidebar-baslik">YÖNETİM</div>
 
-            <a class="sidebar-link @(aktifMi("Admin") ? "aktif" : "")" href="@Url.Action("Index", "Admin")" title="Dashboard">
+            <a class="sidebar-link @(aktifMi("Admin") ? "aktif" : "")" href="@Url.Action("Index", "Admin")" title="Admin Anasayfa">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                <span>Dashboard</span>
+                <span>Anasayfa</span>
             </a>
 
             <a class="sidebar-link @(aktifMi("AdminDonem") ? "aktif" : "")" href="@Url.Action("Index", "AdminDonem")" title="Dönem Ayarları">
@@ -110,7 +110,12 @@
                 <span>Dönem Ayarları</span>
             </a>
 
-            <div class="sidebar-baslik">Tanımlamalar</div>
+            <a class="sidebar-link @(aktifMi("AdminLog") ? "aktif" : "")" href="@Url.Action("Index", "AdminLog")" title="Sistem Kayıtları">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" /></svg>
+                <span>Sistem Kayıtları</span>
+            </a>
+
+            <div class="sidebar-baslik">AKADEMİK KADRO &amp; YAPI</div>
 
             <a class="sidebar-link @(aktifMi("AdminFakulte") ? "aktif" : "")" href="@Url.Action("Index", "AdminFakulte")" title="Fakülteler">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
@@ -127,16 +132,23 @@
                 <span>Öğretim Görevlileri</span>
             </a>
 
+            <a class="sidebar-link @(aktifMi("AdminDers") ? "aktif" : "")" href="@Url.Action("Index", "AdminDers")" title="Dersler">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                <span>Dersler</span>
+            </a>
+
+            <div class="sidebar-baslik">NOT &amp; ÖĞRENCİ İŞLERİ</div>
+
             @* FIX: Mezuniyet Denetimi de AdminOgrenci controller'inda oldugu icin o sayfada
-               HEM "Öğrenciler" HEM "Mezuniyet Denetimi" ayni anda aktif goruntuleniyordu. *@
+                HEM "Öğrenciler" HEM "Mezuniyet Denetimi" ayni anda aktif goruntuleniyordu. *@
             <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() != "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("Index", "AdminOgrenci")" title="Öğrenciler">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></svg>
                 <span>Öğrenciler</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminDers") ? "aktif" : "")" href="@Url.Action("Index", "AdminDers")" title="Dersler">
-                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                <span>Dersler</span>
+            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("MezuniyetDenetim", "AdminOgrenci")" title="Mezuniyet Denetimi">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
+                <span>Mezuniyet Denetimi</span>
             </a>
 
             <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() != "Program" ? "aktif" : "")" href="@Url.Action("Derslerim", "NotGiris")" title="Not Girişi">
@@ -152,21 +164,6 @@
             <a class="sidebar-link @(aktifMi("AdminNot") ? "aktif" : "")" href="@Url.Action("Index", "AdminNot")" title="Not Yönetimi">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                 <span>Not Yönetimi</span>
-            </a>
-
-            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("MezuniyetDenetim", "AdminOgrenci")" title="Mezuniyet Denetimi">
-                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
-                <span>Mezuniyet Denetimi</span>
-            </a>
-
-            <a class="sidebar-link @(aktifMi("AdminLog") ? "aktif" : "")" href="@Url.Action("Index", "AdminLog")" title="Sistem Kayıtları">
-                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" /></svg>
-                <span>Sistem Kayıtları</span>
-            </a>
-
-            <a class="sidebar-link" href="/Yora/Merkez" target="_blank" title="YORA Komuta Merkezi (yeni sekmede)">
-                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4" /></svg>
-                <span>YORA Komuta Merkezi</span>
             </a>
         }
     }

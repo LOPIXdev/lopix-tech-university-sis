@@ -1,4 +1,6 @@
-﻿/* =====================================================================
+﻿@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap');
+
+/* =====================================================================
    YDÇÜ OBS (OBSbbs) — KURUMSAL STİL SİSTEMİ (PAKET 1)
    İTÜ Kepler / Tabler.io standardında ERP mimarisi.
    Performans notu: Harici font/ikon paketi yok, tüm ikonlar inline SVG.
@@ -2059,7 +2061,7 @@ body.sidebar-mini .sidebar-brand-text {
    SİDEBAR LOGO VE METİN HİZALAMA (SİZİN HTML CLASSLARINIZA ÖZEL)
    ===================================================================== */
 
-/* 1. Marka Gövdesi Dikey Hizalama */
+/* 1. Marka Gövdesi Dikey Hizalama & Akıcı Geçiş */
 .sidebar-marka-govde {
     display: flex !important;
     flex-direction: column !important;
@@ -2067,68 +2069,148 @@ body.sidebar-mini .sidebar-brand-text {
     justify-content: center !important;
     text-align: center !important;
     width: 100% !important;
+    transition: transform 0.25s ease, opacity 0.2s ease !important;
 }
 
-/* 2. Logo ve Akıcı Geçiş */
+/* 2. Logo ve Akıcı Geçiş (Ani kaybolma/küçülme engellendi) */
 .sidebar-logo-img {
-    width: 96px !important;
+    width: 105px !important;
     height: auto !important;
     margin: 0 auto 0.65rem auto !important;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: block !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: transform 0.25s ease, opacity 0.2s ease, width 0.25s ease, margin 0.25s ease !important;
+}
+
+body.sidebar-mini .sidebar-marka-govde {
+    transform: scale(0.96);
 }
 
 body.sidebar-mini .sidebar-logo-img {
     width: 38px !important;
     margin-bottom: 0 !important;
+    transform: scale(1);
+    transition: transform 0.25s ease, opacity 0.2s ease, width 0.25s ease, margin 0.25s ease !important;
 }
 
-/* 3. Üniversite Adı Alanı (Serif & Metalik/Bordo) */
+/* 3. Üniversite Adı Alanı (Plus Jakarta Sans & Temiz Kurumsal Tipografi) */
 .sidebar-ek-yazi {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    gap: 1px !important;
-    margin-bottom: 0.2rem !important;
+    gap: 2px !important;
+    margin-bottom: 0.25rem !important;
+    transition: transform 0.25s ease, opacity 0.2s ease, max-height 0.25s ease !important;
+    opacity: 1;
+    max-height: 80px;
 }
 
-    /* "YILDIZ DEMİR ÇELİK" -> Parlak Çelik / Gümüş */
-    .sidebar-ek-yazi .uni-satir-1 {
-        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
-        font-size: 0.96rem !important;
-        font-weight: 800 !important;
-        letter-spacing: 1.82px !important;
-        text-transform: uppercase !important;
-        color: #e7e0da !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(241, 245, 249, 0.25) !important;
-        line-height: 1.4 !important;
-    }
+    /* "YILDIZLAR YATIRIM" -> Plus Jakarta Sans / Tok & Modern Kurumsal (#f1f5f9) */
+.uni-satir-1 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #f1f5f9;
+}
 
-    /* "ÜNİVERSİTESİ" -> Canlı Bordo / Yakut */
-    .sidebar-ek-yazi .uni-satir-2 {
-        font-family: 'Cinzel', 'Playfair Display', 'Merriweather', 'Times New Roman', serif !important;
-        font-size: 1.08rem !important;
-        font-weight: 900 !important;
-        letter-spacing: 2.2px !important;
-        text-transform: uppercase !important;
-        color: #E63946 !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(230, 57, 70, 0.5) !important;
-        line-height: 1.2 !important;
-    }
+.uni-satir-2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #dc2626;
+}
 
-/* 4. "Öğrenci Bilgi Sistemi" Metni */
 .sidebar-obs-baslik-buyuk {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
-    font-size: 0.74rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.4px !important;
-    color: #94A3B8 !important;
-    text-align: center !important;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
 }
 
-/* 5. Mini Modda Yazıları Gizleme */
+/* 5. Mini Modda Yazıların Akıcı ve Temiz Gizlenmesi */
 body.sidebar-mini .sidebar-ek-yazi,
 body.sidebar-mini .sidebar-obs-baslik-buyuk {
+    opacity: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    transform: translateY(-4px) scale(0.96);
     display: none !important;
+}
+
+/* 6. Modern Sidebar Başlıkları & Menü Bağlantıları (3 Bölüm Stili & Aktif Buton Uyum) */
+.sidebar-baslik {
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: #64748b !important;
+    padding: 1.05rem 0.75rem 0.35rem !important;
+    white-space: nowrap !important;
+    user-select: none !important;
+    transition: opacity 0.2s ease !important;
+}
+
+.sidebar-baslik:first-of-type {
+    padding-top: 0.4rem !important;
+}
+
+.sidebar-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+    padding: 0.62rem 0.8rem !important;
+    color: #94a3b8 !important;
+    text-decoration: none !important;
+    border-radius: 8px !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    margin-bottom: 3px !important;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease !important;
+    white-space: nowrap !important;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #f8fafc !important;
+}
+
+.sidebar-link.aktif {
+    background: linear-gradient(135deg, #8B1E28 0%, #A61E2B 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 8px rgba(139, 30, 40, 0.35) !important;
+}
+
+.sidebar-link.aktif .svg-ikon {
+    stroke: #FFFFFF !important;
+}
+
+/* Mini Modda İkon Hizalaması ve Bozulmama Garantisi */
+body.sidebar-mini .sidebar-baslik {
+    display: none !important;
+}
+
+body.sidebar-mini .sidebar-link {
+    justify-content: center !important;
+    padding: 0.72rem 0 !important;
+    margin: 0.2rem 0.45rem !important;
+    border-radius: 8px !important;
+}
+
+body.sidebar-mini .sidebar-link .svg-ikon {
+    margin: 0 !important;
+    width: 20px !important;
+    height: 20px !important;
 }
 
 
