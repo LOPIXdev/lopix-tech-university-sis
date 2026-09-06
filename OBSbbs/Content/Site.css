@@ -5180,3 +5180,212 @@ select.ydcu-gecerli.form-control {
         margin-left: 4px;
     }
 
+/* =====================================================================
+   SİSTEM KAYITLARI — RAPOR İNDİR (DIŞA AKTARMA) MODAL & BUTON STİLLERİ
+   ===================================================================== */
+
+/* 1. Uyarı şeridi içindeki "Rapor İndir" butonu */
+.ydcu-log-disari-aktar-serif {
+    gap: 8px;
+    border-left: 4px solid var(--ydcu-bordo, #8B1E28) !important;
+    border-radius: 8px !important;
+}
+
+.ydcu-log-rapor-buton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: .2px;
+    transition: background-color var(--gecis-normal, .28s ease), box-shadow var(--gecis-normal, .28s ease);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+    .ydcu-log-rapor-buton:hover {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, .18);
+    }
+
+/* 2. Format seçim kartları (Excel / Markdown / PDF) */
+.ydcu-export-formatlar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.ydcu-export-kart {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 10px 12px;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    background: #FFFFFF;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    user-select: none;
+}
+
+    .ydcu-export-kart:hover {
+        border-color: var(--ydcu-bordo, #8B1E28);
+        background-color: #FFF8F8;
+        transform: translateY(-1px);
+    }
+
+    .ydcu-export-kart.aktif {
+        border-color: var(--ydcu-bordo, #8B1E28);
+        background-color: #FDF2F3;
+        box-shadow: 0 0 0 3px rgba(var(--ydcu-bordo-rgb, 139, 30, 40), .12);
+    }
+
+    .ydcu-export-kart input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+        z-index: 1;
+    }
+
+.ydcu-export-ikon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 8px;
+    color: var(--ydcu-celik, #606062);
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: color .18s ease;
+}
+
+.ydcu-export-kart.aktif .ydcu-export-ikon,
+.ydcu-export-kart:hover .ydcu-export-ikon {
+    color: var(--ydcu-bordo, #8B1E28);
+}
+
+.ydcu-export-kart-ad {
+    display: block;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #1E1E1E;
+    line-height: 1.2;
+}
+
+.ydcu-export-kart-alt {
+    display: block;
+    font-size: .68rem;
+    color: #8A8F98;
+    margin-top: 3px;
+    letter-spacing: .2px;
+}
+
+.ydcu-export-kart.aktif .ydcu-export-kart-alt {
+    color: var(--ydcu-bordo, #8B1E28);
+}
+
+/* 3. Kayıt limiti seçim hap/badge grubu */
+.ydcu-export-limitler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ydcu-export-limit {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 16px;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 999px;
+    background: #FFFFFF;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
+    user-select: none;
+}
+
+    .ydcu-export-limit:hover {
+        border-color: var(--ydcu-bordo, #8B1E28);
+        color: var(--ydcu-bordo, #8B1E28);
+    }
+
+    .ydcu-export-limit.aktif {
+        border-color: var(--ydcu-bordo, #8B1E28);
+        background-color: var(--ydcu-bordo, #8B1E28);
+        color: #FFFFFF;
+        box-shadow: 0 2px 6px rgba(var(--ydcu-bordo-rgb, 139, 30, 40), .2);
+    }
+
+    .ydcu-export-limit input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+        z-index: 1;
+    }
+
+/* 4. Küçük ekranlar (<= 768px): Şerit + buton alt alta, tam genişlik */
+@media (max-width: 768px) {
+    .ydcu-log-disari-aktar-serif {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+        .ydcu-log-disari-aktar-serif > div:first-child {
+            margin-right: 0 !important;
+            margin-bottom: 8px;
+        }
+
+    .ydcu-log-rapor-buton {
+        width: 100%;
+    }
+
+    .ydcu-export-formatlar {
+        grid-template-columns: 1fr;
+    }
+
+    .ydcu-export-kart {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 10px 14px;
+        text-align: left;
+    }
+
+        .ydcu-export-kart .ydcu-export-ikon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 0;
+            margin-right: 12px;
+        }
+
+    .ydcu-export-limitler {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ydcu-export-limit {
+        justify-content: center;
+        padding: 10px 14px;
+    }
+
+    #logExportModal .modal-footer {
+        flex-direction: column-reverse;
+    }
+
+        #logExportModal .modal-footer .btn {
+            width: 100%;
+            margin: 4px 0;
+        }
+}
+
