@@ -189,6 +189,30 @@
                 {
                     <text>Toplam @Model.ToplamKayit kayıttan @ilkKayit - @sonKayit arası gösteriliyor.</text>
                 }
+
+                <div class="triad-icon-container">
+                    <!-- YEDA -->
+                    <div class="triad-icon-item" title="YEDA">
+                        <video class="triad-video" muted playsinline preload="auto">
+                            <source src="~/images/yedalogoanimation.webm" type="video/webm">
+                        </video>
+                    </div>
+
+                    <!-- YAZA -->
+                    <div class="triad-icon-item" title="YAZA">
+                        <video class="triad-video" muted playsinline preload="auto">
+                            <source src="~/images/logoyazaanimation.webm" type="video/webm">
+                        </video>
+                    </div>
+
+                    <!-- YORA (Tıklanabilir Easter Egg) -->
+                    <div class="triad-icon-item yora-trigger" id="yoraTriggerBtn" title="YORA">
+                        <video class="triad-video" muted playsinline preload="auto">
+                            <source src="~/images/yoraiconanimation.webm" type="video/webm">
+                        </video>
+                    </div>
+                </div>
+
             </div>
             @if (Model.ToplamSayfa > 1)
             {
@@ -581,5 +605,56 @@
                 }
             });
         });
+
+        document.addEventListener('DOMContentLoaded', function () {
+    // 1. Hover Oynatma & Pause Mantığı
+    const triadItems = document.querySelectorAll('.triad-icon-item');
+
+    triadItems.forEach(item => {
+        const video = item.querySelector('.triad-video');
+        if (!video) return;
+
+        // Sayfa yüklendiğinde ilk kareyi gösterip durdur
+        video.currentTime = 0;
+        video.pause();
+
+        item.addEventListener('mouseenter', () => {
+            video.loop = true;
+            video.play().catch(() => {});
+        });
+
+        item.addEventListener('mouseleave', () => {
+            video.pause();
+            video.currentTime = 0; // Başa sarıp ilk kareye döner
+        });
+    });
+
+    // 2. YORA 4 Tıklama (1 Saniye Zaman Pencereli) Mantığı
+    const yoraBtn = document.getElementById('yoraTriggerBtn');
+    if (yoraBtn) {
+        let clickTimestamps = [];
+
+        yoraBtn.addEventListener('click', function () {
+            const now = Date.now();
+
+            // Son 1 saniyeden (1000 ms) eski tıklamaları diziden temizle
+            clickTimestamps = clickTimestamps.filter(time => (now - time) <= 1000);
+
+            // Yeni tıklamayı ekle
+            clickTimestamps.push(now);
+
+            // 1 saniye içinde 4 kez tıklandı mı?
+            if (clickTimestamps.length >= 4) {
+                clickTimestamps = []; // Sıfırla
+
+                // Hafif reaktif geri bildirim
+                yoraBtn.style.transform = 'scale(1.4)';
+
+                // YORA Geçiş Ekranına Yönlendir
+                window.location.href = '@Url.Action("Gecis", "Yora")';
+            }
+        });
+    }
+});
     </script>
 }
