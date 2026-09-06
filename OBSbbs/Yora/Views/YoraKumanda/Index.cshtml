@@ -51,8 +51,11 @@
             --k-vurgu: #ffaa00;   /* eski kodun bekledigi alias */
 
             --k-zemin: #050811;
-            --k-panel: rgba(12, 19, 34, 0.72);
-            --k-panel-2: rgba(18, 27, 46, 0.6);
+            /* TEK CAM ZEMIN: tum kartlar / "SİSTEM DURUMU" paneli / devre-disi
+               kutusu bunu paylasir; opak blok YOK, ambiyans hepsinin ardindan
+               kesintisiz akar (backdrop-filter ile). */
+            --k-panel: rgba(15, 23, 42, 0.65);
+            --k-panel-2: rgba(15, 23, 42, 0.55);
             --k-kati: #0a1020;
             --k-cizgi: rgba(120, 165, 220, 0.18);
             --k-cizgi-2: rgba(120, 165, 220, 0.32);
@@ -66,22 +69,30 @@
 
         * , *::before, *::after { box-sizing: border-box; }
 
+        /* Tam ekran zemin: kaydirmada / overscroll'da / URL cubugu gizlenince
+           bile kesintisiz. 100dvh = dinamik viewport (mobil adres cubugu). */
         html, body {
-            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
+            background-color: #050811;
         }
 
         body {
             position: relative;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            background: var(--k-zemin);
+            background-color: #050811;
             background-image:
-                radial-gradient(120% 60% at 50% -10%, rgba(255, 170, 0, 0.06), transparent 60%),
+                radial-gradient(130% 60% at 50% 0%, rgba(255, 170, 0, 0.06), transparent 62%),
                 linear-gradient(rgba(120, 165, 220, 0.04) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(120, 165, 220, 0.04) 1px, transparent 1px);
             background-size: 100% 100%, 42px 42px, 42px 42px;
+            /* Zemin viewport'a sabit -> icerik kayarken ambiyans/izgara oynamaz,
+               alt kenarda "kesilme cizgisi" olusmaz. */
+            background-attachment: fixed;
             color: var(--k-metin);
             font-family: var(--k-sans);
             transition: background-color 700ms ease;
@@ -90,48 +101,50 @@
             touch-action: manipulation;
         }
 
-        /* Dipten vuran sensör tarzı ambient glow — sistem durumuna göre renk,
-           çok hafif nabız. data-alarm 0'da neredeyse görünmez cyan taban. */
+        /* Dipten vuran sensör tarzi ambient glow. TAM VIEWPORT (inset:0, fixed):
+           eskiden bottom:-40% + border-radius:50% ile bir elips KESILIYOR ve
+           alt tarafta keskin bir cizgi birakiyordu. Artik radyal, dip
+           merkezli ve transparent'a solarak biter -> hard-edge YOK. */
         body::before {
             content: "";
             position: fixed;
-            left: -20%;
-            right: -20%;
-            bottom: -40%;
-            height: 75%;
+            inset: 0;
             pointer-events: none;
             z-index: 0;
-            border-radius: 50%;
-            background: radial-gradient(closest-side, var(--amb, rgba(255, 170, 0, 0.10)), transparent 72%);
-            opacity: 0.55;
+            background: radial-gradient(135% 78% at 50% 118%,
+                var(--amb, rgba(255, 170, 0, 0.10)) 0%, transparent 68%);
+            opacity: 0.9;
             transition: background 700ms ease, opacity 700ms ease;
             animation: k-ambient 6s ease-in-out infinite;
         }
 
         @@keyframes k-ambient {
-            0%, 100% { opacity: 0.42; }
-            50%      { opacity: 0.68; }
+            0%, 100% { opacity: 0.55; }
+            50%      { opacity: 0.85; }
         }
 
         body { --amb: rgba(255, 170, 0, 0.10); }
-        body[data-alarm="1"] { --amb: rgba(255, 183, 3, 0.20); background-color: #0a0a06; }
-        body[data-alarm="2"] { --amb: rgba(255, 122, 31, 0.24); background-color: #0c0805; }
-        body[data-alarm="3"] { --amb: rgba(255, 0, 85, 0.30);  background-color: #0d0509; }
+        body[data-alarm="1"] { --amb: rgba(255, 176, 0, 0.22); }
+        body[data-alarm="2"] { --amb: rgba(255, 120, 20, 0.26); }
+        body[data-alarm="3"] { --amb: rgba(240, 25, 40, 0.30); }
 
         /* HİSSEDİLİR IŞIMA — sistem durumu "YOĞUN" / "BASKI ALTINDA (+ KRİTİK)"
-           iken dipten nefes alan belirgin radial glow. alarmRozetGuncelle()
-           bu siniflari <body>'ye ekler/kaldirir. */
+           iken dipten nefes alan belirgin radial glow. Zemin viewport'a SABIT
+           (fixed) ve #050811'e kapaniyor -> tum ekrani kesintisiz kaplar.
+           alarmRozetGuncelle() bu siniflari <body>'ye ekler/kaldirir. */
         body.durum-yogun {
-            background: radial-gradient(circle at 50% 100%, rgba(255, 170, 0, 0.22) 0%, #050811 75%) !important;
+            background: radial-gradient(circle at 50% 85%, rgba(255, 170, 0, 0.24) 0%, #050811 75%) fixed !important;
         }
         body.durum-baski {
-            background: radial-gradient(circle at 50% 100%, rgba(255, 0, 85, 0.28) 0%, #050811 75%) !important;
-            animation: kumandaPulse 2s infinite ease-in-out;
+            background: radial-gradient(circle at 50% 85%, rgba(240, 25, 40, 0.26) 0%, #050811 75%) fixed !important;
+            animation: kumandaAlarmNefes 2.5s infinite ease-in-out;
         }
 
-        @@keyframes kumandaPulse {
-            0%, 100% { opacity: 0.85; }
-            50%      { opacity: 1; }
+        /* Smooth nefes alan alarm (sensör titresimi) — goz yormayan brightness
+           gecisi; opacity yerine filter (icerigi soldurmaz, "kor" hissi verir). */
+        @@keyframes kumandaAlarmNefes {
+            0%, 100% { filter: brightness(1); }
+            50%      { filter: brightness(1.22); }
         }
 
         /* Icerik ambient glow'un ustunde. */
@@ -182,7 +195,7 @@
             border-radius: 14px;
             border: 1px solid var(--k-cizgi-2);
             background:
-                linear-gradient(180deg, rgba(255, 170, 0, 0.05), rgba(10, 16, 30, 0.6));
+                linear-gradient(180deg, rgba(255, 170, 0, 0.05), rgba(15, 23, 42, 0.6));
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             color: var(--k-metin);
@@ -198,7 +211,7 @@
         .pin-hane:focus {
             outline: none;
             border-color: var(--k-cyan);
-            background: linear-gradient(180deg, rgba(255, 170, 0, 0.14), rgba(10, 16, 30, 0.6));
+            background: linear-gradient(180deg, rgba(255, 170, 0, 0.14), rgba(15, 23, 42, 0.6));
             box-shadow:
                 0 0 0 3px rgba(255, 170, 0, 0.22),
                 0 0 22px rgba(255, 170, 0, 0.35),
@@ -276,7 +289,9 @@
             padding: 6px 13px;
             border-radius: 999px;
             border: 1px solid var(--k-cizgi-2);
-            background: rgba(6, 11, 22, 0.6);
+            background: var(--k-panel);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
             font-family: var(--k-mono);
             font-size: 11px;
             font-weight: 700;
@@ -322,7 +337,7 @@
             border-radius: 22px;
             border: 1px solid var(--k-cizgi-2);
             background:
-                linear-gradient(180deg, rgba(255, 170, 0, 0.06), rgba(10, 16, 30, 0.55));
+                linear-gradient(180deg, rgba(255, 170, 0, 0.06), rgba(15, 23, 42, 0.55));
             -webkit-backdrop-filter: blur(14px);
             backdrop-filter: blur(14px);
             box-shadow: inset 0 0 30px rgba(255, 170, 0, 0.05), 0 12px 34px rgba(0, 0, 0, 0.45);
@@ -457,7 +472,7 @@
             min-height: 50px;
             border-radius: 12px;
             border: 1px solid var(--k-cizgi-2);
-            background: rgba(12, 19, 34, 0.6);
+            background: rgba(15, 23, 42, 0.6);
             -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
             color: var(--k-metin);
@@ -490,7 +505,7 @@
             padding: 10px 14px;
             border-radius: 14px;
             border: 1px solid rgba(255, 170, 0, 0.28);
-            background: linear-gradient(180deg, rgba(255, 170, 0, 0.08), rgba(10, 16, 30, 0.6));
+            background: linear-gradient(180deg, rgba(255, 170, 0, 0.08), rgba(15, 23, 42, 0.6));
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             overflow: hidden;

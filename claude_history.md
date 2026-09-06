@@ -5126,3 +5126,41 @@ YORA Merkez ve Kumanda arayüzleri "Premium Siber Komuta" temasına geçirildi (
 Logo "YO/RA" yeşil-kırmızı bölündü; birincil vurgu rengi cyan'dan Taktiksel Kehribar (#ffaa00) tonuna çekilerek YORA görsel olarak YAZA'dan tamamen ayrıştırıldı; mobil kumandada "YOĞUN/BASKI ALTINDA" durumlarında dipten nefes alan belirgin bir radial ışıma eklendi — mimari, JS render mantığı ve YAZA korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 10:35:03]
+3 rötuş + sınır içi mikro-dokunuşlar uygulandı. Sadece `Index.cshtml` `<style>` bloğu değişti; JS/polling/ID'ler, patlama/alert efektleri ve `prefers-reduced-motion` bloğu korundu. Braces/parens dengeli, `<script>` sözdizimi OK.
+
+---
+
+## [FFB 5.8] Kumanda — Ambiyans Sürekliliği + Hazard Renk Düzeltmesi
+
+- **Değişen dosya:** `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` — Güncellendi (yalnız gömülü `<style>`)
+
+- **1. Keskin çizgi (arka plan kesilmesi) düzeltildi:**
+  - `html, body` → `min-height: 100vh; min-height: 100dvh` (fallback'li), her ikisine `background-color: #050811`.
+  - `body` → `background-attachment: fixed` + `100% 100%` yayılım; ambiyans/ızgara içerik kayarken sabit kalır, alt kenarda dikiş oluşmaz.
+  - `body::before` **kökten değişti:** eskiden `bottom:-40% + height:75% + border-radius:50% + radial-gradient(closest-side,…, transparent 72%)` → kesilen bir elips, altta keskin çizgi. Artık `inset: 0` (tam viewport, fixed) + `radial-gradient(135% 78% at 50% 118%, var(--amb), transparent 68%)` → dip merkezli, `transparent`'a solarak biten glow; **hard-edge yok**.
+  - `--k-panel: rgba(12,19,34,0.72)` → **`rgba(15, 23, 42, 0.65)`** (tek cam zemin). Tüm kartlar + "SİSTEM DURUMU" paneli + devre-dışı kutusu bunu paylaşıyor (zaten `backdrop-filter`'lı). Diğer cam yüzey tabanları da (`.pin-hane`, `.vites-yuva`, `.kademe-btn`, `.feed`, `.rozet`) `rgba(15,23,42,…)`'a eşitlendi; `.rozet`'e de `backdrop-filter` eklendi. Opak blok kalmadı — ambiyans hepsinin ardından kesintisiz akar.
+
+- **2. Hazard renkleri (pembeleşme yok edildi) — verilen snippet'ler birebir:**
+  - `body.durum-yogun` → `radial-gradient(circle at 50% 85%, rgba(255,170,0,0.24) 0%, #050811 75%) fixed !important` (operasyonel hazard sarısı).
+  - `body.durum-baski` → `radial-gradient(circle at 50% 85%, rgba(240,25,40,0.26) 0%, #050811 75%) fixed !important` (kor lazer kırmızısı; `!important` shorthand mavi ızgara zeminini tamamen değiştirdiği için mavi+kırmızı karışıp pembe/eflatun olmaz).
+  - `body[data-alarm="1/2/3"]` `--amb` tonları da aynı hazard paletine çekildi (`rgba(255,176,0,.22)` / `rgba(255,120,20,.26)` / `rgba(240,25,40,.30)`); `::before` glow ile `body` gradyanı artık uyumlu. Kavga eden opak `background-color: #0a0a06…` satırları kaldırıldı.
+
+- **3. Smooth nefes alan alarm — verilen snippet birebir:**
+  - `@keyframes kumandaPulse` (body `opacity` 0.85↔1 — tüm sayfayı soldururdu) **kaldırıldı**, yerine `@keyframes kumandaAlarmNefes { 0%,100% { filter: brightness(1) } 50% { filter: brightness(1.22) } }`. `body.durum-baski` bunu `2.5s ease-in-out` referanslar — içeriği soldurmadan "kor/sensör titreşimi" hissi.
+
+- **DB / SignalR / YEDA-YAZA Etkisi:** Yok. YAZA'ya dokunulmadı (bu tur yalnız 1 dosya).
+
+- **Risk ve Dikkat:**
+  - `filter: brightness()` `<body>`'ye uygulanınca `position: fixed` alt öğeler (`body::before`) için containing-block oluşturur — ama sayfa "kaydırmasız" tasarlandığından pratikte görünür etkisi yok. iOS Safari'de `background-attachment: fixed` bazen `scroll` gibi davranır; `body::before`'ın `transparent`'a solması + `#050811` zemin dikişi zaten engellediği için sorun olmaz.
+  - `k-ambient` keyframe opaklığı yeni gradyana göre `0.55↔0.85`'e yükseltildi (daha kontrollü glow olduğu için).
+
+- **LIVE TEST:** [ ] Telefonda kumanda ekranı — alt kenarda çizgi/dikiş yok, ambiyans kartların ardından akıyor. [ ] Alarm sv.1 → net hazard sarısı dip ışıması. [ ] Alarm sv.2/3 → kor kırmızısı + yumuşak brightness nefesi (pembe/eflatun yok). [ ] Adres çubuğu gizlenip açılınca zemin kesintisiz.
+
+---
+
+- `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` (gömülü `<style>`) Güncellendi
+Mobil kumandada arka plan ambiyansının alt kenarda keskin çizgi bırakması giderildi (tam viewport `body::before`, `background-attachment: fixed`, `100dvh`, tüm kartlarda tek yarı saydam cam zemin); "YOĞUN/BASKI ALTINDA" alarm tonları gerçek hazard sarısı ve kor lazer kırmızısına çekilerek pembeleşme yok edildi; tam sayfayı solduran opacity nefesi göz yormayan `filter: brightness` geçişiyle değiştirildi — JS, ID'ler ve mevcut efektler korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
