@@ -5164,3 +5164,91 @@ Logo "YO/RA" yeşil-kırmızı bölündü; birincil vurgu rengi cyan'dan Taktiks
 Mobil kumandada arka plan ambiyansının alt kenarda keskin çizgi bırakması giderildi (tam viewport `body::before`, `background-attachment: fixed`, `100dvh`, tüm kartlarda tek yarı saydam cam zemin); "YOĞUN/BASKI ALTINDA" alarm tonları gerçek hazard sarısı ve kor lazer kırmızısına çekilerek pembeleşme yok edildi; tam sayfayı solduran opacity nefesi göz yormayan `filter: brightness` geçişiyle değiştirildi — JS, ID'ler ve mevcut efektler korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 14:04:46]
+Gerekli çekirdek dosyaları okudum. Şimdi ön bildirim:
+
+## Dokunulacak dosyalar
+
+**Oluşturulacak:**
+- `Yora/Models/YoraRaporPaketi.cs` — Oluşturulacak (bir koşunun tüm hikâyesini taşıyan POCO)
+- `Yora/Services/YoraRaporPaketiServisi.cs` — Oluşturulacak (Uret / Dondur / Getir / SonPaket / TumPaketler)
+
+**Güncellenecek:**
+- `Yora/Services/YoraKosuServisi.cs` — `SistemiEskiHalineDondur` akışına "temizlikten ÖNCE paket üret+dondur" adımı; yeni `KosuyuSonlandir()` metodu; mevcut `OzetJson` mekanizmasının pakete devri
+- `Yora/Controllers/YoraController.cs` — `[HttpPost] Sonlandir()` ve `[HttpGet] RaporPaketi(Guid? kosuId)` action'ları
+
+Yeni controller **route'u eklenmiyor** (action'lar mevcut `YoraController`'a giriyor), dolayısıyla `FazHaritasi.cs`'e dokunulmuyor. Yeni disk klasörü `Yora/App_Data/Raporlar/` çalışma zamanında oluşturulacak (proje dosyasına eklenmez).
+
+## Kod yazmadan önce ihtiyacım olan güncel dosya içerikleri
+
+Bu görevi doğru bağlamak için şu dosyaların şu anki içeriğini de vermen gerekiyor:
+
+1. `Yora/Services/YoraLogServisi.cs` — `YoraKosuLoglari` okuma yolu, `DusurulenKayitSayisi`, seviye/BR/mesaj alanları (hata dağılımı + düşürülen kayıt için)
+2. `Yora/Core/YoraAyar.cs` — `MaksimumEszamanli`, `MaksimumDbEszamanli`, `KumandaTavani`, `TickHz`, `Aktif` (ORTAM bloğu için)
+3. `Yora/YoraBootstrap.cs` — `YoraSurumu` sabiti var mı, MakineAdi nasıl alınıyor
+4. `Yora/Senaryolar/YoraGuvenlikSenaryoTemeli.cs` + `Yora/Models/YoraSenaryoBaglami.cs` — güvenlik senaryolarının reddedilen deneme / üretilen `IslemLoglari` sayımını nereye yazdığı (`OlcumlerJson` şeması)
+5. `Yora/Services/YoraYukUretici.cs` — `DbKapiKapasitesi` / pool ile ilişkisi, deadlock sayacı yolu (PERFORMANS + ORTAM için)
+6. `OBSbbs.Ortak` içinde `SonucModel` / `SonucModel<T>` tanımı (imza doğrulaması için)
+7. `Yora/Core/YoraYayinci.cs` — olay tipi sabitleri (rapor hazır olayı yayınlanacak mı, yoksa 6.3'e mi bırakılıyor — bana kalırsa 6.3)
+
+Bunlar gelince kodu yazıp ZORUNLU KAPANIŞ formatıyla bitiririm.
+
+### [2026-09-06 14:21:21]
+Adım 6.1 tamamlandı.
+
+## Yapılan iş
+
+### 1. `Yora/Models/YoraRaporPaketi.cs` (Oluşturuldu)
+Bir koşunun tüm hikâyesini taşıyan POCO + 3 yardımcı tip (`YoraZamanDilimi`, `YoraHataMesajOzeti`, `YoraOrtamKunyesi`). Alan grupları:
+
+| Grup | Alanlar |
+|---|---|
+| **Künye** | KosuID, BaslangicUtc, BitisUtc, ToplamSureSn, SenaryoAdi, OperatorKullaniciID, MakineAdi, YoraSurumu |
+| **Yük özeti** | MaksEszamanli, OrtalamaEszamanli, Toplam/Basarili/HataliIslem, BasariOrani |
+| **Performans** | Maks/OrtalamaTps, Min/Ortalama/Maks/P95/P99GecikmeMs, MaksKuyrukDerinligi *(null — şemada yok)*, ToplamDeadlock, MaksCpuYuzde |
+| **Zaman serisi özeti** | `List<YoraZamanDilimi>` — koşu **N=12** eşit dilime bölünür (ham seri DEĞİL; XML doc'ta gerekçe: modele ham seri vermek bağlam penceresini doldurur, analiz kalitesini düşürür) |
+| **Hata dağılımı** | HataBrDagilimi (BR bazında), HataSeviyeDagilimi (seviye bazında), EnSikHatalar (en sık 5 mesaj + sayı + seviye) |
+| **Senaryo sonuçları** | `List<YoraSenaryoSonucu>` (bulgular + OlcumlerJson dahil) |
+| **Güvenlik** | ReddedilenDenemeSayisi, ReddedilenTipDagilimi, UretilenIslemLoglariKaydi |
+| **Bütünlük kanıtı** | DogrulamaTabani (koşu öncesi), DogrulamaAnlik (temizlik öncesi), DogrulamaSonrasi (TRUNCATE sonrası), GercekTabloFarki (hepsi 0 olmalı) |
+| **Ortam** | MaksimumEszamanli, MaksimumDbEszamanli, KumandaTavani, MaxPoolSize (Web.config'ten regex ile), TickHz |
+| **Düşürülen kayıt** | DusurulenLogKaydiSayisi (`YoraLogServisi.DusurulenKayitSayisi` — veri kaybı gizlenmiyor) |
+| **Meta** | UretimUtc, DiskDosyaAdi, UretimNotlari (hesaplanamayan alanların gerekçeleri) |
+
+Hesaplanamayan her metrik `null`; 0 yazılmıyor (Bölüm 6).
+
+### 2. `Yora/Services/YoraRaporPaketiServisi.cs` (Oluşturuldu)
+- **`Uret(Guid kosuId)`** → `YoraKosulari` + `YoraMetrikOrnekleri` (`SeriGetir`) + `YoraKosuLoglari`'ndan okur, istatistikleri hesaplar. XML doc'ta BÜYÜK harfle "temizlikten ÖNCE çağrılmalı" yazıldı. Her bölüm ayrı try/catch (`GuvenliCalistir`) — biri patlarsa not düşülür, paket yine döner. Gecikme yüzdelikleri yalnızca trafikli (IslemSaniyede>0) örneklerden; P99 ≥20 örnek yoksa null.
+- **`Dondur(paket)`** → (a) RAM statik listede son **N=5** koşu (FIFO, aynı KosuID güncellenir), (b) `~/Yora/App_Data/Raporlar/{yyyyMMdd_HHmmss}_{kosuId}.json` (`HostingEnvironment.MapPath`, klasör yoksa oluşturulur). Disk hatası → sessizce Trace, RAM yeter.
+- **`Getir` / `SonPaket` / `TumPaketler`** (RAM+disk birleşimi künye listesi) + **`SenaryoSonucuKaydet`** (koşu bazlı RAM tamponu, sızıntı koruması).
+- **`YoraRaporPaketiKunyesi`** (aynı dosyada).
+
+### 3. `Yora/Services/YoraKosuServisi.cs` (Güncellendi)
+- **`SistemiEskiHalineDondur` akışı:** `KosuDurdur → RaporPaketiServisi.Uret + DoldurButunluk + Dondur` **→ Temizle → Sifirla →** temizlik sonrası `paket.DogrulamaSonrasi` + tekrar `Dondur`. Yani dondurma artık TRUNCATE'ten önce.
+- **`OzetJson` pakete devredildi (ikili kayıt):** paket üretilebildiyse tam paket JSON'u, üretilemezse eski küçük özet `YoraKosulari.OzetJson`'a yazılır.
+- **Yeni `KosuyuSonlandir()`** → durdurur + paketi dondurur ama **TEMİZLEMEZ** ("önce raporu gör, sonra temizle" için).
+- Yeni `KosuTabani()` (public, `_kosuTabani` snapshot) + `DoldurButunluk` / `GercekTabloFarkiHesapla` (private).
+
+### 4. `Yora/Controllers/YoraController.cs` (Güncellendi)
+- `[HttpPost][AjaxValidateAntiForgeryToken] Sonlandir()` → `KosuyuSonlandir`'a delege.
+- `[HttpGet] RaporPaketi(Guid? kosuId)` → JSON (kosuId yoksa `SonPaket`).
+- `SenaryoCalistir` sonuna: `YoraRaporPaketiServisi.SenaryoSonucuKaydet(...)`.
+
+### Yapılmayanlar (kapsam dışı)
+AI çağrısı / rapor metni (6.2), Notion (6.3), ekran (6.3). Sahne akışındaki (`YoraSahneServisi`) senaryolar controller'dan geçmediği için şu an tampona düşmüyor — motor/sahne dosyasına dokunmak gerektiğinden 6.2'ye bırakıldı (paketin `UretimNotlari`'nda ve güvenlik türetiminde belirtiliyor).
+
+---
+
+**Include in Project:**
+- `Yora/Models/YoraRaporPaketi.cs`
+- `Yora/Services/YoraRaporPaketiServisi.cs`
+
+**SignalR Etkisi:** Yok (rapor hazır yayını senin de dediğin gibi 6.3'e bırakıldı).
+
+---
+
+- [Yora/Models/YoraRaporPaketi.cs & Yora/Services/YoraRaporPaketiServisi.cs Oluşturuldu && Yora/Services/YoraKosuServisi.cs & Yora/Controllers/YoraController.cs Güncellendi]
+Bir koşunun tüm telemetrisini/olgularını (künye, yük, performans, 12 dilimlik zaman serisi özeti, hata/güvenlik dağılımı, senaryo sonuçları, bütünlük kanıtı, ortam) tek POCO'da toplayıp RAM'de (son 5) ve diske JSON olarak saklayan rapor paketi altyapısı kuruldu; paket golge dünya TRUNCATE edilmeden **önce** donduruluyor ve mevcut OzetJson mekanizması bu pakete devredildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -316,18 +316,44 @@ namespace OBSbbs.Yora.Services
                         : new Dictionary<string, int>()
                 };
 
-                // 2b) Durabilite sigortasi: mumkunse ayni ozeti DB'ye de yaz.
+                // 2c) FFB 6.1: rapor paketini TEMIZLIKTEN ONCE uret ve dondur.
+                //     Uret() golge tablolardan okur; TRUNCATE'ten (adim 3) sonra
+                //     cagirmak veri kaybi olurdu. Paket artik kapanis ozetinin
+                //     BIRINCIL kaydidir; YoraGeriAlmaRaporu ekran/geri-uyumluluk
+                //     icin dondurulmeye devam eder.
+                YoraRaporPaketi paket = null;
                 if (kosuId.HasValue)
                 {
                     try
                     {
-                        string ozetJson = JsonConvert.SerializeObject(new
-                        {
-                            rapor.ToplamIslem,
-                            rapor.BasariliIslem,
-                            rapor.HataliIslem,
-                            rapor.SilinenSatirSayilari
-                        });
+                        paket = YoraRaporPaketiServisi.Uret(kosuId.Value);
+                        DoldurButunluk(paket);
+                        YoraRaporPaketiServisi.Dondur(paket);
+                    }
+                    catch (Exception exPaket)
+                    {
+                        LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM +
+                                        " SistemiEskiHalineDondur: rapor paketi uretilemedi.", exPaket);
+                    }
+                }
+
+                // 2b) Durabilite sigortasi: kapanis ozetini DB'ye de yaz. Mevcut
+                //     OzetJson mekanizmasi FFB 6.1 ile pakete DEVREDILDI (ikili
+                //     kayit): paket uretilebildiyse TAM paket, uretilemezse eski
+                //     kucuk ozet yazilir.
+                if (kosuId.HasValue)
+                {
+                    try
+                    {
+                        string ozetJson = paket != null
+                            ? JsonConvert.SerializeObject(paket)
+                            : JsonConvert.SerializeObject(new
+                            {
+                                rapor.ToplamIslem,
+                                rapor.BasariliIslem,
+                                rapor.HataliIslem,
+                                rapor.SilinenSatirSayilari
+                            });
 
                         using (var db = new DersSecimDBEntities())
                         {
@@ -358,6 +384,22 @@ namespace OBSbbs.Yora.Services
                 // 5) TRUNCATE sonrasi dogrulama: golge tablolar 0, gercek tablolar degismedi.
                 var dogrulamaSonraSonuc = DogrulamaRaporu();
                 rapor.DogrulamaSonrasi = dogrulamaSonraSonuc.Veri;
+
+                // FFB 6.1: temizlik sonrasi dogrulamayi pakete de isle ve tekrar
+                // dondur (RAM kopyasi + ayni disk dosyasi guncellenir).
+                if (paket != null)
+                {
+                    try
+                    {
+                        paket.DogrulamaSonrasi = dogrulamaSonraSonuc.Veri;
+                        YoraRaporPaketiServisi.Dondur(paket);
+                    }
+                    catch (Exception exPaket2)
+                    {
+                        LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM +
+                                        " SistemiEskiHalineDondur: paket temizlik-sonrasi guncellemesi basarisiz.", exPaket2);
+                    }
+                }
 
                 // 6) Kosu tabanini temizle: golge dunya silindi, kiyaslanacak taban kalmadi.
                 lock (_tabanKilit) { _kosuTabani = null; }
@@ -586,6 +628,107 @@ namespace OBSbbs.Yora.Services
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DogrulamaKiyasla sirasinda hata olustu.", ex);
                 return SonucModel.HataSonuc("Dogrulama kiyaslamasi olusturulamadi: " + ex.Message);
             }
+        }
+
+        // =====================================================================
+        // METOT 6 — KosuyuSonlandir (FFB 6.1: durdur + paketi dondur, TEMIZLEMEZ)
+        // =====================================================================
+
+        /// <summary>
+        /// Kosuyu (calisiyorsa) durdurur, rapor paketini TEMIZLIKTEN ONCE uretip
+        /// dondurur ama golge dunyayi SILMEZ. Gerekce: sunumda "once raporu gor,
+        /// sonra temizle" sirasi da mumkun olmalidir; operator
+        /// <see cref="SistemiEskiHalineDondur"/> (durdur + temizle) yerine bu
+        /// metodu secip once pakete bakabilir, sonra ayrica temizleyebilir.
+        /// Exception sizdirmaz.
+        /// </summary>
+        public SonucModel<YoraRaporPaketi> KosuyuSonlandir()
+        {
+            try
+            {
+                Guid? kosuId = YoraKosuDurumu.AktifKosuId;
+                var asamaOnce = YoraKosuDurumu.Durum;
+
+                if (asamaOnce == YoraKosuAsamasi.Hazirlaniyor ||
+                    asamaOnce == YoraKosuAsamasi.Calisiyor ||
+                    asamaOnce == YoraKosuAsamasi.Durduruluyor)
+                {
+                    KosuDurdur();
+                }
+
+                if (!kosuId.HasValue)
+                {
+                    return SonucModel<YoraRaporPaketi>.HataSonuc("Sonlandirilacak aktif kosu yok.");
+                }
+
+                YoraRaporPaketi paket = YoraRaporPaketiServisi.Uret(kosuId.Value);
+                DoldurButunluk(paket);
+                YoraRaporPaketiServisi.Dondur(paket);
+
+                LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM +
+                                 " Kosu sonlandirildi (golge dunya TEMIZLENMEDI). KosuID=" + kosuId + ".");
+
+                return SonucModel<YoraRaporPaketi>.BasariliSonuc(paket,
+                    "Kosu sonlandirildi; rapor paketi donduruldu. Golge dunya TEMIZLENMEDI.");
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " KosuyuSonlandir sirasinda beklenmeyen hata.", ex);
+                return SonucModel<YoraRaporPaketi>.HataSonuc("Kosu sonlandirilamadi (beklenmeyen hata).");
+            }
+        }
+
+        /// <summary>
+        /// Kosu tabani (KosuBaslat aninda alinan salt-okuma anligoruntu) RAM
+        /// kopyasi. Rapor paketi "gercek tablolar degismedi" kanitini bununla
+        /// kurar. Taban yoksa null.
+        /// </summary>
+        public YoraDogrulamaRaporu KosuTabani()
+        {
+            lock (_tabanKilit)
+            {
+                return _kosuTabani;
+            }
+        }
+
+        /// <summary>
+        /// Rapor paketine butunluk kaniti alanlarini isler: kosu tabani + taban
+        /// ile anlik (temizlik oncesi) arasindaki gercek tablo farki (hepsi 0
+        /// olmali). <see cref="YoraRaporPaketi.DogrulamaSonrasi"/> burada
+        /// DOLDURULMAZ; onu temizlikten sonra <see cref="SistemiEskiHalineDondur"/>
+        /// ekler. Exception sizdirmaz.
+        /// </summary>
+        private void DoldurButunluk(YoraRaporPaketi paket)
+        {
+            try
+            {
+                if (paket == null)
+                {
+                    return;
+                }
+
+                paket.DogrulamaTabani = KosuTabani();
+                paket.GercekTabloFarki = GercekTabloFarkiHesapla(paket.DogrulamaTabani, paket.DogrulamaAnlik);
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DoldurButunluk hatasi.", ex);
+            }
+        }
+
+        private static Dictionary<string, long> GercekTabloFarkiHesapla(YoraDogrulamaRaporu taban, YoraDogrulamaRaporu anlik)
+        {
+            var fark = new Dictionary<string, long>();
+
+            if (taban == null || anlik == null)
+            {
+                return fark;
+            }
+
+            fark["DersSecimleriSatirSayisi"] = (long)anlik.DersSecimleriSatirSayisi - taban.DersSecimleriSatirSayisi;
+            fark["DerslerDoluKontenjanToplami"] = (long)anlik.DerslerDoluKontenjanToplami - taban.DerslerDoluKontenjanToplami;
+            fark["IslemLoglariSatirSayisi"] = (long)anlik.IslemLoglariSatirSayisi - taban.IslemLoglariSatirSayisi;
+            return fark;
         }
 
         // =====================================================================

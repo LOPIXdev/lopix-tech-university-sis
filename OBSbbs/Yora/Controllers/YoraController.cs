@@ -3,6 +3,7 @@ using OBSbbs.Helpers;
 using OBSbbs.Ortak;
 using OBSbbs.Yeda.Filters;
 using OBSbbs.Yora.Core;
+using OBSbbs.Yora.Models;
 using OBSbbs.Yora.Services;
 using System;
 using System.Linq;
@@ -181,6 +182,10 @@ namespace OBSbbs.Yora.Controllers
             }
 
             var sonuc = await YoraSenaryoMotoru.CalistirAsync(kod, YoraKosuDurumu.IptalTokenu);
+
+            // FFB 6.1: senaryo sonucunu kapanis paketinin RAM tamponuna kaydet.
+            YoraRaporPaketiServisi.SenaryoSonucuKaydet(YoraKosuDurumu.AktifKosuId, sonuc);
+
             return Json(sonuc);
         }
 
@@ -303,6 +308,51 @@ namespace OBSbbs.Yora.Controllers
             };
 
             return Json(sonuc);
+        }
+
+        /// <summary>
+        /// FFB 6.1 — Kosuyu durdurur ve rapor paketini uretip dondurur ama golge
+        /// dunyayi TEMIZLEMEZ ("once raporu gor, sonra temizle" sirasi icin).
+        /// Is kurali yoktur; <see cref="YoraKosuServisi.KosuyuSonlandir"/>'a delege edilir.
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult Sonlandir()
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            var sonuc = _kosuServisi.KosuyuSonlandir();
+            return Json(sonuc);
+        }
+
+        /// <summary>
+        /// FFB 6.1 — Bir kosunun rapor paketini dondurur (teshis/onizleme).
+        /// <paramref name="kosuId"/> verilmezse en son kosunun paketi doner.
+        /// Salt-okuma oldugu icin anti-forgery zorunlu degildir.
+        /// </summary>
+        [HttpGet]
+        public JsonResult RaporPaketi(Guid? kosuId)
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
+            }
+
+            YoraRaporPaketi paket = kosuId.HasValue
+                ? YoraRaporPaketiServisi.Getir(kosuId.Value)
+                : YoraRaporPaketiServisi.SonPaket();
+
+            if (paket == null)
+            {
+                return Json(SonucModel.HataSonuc("Rapor paketi bulunamadi."), JsonRequestBehavior.AllowGet);
+            }
+
+            var sonuc = SonucModel.BasariliSonuc("Rapor paketi getirildi.");
+            sonuc.Veri = paket;
+            return Json(sonuc, JsonRequestBehavior.AllowGet);
         }
 
         /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>
