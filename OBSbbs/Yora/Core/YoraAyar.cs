@@ -60,6 +60,26 @@ namespace OBSbbs.Yora.Core
         private const int SpikerZamanAsimiSnUst = 30;
         private const int SpikerZamanAsimiSnVarsayilan = 4;
 
+        // Kapanis raporu (FFB 6.2) TOPLAM sure butcesi. Alt sinir 10 sn: altindaki
+        // bir deger uzun bir rapor uretimini daha ilk denemede kestirir. Ust sinir
+        // 300 sn: sunum ortasinda operatoru bes dakikadan fazla bekletmemek icin.
+        // DIKKAT: bu deger TEK bir HTTP istegini uzatmaz — YedaHttpIstemci istek
+        // basina 25 sn ile sinirlidir ve o dosya DEGISTIRILMEZ (Bolum 3/8). Bu
+        // deger, yeniden denemeler dahil zincirin toplam tavanidir; varsayilan 90
+        // en kotu durumu (25+1+25+3+25 ≈ 79 sn) kapsayacak sekilde secilmistir.
+        private const int RaporZamanAsimiSnAlt = 10;
+        private const int RaporZamanAsimiSnUst = 300;
+        private const int RaporZamanAsimiSnVarsayilan = 90;
+
+        // Kapanis raporunda modele gonderilecek istemin karakter tavani. Alt sinir
+        // 4000: bunun altinda sema/zincir baglami bile sigmaz ve model "hangi
+        // indeks eksik" sorusunu cevaplayamaz. Ust sinir 200000: yapilandirma
+        // hatasina karsi kaba bir tavan. Asilirsa ONCE zaman serisi dilimleri
+        // azaltilir; senaryo bulgulari ve butunluk kaniti ASLA kirpilmaz.
+        private const int RaporMaksKarakterAlt = 4000;
+        private const int RaporMaksKarakterUst = 200000;
+        private const int RaporMaksKarakterVarsayilan = 25000;
+
         // Katman 1'i gecici olarak devre disi birakan ardisik basarisizlik sayisi.
         // Alt sinir 1: "ilk hatada dus" mesru bir tercihtir. Ust sinir 20: daha
         // yukarisi olu bir API'ye onlarca pencere boyunca cagri atmak demektir.
@@ -166,6 +186,12 @@ namespace OBSbbs.Yora.Core
 
         private static readonly Lazy<int> _spikerZamanAsimiSn =
             new Lazy<int>(() => IntOkuSinirli("Yora.SpikerZamanAsimiSn", SpikerZamanAsimiSnVarsayilan, SpikerZamanAsimiSnAlt, SpikerZamanAsimiSnUst));
+
+        private static readonly Lazy<int> _raporZamanAsimiSn =
+            new Lazy<int>(() => IntOkuSinirli("Yora.RaporZamanAsimiSn", RaporZamanAsimiSnVarsayilan, RaporZamanAsimiSnAlt, RaporZamanAsimiSnUst));
+
+        private static readonly Lazy<int> _raporMaksKarakter =
+            new Lazy<int>(() => IntOkuSinirli("Yora.RaporMaksKarakter", RaporMaksKarakterVarsayilan, RaporMaksKarakterAlt, RaporMaksKarakterUst));
 
         private static readonly Lazy<int> _spikerHataEsigi =
             new Lazy<int>(() => IntOkuSinirli("Yora.SpikerHataEsigi", SpikerHataEsigiVarsayilan, SpikerHataEsigiAlt, SpikerHataEsigiUst));
@@ -335,10 +361,48 @@ namespace OBSbbs.Yora.Core
             get { return _canliModel.Value; }
         }
 
-        /// <summary>Kapanis raporunun kullanacagi guclu AI model adi ("Yora.Ai.RaporModel").</summary>
+        /// <summary>
+        /// Kapanis raporunun kullanacagi guclu AI model adi ("Yora.Ai.RaporModel").
+        /// Bos birakilabilir: <see cref="Services.YoraAnalizServisi"/> bu durumda
+        /// YEDA'nin model ayarina (<c>YedaAyar.ApiModel</c>) duser, o da bossa
+        /// Katman 1 hic denenmez ve rapor dogrudan YEREL ANALIST tarafindan
+        /// uretilir. Koda gomulu varsayilan model adi YASAKTIR (Bolum 8).
+        /// </summary>
         public static string RaporModel
         {
             get { return _raporModel.Value; }
+        }
+
+        /// <summary>
+        /// Kapanis raporu uretiminin TOPLAM sure butcesi, saniye
+        /// ("Yora.RaporZamanAsimiSn"). 10-300 arasina sinirlanir; sinir disi veya
+        /// parse edilemeyen deger varsayilan 90'a duser. Spikerinkinden UZUN
+        /// olmasi kasitlidir: bu tek seferlik ve uzun bir cagridir.
+        /// <para>
+        /// <b>Bu deger TEK bir HTTP istegini UZATMAZ.</b> Alttaki
+        /// <c>YedaHttpIstemci</c> istek basina 25 saniye ile sinirlidir ve o
+        /// dosya DEGISTIRILMEZ (CLAUDE_YORA.md Bolum 3/8). Buradaki deger,
+        /// yeniden denemeler dahil zincirin toplam tavanidir.
+        /// </para>
+        /// </summary>
+        public static int RaporZamanAsimiSn
+        {
+            get { return _raporZamanAsimiSn.Value; }
+        }
+
+        /// <summary>
+        /// Kapanis raporunda modele gonderilecek istemin karakter tavani
+        /// ("Yora.RaporMaksKarakter"). 4000-200000 arasina sinirlanir; sinir disi
+        /// veya parse edilemeyen deger varsayilan 25000'e duser.
+        /// <para>
+        /// Tavan asilirsa ONCE zaman serisi dilimleri azaltilir; SENARYO
+        /// BULGULARI ve BUTUNLUK KANITI ASLA kirpilmaz (bkz.
+        /// <see cref="Services.YoraAnalizServisi"/>).
+        /// </para>
+        /// </summary>
+        public static int RaporMaksKarakter
+        {
+            get { return _raporMaksKarakter.Value; }
         }
 
         /// <summary>

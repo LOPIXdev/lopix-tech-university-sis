@@ -355,6 +355,78 @@ namespace OBSbbs.Yora.Controllers
             return Json(sonuc, JsonRequestBehavior.AllowGet);
         }
 
+        /// <summary>
+        /// FFB 6.2 — Kosunun KAPANIS RAPORUNU uretir (markdown). Once LLM
+        /// denenir, basarisiz olursa yerel analist devreye girer; rapor MUTLAKA
+        /// uretilir (Katman 3 yoktur). Is kurali burada YOKTUR, tamami
+        /// <see cref="YoraAnalizServisi.RaporUret"/>'e delege edilir.
+        /// <para>
+        /// Uzun surebilecegi icin (bkz. <c>Yora.RaporZamanAsimiSn</c>) cagri
+        /// asenkrondur; AI hatasi ekrana DEGIL yalnizca Trace'e yazilir, ekrana
+        /// giden tek sey raporun kendisi ve kaynak etiketidir ("ai" | "yerel").
+        /// </para>
+        /// <para>
+        /// <paramref name="kosuId"/> NULLABLE'dir ve verilmezse EN SON dondurulan
+        /// paketin kosusuna duser. Gerekce (Bolum 10): nullable OLMAYAN bir
+        /// <c>Guid</c> parametresi istekte eksik gelirse MVC model binder'i metot
+        /// govdesine HIC GIRMEDEN exception firlatir ve juri ekraninda sari olum
+        /// ekrani cikar; bu dal buradaki try/catch'lerle yakalanamaz.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public async Task<JsonResult> RaporUret(Guid? kosuId)
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+            }
+
+            Guid? hedef = kosuId;
+
+            if (!hedef.HasValue)
+            {
+                YoraRaporPaketi sonPaket = YoraRaporPaketiServisi.SonPaket();
+                hedef = sonPaket != null ? (Guid?)sonPaket.KosuID : null;
+            }
+
+            if (!hedef.HasValue)
+            {
+                return Json(SonucModel.HataSonuc("Raporlanacak kosu bulunamadi; once bir kosu sonlandirilmali."));
+            }
+
+            var sonuc = await YoraAnalizServisi.RaporUret(hedef.Value);
+            return Json(sonuc);
+        }
+
+        /// <summary>
+        /// FFB 6.2 — Uretilmis kapanis raporunu MARKDOWN olarak dondurur (once
+        /// RAM, yoksa diskten). Rapor metni kendi kaynak altbilgisini
+        /// ("ai" | "yerel") tasir, bu yuzden ayrica bir zarf gerekmez.
+        /// Salt-okuma oldugu icin anti-forgery zorunlu degildir.
+        /// <paramref name="kosuId"/> verilmezse EN SON uretilen rapor doner
+        /// (nullable olma gerekcesi icin bkz. <see cref="RaporUret"/>).
+        /// </summary>
+        [HttpGet]
+        public ActionResult RaporGetir(Guid? kosuId)
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return HttpNotFound();
+            }
+
+            YoraAnalizSonucu rapor = kosuId.HasValue
+                ? YoraAnalizServisi.Getir(kosuId.Value)
+                : YoraAnalizServisi.SonRapor();
+
+            if (rapor == null || string.IsNullOrWhiteSpace(rapor.Markdown))
+            {
+                return HttpNotFound();
+            }
+
+            return Content(rapor.Markdown, "text/markdown", System.Text.Encoding.UTF8);
+        }
+
         /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>
         [HttpGet]
         public JsonResult SenaryoListesi()

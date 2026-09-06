@@ -56,10 +56,17 @@ namespace OBSbbs.Yora.Llm
         private const string AnthropicApiSurumu = "2023-06-01";
 
         /// <summary>
-        /// Spiker cevabi EN FAZLA 2 CUMLE oldugu icin (persona kurali) tavan
-        /// bilincli olarak dusuktur: hem kotayi hem gecikmeyi kucultur.
-        /// Bu bir uzunluk KURALI degil, yalnizca guvenlik tavanidir; asil
-        /// sinir persona dosyasindaki "2 cumle" kuralidir.
+        /// VARSAYILAN cikti tavani. Spiker cevabi EN FAZLA 2 CUMLE oldugu icin
+        /// (persona kurali) bilincli olarak dusuktur: hem kotayi hem gecikmeyi
+        /// kucultur. Bu bir uzunluk KURALI degil, yalnizca guvenlik tavanidir;
+        /// asil sinir persona dosyasindaki "2 cumle" kuralidir.
+        /// <para>
+        /// FFB 6.2 notu: kapanis raporu (600-1000 kelime) bu tavana SIGMAZ ve
+        /// "token sinirinda kesildi" hatasi verirdi. Bu yuzden
+        /// <see cref="SorAsync"/> tavani OPSIYONEL bir parametre olarak alir;
+        /// spiker cagrisi parametreyi vermeyerek bu varsayilanda kalir,
+        /// <c>YoraAnalizServisi</c> ise kendi (cok daha yuksek) tavanini gecer.
+        /// </para>
         /// </summary>
         private const int MaksimumCiktiToken = 256;
 
@@ -91,9 +98,19 @@ namespace OBSbbs.Yora.Llm
         /// </param>
         /// <param name="zamanAsimiMs">
         /// Istemci tarafi sure siniri. Bu sure dolunca cagri terk edilir.
+        /// <b>DIKKAT:</b> alttaki <see cref="YedaHttpIstemci"/> istek basina 25
+        /// saniye ile sinirlidir ve o dosya DEGISTIRILMEZ; buradaki deger o
+        /// zincirin (yeniden denemeler dahil) TOPLAM ust sinirdir, tek bir
+        /// istegin suresini UZATMAZ.
+        /// </param>
+        /// <param name="maksCiktiToken">
+        /// Modelin uretebilecegi en fazla token. Verilmezse
+        /// <see cref="MaksimumCiktiToken"/> (spiker tavani) kullanilir; uzun
+        /// cikti isteyen cagrilar (kapanis raporu) kendi tavanini gecer.
+        /// 1'in altindaki degerler varsayilana yukseltilir.
         /// </param>
         public static async Task<AiCevap> SorAsync(string sistemTalimati, string kullaniciMetni,
-            string model, int zamanAsimiMs)
+            string model, int zamanAsimiMs, int maksCiktiToken = MaksimumCiktiToken)
         {
             var kronometre = Stopwatch.StartNew();
 
@@ -119,11 +136,16 @@ namespace OBSbbs.Yora.Llm
                     zamanAsimiMs = 1;
                 }
 
+                if (maksCiktiToken < 1)
+                {
+                    maksCiktiToken = MaksimumCiktiToken;
+                }
+
                 bool anthropic = string.Equals(YedaAyar.AiSaglayici, "anthropic", StringComparison.OrdinalIgnoreCase);
 
                 Task<AiCevap> cagri = anthropic
-                    ? AnthropicSorAsync(temizModel, anahtar, sistemTalimati, kullaniciMetni)
-                    : GeminiSorAsync(temizModel, anahtar, sistemTalimati, kullaniciMetni);
+                    ? AnthropicSorAsync(temizModel, anahtar, sistemTalimati, kullaniciMetni, maksCiktiToken)
+                    : GeminiSorAsync(temizModel, anahtar, sistemTalimati, kullaniciMetni, maksCiktiToken);
 
                 Task tamamlanan = await Task.WhenAny(cagri, Task.Delay(zamanAsimiMs)).ConfigureAwait(false);
 
@@ -162,14 +184,14 @@ namespace OBSbbs.Yora.Llm
         // =====================================================================
 
         private static async Task<AiCevap> GeminiSorAsync(string model, string anahtar,
-            string sistemTalimati, string kullaniciMetni)
+            string sistemTalimati, string kullaniciMetni, int maksCiktiToken)
         {
             var kronometre = Stopwatch.StartNew();
 
             try
             {
                 string url = string.Format(GeminiUrlSablonu, Uri.EscapeDataString(model));
-                string govde = GeminiGovdesi(sistemTalimati, kullaniciMetni);
+                string govde = GeminiGovdesi(sistemTalimati, kullaniciMetni, maksCiktiToken);
 
                 HttpSonuc sonuc = await YedaHttpIstemci.GonderAsync(() =>
                 {
@@ -207,7 +229,7 @@ namespace OBSbbs.Yora.Llm
             }
         }
 
-        private static string GeminiGovdesi(string sistemTalimati, string kullaniciMetni)
+        private static string GeminiGovdesi(string sistemTalimati, string kullaniciMetni, int maksCiktiToken)
         {
             var govde = new
             {
@@ -225,7 +247,7 @@ namespace OBSbbs.Yora.Llm
                 },
                 generationConfig = new
                 {
-                    maxOutputTokens = MaksimumCiktiToken,
+                    maxOutputTokens = maksCiktiToken,
                     temperature = Sicaklik
                 }
             };
@@ -294,13 +316,13 @@ namespace OBSbbs.Yora.Llm
         // =====================================================================
 
         private static async Task<AiCevap> AnthropicSorAsync(string model, string anahtar,
-            string sistemTalimati, string kullaniciMetni)
+            string sistemTalimati, string kullaniciMetni, int maksCiktiToken)
         {
             var kronometre = Stopwatch.StartNew();
 
             try
             {
-                string govde = AnthropicGovdesi(model, sistemTalimati, kullaniciMetni);
+                string govde = AnthropicGovdesi(model, sistemTalimati, kullaniciMetni, maksCiktiToken);
 
                 HttpSonuc sonuc = await YedaHttpIstemci.GonderAsync(() =>
                 {
@@ -337,12 +359,13 @@ namespace OBSbbs.Yora.Llm
             }
         }
 
-        private static string AnthropicGovdesi(string model, string sistemTalimati, string kullaniciMetni)
+        private static string AnthropicGovdesi(string model, string sistemTalimati, string kullaniciMetni,
+            int maksCiktiToken)
         {
             var govde = new
             {
                 model = model,
-                max_tokens = MaksimumCiktiToken,
+                max_tokens = maksCiktiToken,
                 temperature = Sicaklik,
                 system = sistemTalimati ?? string.Empty,
                 messages = new[]

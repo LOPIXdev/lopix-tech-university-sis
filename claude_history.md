@@ -5252,3 +5252,58 @@ AI çağrısı / rapor metni (6.2), Notion (6.3), ekran (6.3). Sahne akışında
 Bir koşunun tüm telemetrisini/olgularını (künye, yük, performans, 12 dilimlik zaman serisi özeti, hata/güvenlik dağılımı, senaryo sonuçları, bütünlük kanıtı, ortam) tek POCO'da toplayıp RAM'de (son 5) ve diske JSON olarak saklayan rapor paketi altyapısı kuruldu; paket golge dünya TRUNCATE edilmeden **önce** donduruluyor ve mevcut OzetJson mekanizması bu pakete devredildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 14:45:08]
+Adım 6.2 tamamlandı.
+
+## [FFB 6.2] Kapanış raporu analisti + rapor personası
+
+### Modele verilen bağlam blokları (istem sırası)
+
+| Blok | İçerik | Kaynak |
+|---|---|---|
+| **A) Koşu Künyesi** | KoşuID, başlangıç/bitiş, süre, senaryo adı, makine, YORA sürümü | paket |
+| **B) Yük ve Performans** | eşzamanlılık, tps, gecikme (min/ort/P95/P99/maks), deadlock, CPU, düşürülen kayıt | paket |
+| **C) Zaman Serisi Eğilimi** | **12 dilim ortalaması** — ham seri modele ASLA verilmez; kırpılabilir | paket |
+| **D) Hata Dağılımı** | seviye bazında + BR kodu bazında sayım + en sık 5 olay | paket |
+| **E) Senaryo Sonuçları** | kod, faz etiketi, sonuç, süre, tüm bulgular — **ASLA kırpılmaz** | paket |
+| **F) Güvenlik** | reddedilen deneme, tip dağılımı, üretilen gerçek `IslemLoglari` kaydı | paket |
+| **G) Bütünlük Kanıtı** | gerçek tablo farkı + taban/anlık/sonrası sayımları — **ASLA kırpılmaz** | paket |
+| **H) Ortam Sınırları** | `MaksimumEszamanli`, `MaksimumDbEszamanli`, `KumandaTavani`, Max Pool Size, TickHz | paket |
+| **I) Şema Bağlamı** | 7 gölge tablo + **her indeksin adı ve kapsayıcı olup olmadığı**, filtreli eşsiz indeks, UPDLOCK/HOLDLOCK, atomik UPDATE, iki katmanlı yük yolu | **koda gömülü sabit** (FFB1 betiğinden elle türetilmiş) |
+| **J) Gerçek Zincir Özeti** | Adım 0-9 + atomik sınır + son savunma hattı tablosu, her adımın gölgedeki karşılığı | **koda gömülü sabit** (R2'den türetilmiş) |
+| **K) Faz Kataloğu** | senaryo → faz + [BR-XX] eşleşmeleri | `YoraFazKatalogu` (Bölüm 9: koddan) |
+| **L) Görev** | 9 başlık, sayı uydurma yasağı, faz/BR üretme yasağı, 8. bölüm zorunluluğu, spesifik öneri kuralı | sabit |
+
+**Kırpma merdiveni:** 12 → 6 → 4 → 3 → 2 → 0 dilim (birleştirme **örnek sayısına göre ağırlıklı** ortalamayla; basit ortalama farklı yoğunluktaki dilimleri eşit sayıp değeri bozardı) → sonra "en sık hatalar" → sonra faz kataloğu yalnızca çalışan senaryolara indirilir. **E ve G hiçbir seviyede kırpılmaz**; omurga kırpılamadığı için tavan yine aşılırsa metin olduğu gibi gider ve durum Trace'e yazılır (sessizce yarım bağlam göndermek daha kötüdür).
+
+### Yerel analist (Katman 2) ne üretir
+
+AI olmadan, **paketten doğrudan**, 9 başlığın hepsi dolu bir markdown:
+- **Ölçüm tabloları** (yük profili, gecikme, BR dağılımı, güvenlik, bütünlük farkı, 12 dilimlik eğilim tablosu),
+- **kural tabanlı** değerlendirme cümleleri — eşikleri kodda yazılı: doygunluk %85, gecikme 500 ms, başarı oranı %50. Bunlar model çıkarımı değil, aynı ölçümle aynı sonucu veren ifadelerdir ve raporda böyle etiketlenir.
+- **7. bölüm önerileri somuttur:** `IX_YoraSimSecimleri_Kosu_Ders`'in `DurumID`/`AktifMi` INCLUDE edilerek kapsayıcı indekse çevrilmesi, `IX_YoraSimDersSaatleri_DersID`'ye `Gun`/`BaslangicSaati`/`BitisSaati` eklenmesi, `MaksimumDbEszamanli ≥ MaxPoolSize` yapılandırma hatası — hepsi "doğrulanmalı" ibaresiyle.
+- **8. bölüm asla atlanmaz:** gölge/gerçek şema ayrımı, FK yokluğu, gölgeye özel CHECK, kardinalite farkı, ölçülemeyen metrik listesi, düşürülen kayıt sayısı, [BR-32]'nin uygulanmadığı.
+- Her `null` **"—"**; hiçbir yokluktan olumlu/olumsuz sonuç çıkarılmaz.
+
+**Katman 3 yoktur** — rapor her hâlükârda üretilir; paket bile yoksa 9 başlıklı "ölçüm yok" iskeleti döner. Kaynak etiketi (`ai`/`yerel`) hem dosya altbilgisinde hem ilk satırdaki makine-okunur işaretçide taşınır (diske taşınan .md tek başına da kaynağını bilir).
+
+### Bilinen sınırlılık (gizlenmedi)
+`Yeda/Services/YedaHttpIstemci.cs` istek başına **25 sn sabit** timeout'a sahip ve o dosyaya dokunmak yasak. `Yora.RaporZamanAsimiSn=90` bu yüzden **toplam bütçedir** (25+1+25+3+25 ≈ 79 sn yeniden deneme zinciri). Tek istek 25 sn'yi aşarsa yerel analist devreye girer — kod, XML doc ve Web.config yorumunda açıkça yazılı.
+
+**Include in Project:**
+- `Yora/App_Data/yora-analist-persona.md`
+- `Yora/Models/YoraAnalizSonucu.cs`
+- `Yora/Llm/YoraYerelAnalist.cs`
+- `Yora/Services/YoraAnalizServisi.cs`
+
+**SignalR Etkisi:** Yok (rapor hazır yayını 6.3'e bırakıldı).
+
+**Yapılmayanlar:** YEDA'da hiçbir değişiklik (sağlayıcılar `YoraAiKapisi` üzerinden çağrıldı), Notion (6.3), ekran (6.3), modele ham zaman serisi verilmesi.
+
+---
+
+- [Yora/App_Data/yora-analist-persona.md & Yora/Models/YoraAnalizSonucu.cs & Yora/Llm/YoraYerelAnalist.cs & Yora/Services/YoraAnalizServisi.cs Oluşturuldu && Yora/Core/YoraAyar.cs & Yora/Core/YoraPersona.cs & Yora/Llm/YoraAiKapisi.cs & Yora/Controllers/YoraController.cs & Web.config Güncellendi]
+Koşu telemetrisini gölge şema, gerçek kural zinciri, faz kataloğu ve ortam sınırlarıyla birlikte tek bir yapılandırılmış bağlama dönüştürüp 9 başlıklı teknik kapanış raporu üreten iki katmanlı analiz servisi kuruldu; LLM erişilemezse aynı 9 başlığı ölçüm tablolarıyla dolduran yerel analist devreye girer, böylece sunumun kapanışı hiçbir koşulda boş kalmaz.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
