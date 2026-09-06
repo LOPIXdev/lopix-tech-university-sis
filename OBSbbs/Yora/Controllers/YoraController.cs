@@ -427,6 +427,45 @@ namespace OBSbbs.Yora.Controllers
             return Content(rapor.Markdown, "text/markdown", System.Text.Encoding.UTF8);
         }
 
+        /// <summary>
+        /// FFB 6.3 — Uretilmis kapanis raporunu operatorun komutuyla Notion'a
+        /// gonderir (bagimsiz <see cref="YoraNotionServisi"/>). ASLA otomatik
+        /// degildir; yalnizca modal icindeki [Notion'a Gonder] butonu cagirir.
+        /// Is kurali burada YOKTUR, tamami servise delege edilir.
+        /// <para>
+        /// <paramref name="kosuId"/> NULLABLE'dir (bkz. <see cref="RaporUret"/>
+        /// gerekcesi); verilmezse EN SON dondurulen paketin kosusuna duser.
+        /// Yanit <c>SonucModel&lt;string&gt;</c>'tir: <c>Basarili</c>, <c>Mesaj</c>
+        /// ve basarida <c>Veri</c> = eklenen rapor blogunun URL'si.
+        /// </para>
+        /// </summary>
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public async Task<ActionResult> NotionaGonder(Guid? kosuId)
+        {
+            if (!YoraAyar.Aktif)
+            {
+                return Json(SonucModel<string>.HataSonuc("YORA modulu kapali."));
+            }
+
+            Guid? hedef = kosuId;
+
+            if (!hedef.HasValue)
+            {
+                YoraRaporPaketi sonPaket = YoraRaporPaketiServisi.SonPaket();
+                hedef = sonPaket != null ? (Guid?)sonPaket.KosuID : null;
+            }
+
+            if (!hedef.HasValue)
+            {
+                return Json(SonucModel<string>.HataSonuc(
+                    "Gonderilecek kosu bulunamadi; once bir kosu sonlandirilip [KAPANIS RAPORU AL] ile rapor uretilmeli."));
+            }
+
+            SonucModel<string> sonuc = await YoraNotionServisi.GonderAsync(hedef.Value);
+            return Json(sonuc);
+        }
+
         /// <summary>Kayitli tum senaryolarin listesi (ekranin senaryo secim panelini doldurmasi icin).</summary>
         [HttpGet]
         public JsonResult SenaryoListesi()

@@ -211,6 +211,12 @@ namespace OBSbbs.Yora.Core
         private static readonly Lazy<string> _notionBaslik =
             new Lazy<string>(() => NotionBaslikOku());
 
+        private static readonly Lazy<string> _notionPageId =
+            new Lazy<string>(() => NotionPageIdOku());
+
+        private static readonly Lazy<bool> _notionAktif =
+            new Lazy<bool>(() => BoolOku("Yora.Notion.Enabled", true));
+
         private static readonly Lazy<int> _tickBasinaMaksLog =
             new Lazy<int>(() => IntOkuSinirli("Yora.TickBasinaMaksLog", TickBasinaMaksLogVarsayilan, TickBasinaMaksLogAlt, TickBasinaMaksLogUst));
 
@@ -516,6 +522,30 @@ namespace OBSbbs.Yora.Core
         }
 
         /// <summary>
+        /// FFB 6.3 — YORA kapanis raporunun yazilacagi Notion sayfasinin ID'si
+        /// ("Yora.Notion.PageId"). YEDA'nin sayfasindan (<c>Yeda.Notion.PageId</c>)
+        /// AYRIDIR; YORA bagimsiz bir sayfaya yazar. Anahtar yoksa/bossa gomulu
+        /// varsayilana duser (bkz. <see cref="VarsayilanNotionPageId"/>). Tire'li
+        /// veya tiresiz UUID kabul edilir.
+        /// </summary>
+        public static string NotionPageId
+        {
+            get { return _notionPageId.Value; }
+        }
+
+        /// <summary>
+        /// FFB 6.3 — YORA -&gt; Notion gonderiminin acik olup olmadigi
+        /// ("Yora.Notion.Enabled", varsayilan true). Kapali iken
+        /// <see cref="Services.YoraNotionServisi"/> hicbir ag cagrisi yapmaz;
+        /// rapor uretimi ve diske yazma bundan ETKILENMEZ. Gonderim zaten yalnizca
+        /// operator butonuyla tetiklenir, otomatik degildir.
+        /// </summary>
+        public static bool NotionAktif
+        {
+            get { return _notionAktif.Value; }
+        }
+
+        /// <summary>
         /// Tek bir SignalR tick'inde (bkz. <see cref="TickHz"/>) istemciye
         /// TAM olarak gonderilecek EN FAZLA log kaydi sayisi ("Yora.TickBasinaMaksLog").
         /// 10-500 arasina sinirlanir; sinir disi veya parse edilemeyen deger
@@ -615,10 +645,19 @@ namespace OBSbbs.Yora.Core
 
         private const string VarsayilanNotionBaslik = "YORA TEST RAPORLARI";
 
+        /// <summary>Anahtar bos/tanimsizsa kullanilacak YORA Notion sayfa ID'si (tiresiz UUID).</summary>
+        private const string VarsayilanNotionPageId = "***REDACTED-K11***";
+
         private static string NotionBaslikOku()
         {
             string ham = StringOku("Yora.Notion.Baslik", VarsayilanNotionBaslik);
             return string.IsNullOrWhiteSpace(ham) ? VarsayilanNotionBaslik : ham.Trim();
+        }
+
+        private static string NotionPageIdOku()
+        {
+            string ham = StringOku("Yora.Notion.PageId", VarsayilanNotionPageId);
+            return string.IsNullOrWhiteSpace(ham) ? VarsayilanNotionPageId : ham.Trim();
         }
 
         /// <summary>Virgulle ayrilmis senaryo kodu listesini ayristirir; hicbir kosulda exception firlatmaz.</summary>

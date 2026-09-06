@@ -396,6 +396,8 @@
     <Compile Include="Yora\Senaryolar\YoraGuvenlikSenaryoTemeli.cs" />
     <Compile Include="Yora\Senaryolar\YoraSenaryoTemeli.cs" />
     <Compile Include="Yora\Services\YoraAnalizServisi.cs" />
+    <Compile Include="Yora\Services\YoraMarkdownCevirici.cs" />
+    <Compile Include="Yora\Services\YoraNotionServisi.cs" />
     <Compile Include="Yora\Services\YoraKosuServisi.cs" />
     <Compile Include="Yora\Services\YoraKumandaServisi.cs" />
     <Compile Include="Yora\Services\YoraLogServisi.cs" />

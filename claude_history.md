@@ -5307,3 +5307,76 @@ AI olmadan, **paketten doğrudan**, 9 başlığın hepsi dolu bir markdown:
 Koşu telemetrisini gölge şema, gerçek kural zinciri, faz kataloğu ve ortam sınırlarıyla birlikte tek bir yapılandırılmış bağlama dönüştürüp 9 başlıklı teknik kapanış raporu üreten iki katmanlı analiz servisi kuruldu; LLM erişilemezse aynı 9 başlığı ölçüm tablolarıyla dolduran yerel analist devreye girer, böylece sunumun kapanışı hiçbir koşulda boş kalmaz.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 15:19:24]
+Tüm dosyaları okudum. Kod yazmadan önce **ön bildirim** — ve kritik bir mimari tespit:
+
+## ⚠️ Mimari engel: `NotionClient.BloklariEkleAsync` bu görevi yapamaz
+
+`NotionClient`'in **tek public yazma metodu** `BloklariEkleAsync(List<object>)` ve içi tamamen YEDA'ya bağlı:
+- `YedaAyar.NotionSayfaId` + `YedaAyar.NotionBaslik` ile **YEDA'nın sayfasında** bir `heading_2` hedef bloğu arar/oluşturur;
+- blokları hep o hedefin altına ekler.
+
+Görev ise: **YORA'nın kendi sayfası** (`3ba09e76…`), container olarak **`heading_1` (toggleable) "YORA TEST RAPORLARI"**, her rapor için **`heading_3` (toggleable)**. `NotionClient` bunların hiçbirini yapamaz ve dosyaya dokunmak yasak.
+
+**Önerdiğim çözüm (YoraAiKapisi ile birebir aynı gerekçe/desen):** `/Yora/Services/YoraNotionServisi.cs` içinde YORA'ya özel ince bir Notion REST istemcisi — **paylaşılan token'ı (`YedaAyar.NotionToken`) okur**, kendi `HttpClient`'ini (TLS 1.2, timeout, retry) `NotionClient`/`YedaHttpIstemci` desenini taklit ederek kurar. `NotionClient.cs`'e / YEDA'ya **tek satır dokunulmaz**, token kopyalanmaz. (Tıpkı `YoraAiKapisi`'nin `GeminiSaglayici`'yi çağırmak yerine kendi ince kapısını yazması gibi — çünkü YEDA sınıfı YEDA'nın config'ine sabitlenmiş.)
+
+**Onayına ihtiyacım var:** bu yorum kabul mü, yoksa başka bir yol mu var?
+
+---
+
+## Dokunulacak dosyalar
+
+**Oluşturulacak:**
+- `Yora/Services/YoraNotionServisi.cs` — YORA'ya özel Notion istemcisi + `heading_1 › heading_3` hiyerarşisi + `GonderAsync(Guid kosuId)` + retry (1s/2s ×2)
+- `Yora/Services/YoraMarkdownCevirici.cs` — Markdown → Notion blokları (heading_2/3, paragraph, bulleted/numbered list, code, bold/code annotations, table satırlarını code-paragraf'a indirme, `<!-- -->` atma; 2000 kr / 100 blok limitleri; exception fırlatmaz)
+
+**Güncellenecek:**
+- `Yora/Core/YoraAyar.cs` — `NotionPageId` (`Yora.Notion.PageId`, varsayılan `***REDACTED-K11***`) + `NotionAktif` (`Yora.Notion.Enabled`, varsayılan `true`, `Aktif`'e bağlı)
+- `Web.config` — `Yora.Notion.PageId` + `Yora.Notion.Enabled` anahtarları (yorumlu)
+- `Yora/Controllers/YoraController.cs` — `[HttpPost] NotionaGonder(Guid? kosuId)` (Bölüm 10: nullable + guard). `RaporUret` zaten var (FFB 6.2), dokunmuyorum.
+- `Yora/Views/Yora/Merkez.cshtml` — `[KAPANIŞ RAPORU AL]` butonu (kanıt seridine), siber-loader, kapanış raporu modalı (rgba(5,8,17,.92) + blur(14px), kehribar/cyan neon çerçeve, köşe çentikleri), Notion durum rozeti
+- `Yora/Content/yora.css` — yukarıdakilerin stilleri (`:root` War Room değişkenleriyle uyumlu)
+- `Yora/Scripts/yora.js` — akış: `raporUret` (120 sn timeout'lu yerel ajax helper, CSRF token'ı yine okur), XSS-escape'li yerel markdown→HTML parser (`##`/`###`/`**`/`- `/`1.`/`` ` ``/tablo), `notionaGonder(kosuId)`, panoya kopyala, çift-tık kilidi, spiker'e "Kapanış raporu sentezleniyor…" notu
+
+**Dokunulmayanlar:** `NotionClient.cs`, `MarkdownNotionCevirici.cs`, YEDA'nın herhangi bir dosyası, `FazHaritasi.cs` (yeni controller yok), `_YoraLayout.cshtml`, harici JS/markdown kütüphanesi. Notion'a yazma **yalnızca** modal içindeki butonla tetiklenir — otomatik asla.
+
+Onay verirsen (veya NotionClient konusunda farklı bir talimat verirsen) kodu yazıp ZORUNLU KAPANIŞ formatıyla bitiririm.
+
+### [2026-09-06 16:01:38]
+## [FFB 6.3] — YORA Kapanış Raporu Ekranı + Bağımsız Notion Entegrasyonu
+
+**Dokunulan dosyalar:**
+- `Yora/Services/YoraMarkdownCevirici.cs` — Oluşturuldu
+- `Yora/Services/YoraNotionServisi.cs` — Oluşturuldu
+- `Yora/Core/YoraAyar.cs` — Güncellendi (`NotionPageId`, `NotionAktif`)
+- `Web.config` — Güncellendi (`Yora.Notion.PageId`, `Yora.Notion.Enabled`)
+- `Yora/Controllers/YoraController.cs` — Güncellendi (`NotionaGonder` action)
+- `Yora/Views/Yora/Merkez.cshtml` — Güncellendi ([KAPANIŞ RAPORU AL] butonu, loader, modal)
+- `Yora/Content/yora.css` — Güncellendi (Bölüm 20: buton + siber-loader + obsidyen modal + Notion rozeti)
+- `Yora/Scripts/yora.js` — Güncellendi (`raporUret`, `notionaGonder`, `_mdToHtml`, `_uzunAjax`, pano kopyalama)
+- `Yora/Views/Shared/_YoraLayout.cshtml` — Güncellendi (`yora.css`/`yora.js` v=5 → v=6)
+- `OBSbbs.csproj` — Güncellendi (2 `<Compile>` girişi)
+
+**Ne yapıldı:**
+Operatör Merkez ekranına, koşuyu sonlandırıp kapanış raporunu (AI → yerel analist) üreten, projeksiyondan okunacak büyük puntolu kehribar-neon bir modalda gösteren tam akış eklendi. Modal içinden ham markdown panoya kopyalanabiliyor veya — **yalnızca [NOTION'A GÖNDER] butonuyla, asla otomatik değil** — Notion'a aktarılıyor.
+
+**Mimari uyum (verilen kararlara göre):**
+- `NotionClient.cs` ve `MarkdownNotionCevirici.cs` dosyalarına **hiç dokunulmadı**. `YoraNotionServisi`, `YoraAiKapisi` desenini birebir izleyerek `YedaAyar.NotionToken`'ı okuyan, YORA'nın bağımsız sayfasına (`Yora.Notion.PageId`) yazan ayrı bir hafif REST istemcisidir. YEDA'ya ve YAZA'ya tek satır eklenmedi.
+- Notion hiyerarşisi: sayfa altında toggle `heading_1` "YORA TEST RAPORLARI" (yoksa sayfa sonuna oluşturulur) → her rapor için toggle `heading_3` (`06.09.2026 14:30 · [FC-5.2] MUKERRER_SECIM · 550 Kull. · 790 İşlem/sn · AI` biçimi) → içine Kısa Künye + Bütünlük Kanıtı (DersSecimleri/DoluKontenjan farkı = 0 doğrulaması) + `YoraMarkdownCevirici` ile çevrilen rapor gövdesi + dipnot.
+- Notion sınırları uygulandı: rich_text 2000 kar (1900'e güvenli bölünür), istek başı 100 blok (`YuzlukParcala`). Retry: başarısız isteklerde 1sn + 2sn artan bekleme, en fazla 2 tekrar; başarısızlıkta diskteki rapor korunur, ayrıntılı hata döner.
+- Yerel Markdown→HTML parser kütüphanesiz; her satır önce HTML-escape edilir (XSS koruması), sonra `##`/`###`/`**`/`` ` ``/`-`/`1.`/tablo/`---` dönüştürülür.
+- Dayanıklılık: `YoraMarkdownCevirici` ve `YoraNotionServisi`'nin public metotları exception sızdırmaz, null dönmez; en kötü durumda düz paragraf listesi / `SonucModel<string>.HataSonuc` döner. Token hiçbir yerde loglanmaz.
+
+**Derleme:** `MSBuild OBSbbs.csproj` — başarılı, yeni kodda uyarı yok (`OBSbbs -> bin\OBSbbs.dll`).
+
+**SignalR Etkisi:** Yok (yeni hub metodu/olayı eklenmedi; `raporUret` sadece istemci tarafında `_spikerAlindi` ile spiker paneline "Kapanış raporu sentezleniyor…" durum metni basar).
+
+**Not:** `_uzunAjax`, `App.ajaxGonder` timeout ayarı kabul etmediği için yalnızca 3 uzun uç nokta (`Sonlandir`, `RaporUret` 120sn, `NotionaGonder` 60sn) için kullanılır; CSRF token'ı site.js ile aynı düğümden okunur, diğer tüm YORA mutasyonları `App.ajaxGonder`'den geçmeye devam eder.
+
+---
+
+- Yora/Services/YoraMarkdownCevirici.cs & Yora/Services/YoraNotionServisi.cs Oluşturuldu && Yora/Core/YoraAyar.cs & Web.config & Yora/Controllers/YoraController.cs & Yora/Views/Yora/Merkez.cshtml & Yora/Content/yora.css & Yora/Scripts/yora.js & Yora/Views/Shared/_YoraLayout.cshtml & OBSbbs.csproj Güncellendi
+Jüri sunumunun kapanışında operatörün tek tuşla kapanış raporunu üretip karartılmış odada projeksiyondan okunacak bir modalda görmesini ve isterse (otomatik değil, elle) YEDA'ya hiç dokunmadan YORA'nın bağımsız Notion sayfasındaki "YORA TEST RAPORLARI" başlığı altına aktarmasını sağlayan tam akış kuruldu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

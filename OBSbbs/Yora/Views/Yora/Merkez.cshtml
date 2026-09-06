@@ -119,6 +119,13 @@
 
     @* ---------------------------------------------- KANIT SERIDI *@
     <section class="yora-kanit-serit">
+        @* FFB 6.3 — kapanis raporu. Koşuyu sonlandirir, AI/yerel rapor uretir,
+           kehribar neon modalda gosterir; Notion'a gonderim modal icindedir
+           ve YALNIZCA [NOTION'A GÖNDER] butonuyla tetiklenir (otomatik degil). *@
+        <button type="button" id="yoraBtnKapanisRapor" class="yora-btn yora-btn-rapor"
+                title="Çalışan koşuyu sonlandırır, kapanış raporunu üretir (AI → yerel analist) ve projeksiyona uygun büyük puntolu modalda gösterir.">
+            KAPANIŞ RAPORU AL ▤
+        </button>
         <button type="button" id="yoraBtnDbDogrula" class="yora-btn yora-btn-kanit">
             VERİTABANI DOĞRULAMA 🔍︎
         </button>
@@ -264,6 +271,45 @@
         <div id="yoraKodBaglandi" class="yora-kod-baglandi" hidden>
             <span class="yora-kod-baglandi-ikon" aria-hidden="true">✓</span>
             <span class="yora-kod-baglandi-metin">Bağlantı kuruldu</span>
+        </div>
+    </div>
+</div>
+
+@* ================================================ KAPANIŞ RAPORU (FFB 6.3) *@
+@*
+    Rapor üretim süreci göstergesi (siber-loader + geçen süre sayacı) ve
+    kapanış raporu modalı. İkisi de gizli başlar; yora.js raporUret() yönetir.
+    Notion gönderimi modal içindedir ve YALNIZCA butonla tetiklenir.
+*@
+<div id="yoraRaporLoader" class="yora-rapor-loader" hidden>
+    <div class="yora-rapor-loader-halka" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="yora-rapor-loader-baslik">KAPANIŞ RAPORU SENTEZLENİYOR</div>
+    <div class="yora-rapor-loader-notu" id="yoraRaporLoaderNot">Koşu sonlandırılıyor, telemetri toplanıyor…</div>
+    <div class="yora-rapor-loader-sure"><span id="yoraRaporLoaderSure">0</span> sn</div>
+</div>
+
+<div id="yoraRaporModal" class="yora-rapor-katman" hidden>
+    <div class="yora-rapor-panel">
+        <div class="yora-rapor-ust">
+            <span class="yora-rapor-baslik">YORA — Kapanış Raporu</span>
+            <span class="yora-rapor-kaynak" id="yoraRaporKaynak" hidden></span>
+            <button type="button" id="yoraRaporKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+        </div>
+
+        <div class="yora-rapor-govde" id="yoraRaporGovde">
+            <p class="yora-rapor-bos">Rapor bekleniyor.</p>
+        </div>
+
+        <div class="yora-rapor-alt">
+            <div class="yora-rapor-notion-rozet" id="yoraRaporNotionRozet" hidden>
+                <span class="yora-rapor-notion-ikon" aria-hidden="true">◆</span>
+                <span id="yoraRaporNotionRozetMetin">—</span>
+            </div>
+            <div class="yora-rapor-butonlar">
+                <button type="button" id="yoraBtnNotionGonder" class="yora-btn yora-btn-rapor">NOTION'A GÖNDER</button>
+                <button type="button" id="yoraBtnRaporKopyala" class="yora-btn">PANOMA KOPYALA</button>
+                <button type="button" id="yoraBtnRaporModalKapat" class="yora-btn">KAPAT</button>
+            </div>
         </div>
     </div>
 </div>

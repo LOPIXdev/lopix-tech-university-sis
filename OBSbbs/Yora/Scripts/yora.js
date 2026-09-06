@@ -1425,6 +1425,15 @@ var Yora = (function ($) {
             // --- Dogrulama paneli acıksa kapat: gosterdigi kiyaslama artik gecersiz. ---
             _dogrulamaKapat();
 
+            // --- Kapanis raporu (FFB 6.3): loader/modal kapat, durumu sifirla. ---
+            _raporLoaderKapat();
+            _raporModalKapat();
+            _raporUretiliyor = false;
+            _notionGonderiliyor = false;
+            _sonRaporMd = null;
+            _sonRaporKosuId = null;
+            _notionRozetAyarla(null, "");
+
             // --- Ilk baglanmadaki "son loglar" tekrar oynatilabilsin diye sifirla. ---
             _ilkLoglarAlindi = false;
 
@@ -1805,6 +1814,342 @@ var Yora = (function ($) {
     }
 
     // =================================================================
+    // KAPANIS RAPORU (FFB 6.3) — sonlandir -> rapor uret -> modal -> Notion
+    // -----------------------------------------------------------------
+    // App.ajaxGonder (site.js) TIMEOUT ayari KABUL ETMEZ; kapanis raporu
+    // uretimi AI cagrisi nedeniyle 30-90 sn surebilir (Yora.RaporZamanAsimiSn).
+    // Bu yuzden SADECE bu iki uzun mutasyon icin App.ajaxGonder'in birebir
+    // esdegeri ama acik timeout'lu yerel bir yardimci (_uzunAjax) kullanilir:
+    // CSRF token'i site.js ile AYNI dugumden okunur, buton kilidi aynen
+    // uygulanir. Diger TUM YORA mutasyonlari App.ajaxGonder'den gecmeye
+    // devam eder. Markdown -> HTML cevirici KUTUPHANESIZDIR ve her satiri
+    // once HTML-escape eder (XSS korumasi).
+    // =================================================================
+    var RAPOR_TIMEOUT_MS = 120000;   // AI 30-90 sn surebilir
+    var NOTION_TIMEOUT_MS = 60000;   // 2 retry * (1+2) sn + istek sureleri
+
+    var _raporUretiliyor = false;
+    var _notionGonderiliyor = false;
+    var _sonRaporMd = null;
+    var _sonRaporKosuId = null;
+    var _raporLoaderZamanlayici = null;
+    var _raporLoaderBaslangic = 0;
+
+    function _uzunAjax(url, data, btn, sureMs, tamamCb) {
+        var $btn = btn ? $(btn) : null;
+        var eskiHtml = null;
+        if ($btn && $btn.length) { eskiHtml = $btn.html(); $btn.prop("disabled", true); }
+
+        var token = $('#global-csrf-token input[name="__RequestVerificationToken"]').val();
+
+        $.ajax({
+            url: url, type: "POST", data: data || {}, timeout: sureMs,
+            headers: { "__RequestVerificationToken": token }
+        }).always(function () {
+            if ($btn && $btn.length) { $btn.prop("disabled", false).html(eskiHtml); }
+        }).done(function (yanit) {
+            if (tamamCb) { tamamCb(yanit, null); }
+        }).fail(function (xhr, durum) {
+            if (xhr && xhr.status === 401 && window.App) {
+                App.bildirimGoster("Oturumunuz sona erdi. Sayfayı yenileyin.", "warning");
+            }
+            if (tamamCb) { tamamCb(null, durum || "hata"); }
+        });
+    }
+
+    // ---- Tam ekran siber-loader (geçen süre sayaçlı) ----
+    function _raporLoaderSureYaz() {
+        var s = document.getElementById("yoraRaporLoaderSure");
+        if (s) { s.textContent = String(Math.floor((Date.now() - _raporLoaderBaslangic) / 1000)); }
+    }
+    function _raporLoaderAc(notMetni) {
+        var el = document.getElementById("yoraRaporLoader");
+        if (!el) { return; }
+        var not = document.getElementById("yoraRaporLoaderNot");
+        if (not && notMetni) { not.textContent = notMetni; }
+        el.hidden = false;
+        _raporLoaderBaslangic = Date.now();
+        _raporLoaderSureYaz();
+        if (_raporLoaderZamanlayici) { window.clearInterval(_raporLoaderZamanlayici); }
+        _raporLoaderZamanlayici = window.setInterval(_raporLoaderSureYaz, 1000);
+    }
+    function _raporLoaderKapat() {
+        var el = document.getElementById("yoraRaporLoader");
+        if (el) { el.hidden = true; }
+        if (_raporLoaderZamanlayici) { window.clearInterval(_raporLoaderZamanlayici); _raporLoaderZamanlayici = null; }
+    }
+
+    function _raporModalAc() { var el = document.getElementById("yoraRaporModal"); if (el) { el.hidden = false; } }
+    function _raporModalKapat() { var el = document.getElementById("yoraRaporModal"); if (el) { el.hidden = true; } }
+
+    // "spiker" paketi gibi davranir ama arsivlemez / kaynak etiketi koymaz.
+    function _spikerDurumBas(metin) {
+        _spikerAlindi({ cumle: metin, kaynak: null });
+    }
+
+    function _notionRozetAyarla(tip, metin) {
+        var rozet = document.getElementById("yoraRaporNotionRozet");
+        var m = document.getElementById("yoraRaporNotionRozetMetin");
+        if (!rozet) { return; }
+        if (!tip) {
+            rozet.hidden = true;
+            rozet.className = "yora-rapor-notion-rozet";
+            return;
+        }
+        rozet.hidden = false;
+        rozet.className = "yora-rapor-notion-rozet yora-rapor-notion-rozet--" + tip;
+        if (m) { m.textContent = metin || ""; }
+    }
+
+    // ---- raporUret(): koşuyu sonlandir + raporu üret + modalı doldur ----
+    function raporUret() {
+        if (_raporUretiliyor) { return; }           // çift tıklama kilidi
+        _raporUretiliyor = true;
+
+        var btn = document.getElementById("yoraBtnKapanisRapor");
+        if (btn) { btn.disabled = true; }
+
+        _raporLoaderAc("Koşu sonlandırılıyor, telemetri toplanıyor…");
+        _spikerDurumBas("Kapanış raporu sentezleniyor…");
+        kronometreDurdur();
+
+        // 1) Sonlandir: durdur + paket dondur (TEMIZLEMEZ). Hata olsa bile
+        //    devam edilir — SonPaket zaten varsa RaporUret ona duser.
+        _uzunAjax("/Yora/Sonlandir", {}, null, 30000, function () {
+            var not = document.getElementById("yoraRaporLoaderNot");
+            if (not) { not.textContent = "AI analisti raporu yazıyor (30–90 sn sürebilir)…"; }
+
+            // 2) Raporu uret (AI -> yerel analist). kosuId verilmez -> SonPaket.
+            _uzunAjax("/Yora/RaporUret", {}, null, RAPOR_TIMEOUT_MS, function (yanit, hata) {
+                _raporLoaderKapat();
+                if (btn) { btn.disabled = false; }
+                _raporUretiliyor = false;
+
+                if (hata || !yanit || !yanit.Basarili || !yanit.Veri || !yanit.Veri.Markdown) {
+                    var msg = (yanit && yanit.Mesaj) ? yanit.Mesaj :
+                        (hata === "timeout" ? "Rapor üretimi zaman aşımına uğradı." : "Kapanış raporu üretilemedi.");
+                    if (window.App) { App.bildirimGoster(msg, "danger"); }
+                    _spikerDurumBas("Kapanış raporu üretilemedi.");
+                    return;
+                }
+
+                _sonRaporMd = String(yanit.Veri.Markdown);
+                _sonRaporKosuId = yanit.Veri.KosuID || null;
+                _raporModalDoldur(yanit.Veri);
+                _raporModalAc();
+                _spikerDurumBas("Kapanış raporu hazır.");
+            });
+        });
+    }
+
+    function _raporModalDoldur(veri) {
+        var govde = document.getElementById("yoraRaporGovde");
+        if (govde) { govde.innerHTML = _mdToHtml(_sonRaporMd); }
+
+        var kaynakEl = document.getElementById("yoraRaporKaynak");
+        if (kaynakEl) {
+            var k = veri.Kaynak;
+            if (k === "ai" || k === "yerel") {
+                kaynakEl.textContent = (k === "ai")
+                    ? ("YORA yorumu · AI" + (veri.ModelAdi ? " (" + veri.ModelAdi + ")" : ""))
+                    : "YEREL ANALİST";
+                kaynakEl.className = "yora-rapor-kaynak yora-rapor-kaynak--" + k;
+                kaynakEl.hidden = false;
+            } else {
+                kaynakEl.hidden = true;
+            }
+        }
+
+        _notionRozetAyarla(null, "");
+    }
+
+    // ---- notionaGonder(): modal içindeki [NOTION'A GÖNDER] butonuyla ----
+    function notionaGonder(kosuId) {
+        if (_notionGonderiliyor) { return; }
+        if (!_sonRaporMd) { _notionRozetAyarla("hata", "Önce kapanış raporu üretin."); return; }
+
+        var btn = document.getElementById("yoraBtnNotionGonder");
+        _notionGonderiliyor = true;
+        _notionRozetAyarla("gonderiliyor", "Notion'a aktarılıyor…");
+
+        var data = {};
+        var hedef = kosuId || _sonRaporKosuId;
+        if (hedef) { data.kosuId = hedef; }
+
+        _uzunAjax("/Yora/NotionaGonder", data, btn, NOTION_TIMEOUT_MS, function (yanit, hata) {
+            _notionGonderiliyor = false;
+            if (hata || !yanit || !yanit.Basarili) {
+                var msg = (yanit && yanit.Mesaj) ? yanit.Mesaj :
+                    (hata === "timeout" ? "Notion isteği zaman aşımına uğradı." : "Notion'a gönderilemedi.");
+                _notionRozetAyarla("hata", msg);
+                return;
+            }
+            _notionRozetAyarla("basari", yanit.Mesaj || "YORA TEST RAPORLARI altına eklendi");
+        });
+    }
+
+    // ---- Panoya kopyala: HAM markdown ----
+    function _panoKopyalaBasari() {
+        var btn = document.getElementById("yoraBtnRaporKopyala");
+        if (!btn) { return; }
+        var eski = btn.textContent;
+        btn.textContent = "KOPYALANDI ✓";
+        window.setTimeout(function () { btn.textContent = eski; }, 1800);
+    }
+    function _panoKopyalaYedek() {
+        try {
+            var ta = document.createElement("textarea");
+            ta.value = _sonRaporMd || "";
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            _panoKopyalaBasari();
+        } catch (e) { _log("pano kopyalama basarisiz", e); }
+    }
+    function _panoyaKopyala() {
+        if (!_sonRaporMd) { return; }
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(_sonRaporMd).then(_panoKopyalaBasari, _panoKopyalaYedek);
+                return;
+            }
+        } catch (e) { /* alta dus */ }
+        _panoKopyalaYedek();
+    }
+
+    // =================================================================
+    // KUTUPHANESIZ Markdown -> HTML (XSS: her satir once HTML-escape edilir)
+    // =================================================================
+    function _htmlKac(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // s ZATEN HTML-escape edilmis olmalidir. **kalin**, `kod`, [t](u).
+    function _satirIci(s) {
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1 ($2)");
+        return s;
+    }
+
+    function _mdToHtml(md) {
+        try {
+            var satirlar = String(md == null ? "" : md).split(/\r\n|\r|\n/);
+            var html = [];
+            var liste = null;          // "ul" | "ol" | null
+            var kodIcinde = false;
+            var kodTampon = [];
+            var paragraf = [];
+            var tabloTampon = [];
+
+            var paragrafiKapat = function () {
+                if (paragraf.length) { html.push("<p>" + _satirIci(paragraf.join(" ")) + "</p>"); paragraf = []; }
+            };
+            var listeyiKapat = function () {
+                if (liste) { html.push("</" + liste + ">"); liste = null; }
+            };
+            var tabloyuKapat = function () {
+                if (!tabloTampon.length) { return; }
+                var rows = tabloTampon; tabloTampon = [];
+                var out = ["<table>"];
+                for (var r = 0; r < rows.length; r++) {
+                    var hucreler = rows[r].replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|");
+                    var etiket = (r === 0) ? "th" : "td";
+                    out.push("<tr>");
+                    for (var c = 0; c < hucreler.length; c++) {
+                        out.push("<" + etiket + ">" + _satirIci(_htmlKac(hucreler[c].replace(/^\s+|\s+$/g, ""))) + "</" + etiket + ">");
+                    }
+                    out.push("</tr>");
+                }
+                out.push("</table>");
+                html.push(out.join(""));
+            };
+            var hepsiniKapat = function () { paragrafiKapat(); listeyiKapat(); tabloyuKapat(); };
+
+            for (var i = 0; i < satirlar.length; i++) {
+                var ham = satirlar[i];
+                var satir = ham.replace(/\s+$/, "");
+                var solsuz = satir.replace(/^\s+/, "");
+
+                // Fenced kod blogu
+                if (solsuz.indexOf("```") === 0) {
+                    if (kodIcinde) {
+                        html.push("<pre><code>" + _htmlKac(kodTampon.join("\n")) + "</code></pre>");
+                        kodTampon = []; kodIcinde = false;
+                    } else {
+                        hepsiniKapat(); kodIcinde = true;
+                    }
+                    continue;
+                }
+                if (kodIcinde) { kodTampon.push(ham); continue; }
+
+                // HTML yorum satiri (rapor kunye isaretcisi) -> atla
+                if (/^\s*<!--[\s\S]*-->\s*$/.test(satir)) { continue; }
+
+                // Tablo satirlari
+                if (solsuz.indexOf("|") === 0) {
+                    if (!/^\s*\|?[\s:|\-]+\|?\s*$/.test(satir)) {
+                        paragrafiKapat(); listeyiKapat();
+                        tabloTampon.push(satir);
+                    }
+                    continue;
+                } else {
+                    tabloyuKapat();
+                }
+
+                if (satir.replace(/^\s+|\s+$/g, "") === "") { paragrafiKapat(); listeyiKapat(); continue; }
+
+                if (/^\s{0,3}([-*_])\1{2,}\s*$/.test(satir)) { hepsiniKapat(); html.push("<hr>"); continue; }
+
+                var bh = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(satir);
+                if (bh) {
+                    hepsiniKapat();
+                    var sev = bh[1].length; if (sev > 3) { sev = 3; }
+                    html.push("<h" + sev + ">" + _satirIci(_htmlKac(bh[2])) + "</h" + sev + ">");
+                    continue;
+                }
+
+                var mm = /^\s{0,3}[-*+]\s+(.+)$/.exec(satir);
+                if (mm) {
+                    paragrafiKapat();
+                    if (liste !== "ul") { listeyiKapat(); html.push("<ul>"); liste = "ul"; }
+                    html.push("<li>" + _satirIci(_htmlKac(mm[1])) + "</li>");
+                    continue;
+                }
+                var nm = /^\s{0,3}\d+[.)]\s+(.+)$/.exec(satir);
+                if (nm) {
+                    paragrafiKapat();
+                    if (liste !== "ol") { listeyiKapat(); html.push("<ol>"); liste = "ol"; }
+                    html.push("<li>" + _satirIci(_htmlKac(nm[1])) + "</li>");
+                    continue;
+                }
+
+                var q = /^\s{0,3}>\s?(.*)$/.exec(satir);
+                if (q) { listeyiKapat(); paragraf.push(_htmlKac(q[1])); continue; }
+
+                listeyiKapat();
+                paragraf.push(_htmlKac(satir.replace(/^\s+|\s+$/g, "")));
+            }
+
+            if (kodIcinde && kodTampon.length) {
+                html.push("<pre><code>" + _htmlKac(kodTampon.join("\n")) + "</code></pre>");
+            }
+            hepsiniKapat();
+
+            return html.join("") || "<p class=\"yora-rapor-bos\">Rapor boş döndü.</p>";
+        } catch (e) {
+            _log("md->html hatasi", e);
+            return "<pre><code>" + _htmlKac(String(md || "")) + "</code></pre>";
+        }
+    }
+
+    // =================================================================
     // SignalR baglantisi + otomatik yeniden baglanma
     // =================================================================
     function baglan() {
@@ -1981,6 +2326,16 @@ var Yora = (function ($) {
             if (e.target === this) { _dogrulamaKapat(); }
         });
 
+        // --- Kapanis raporu (FFB 6.3) — _uzunAjax kendi CSRF/timeout'unu yonetir,
+        //     App.ajaxGonder'e bagli degildir ---
+        $("#yoraBtnKapanisRapor").on("click", function () { raporUret(); });
+        $("#yoraBtnNotionGonder").on("click", function () { notionaGonder(); });
+        $("#yoraBtnRaporKopyala").on("click", _panoyaKopyala);
+        $("#yoraRaporKapat, #yoraBtnRaporModalKapat").on("click", _raporModalKapat);
+        $("#yoraRaporModal").on("click", function (e) {
+            if (e.target === this) { _raporModalKapat(); }
+        });
+
         // Kanal A: otomatik kaydirma / "yeni N kayit" rozeti
         var anaListe = document.getElementById("logAna");
         if (anaListe) {
@@ -2025,6 +2380,7 @@ var Yora = (function ($) {
         kronometreBaslat: kronometreBaslat,
         kronometreDurdur: kronometreDurdur,
         kronometreSifirla: kronometreSifirla,
-        arayuzuSifirla: arayuzuSifirla
+        arayuzuSifirla: arayuzuSifirla,
+        raporUret: raporUret
     };
 })(jQuery);

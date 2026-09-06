@@ -1844,6 +1844,323 @@
 .modal-backdrop.show { opacity: 0.84; }
 
 /* =====================================================================
+   20. KAPANIŞ RAPORU (FFB 6.3) — [KAPANIŞ RAPORU AL] butonu + siber-loader
+   + projeksiyondan okunacak büyük puntolu obsidyen modal + Notion rozeti
+   ===================================================================== */
+
+/* --- [KAPANIŞ RAPORU AL] / [NOTION'A GÖNDER]: kehribar neon taktiksel buton --- */
+.yora-btn-rapor {
+    border-color: rgba(255, 170, 0, 0.55);
+    color: var(--yora-primary);
+    box-shadow: inset 0 0 0 1px rgba(255, 170, 0, 0.10), 0 0 10px rgba(255, 170, 0, 0.10);
+}
+
+.yora-btn-rapor:hover,
+.yora-btn-rapor:focus {
+    border-color: var(--yora-primary);
+    color: var(--yora-primary);
+    box-shadow: inset 0 0 12px rgba(255, 170, 0, 0.14), 0 0 16px rgba(255, 170, 0, 0.22);
+}
+
+/* --- Rapor üretim süreci göstergesi (tam ekran siber-loader) --- */
+.yora-rapor-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background:
+        radial-gradient(58% 58% at 50% 50%, rgba(255, 170, 0, 0.09), transparent 70%),
+        rgba(5, 8, 17, 0.96);
+    color: var(--yora-metin);
+}
+
+.yora-rapor-loader[hidden] { display: none; }
+
+.yora-rapor-loader-halka {
+    position: relative;
+    width: 92px;
+    height: 92px;
+}
+
+.yora-rapor-loader-halka i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--yora-primary);
+    animation: yora-rapor-spin 1.1s linear infinite;
+}
+
+.yora-rapor-loader-halka i:nth-child(2) {
+    inset: 12px;
+    border-top-color: var(--yora-yesil);
+    animation-duration: 1.7s;
+    animation-direction: reverse;
+}
+
+.yora-rapor-loader-halka i:nth-child(3) {
+    inset: 24px;
+    border-top-color: var(--yora-sari);
+    animation-duration: 2.3s;
+}
+
+@keyframes yora-rapor-spin { to { transform: rotate(360deg); } }
+
+.yora-rapor-loader-baslik {
+    font-family: var(--yora-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yora-primary);
+    text-shadow: var(--yora-glow-cyan);
+}
+
+.yora-rapor-loader-notu {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--yora-soluk);
+}
+
+.yora-rapor-loader-sure {
+    font-family: var(--yora-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--yora-cok-soluk);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Kapanış raporu modalı: derin obsidyen zemin + kehribar neon çerçeve --- */
+.yora-rapor-katman {
+    position: fixed;
+    inset: 0;
+    z-index: 9996;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(5, 8, 17, 0.94);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.yora-rapor-katman[hidden] { display: none; }
+
+.yora-rapor-panel {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    background:
+        linear-gradient(180deg, rgba(255, 170, 0, 0.04), transparent 120px),
+        var(--yora-zemin-2);
+    border: 1px solid rgba(255, 170, 0, 0.42);
+    border-radius: var(--yora-r-3);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.78), 0 0 46px rgba(255, 170, 0, 0.12);
+}
+
+/* Taktiksel köşe çentikleri */
+.yora-rapor-panel::before,
+.yora-rapor-panel::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--yora-primary);
+    pointer-events: none;
+}
+
+.yora-rapor-panel::before {
+    top: -2px;
+    left: -2px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.yora-rapor-panel::after {
+    bottom: -2px;
+    right: -2px;
+    border-left: none;
+    border-top: none;
+}
+
+.yora-rapor-ust {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 170, 0, 0.22);
+}
+
+.yora-rapor-baslik {
+    flex: 1;
+    font-family: var(--yora-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--yora-primary);
+    text-shadow: var(--yora-glow-cyan);
+}
+
+.yora-rapor-kaynak {
+    font-family: var(--yora-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+}
+
+.yora-rapor-kaynak[hidden] { display: none; }
+.yora-rapor-kaynak--ai    { color: var(--yora-cyan); }
+.yora-rapor-kaynak--yerel { color: var(--yora-soluk); }
+
+/* Projeksiyondan / karartılmış odadan okunacak tipografi */
+.yora-rapor-govde {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 30px 26px;
+    font-family: var(--yora-sans);
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--yora-metin);
+}
+
+.yora-rapor-bos {
+    color: var(--yora-soluk);
+    text-align: center;
+    padding: 40px 0;
+}
+
+.yora-rapor-govde h1,
+.yora-rapor-govde h2,
+.yora-rapor-govde h3 {
+    font-family: var(--yora-mono);
+    color: var(--yora-primary);
+    letter-spacing: 1px;
+    line-height: 1.4;
+    margin: 1.5em 0 0.6em;
+}
+
+.yora-rapor-govde h1 { font-size: 22px; }
+.yora-rapor-govde h2 { font-size: 18px; border-bottom: 1px solid var(--yora-cizgi); padding-bottom: 6px; }
+.yora-rapor-govde h3 { font-size: 15px; color: var(--yora-sari); }
+.yora-rapor-govde h1:first-child,
+.yora-rapor-govde h2:first-child { margin-top: 0; }
+
+.yora-rapor-govde p { margin: 0 0 1em; }
+.yora-rapor-govde ul,
+.yora-rapor-govde ol { margin: 0 0 1em; padding-left: 1.6em; }
+.yora-rapor-govde li { margin-bottom: 0.5em; }
+.yora-rapor-govde strong { color: #fff; font-weight: 700; }
+.yora-rapor-govde em { color: var(--yora-soluk); font-style: italic; }
+.yora-rapor-govde hr { border: none; border-top: 1px solid var(--yora-cizgi-2); margin: 1.6em 0; }
+
+.yora-rapor-govde code {
+    font-family: var(--yora-mono);
+    font-size: 0.86em;
+    background: rgba(255, 170, 0, 0.10);
+    border: 1px solid rgba(255, 170, 0, 0.20);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--yora-sari);
+}
+
+.yora-rapor-govde pre {
+    background: var(--yora-kati);
+    border: 1px solid var(--yora-cizgi-2);
+    border-radius: var(--yora-r-2);
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 1em;
+}
+
+.yora-rapor-govde pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--yora-metin);
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.yora-rapor-govde table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 1em;
+    font-family: var(--yora-mono);
+    font-size: 12.5px;
+}
+
+.yora-rapor-govde th,
+.yora-rapor-govde td {
+    border: 1px solid var(--yora-cizgi);
+    padding: 6px 9px;
+    text-align: left;
+}
+
+.yora-rapor-govde th { color: var(--yora-cok-soluk); text-transform: uppercase; font-size: 10px; letter-spacing: 1px; }
+
+.yora-rapor-alt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255, 170, 0, 0.22);
+}
+
+.yora-rapor-butonlar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Notion durum rozeti: gönderiliyor (parlar) / eklendi (yeşil) / hata (kırmızı) */
+.yora-rapor-notion-rozet {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--yora-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--yora-soluk);
+}
+
+.yora-rapor-notion-rozet[hidden] { display: none; }
+
+.yora-rapor-notion-ikon { font-size: 12px; }
+
+.yora-rapor-notion-rozet--gonderiliyor {
+    color: var(--yora-primary);
+    animation: yora-rapor-parla 1s ease-in-out infinite alternate;
+}
+
+@keyframes yora-rapor-parla {
+    from { opacity: 0.45; text-shadow: none; }
+    to   { opacity: 1; text-shadow: 0 0 10px rgba(255, 170, 0, 0.5); }
+}
+
+.yora-rapor-notion-rozet--basari { color: var(--yora-yesil); text-shadow: var(--yora-glow-yesil); }
+.yora-rapor-notion-rozet--hata   { color: var(--yora-kirmizi); text-shadow: var(--yora-glow-kirmizi); }
+
+@media (max-width: 900px) {
+    .yora-rapor-govde { font-size: 15px; line-height: 1.75; padding: 18px 18px 22px; }
+    .yora-rapor-alt { flex-direction: column; align-items: stretch; }
+}
+
+/* =====================================================================
    21. DUYARLILIK — küçük ekran / kısa ekran / hareket azaltma
    Tek ekran hedefi 1280px+ ve ~820px+ yükseklik icindir. Daha kucuk/kisa
    ekranda gövde DİKEY KAYDIRMAYA doner — hicbir panel/fonksiyon kaybolmaz.
