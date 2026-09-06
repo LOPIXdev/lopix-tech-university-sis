@@ -59,6 +59,12 @@ namespace OBSbbs.Yora.Controllers
             return View("~/Yora/Views/Yora/Merkez.cshtml");
         }
 
+        [AllowAnonymous]
+        public ActionResult Gecis()
+        {
+            return View();
+        }
+
         /// <summary>Yeni bir simulasyon kosusu baslatir.</summary>
         [HttpPost]
         [AjaxValidateAntiForgeryToken]

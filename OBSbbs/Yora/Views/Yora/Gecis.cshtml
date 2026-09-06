@@ -1,0 +1,357 @@
+﻿@{
+    Layout = null; // Bağımsız tam ekran HUD deneyimi
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YORA — Operasyon Merkezi Başlatılıyor</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        :root {
+            /* Renk enterpolasyonu için dinamik değişkenler */
+            --bg-color: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-hud: rgba(15, 23, 42, 0.15);
+            --bar-bg: rgba(15, 23, 42, 0.08);
+            --yo-green: #00ff9d;
+            --ra-red: #ff0055;
+            --accent-amber: #ffaa00;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace;
+            background-color: var(--bg-color);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Taktiksel HUD Grid Kaplaması */
+        .hud-grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(0, 255, 157, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 255, 157, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        /* Ana Sahne Konteyneri */
+        .splash-stage {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 960px;
+            padding: 24px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.96);
+            animation: stageEnter 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @@keyframes stageEnter {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Video Kapsayıcısı */
+        .video-box {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-height: 52vh;
+            margin-bottom: 24px;
+        }
+
+        .yora-video {
+            width: auto;
+            max-width: 100%;
+            max-height: 50vh;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.25));
+            border-radius: 12px;
+        }
+
+        /* Tipografi & Daktilo Alanı */
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 30px;
+            min-height: 84px;
+        }
+
+        .main-command-text {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        .yo-tag {
+            color: var(--yo-green);
+            text-shadow: 0 0 16px rgba(0, 255, 157, 0.65);
+        }
+
+        .ra-tag {
+            color: var(--ra-red);
+            text-shadow: 0 0 16px rgba(255, 0, 85, 0.65);
+        }
+
+        .typewriter-cursor {
+            display: inline-block;
+            width: 9px;
+            height: 24px;
+            background-color: var(--accent-amber);
+            margin-left: 6px;
+            animation: cursorBlink 0.75s infinite;
+            vertical-align: middle;
+        }
+
+        @@keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .sub-command-text {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        /* Doğal / Organik Loading Göstergesi */
+        .loader-wrapper {
+            width: 320px;
+            max-width: 85vw;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .loader-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .loader-track {
+            position: relative;
+            width: 100%;
+            height: 4px;
+            background: var(--bar-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .loader-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--yo-green), var(--accent-amber));
+            box-shadow: 0 0 12px rgba(0, 255, 157, 0.8);
+            border-radius: 4px;
+            transition: width 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Çıkış Sahnesi Geçişi */
+        .page-fade-out {
+            opacity: 0 !important;
+            transform: scale(1.03) !important;
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud-grid-overlay" id="hudGrid"></div>
+
+    <div class="splash-stage" id="splashStage">
+        <!-- Şeffaf WebM Video -->
+        <div class="video-box">
+            <!-- Video yolunu kendi dosya adına göre düzenle -->
+            <video id="yoraVideo" class="yora-video" playsinline muted preload="auto">
+                <source src="~/images/yora-intro2.webm" type="video/webm">
+            </video>
+        </div>
+
+        <!-- Yazı Bloğu -->
+        <div class="title-block">
+            <div class="main-command-text">
+                <span class="yo-tag">YO</span><span class="ra-tag">RA</span>
+                <span id="typewriterTarget" style="margin-left: 8px;"></span>
+                <span class="typewriter-cursor"></span>
+            </div>
+            <div class="sub-command-text" id="subText">Operasyon Merkezi Hazırlanıyor</div>
+        </div>
+
+        <!-- Gerçekçi İlerleme Çubuğu -->
+        <div class="loader-wrapper">
+            <div class="loader-track">
+                <div class="loader-fill" id="loaderFill"></div>
+            </div>
+            <div class="loader-meta">
+                <span id="loadPhase">SİSTEM ÇEKİRDEĞİ</span>
+                <span id="loadPercent">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TARGET_URL = '/Yora/Merkez';
+        const video = document.getElementById('yoraVideo');
+        const typewriter = document.getElementById('typewriterTarget');
+        const subText = document.getElementById('subText');
+        const loaderFill = document.getElementById('loaderFill');
+        const loadPercent = document.getElementById('loadPercent');
+        const loadPhase = document.getElementById('loadPhase');
+        const hudGrid = document.getElementById('hudGrid');
+        const stage = document.getElementById('splashStage');
+
+        // Renkler: Başlangıç (#f1f5f9) -> Hedef Merkez (#050811)
+        const START_BG = [241, 245, 249];
+        const END_BG   = [5, 8, 17];
+
+        const START_TEXT = [15, 23, 42];
+        const END_TEXT   = [241, 245, 249];
+
+        const START_MUTED = [71, 85, 105];
+        const END_MUTED   = [148, 163, 184];
+
+        // 1. Daktilo Efekti
+        function typeWriter(text, i = 0, callback = null) {
+            if (i < text.length) {
+                typewriter.textContent += text.charAt(i);
+                setTimeout(() => typeWriter(text, i + 1, callback), 60 + Math.random() * 40);
+            } else if (callback) {
+                callback();
+            }
+        }
+
+        // 2. Renk Enterpolasyonu
+        function interpolateColor(p) {
+            const factor = p / 100;
+            const r = Math.round(START_BG[0] + (END_BG[0] - START_BG[0]) * factor);
+            const g = Math.round(START_BG[1] + (END_BG[1] - START_BG[1]) * factor);
+            const b = Math.round(START_BG[2] + (END_BG[2] - START_BG[2]) * factor);
+
+            const tr = Math.round(START_TEXT[0] + (END_TEXT[0] - START_TEXT[0]) * factor);
+            const tg = Math.round(START_TEXT[1] + (END_TEXT[1] - START_TEXT[1]) * factor);
+            const tb = Math.round(START_TEXT[2] + (END_TEXT[2] - START_TEXT[2]) * factor);
+
+            const mr = Math.round(START_MUTED[0] + (END_MUTED[0] - START_MUTED[0]) * factor);
+            const mg = Math.round(START_MUTED[1] + (END_MUTED[1] - START_MUTED[1]) * factor);
+            const mb = Math.round(START_MUTED[2] + (END_MUTED[2] - START_MUTED[2]) * factor);
+
+            document.documentElement.style.setProperty('--bg-color', `rgb(${r},${g},${b})`);
+            document.documentElement.style.setProperty('--text-main', `rgb(${tr},${tg},${tb})`);
+            document.documentElement.style.setProperty('--text-muted', `rgb(${mr},${mg},${mb})`);
+            document.documentElement.style.setProperty('--bar-bg', `rgba(${tr},${tg},${tb}, 0.1)`);
+
+            if (p > 35) hudGrid.style.opacity = Math.min((p - 35) / 65, 1);
+        }
+
+        // 3. Yapay Olmayan / Kesintili Yükleme Zamanlaması (~11.8 sn)
+        const loadTimeline = [
+            { target: 14,  duration: 1100, pause: 200, phase: "BAĞLANTI AĞI KURULUYOR" },
+            { target: 38,  duration: 1700, pause: 450, phase: "GÖLGE TABLOLAR YÜKLENİYOR" }, // Kısa takılma
+            { target: 62,  duration: 2100, pause: 300, phase: "TELEMETRİ MOTORU AKTİF" },
+            { target: 79,  duration: 1600, pause: 600, phase: "AI SPİKER BAĞLANIYOR" },    // Gerçekçi bekleme
+            { target: 94,  duration: 1800, pause: 200, phase: "KOMUTA KÖPRÜSÜ SENKRON" },
+            { target: 100, duration: 800,  pause: 400, phase: "SİSTEM HAZIR" }
+        ];
+
+        let currentProgress = 0;
+
+        function runTimeline(index = 0) {
+            if (index >= loadTimeline.length) {
+                // 100%'e ulaşıldı: Çıkış ve Geçiş
+                setTimeout(() => {
+                    stage.classList.add('page-fade-out');
+                    setTimeout(() => {
+                        window.location.href = TARGET_URL;
+                    }, 650);
+                }, 400);
+                return;
+            }
+
+            const step = loadTimeline[index];
+            const startVal = currentProgress;
+            const endVal = step.target;
+            const startTime = performance.now();
+            loadPhase.textContent = step.phase;
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const p = Math.min(elapsed / step.duration, 1);
+                currentProgress = Math.round(startVal + (endVal - startVal) * p);
+
+                loaderFill.style.width = currentProgress + '%';
+                loadPercent.textContent = currentProgress + '%';
+                interpolateColor(currentProgress);
+
+                if (p < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    setTimeout(() => runTimeline(index + 1), step.pause);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // 4. Senkronize Başlatma Döngüsü
+        window.addEventListener('DOMContentLoaded', () => {
+            // 700ms sonra video ve daktilo aynı anda tetiklenir
+            setTimeout(() => {
+                video.play().catch(() => {
+                    console.log("Video otomatik oynatma engellendi, sessiz akış sürüyor.");
+                });
+
+                typeWriter("Başlatılıyor...", 0, () => {
+                    subText.style.opacity = '1';
+                });
+
+                runTimeline(0);
+            }, 750);
+        });
+    </script>
+</body>
+</html>

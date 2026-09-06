@@ -438,6 +438,7 @@
     <Content Include="Content\Site.css" />
     <Content Include="images\image %282%29.png" />
     <Content Include="images\ydculogo.png" />
+    <Content Include="images\yora-intro.webm" />
     <Content Include="Models\Entity\Model1.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>Model1.edmx</DependentUpon>
@@ -689,6 +690,7 @@
     <Content Include="Yora\Views\Shared\_YoraLayout.cshtml" />
     <Content Include="Yora\Views\Yora\Merkez.cshtml" />
     <Content Include="Yora\Views\YoraKumanda\Index.cshtml" />
+    <Content Include="Yora\Views\Yora\Gecis.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />
