@@ -183,6 +183,17 @@ namespace OBSbbs.Yora.Services
                     ozet.AlarmSeviyesi = AlarmSeviyesiHesapla(goruntu);
                 }
 
+                // --- Merkez'deki YORA AI spiker cumlesi (SALT-OKUMA yansima) ---
+                // Yeni bir LLM cagrisi URETMEZ; YoraSpikerServisi'nin mevcut RAM
+                // durumunu okur. Cumle yoksa alanlar null kalir, ekran ticker'i
+                // gizler.
+                YoraSpikerServisi.YoraSonSpiker spiker = YoraSpikerServisi.SonYayin();
+                if (spiker != null)
+                {
+                    ozet.SonSpiker = spiker.Cumle;
+                    ozet.SonSpikerKaynak = spiker.Kaynak;
+                }
+
                 return ozet;
             }
             catch (Exception ex)
@@ -392,6 +403,16 @@ namespace OBSbbs.Yora.Services
 
             /// <summary>0-3 alarm seviyesi; hicbir sinyal olculemediyse null (bkz. <see cref="AlarmSeviyesiHesapla"/>).</summary>
             public int? AlarmSeviyesi { get; set; }
+
+            /// <summary>
+            /// Merkez ekranindaki YORA AI canli spiker cumlesi (SALT-OKUMA
+            /// yansima; <see cref="YoraSpikerServisi.SonYayin"/>). Henuz cumle
+            /// yayinlanmadiysa null — ekran ticker'i o zaman gizlenir.
+            /// </summary>
+            public string SonSpiker { get; set; }
+
+            /// <summary>Son spiker cumlesinin kaynagi: "ai" | "yerel" | null.</summary>
+            public string SonSpikerKaynak { get; set; }
 
             /// <summary>Sunucunun UTC zamani (ekran tazelik/saat farki gosterebilsin diye).</summary>
             public DateTime SunucuZamaniUtc { get; set; }

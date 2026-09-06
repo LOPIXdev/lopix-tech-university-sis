@@ -25,24 +25,40 @@
 
     <style>
         /* =============================================================
-           Renk paleti Yora/Content/yora.css ile AYNI degerlerdir (kaynak
-           orasidir); bu sayfa dis dosyaya baglanmaz (tek dosya, minimum
-           bagimlilik ilkesi) — bootstrap.min.css, yora.css, jQuery ve
-           SignalR istemcisi BURADA YUKLENMEZ. Renk degisirse iki dosya
-           da elle guncellenmelidir.
+           YORA KUMANDA — "HYPER-CAR / AKILLI EV DASHBOARD" TEMASI
+           Renk paleti Yora/Content/yora.css (v=4 "War Room") ile AYNI
+           degerlerdir (kaynak orasidir); bu sayfa dis dosyaya baglanmaz
+           (tek dosya, minimum bagimlilik) — bootstrap, yora.css, jQuery,
+           SignalR BURADA YUKLENMEZ. Renk degisirse iki dosya da elle
+           guncellenmelidir.
+
+           Tek parmakla, KAYDIRMASIZ tam kontrol. Vites = altin vurus.
+           Dipten sistem durumuna gore hafif ambient glow (Bolum 6: renk
+           anlam tasir; ani flas YOK — 700ms yumusak gecis).
            ============================================================= */
         :root {
-            --k-zemin: #0d1117;
-            --k-panel: #161b22;
-            --k-panel-2: #1c2128;
-            --k-cizgi: #30363d;
-            --k-metin: #c9d1d9;
-            --k-soluk: #8b949e;
-            --k-vurgu: #58a6ff;
-            --k-yesil: #3fb950;
-            --k-sari: #d29922;
-            --k-turuncu: #db6d28;
-            --k-kirmizi: #f85149;
+            /* Veri renkleri (Merkez ile ayna) */
+            --k-cyan: #00f0ff;
+            --k-yesil: #00ff9d;
+            --k-sari: #ffb703;
+            --k-turuncu: #ff7a1f;
+            --k-kirmizi: #ff0055;
+            --k-mor: #b98cff;
+
+            --k-vurgu: #00f0ff;   /* eski kodun bekledigi alias */
+
+            --k-zemin: #050811;
+            --k-panel: rgba(12, 19, 34, 0.72);
+            --k-panel-2: rgba(18, 27, 46, 0.6);
+            --k-kati: #0a1020;
+            --k-cizgi: rgba(120, 165, 220, 0.18);
+            --k-cizgi-2: rgba(120, 165, 220, 0.32);
+            --k-metin: #e8f1ff;
+            --k-soluk: #93a7c9;
+            --k-cok-soluk: #61769c;
+
+            --k-mono: ui-monospace, "Cascadia Mono", "SF Mono", "Roboto Mono", Consolas, monospace;
+            --k-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
         * , *::before, *::after { box-sizing: border-box; }
@@ -53,29 +69,61 @@
         }
 
         body {
+            position: relative;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             background: var(--k-zemin);
+            background-image:
+                radial-gradient(120% 60% at 50% -10%, rgba(0, 240, 255, 0.06), transparent 60%),
+                linear-gradient(rgba(120, 165, 220, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(120, 165, 220, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 42px 42px, 42px 42px;
             color: var(--k-metin);
-            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            /* Alarm seviyesine gore YUMUSAK renk gecisi (jurinin cihazi da
-               sovun parcasi olsun) — ani flas YOK, epilepsi/fotosensitivite
-               riskine karsi yora.css'teki 600ms desenle ayni felsefe. */
+            font-family: var(--k-sans);
             transition: background-color 700ms ease;
             padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
                      max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
             touch-action: manipulation;
         }
 
-        body[data-alarm="1"] { background-color: #241d0c; }
-        body[data-alarm="2"] { background-color: #2a1a0d; }
-        body[data-alarm="3"] { background-color: #2c1210; }
+        /* Dipten vuran sensör tarzı ambient glow — sistem durumuna göre renk,
+           çok hafif nabız. data-alarm 0'da neredeyse görünmez cyan taban. */
+        body::before {
+            content: "";
+            position: fixed;
+            left: -20%;
+            right: -20%;
+            bottom: -40%;
+            height: 75%;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, var(--amb, rgba(0, 240, 255, 0.10)), transparent 72%);
+            opacity: 0.55;
+            transition: background 700ms ease, opacity 700ms ease;
+            animation: k-ambient 6s ease-in-out infinite;
+        }
+
+        @@keyframes k-ambient {
+            0%, 100% { opacity: 0.42; }
+            50%      { opacity: 0.68; }
+        }
+
+        body { --amb: rgba(0, 240, 255, 0.10); }
+        body[data-alarm="1"] { --amb: rgba(255, 183, 3, 0.20); background-color: #0a0a06; }
+        body[data-alarm="2"] { --amb: rgba(255, 122, 31, 0.24); background-color: #0c0805; }
+        body[data-alarm="3"] { --amb: rgba(255, 0, 85, 0.30);  background-color: #0d0509; }
+
+        /* Icerik ambient glow'un ustunde. */
+        #ekranPin, #ekranKumanda { position: relative; z-index: 1; }
 
         [hidden] { display: none !important; }
 
         /* ---------------------------------------------------------------
            EKRAN 1 — PIN GIRISI (login ekrani)
+           DOM ve numpad mantigi KORUNDU (4 x type=tel + inputmode=numeric);
+           yalniz "tuslarin" (hane kutulari) gorunumu premiumlastirildi.
            --------------------------------------------------------------- */
         #ekranPin {
             flex: 1 1 auto;
@@ -83,15 +131,17 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 18px;
+            gap: 20px;
             text-align: center;
         }
 
         #ekranPin .pin-logo {
-            font-size: 20px;
+            font-family: var(--k-mono);
+            font-size: 18px;
             font-weight: 800;
-            letter-spacing: 2px;
-            color: var(--k-vurgu);
+            letter-spacing: 6px;
+            color: var(--k-cyan);
+            text-shadow: 0 0 16px rgba(0, 240, 255, 0.4);
         }
 
         #ekranPin .pin-aciklama {
@@ -103,54 +153,74 @@
 
         .pin-kutular {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             justify-content: center;
         }
 
         .pin-hane {
-            width: 58px;
-            height: 72px;
-            border-radius: 12px;
-            border: 2px solid var(--k-cizgi);
-            background: var(--k-panel);
+            width: 60px;
+            height: 76px;
+            border-radius: 14px;
+            border: 1px solid var(--k-cizgi-2);
+            background:
+                linear-gradient(180deg, rgba(0, 240, 255, 0.05), rgba(10, 16, 30, 0.6));
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
             color: var(--k-metin);
-            font-size: 34px;
+            font-family: var(--k-mono);
+            font-size: 36px;
             font-weight: 800;
             text-align: center;
             font-variant-numeric: tabular-nums;
-            /* type="number" BILEREK KULLANILMADI: mobilde +/- ok tuslari ekler
-               ve bazi cihazlarda istenmeyen davranis gosterir. type="tel" +
-               inputmode="numeric" kombinasyonu SADECE sayisal tus takimini acar. */
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 22px rgba(0, 0, 0, 0.5);
+            transition: border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease, background 150ms ease;
         }
 
         .pin-hane:focus {
             outline: none;
-            border-color: var(--k-vurgu);
-            box-shadow: 0 0 0 3px rgba(88,166,255,0.18);
+            border-color: var(--k-cyan);
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.14), rgba(10, 16, 30, 0.6));
+            box-shadow:
+                0 0 0 3px rgba(0, 240, 255, 0.22),
+                0 0 22px rgba(0, 240, 255, 0.35),
+                inset 0 0 18px rgba(0, 240, 255, 0.12);
+            transform: translateY(-2px);
         }
 
-        .pin-hane.dolu { border-color: var(--k-vurgu); }
+        .pin-hane.dolu {
+            border-color: rgba(0, 240, 255, 0.7);
+            color: var(--k-cyan);
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.22), inset 0 0 14px rgba(0, 240, 255, 0.10);
+        }
 
         #pinHata {
             min-height: 20px;
             font-size: 14px;
             font-weight: 600;
-            color: var(--k-kirmizi);
+            color: #ff5c8f;
+            text-shadow: 0 0 12px rgba(255, 0, 85, 0.35);
         }
 
         #pinGirisBtn {
-            min-height: 52px;
-            min-width: 200px;
-            border-radius: 12px;
-            border: 1px solid var(--k-vurgu);
-            background: var(--k-vurgu);
-            color: #06121f;
-            font-size: 17px;
+            min-height: 54px;
+            min-width: 220px;
+            border-radius: 14px;
+            border: 1px solid var(--k-cyan);
+            background: linear-gradient(180deg, #00f0ff, #00c2d6);
+            color: #04101f;
+            font-family: var(--k-mono);
+            font-size: 15px;
             font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
             cursor: pointer;
+            box-shadow: 0 0 26px rgba(0, 240, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
         }
 
-        #pinGirisBtn:disabled { opacity: 0.45; }
+        #pinGirisBtn:active { transform: translateY(1px) scale(0.99); }
+        #pinGirisBtn:disabled { opacity: 0.4; box-shadow: none; }
 
         /* ---------------------------------------------------------------
            EKRAN 2 — KUMANDA
@@ -167,25 +237,32 @@
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .baslik h1 {
-            font-size: 17px;
+            font-family: var(--k-mono);
+            font-size: 13px;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--k-soluk);
             margin: 0;
         }
 
         .rozet {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
+            gap: 7px;
+            padding: 6px 13px;
             border-radius: 999px;
-            border: 1px solid var(--k-cizgi);
-            font-size: 12px;
-            font-weight: 600;
+            border: 1px solid var(--k-cizgi-2);
+            background: rgba(6, 11, 22, 0.6);
+            font-family: var(--k-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
             color: var(--k-soluk);
             white-space: nowrap;
         }
@@ -196,16 +273,17 @@
             border-radius: 50%;
             background: currentColor;
             flex: 0 0 auto;
+            box-shadow: 0 0 8px currentColor;
         }
 
-        .rozet.kosu-calisiyor { color: var(--k-yesil); border-color: var(--k-yesil); }
+        .rozet.kosu-calisiyor { color: var(--k-cyan); border-color: rgba(0, 240, 255, 0.55); box-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
         .rozet.kosu-durduruldu,
-        .rozet.kosu-hazirlaniyor { color: var(--k-sari); border-color: var(--k-sari); }
-        .rozet.kosu-hata { color: var(--k-kirmizi); border-color: var(--k-kirmizi); }
-        .rozet.kosu-tamamlandi { color: var(--k-vurgu); border-color: var(--k-vurgu); }
+        .rozet.kosu-hazirlaniyor { color: var(--k-sari); border-color: rgba(255, 183, 3, 0.55); }
+        .rozet.kosu-hata { color: #ff5c8f; border-color: rgba(255, 0, 85, 0.6); }
+        .rozet.kosu-tamamlandi { color: var(--k-yesil); border-color: rgba(0, 255, 157, 0.55); }
 
         /* ---------------------------------------------------------------
-           SLIDER — dokunmatik icin buyutulmus input[type=range]
+           SLIDER — VİTES (altın vuruş): cam yuvalı, glow'lu, kalın thumb
            --------------------------------------------------------------- */
         .slider-alan {
             flex: 1 1 auto;
@@ -213,9 +291,22 @@
             flex-direction: column;
             justify-content: center;
             align-items: stretch;
-            gap: 10px;
-            padding: 18px 6px;
-            min-height: 42vh;
+            gap: 16px;
+            padding: 16px 6px;
+            min-height: 38vh;
+        }
+
+        /* Cam yuva: slider'in altinda duran hafif panel. */
+        .vites-yuva {
+            position: relative;
+            padding: 22px 14px;
+            border-radius: 22px;
+            border: 1px solid var(--k-cizgi-2);
+            background:
+                linear-gradient(180deg, rgba(0, 240, 255, 0.06), rgba(10, 16, 30, 0.55));
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: inset 0 0 30px rgba(0, 240, 255, 0.05), 0 12px 34px rgba(0, 0, 0, 0.45);
         }
 
         #vitesSlider {
@@ -229,67 +320,105 @@
         }
 
         #vitesSlider::-webkit-slider-runnable-track {
-            height: 26px;
-            border-radius: 13px;
-            background: linear-gradient(90deg, var(--k-vurgu) 0%, var(--k-vurgu) var(--dolu, 0%),
-                        var(--k-panel-2) var(--dolu, 0%), var(--k-panel-2) 100%);
-            border: 1px solid var(--k-cizgi);
+            height: 28px;
+            border-radius: 14px;
+            background:
+                linear-gradient(90deg,
+                    #00f0ff 0%, #00ffc3 var(--dolu, 0%),
+                    rgba(18, 27, 46, 0.9) var(--dolu, 0%), rgba(18, 27, 46, 0.9) 100%);
+            border: 1px solid var(--k-cizgi-2);
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.5),
+                0 0 16px rgba(0, 240, 255, 0.14);
         }
 
         #vitesSlider::-webkit-slider-thumb {
             -webkit-appearance: none;
             width: 56px;
             height: 56px;
-            margin-top: -16px;
+            margin-top: -15px;
             border-radius: 50%;
-            background: var(--k-vurgu);
-            border: 4px solid #0b1420;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            background:
+                radial-gradient(circle at 38% 35%, #ffffff 0%, #7ff6ff 18%, #00f0ff 55%, #00b6c8 100%);
+            border: 3px solid rgba(6, 11, 22, 0.9);
+            box-shadow:
+                0 0 0 4px rgba(0, 240, 255, 0.18),
+                0 4px 14px rgba(0, 0, 0, 0.55),
+                0 0 26px rgba(0, 240, 255, 0.55);
+            transition: box-shadow 120ms ease;
+        }
+
+        #vitesSlider:active::-webkit-slider-thumb {
+            box-shadow:
+                0 0 0 7px rgba(0, 240, 255, 0.22),
+                0 4px 16px rgba(0, 0, 0, 0.6),
+                0 0 34px rgba(0, 240, 255, 0.7);
         }
 
         #vitesSlider::-moz-range-track {
-            height: 26px;
-            border-radius: 13px;
-            background: var(--k-panel-2);
-            border: 1px solid var(--k-cizgi);
+            height: 28px;
+            border-radius: 14px;
+            background: rgba(18, 27, 46, 0.9);
+            border: 1px solid var(--k-cizgi-2);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
         }
 
         #vitesSlider::-moz-range-progress {
-            height: 26px;
-            border-radius: 13px;
-            background: var(--k-vurgu);
+            height: 28px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #00f0ff, #00ffc3);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
         }
 
         #vitesSlider::-moz-range-thumb {
             width: 56px;
             height: 56px;
             border-radius: 50%;
-            background: var(--k-vurgu);
-            border: 4px solid #0b1420;
+            background:
+                radial-gradient(circle at 38% 35%, #ffffff 0%, #7ff6ff 18%, #00f0ff 55%, #00b6c8 100%);
+            border: 3px solid rgba(6, 11, 22, 0.9);
+            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.18), 0 0 26px rgba(0, 240, 255, 0.55);
         }
 
-        #vitesSlider:disabled::-webkit-slider-thumb { background: var(--k-soluk); }
-        #vitesSlider:disabled::-moz-range-thumb { background: var(--k-soluk); }
+        #vitesSlider:disabled::-webkit-slider-thumb {
+            background: radial-gradient(circle at 38% 35%, #c9d5e8 0%, #6b7c98 60%, #4a5870 100%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        #vitesSlider:disabled::-moz-range-thumb {
+            background: #6b7c98;
+            box-shadow: none;
+        }
+        #vitesSlider:disabled::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg,
+                rgba(120, 165, 220, 0.35) 0%, rgba(120, 165, 220, 0.35) var(--dolu, 0%),
+                rgba(18, 27, 46, 0.9) var(--dolu, 0%), rgba(18, 27, 46, 0.9) 100%);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
 
         .buyuk-sayi {
             text-align: center;
         }
 
         .buyuk-sayi .sayi {
+            font-family: var(--k-mono);
             font-size: 15vmin;
             line-height: 1;
             font-weight: 800;
-            color: var(--k-vurgu);
+            color: var(--k-cyan);
             font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 32px rgba(0, 240, 255, 0.45);
         }
 
         .buyuk-sayi .sayi-birim {
-            font-size: 13px;
-            color: var(--k-soluk);
-            margin-top: 2px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--k-cok-soluk);
+            margin-top: 4px;
         }
 
         .buyuk-sayi .yuzde {
+            font-family: var(--k-mono);
             font-size: 13px;
             color: var(--k-soluk);
             margin-top: 4px;
@@ -302,22 +431,114 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            margin: 14px 0;
+            margin: 12px 0;
         }
 
         .kademe-btn {
-            min-height: 48px;
-            border-radius: 10px;
-            border: 1px solid var(--k-cizgi);
-            background: var(--k-panel);
+            min-height: 50px;
+            border-radius: 12px;
+            border: 1px solid var(--k-cizgi-2);
+            background: rgba(12, 19, 34, 0.6);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
             color: var(--k-metin);
+            font-family: var(--k-mono);
             font-size: 15px;
             font-weight: 700;
+            letter-spacing: 1px;
             cursor: pointer;
+            transition: transform 100ms ease, box-shadow 120ms ease, border-color 120ms ease, color 120ms ease;
         }
 
-        .kademe-btn:active { background: var(--k-panel-2); }
-        .kademe-btn:disabled { opacity: 0.45; }
+        .kademe-btn:active {
+            transform: translateY(1px) scale(0.97);
+            border-color: var(--k-cyan);
+            color: var(--k-cyan);
+            box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.16), 0 0 18px rgba(0, 240, 255, 0.3);
+        }
+        .kademe-btn:disabled { opacity: 0.4; }
+        .kademe-btn:disabled:active { transform: none; box-shadow: none; border-color: var(--k-cizgi-2); color: var(--k-metin); }
+
+        /* ---------------------------------------------------------------
+           YORA AI TICKER + MİNİ SPARKLINE (Merkez'den canlı yansır)
+           --------------------------------------------------------------- */
+        .feed {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 12px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.08), rgba(10, 16, 30, 0.6));
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            min-height: 46px;
+        }
+
+        /* aksesuar sparkline — ticker'in ARKASINDA, cok soluk. */
+        .feed-spark {
+            position: absolute;
+            inset: 0;
+            opacity: 0.28;
+            pointer-events: none;
+        }
+        .feed-spark svg { display: block; width: 100%; height: 100%; }
+        .feed-spark polyline {
+            fill: none;
+            stroke: var(--k-cyan);
+            stroke-width: 1.5;
+            filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.6));
+        }
+
+        .feed-etiket {
+            position: relative;
+            flex: 0 0 auto;
+            font-family: var(--k-mono);
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--k-cyan);
+            padding: 2px 7px;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 999px;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+        }
+
+        .feed-metin {
+            position: relative;
+            flex: 1 1 auto;
+            font-family: var(--k-sans);
+            font-size: 12.5px;
+            line-height: 1.35;
+            color: var(--k-metin);
+            /* iki satira kadar; tasarsa … */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: opacity 220ms ease, transform 220ms ease;
+        }
+
+        .feed-metin--cikis { opacity: 0; transform: translateY(-4px); }
+        .feed-metin.bos { color: var(--k-cok-soluk); font-style: italic; }
+
+        .feed-kaynak {
+            position: relative;
+            flex: 0 0 auto;
+            font-family: var(--k-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid currentColor;
+        }
+        .feed-kaynak--ai    { color: var(--k-cyan); }
+        .feed-kaynak--yerel { color: var(--k-soluk); }
 
         /* ---------------------------------------------------------------
            CANLI GERI BILDIRIM PANELI
@@ -326,26 +547,44 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .metrik-kart {
+            position: relative;
             background: var(--k-panel);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
             border: 1px solid var(--k-cizgi);
-            border-radius: 10px;
-            padding: 10px 12px;
+            border-radius: 12px;
+            padding: 10px 13px;
+            overflow: hidden;
+        }
+
+        .metrik-kart::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--k-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
         }
 
         .metrik-kart .etiket {
-            font-size: 11px;
-            letter-spacing: 0.5px;
+            font-family: var(--k-mono);
+            font-size: 9.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
-            color: var(--k-soluk);
+            color: var(--k-cok-soluk);
         }
 
         .metrik-kart .deger {
-            font-size: 22px;
-            font-weight: 700;
+            font-family: var(--k-mono);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--k-metin);
             font-variant-numeric: tabular-nums;
             margin-top: 2px;
         }
@@ -358,16 +597,23 @@
             gap: 10px;
         }
 
+        .durum-kart::before { background: var(--k-soluk); box-shadow: none; }
+
         .durum-kart .durum-metin {
+            font-family: var(--k-mono);
             font-size: 16px;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }
 
-        .durum-kart.seviye-0 .durum-metin { color: var(--k-yesil); }
+        .durum-kart.seviye-0 .durum-metin { color: var(--k-yesil); text-shadow: 0 0 12px rgba(0, 255, 157, 0.3); }
+        .durum-kart.seviye-0::before { background: var(--k-yesil); box-shadow: 0 0 10px rgba(0, 255, 157, 0.4); }
         .durum-kart.seviye-1 .durum-metin { color: var(--k-sari); }
+        .durum-kart.seviye-1::before { background: var(--k-sari); box-shadow: 0 0 10px rgba(255, 183, 3, 0.4); }
         .durum-kart.seviye-2 .durum-metin { color: var(--k-turuncu); }
-        .durum-kart.seviye-3 .durum-metin { color: var(--k-kirmizi); }
+        .durum-kart.seviye-2::before { background: var(--k-turuncu); box-shadow: 0 0 10px rgba(255, 122, 31, 0.4); }
+        .durum-kart.seviye-3 .durum-metin { color: #ff5c8f; text-shadow: 0 0 14px rgba(255, 0, 85, 0.4); }
+        .durum-kart.seviye-3::before { background: var(--k-kirmizi); box-shadow: 0 0 12px rgba(255, 0, 85, 0.5); }
         .durum-kart.seviye-yok .durum-metin { color: var(--k-soluk); }
 
         /* ---------------------------------------------------------------
@@ -375,7 +621,9 @@
            --------------------------------------------------------------- */
         #baglantiUyari {
             text-align: center;
-            font-size: 12px;
+            font-family: var(--k-mono);
+            font-size: 11px;
+            letter-spacing: 1px;
             color: var(--k-sari);
             min-height: 16px;
             margin-bottom: 6px;
@@ -386,12 +634,14 @@
            --------------------------------------------------------------- */
         #devreDisiMesaji {
             text-align: center;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--k-soluk);
             background: var(--k-panel);
-            border: 1px solid var(--k-cizgi);
-            border-radius: 10px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--k-cizgi-2);
+            border-radius: 12px;
             padding: 14px;
             margin: 10px 0;
         }
@@ -399,7 +649,7 @@
         .alt-bilgi {
             text-align: center;
             font-size: 11px;
-            color: var(--k-soluk);
+            color: var(--k-cok-soluk);
             padding: 10px 4px 4px;
         }
 
@@ -409,8 +659,16 @@
         }
 
         @@media (orientation: landscape) {
-            .slider-alan { min-height: 30vh; }
+            .slider-alan { min-height: 26vh; }
             .buyuk-sayi .sayi { font-size: 10vmin; }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            body::before { animation: none; }
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
         }
     </style>
 </head>
@@ -457,8 +715,13 @@
         <div id="devreDisiMesaji" hidden></div>
 
         <div class="slider-alan">
-            <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
-                   aria-label="Yük seviyesi yüzdesi" disabled />
+            @* .vites-yuva: slider'in cam efektli yuvasi — GORSEL sarmalayici,
+               ID yok, JS kancasi yok. #vitesSlider ve olay baglamalari aynen
+               calisir. *@
+            <div class="vites-yuva">
+                <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
+                       aria-label="Yük seviyesi yüzdesi" disabled />
+            </div>
 
             <div class="buyuk-sayi">
                 <div class="sayi" id="hedefSayi">—</div>
@@ -472,6 +735,18 @@
             <button type="button" class="kademe-btn" data-yuzde="50" disabled>%50</button>
             <button type="button" class="kademe-btn" data-yuzde="75" disabled>%75</button>
             <button type="button" class="kademe-btn" data-yuzde="100" disabled>%100</button>
+        </div>
+
+        @* --- YORA AI TICKER + aksesuar sparkline ---
+           Merkez ekranindaki canli spiker cumlesi telefondan da izlensin.
+           Veri kaynagi: polling Durum() yaniti (SonSpiker / SonSpikerKaynak —
+           salt-okuma). Sparkline: yine ayni yanittaki IslemSaniyede'nin son
+           ~40 ornegi (istemci tamponu). Yeni AI cagrisi URETILMEZ. *@
+        <div class="feed" id="feed" hidden>
+            <div class="feed-spark" id="feedSpark" aria-hidden="true"></div>
+            <span class="feed-etiket">YORA AI</span>
+            <span class="feed-metin bos" id="feedMetin">Canlı yorum bekleniyor…</span>
+            <span class="feed-kaynak" id="feedKaynak" hidden></span>
         </div>
 
         <div class="geri-bildirim">
@@ -557,11 +832,24 @@
             var devreDisiMesaji = document.getElementById("devreDisiMesaji");
             var govde = document.getElementById("govde");
 
+            // --- YORA AI ticker + aksesuar sparkline ---
+            var feed = document.getElementById("feed");
+            var feedSpark = document.getElementById("feedSpark");
+            var feedMetin = document.getElementById("feedMetin");
+            var feedKaynak = document.getElementById("feedKaynak");
+
             var debounceZamanlayici = null;
             var pollZamanlayici = null;
             var kullaniciEtkilesimBitis = 0; // Date.now() damgasi: bu ana kadar poll slider'i EZMEZ.
             var kosuBitti = false;           // koşu bitti mesaji bir kez yazilsin
             var pinGonderiliyor = false;
+
+            // Sparkline halka tamponu (son ~40 İşlem/sn ornegi) + son gosterilen
+            // ticker cumlesi (yumusak gecis icin) + gecis zamanlayicisi.
+            var SPARK_N = 40;
+            var sparkVerisi = [];
+            var feedSonCumle = null;
+            var feedGecisZ = null;
 
             // -------------------------------------------------------------
             // Ortak ag yardimcilari
@@ -620,6 +908,7 @@
                 ekranKumanda.hidden = true;
                 ekranPin.hidden = false;
                 govde.setAttribute("data-alarm", "0");
+                feedSifirla();
                 pinTemizle(true);
                 pinHataGoster(mesaj);
             }
@@ -676,8 +965,105 @@
                 ekranKumanda.hidden = false;
                 pinHataGoster("");
                 sliderGorunumGuncelle(0);
+                feedSifirla();
                 durumCek();
                 pollBaslat();
+            }
+
+            // -------------------------------------------------------------
+            // YORA AI TICKER — Merkez'deki canli spiker cumlesini yansitir.
+            // Kaynak: Durum() yanitindaki SonSpiker/SonSpikerKaynak (salt-okuma).
+            // Cumle degistiginde yumusak fade; degismezse KALIR ("bekleniyor"
+            // yazilmaz — CLAUDE_YORA.md Bolum 8 ile ayni felsefe). Yeni cumle
+            // gelmezse eski cumle ekranda kalir.
+            // -------------------------------------------------------------
+            function tickerGuncelle(cumle, kaynak) {
+                if (!feed || !feedMetin) { return; }
+
+                var yeni = (typeof cumle === "string") ? cumle.trim() : "";
+
+                if (yeni === "") {
+                    // Henuz cumle yok: kutuyu ilk kez GIZLI birak; daha once
+                    // cumle geldiyse eskisini KORU.
+                    if (feedSonCumle === null) { feed.hidden = true; }
+                    return;
+                }
+
+                feed.hidden = false;
+
+                // Kaynak etiketi (her zaman guncellenir).
+                if (feedKaynak) {
+                    if (kaynak === "ai" || kaynak === "yerel") {
+                        feedKaynak.textContent = (kaynak === "ai") ? "AI" : "yerel";
+                        feedKaynak.className = "feed-kaynak feed-kaynak--" + kaynak;
+                        feedKaynak.hidden = false;
+                    } else {
+                        feedKaynak.hidden = true;
+                    }
+                }
+
+                if (yeni === feedSonCumle) { return; }   // ayni cumle: animasyon yok
+
+                feedSonCumle = yeni;
+
+                if (feedGecisZ) { clearTimeout(feedGecisZ); feedGecisZ = null; }
+                feedMetin.classList.remove("bos");
+                feedMetin.classList.add("feed-metin--cikis");
+                feedGecisZ = setTimeout(function () {
+                    feedGecisZ = null;
+                    feedMetin.textContent = yeni;
+                    feedMetin.classList.remove("feed-metin--cikis");
+                }, 200);
+            }
+
+            function feedSifirla() {
+                if (feedGecisZ) { clearTimeout(feedGecisZ); feedGecisZ = null; }
+                feedSonCumle = null;
+                sparkVerisi = [];
+                if (feedMetin) {
+                    feedMetin.textContent = "Canlı yorum bekleniyor…";
+                    feedMetin.className = "feed-metin bos";
+                }
+                if (feedKaynak) { feedKaynak.hidden = true; }
+                if (feedSpark) { feedSpark.innerHTML = ""; }
+                if (feed) { feed.hidden = true; }
+            }
+
+            // -------------------------------------------------------------
+            // AKSESUAR SPARKLINE — İşlem/sn'nin son ~40 ornegi, tek satirlik
+            // SVG polyline. Ticker'in ARKASINDA cok soluk durur. Veri zaten
+            // her poll'de geliyor; ek istek YOK.
+            // -------------------------------------------------------------
+            function sparkEkle(deger) {
+                var n = Number(deger);
+                if (isNaN(n)) { return; }
+                sparkVerisi.push(n);
+                if (sparkVerisi.length > SPARK_N) { sparkVerisi.shift(); }
+                sparklineCiz();
+            }
+
+            function sparklineCiz() {
+                if (!feedSpark) { return; }
+                if (sparkVerisi.length < 2) { feedSpark.innerHTML = ""; return; }
+
+                var enAz = Math.min.apply(null, sparkVerisi);
+                var enCok = Math.max.apply(null, sparkVerisi);
+                var aralik = (enCok - enAz) || 1;
+
+                var w = feedSpark.clientWidth || 300;
+                var h = feedSpark.clientHeight || 46;
+                var n = sparkVerisi.length;
+                var noktalar = [];
+
+                for (var i = 0; i < n; i++) {
+                    var px = (i / (n - 1)) * w;
+                    var py = h - ((sparkVerisi[i] - enAz) / aralik) * (h - 4) - 2;
+                    noktalar.push(px.toFixed(1) + "," + py.toFixed(1));
+                }
+
+                feedSpark.innerHTML =
+                    '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+                    '<polyline points="' + noktalar.join(" ") + '"/></svg>';
             }
 
             // -------------------------------------------------------------
@@ -796,6 +1182,14 @@
                             ? "—" : Math.round(ozet.IslemSaniyede);
 
                         alarmRozetGuncelle(ozet.AlarmSeviyesi);
+
+                        // YORA AI ticker (Merkez'in canli spiker cumlesi) +
+                        // aksesuar sparkline (İşlem/sn son ~40 ornek). Ikisi de
+                        // ZATEN gelen yanittan beslenir — ek istek yok.
+                        tickerGuncelle(ozet.SonSpiker, ozet.SonSpikerKaynak);
+                        if (ozet.IslemSaniyede !== null && ozet.IslemSaniyede !== undefined) {
+                            sparkEkle(ozet.IslemSaniyede);
+                        }
 
                         // Kullanici az once suruklediyse (veya debounce bekliyorsa)
                         // slider'i sunucu degeriyle EZME — parmagin altinda

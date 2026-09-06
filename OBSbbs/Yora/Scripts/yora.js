@@ -216,13 +216,33 @@ var Yora = (function ($) {
     }
 
     // =================================================================
-    // Kronometre
+    // Kronometre (misyon saati)
+    // -----------------------------------------------------------------
+    // UI FIX (v=4): eskiden kronometreBaslat() HICBIR YERDEN cagrilmiyordu,
+    // sayac hep "00:00:00" kaliyordu. Artik durumGoster() kosu asamasina
+    // gore surer: "Calisiyor" -> sunucunun baslangicUtc'sinden (varsa)
+    // canli tik; diger asamalar -> durdurulur/sifirlanir. Format DAIMA
+    // "SS:DD:SS"; NaN/eksik degerde bile ekran BOS KALMAZ.
+    // NOT: bu blok SignalR/rAF/kirli-bayrak cekirdek yolundan BAGIMSIZDIR
+    //      (yalniz kendi setInterval'i + tek DOM dugumu).
     // =================================================================
-    function kronometreBaslat() {
-        _kosuBaslangicMs = Date.now();
+    function _kronometreYaz(ms) {
+        var el = document.getElementById("yoraKronometre");
+        if (!el) { return; }
+        var metin = (ms === null || ms === undefined || isNaN(ms) || ms < 0)
+            ? "00:00:00"
+            : _sureBicimle(ms);
+        if (el.textContent !== metin) { el.textContent = metin; }
+    }
+
+    // baslangicMs: kosu baslangicinin epoch-ms degeri (sunucudan) veya bos.
+    function kronometreBaslat(baslangicMs) {
+        var b = Number(baslangicMs);
+        _kosuBaslangicMs = (isNaN(b) || b <= 0) ? Date.now() : b;
         kronometreDurdur();
+        _kronometreYaz(Date.now() - _kosuBaslangicMs);   // ANINDA yaz (1 sn'lik bosluk olmasin)
         _kronometreZamanlayici = window.setInterval(function () {
-            $("#yoraKronometre").text(_sureBicimle(Date.now() - _kosuBaslangicMs));
+            _kronometreYaz(Date.now() - _kosuBaslangicMs);
         }, 1000);
     }
 
@@ -231,6 +251,21 @@ var Yora = (function ($) {
             window.clearInterval(_kronometreZamanlayici);
             _kronometreZamanlayici = null;
         }
+    }
+
+    // Bosta/Hazir: sayaci durdur ve tutarli "00:00:00"a cek.
+    function kronometreSifirla() {
+        kronometreDurdur();
+        _kosuBaslangicMs = null;
+        _kronometreYaz(null);
+    }
+
+    // durum objesindeki baslangicUtc (yalniz durumGuncellendi payload'inda
+    // bulunur; akan "durum" paketinde YOKTUR) -> epoch ms veya NaN.
+    function _kosuBaslangicCoz(durum) {
+        if (!durum || !durum.baslangicUtc) { return NaN; }
+        var t = Date.parse(durum.baslangicUtc);
+        return isNaN(t) ? NaN : t;
     }
 
     // =================================================================
@@ -243,8 +278,9 @@ var Yora = (function ($) {
         var metin = durum.kosuDurumu || durum.durum || "Hazır";
         $("#yoraDurumMetin").text(metin);
 
+        var norm = String(metin).toLowerCase();
         var sinif = "durum-hazir";
-        switch (String(metin).toLowerCase()) {
+        switch (norm) {
             case "calisiyor":
             case "çalışıyor":   sinif = "durum-calisiyor"; break;
             case "durduruldu":  sinif = "durum-durduruldu"; break;
@@ -253,6 +289,28 @@ var Yora = (function ($) {
             case "hata":        sinif = "durum-hata"; break;
         }
         $rozet.attr("class", "yora-durum-rozet " + sinif);
+
+        // --- Kronometre (UI fix v=4) ---
+        var calisiyor = (norm === "calisiyor" || norm === "çalışıyor");
+        if (calisiyor) {
+            var bms = _kosuBaslangicCoz(durum);
+            if (!_kronometreZamanlayici) {
+                // Yeni koşu: sunucu baslangici varsa ondan, yoksa "şimdi"den.
+                kronometreBaslat(isNaN(bms) ? Date.now() : bms);
+            } else if (!isNaN(bms) && (_kosuBaslangicMs === null ||
+                       Math.abs(bms - _kosuBaslangicMs) > 1500)) {
+                // Zaten sayiyor ama F5/yeniden-bağlanmada sunucu gerçeğiyle
+                // hizala (kayma > 1.5 sn ise düzelt).
+                _kosuBaslangicMs = bms;
+                _kronometreYaz(Date.now() - _kosuBaslangicMs);
+            }
+        } else if (norm === "bosta" || norm === "hazir" || norm === "hazır" ||
+                   norm === "hazirlaniyor" || norm === "hazırlanıyor") {
+            kronometreSifirla();
+        } else {
+            // Durduruldu / Tamamlandi / Hata: son değeri DONDUR (silme/sıfırlama yok).
+            kronometreDurdur();
+        }
     }
 
     function baglantiGoster(seviye, metin) {
@@ -1003,16 +1061,26 @@ var Yora = (function ($) {
     // Chart.js kurulumu (v4.4.1 - Transkript.cshtml deseni)
     // =================================================================
     function _eksen(ekstra) {
+        // YORA "War Room" tema (yora.css v=4 ile esli): cok soluk siber-mavi
+        // izgara, soluk eksen yazilari. Renkler statiktir — her _cizimDongusu
+        // frame'inde yeniden hesaplanmaz, kurulus config'inde bir kez set edilir.
         return $.extend(true, {
             beginAtZero: true,
-            ticks: { color: "#8b949e", maxTicksLimit: 5 },
-            grid: { color: "rgba(139,148,158,0.14)" },
-            title: { color: "#8b949e", display: true }
+            ticks: { color: "#61769c", maxTicksLimit: 5, font: { family: "ui-monospace, Consolas, monospace", size: 10 } },
+            grid: { color: "rgba(0, 240, 255, 0.07)", drawBorder: false },
+            border: { color: "rgba(120, 165, 220, 0.20)" },
+            title: { color: "#61769c", display: true, font: { size: 10 } }
         }, ekstra || {});
     }
 
     function _secenekler(eksenTanim) {
-        var scales = { x: { ticks: { color: "#8b949e", maxTicksLimit: 6, autoSkip: true }, grid: { display: false } } };
+        var scales = {
+            x: {
+                ticks: { color: "#61769c", maxTicksLimit: 6, autoSkip: true, font: { family: "ui-monospace, Consolas, monospace", size: 10 } },
+                grid: { display: false },
+                border: { color: "rgba(120, 165, 220, 0.20)" }
+            }
+        };
         for (var k in eksenTanim) {
             if (eksenTanim.hasOwnProperty(k)) { scales[k] = _eksen(eksenTanim[k]); }
         }
@@ -1022,8 +1090,28 @@ var Yora = (function ($) {
             animation: false,
             interaction: { mode: "index", intersect: false },
             plugins: {
-                legend: { labels: { color: "#c9d1d9", boxWidth: 12, font: { size: 10 } } },
-                tooltip: { enabled: true }
+                legend: {
+                    labels: {
+                        color: "#e8f1ff",
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        usePointStyle: true,
+                        font: { family: "ui-monospace, Consolas, monospace", size: 10 }
+                    }
+                },
+                tooltip: {
+                    enabled: true,
+                    backgroundColor: "rgba(6, 11, 22, 0.95)",
+                    borderColor: "rgba(0, 240, 255, 0.45)",
+                    borderWidth: 1,
+                    titleColor: "#00f0ff",
+                    bodyColor: "#e8f1ff",
+                    titleFont: { family: "ui-monospace, Consolas, monospace", size: 11 },
+                    bodyFont: { family: "ui-monospace, Consolas, monospace", size: 11 },
+                    padding: 10,
+                    displayColors: true,
+                    cornerRadius: 6
+                }
             },
             scales: scales
         };
@@ -1039,6 +1127,12 @@ var Yora = (function ($) {
         var c2 = document.getElementById("grafikGecikme");
         if (!c1 || !c2) { return; }
 
+        // Dataset renkleri yora.css v=4 renk hiyerarsisiyle ESLI:
+        //   Eszamanli Kullanici -> siber cyan (#00f0ff)
+        //   Islem / sn          -> fosforlu zumru yesil (#00ff9d)
+        //   Ort. Gecikme        -> amber/kehribar (#ffb703)
+        //   P95 Gecikme         -> turuncu (#ff7a1f, kesik cizgi)
+        //   Kuyruk Derinligi    -> mor (#b98cff, bar)
         _grafik1 = new Chart(c1.getContext("2d"), {
             type: "line",
             data: {
@@ -1046,12 +1140,12 @@ var Yora = (function ($) {
                 datasets: [
                     {
                         label: "Eşzamanlı Kullanıcı", data: _g.eszamanli, yAxisID: "y",
-                        borderColor: "#58a6ff", backgroundColor: "rgba(88,166,255,0.16)",
+                        borderColor: "#00f0ff", backgroundColor: "rgba(0, 240, 255, 0.14)",
                         borderWidth: 2, fill: true, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
                         label: "İşlem / sn", data: _g.islemSn, yAxisID: "y1",
-                        borderColor: "#3fb950", backgroundColor: "#3fb950",
+                        borderColor: "#00ff9d", backgroundColor: "#00ff9d",
                         borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     }
                 ]
@@ -1069,17 +1163,17 @@ var Yora = (function ($) {
                 datasets: [
                     {
                         label: "Ort. Gecikme (ms)", data: _g.ortGecikme, yAxisID: "y",
-                        borderColor: "#d29922", backgroundColor: "#d29922",
+                        borderColor: "#ffb703", backgroundColor: "#ffb703",
                         borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
                         label: "P95 Gecikme (ms)", data: _g.p95, yAxisID: "y",
-                        borderColor: "#db6d28", backgroundColor: "#db6d28",
+                        borderColor: "#ff7a1f", backgroundColor: "#ff7a1f",
                         borderWidth: 2, borderDash: [4, 3], fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
                         type: "bar", label: "Kuyruk Derinliği", data: _g.kuyruk, yAxisID: "y1",
-                        backgroundColor: "rgba(163,113,247,0.32)", borderColor: "rgba(163,113,247,0.7)", borderWidth: 1
+                        backgroundColor: "rgba(185, 140, 255, 0.32)", borderColor: "rgba(185, 140, 255, 0.75)", borderWidth: 1
                     }
                 ]
             },
@@ -1320,9 +1414,7 @@ var Yora = (function ($) {
             _qrVurguAyarla(false);
 
             // --- Ust bar: durum rozeti + kronometre ---
-            kronometreDurdur();
-            var kronometreEl = document.getElementById("yoraKronometre");
-            if (kronometreEl) { kronometreEl.textContent = "00:00:00"; }
+            kronometreSifirla();
             durumGoster({ kosuDurumu: "Bosta" });
 
             // --- QR/PIN kartı acıksa kapat (Merkez.cshtml'in kendi bilesenidir,
@@ -1932,6 +2024,7 @@ var Yora = (function ($) {
         durumGoster: durumGoster,
         kronometreBaslat: kronometreBaslat,
         kronometreDurdur: kronometreDurdur,
+        kronometreSifirla: kronometreSifirla,
         arayuzuSifirla: arayuzuSifirla
     };
 })(jQuery);

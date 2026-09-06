@@ -72,41 +72,50 @@
         </div>
     </section>
 
-    @* --------------------------------------------- ORTA: 2 GRAFIK PANELI *@
-    <section class="yora-grafik-serit">
-        <div class="yora-panel-kart">
-            <div class="yora-panel-baslik">Yük ve İşlem Hacmi</div>
-            <div class="yora-grafik-govde">
-                <canvas id="grafikYuk"></canvas>
-                <div class="yora-grafik-bos" id="grafikYukBos">Grafik verisi bekleniyor</div>
+    @* ------------------------------- ORTA BANT: 2 GRAFIK (sol) + SPIKER (sag) *@
+    @* .yora-orta-alan yalnizca GORSEL bir yerlesim sarmalayicisidir (ID yok,
+       JS kancasi yok): tek ekran duzeninde grafikler solda yan yana, spiker
+       paneli sagda tam yukseklik durur. Kucuk ekranda alt alta akar. *@
+    <div class="yora-orta-alan">
+        <section class="yora-grafik-serit">
+            <div class="yora-panel-kart">
+                <div class="yora-panel-baslik">Yük ve İşlem Hacmi</div>
+                <div class="yora-grafik-govde">
+                    <canvas id="grafikYuk"></canvas>
+                    <div class="yora-grafik-bos" id="grafikYukBos">Grafik verisi bekleniyor</div>
+                </div>
             </div>
-        </div>
-        <div class="yora-panel-kart">
-            <div class="yora-panel-baslik">Gecikme Dağılımı</div>
-            <div class="yora-grafik-govde">
-                <canvas id="grafikGecikme"></canvas>
-                <div class="yora-grafik-bos" id="grafikGecikmeBos">Grafik verisi bekleniyor</div>
+            <div class="yora-panel-kart">
+                <div class="yora-panel-baslik">Gecikme Dağılımı</div>
+                <div class="yora-grafik-govde">
+                    <canvas id="grafikGecikme"></canvas>
+                    <div class="yora-grafik-bos" id="grafikGecikmeBos">Grafik verisi bekleniyor</div>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    @* ---------------------------------------------- CANLI SPIKER PANELI *@
-    @* FFB 5.4: YoraSpikerServisi'nin "spiker" paketlerini gosterir. Yeni
-       cumle gelmedigi surece mevcut cumle EKRANDA KALIR ("bekleniyor"
-       YAZILMAZ). Kaynak etiketi (ai/yerel) her zaman gorunur —
-       CLAUDE_YORA.md Bolum 8: AI ciktisi bir METRIK degil "YORA yorumu"
-       olarak sunulur; jüri sorarsa dürüst cevap zaten ekranda durur. *@
-    <section class="yora-spiker-panel" id="yoraSpikerPanel">
-        <div class="yora-spiker-ust">
-            <span class="yora-spiker-avatar" aria-hidden="true">Y</span>
-            <span class="yora-spiker-baslik">YORA AI — Canlı Yorum</span>
-            <span class="yora-spiker-kaynak" id="yoraSpikerKaynak" hidden></span>
-        </div>
-        <div class="yora-spiker-cumle-kap">
-            <div class="yora-spiker-cumle yora-spiker-cumle--bos" id="yoraSpikerCumle">Koşu başlayınca burada canlı yorum akacak.</div>
-        </div>
-        <div class="yora-spiker-gecmis" id="yoraSpikerGecmis"></div>
-    </section>
+        @* ---------------------------------------------- CANLI SPIKER PANELI *@
+        @* FFB 5.4: YoraSpikerServisi'nin "spiker" paketlerini gosterir. Yeni
+           cumle gelmedigi surece mevcut cumle EKRANDA KALIR ("bekleniyor"
+           YAZILMAZ). Kaynak etiketi (ai/yerel) her zaman gorunur —
+           CLAUDE_YORA.md Bolum 8: AI ciktisi bir METRIK degil "YORA yorumu"
+           olarak sunulur; jüri sorarsa dürüst cevap zaten ekranda durur. *@
+        <section class="yora-spiker-panel" id="yoraSpikerPanel">
+            <div class="yora-spiker-ust">
+                @* AI "ses dalgalari" — saf dekoratif, aria-hidden. CSS ile
+                   transform-only (compositor) animasyon; render dongusune
+                   temas etmez. *@
+                <span class="yora-spiker-dalga" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="yora-spiker-avatar" aria-hidden="true">Y</span>
+                <span class="yora-spiker-baslik">YORA AI — Canlı Yayın</span>
+                <span class="yora-spiker-kaynak" id="yoraSpikerKaynak" hidden></span>
+            </div>
+            <div class="yora-spiker-cumle-kap">
+                <div class="yora-spiker-cumle yora-spiker-cumle--bos" id="yoraSpikerCumle">Koşu başlayınca burada canlı yorum akacak.</div>
+            </div>
+            <div class="yora-spiker-gecmis" id="yoraSpikerGecmis"></div>
+        </section>
+    </div>
 
     @* ---------------------------------------------- KANIT SERIDI *@
     <section class="yora-kanit-serit">
@@ -286,10 +295,10 @@
 
 @* ================================================ KUMANDA KODU KARTI STILI *@
 @*
-    Stil BILEREK bu sayfada durur, Yora/Content/yora.css'e eklenmedi: yora.css
-    layout'ta "?v=3" ile onbelleklenir; oraya dokunmak surum artirmayi ve
-    _YoraLayout.cshtml'i degistirmeyi gerektirirdi. Kart tek ekranda kullanilan
-    yerel bir bilesendir, tasinabilirligi bu dosyada kalmasindan gecer.
+    Stil BILEREK bu sayfada durur (Yora/Content/yora.css'e tasinmadi): kart
+    tek ekranda kullanilan yerel bir bilesendir, tasinabilirligi bu dosyada
+    kalmasindan gecer. Renkler yora.css v=4 "War Room" temasiyla eslenmistir
+    (:root belirtecleri kullanilir; --yora-btn-yikici artik yora.css'te).
 *@
 @section styles {
     <style>
@@ -301,19 +310,32 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: rgba(3, 7, 12, 0.82);
+            background: rgba(3, 6, 13, 0.86);
         }
 
         .yora-kod-katman[hidden] { display: none !important; }
 
         .yora-kod-panel {
-            width: min(420px, 100%);
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 14px;
+            position: relative;
+            width: min(430px, 100%);
+            background: var(--yora-cam, rgba(10, 16, 30, 0.66));
+            -webkit-backdrop-filter: blur(22px) saturate(125%);
+            backdrop-filter: blur(22px) saturate(125%);
+            border: 1px solid rgba(0, 240, 255, 0.30);
+            border-radius: 16px;
             padding: 18px;
             text-align: center;
-            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 42px rgba(0, 240, 255, 0.14);
+        }
+
+        .yora-kod-panel::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
         }
 
         .yora-kod-ust {
@@ -324,22 +346,25 @@
         }
 
         .yora-kod-baslik {
-            font-size: 14px;
+            font-family: var(--yora-mono, ui-monospace, monospace);
+            font-size: 12px;
             font-weight: 700;
-            letter-spacing: 1px;
+            letter-spacing: 2.5px;
             text-transform: uppercase;
-            color: #c9d1d9;
+            color: #00f0ff;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.30);
         }
 
         /* QR okunurlugu icin kart icinde AYRI BEYAZ panel (koyu tema kontrasti). */
         .yora-kod-qr-panel {
             background: #ffffff;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 264px;
+            box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.25), 0 0 20px rgba(0, 240, 255, 0.12);
         }
 
         .yora-kod-qr {
@@ -356,48 +381,50 @@
         }
 
         .yora-kod-pin {
-            margin-top: 14px;
+            margin-top: 16px;
+            font-family: var(--yora-mono, ui-monospace, monospace);
             font-size: 64px;
             line-height: 1;
             font-weight: 800;
             letter-spacing: 12px;
             /* Harf araligi sag tarafta bosluk birakir; optik ortalama icin telafi. */
             text-indent: 12px;
-            color: #58a6ff;
+            color: #00f0ff;
             font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
         }
 
         .yora-kod-not {
             margin-top: 8px;
             font-size: 12px;
-            color: #8b949e;
+            color: var(--yora-soluk, #93a7c9);
         }
 
         .yora-kod-eski {
             margin-top: 10px;
             font-size: 12px;
             font-weight: 700;
-            color: #d29922;
+            color: #ffb703;
         }
 
         .yora-kod-eski[hidden] { display: none !important; }
 
         /* FFB 5.1-ek6 — [kumandaBaglandi] overlay'i. Kart PANELININ TAMAMINI
-           kaplar (position: absolute, .yora-kod-panel zaten position context'i
-           saglar), yumusak opacity gecisi ile belirir/kaybolur. Yesil = basari,
-           projedeki diger basari renkleriyle (--k-yesil/#3fb950) AYNIDIR. */
-        .yora-kod-panel { position: relative; }
-
+           kaplar (position: absolute, .yora-kod-panel position context'i
+           saglar), yumusak opacity gecisi ile belirir/kaybolur. Yesil = basari
+           (--yora-yesil / #00ff9d, projedeki basari rengiyle AYNI). */
         .yora-kod-baglandi {
             position: absolute;
             inset: 0;
-            border-radius: 14px;
+            border-radius: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            background: #161b22;
+            background: rgba(6, 11, 22, 0.96);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
             opacity: 0;
             pointer-events: none;
             transition: opacity 320ms ease;
@@ -419,35 +446,16 @@
             justify-content: center;
             font-size: 34px;
             font-weight: 800;
-            color: #0b1420;
-            background: #3fb950;
+            color: #04101f;
+            background: #00ff9d;
+            box-shadow: 0 0 24px rgba(0, 255, 157, 0.5);
         }
 
         .yora-kod-baglandi-metin {
             font-size: 15px;
             font-weight: 700;
-            color: #3fb950;
-        }
-
-        /* FFB 5.1-ek5 — [⚠ SEANSI SIFIRLA]. Diğer .yora-btn'lerden BİLEREK
-           ayrışır: kırmızı çerçeve/metin, yanlışlıkla tıklanmayı zorlaştıran
-           belirgin görünüm. Yıkıcılığın onayı App.onayModal'dadır; bu stil
-           yalnızca "bu farklı bir buton" mesajını taşır. */
-        .yora-btn-yikici {
-            border-color: #f85149;
-            color: #f85149;
-            font-weight: 700;
-        }
-
-        .yora-btn-yikici:hover,
-        .yora-btn-yikici:focus {
-            background: rgba(248, 81, 73, 0.12);
-            color: #ffb4ae;
-            border-color: #ffb4ae;
-        }
-
-        .yora-btn-yikici:active {
-            background: rgba(248, 81, 73, 0.22);
+            letter-spacing: 1px;
+            color: #00ff9d;
         }
     </style>
 }

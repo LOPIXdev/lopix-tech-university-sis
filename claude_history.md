@@ -4991,3 +4991,100 @@ Onay verirsen (veya dosyanın güncel halini ayrıca iletirsen) uygulamaya geçi
 Log kanallarına batch toplulaştırma (DocumentFragment + tek reflow), tek `_kirli` bayrağının 4 bağımsız bayrağa bölünmesi (spiker/kumanda paketleri artık grafik render'ı tetiklemez), alarm katmanının yalnızca seviye/metin değişince çizilmesi, spiker/kart-vurgu `setTimeout` zincirlerinin iptal-edilir hale getirilmesi ve senaryo kartı için imza-guard'ı eklendi; görünüm aynen korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-06 09:31:36]
+Tüm dosyaları okudum (`yora.css` 1222 satır, `_YoraLayout` 90, `Merkez` 631, `YoraKumanda/Index` 952, `yora.js` mevcut hali + önceki optimizasyon, `_OnayModal`, `site.js onayModal`, kumanda/spiker servisleri, `YoraKosuDurumu`/`YoraHub` durum sözleşmesi).
+
+Birkaç tespit önden:
+- `.yora-qr-koseli*` CSS'i var ama Merkez'de karşılık gelen DOM yok, `yora.js`'te de no-op (ölü) → dokunmuyorum.
+- `kronometreBaslat()` public API'de ama **hiçbir yerden çağrılmıyor** → kronometre hiç tik atmıyor, hep `00:00:00`. Gerçek "fix" bu: `durum.baslangicUtc` (zaten `durumGuncellendi` payload'ında var) okunup canlı çalıştırılacak, boştayken tutarlı `00:00:00`.
+- Modal: `_OnayModal.cshtml` çekirdek/paylaşımlı dosya → **düzenlenmez**. `#ortakOnayModal` sadece YORA sayfalarında `yora.css` ile yüklendiği için temayı oradan (salt CSS override) veriyorum.
+- Mobil "AI spiker ticker": spiker cümlesi mobilin polling `Durum()` yanıtında **yok**; `YoraSpikerServisi._sonCumle` private, public accessor yok. Bunu birebir yansıtmak 2 çekirdek YORA servis dosyasına dokunmayı gerektirir (aşağıda koşullu madde).
+
+---
+
+**Dokunulacak dosyalar:**
+
+- `OBSbbs/Yora/Content/yora.css` — Güncellenecek
+  Kökten görsel yeniden yazım: "Premium Siber Komuta / War Room" teması. Yeni CSS değişken katmanı (siber cyan/zümrüt/kehribar/lazer kırmızı + karbon/obsidyen zemin + ince grid), 6 metrik kartı + spiker + grafik zemininde `backdrop-filter: blur` (log satırlarında ve saniyede güncellenen yerlerde **blur YOK**), aviyonik köşe çentikleri, devasa yüksek-kontrast metrik sayıları + renk-hiyerarşili hafif glow, `#ortakOnayModal` için karanlık/tehlike-vurgulu premium modal teması, doğrulama tablosu "askeri mühür" rozetleri, tek-ekran sıkıştırma. Tüm `.yora-*` sınıf adları ve DOM sözleşmesi korunur; animasyonlar yalnızca durum değişiminde.
+
+- `OBSbbs/Yora/Views/Shared/_YoraLayout.cshtml` — Güncellenecek
+  Sadece: `yora.css?v=3` → `?v=4` (önbellek); arka plan grid dokusu için 1 `<div class="yora-zemin-grid">`; üst bardaki mevcut elemanlara görsel sınıf eklemeleri. Buton ID'leri, script yükleme sırası, yapı korunur.
+
+- `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — Güncellenecek
+  Sadece görsel iskele: tek-ekran (kaydırmasız hedefli) grid düzeni için sarmalayıcı/yardımcı sınıflar, spiker paneline CSS "AI ses dalgası / halka" işaretlemesi (statik/hafif nabız), `@section styles` içindeki gömülü kumanda-kodu/PIN kartı stilinin yeni temayla eşitlenmesi (tam yazılacak, yer tutucu yok). **Tüm element ID'leri, `@section scripts` bloğu, JS kancaları, panel/dropdown/buton fonksiyonları aynen korunur.**
+
+- `OBSbbs/Yora/Scripts/yora.js` — Güncellenecek
+  YALNIZCA: (a) Chart.js tema entegrasyonu — `_eksen` / `_secenekler` / `_grafikleriKur` içindeki renk, grid, tooltip, dataset renkleri (soluk siber-mavi grid + neon çizgiler); (b) kronometre UI fix — `durumGuncellendi`/`durumGoster` içinde `baslangicUtc` okuyup canlı tik, durunca don, boşta tutarlı `00:00:00`, NaN/eksikte asla boş kalma. **SignalR paket işleme, `paketIsle` batch akıtma, rAF `_cizimDongusu`, 4 ayrı kirli bayrak, `setTimeout` iptal mekanizmaları — önceki adımdaki optimizasyon aynen korunur, hatta Chart tema config'i statik olduğu için ek maliyet getirmez.**
+
+- `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` — Güncellenecek
+  Gömülü `<style>` kökten yeniden yazım: "hyper-car / akıllı ev" teması, `input[type=range]` yerine premium cam-yuvalı glow'lu slider (webkit + moz), cam efektli neon-tepkili numpad, sistem durumuna göre dipten vuran hafif gradient glow. Küçük DOM ekleme: slider altına tek-satır ticker kapsülü + aksesuar mini-sparkline; bunları besleyen vanilla JS (mevcut polling verisinden). **PIN/numpad DOM'u ve mantığı, polling döngüsü, vites debounce, belirteç (sadece JS değişkeni) — hepsi korunur.**
+
+**Koşullu (ayrı onayın gerekiyor):**
+
+- `OBSbbs/Yora/Services/YoraKumandaServisi.cs` + `OBSbbs/Yora/Services/YoraSpikerServisi.cs` — SADECE mobil ticker'ın Merkez'deki YORA AI cümlesini **birebir** yansıtmasını istiyorsan. Değişiklik: `KumandaDurumOzeti`'ye salt-okunur `SonSpiker` + `SonSpikerKaynak` alanları, `YoraSpikerServisi`'ye `SonYayin()` accessor'ı (mevcut `_sonCumle` RAM state'ini yüzeye çıkarır — **yeni AI çağrısı yok, mantık değişikliği yok, ~10 satır**). Onaylamazsan: mobil ticker gerçek telemetriden beslenir ("SİSTEM SAKİN · 1.240 eşzamanlı · 320 işlem/sn" gibi, hepsi gerçek sayı) ve "CANLI TELEMETRİ" olarak etiketlenir (AI yorumu gibi sunulmaz — Bölüm 6/8).
+
+**Dokunulmayacak:** YAZA (hiçbir dosya), `Views/Shared/_Layout.cshtml`, `Views/Shared/_OnayModal.cshtml`, `Scripts/site.js`, `FilterConfig.cs`, `Yora/Views/Yora/Teshis.cshtml`, `/Yeda/` ve `/Yaza/` altındaki her şey, tüm `.cs` çekirdek dosyaları (koşullu madde onaylanırsa o 2 servis hariç).
+
+**Önerim:** Koşullu maddeyi onayla — istediğin "Merkez AI akışını mobile taşı" tam olarak bu; değişiklik gerçekten küçük ve salt-okunur, çekirdek spiker mantığına (tek çağrı / 3sn pencere / düşüş katmanları) hiç dokunmuyor. Onaylamazsan da mobil ticker dolu ve gerçek görünecek.
+
+Onayını (ve koşullu madde kararını) bekliyorum.
+
+### [2026-09-06 10:04:16]
+Tüm dosyalar uygulandı, C# derlemesi **0 hata / 0 uyarı**, CSS/JS lint temiz, YAZA'ya dokunulmadı (aşağıda teyit). Önizleme dosyalarını gönderdim.
+
+---
+
+## [FFB 5.6] YORA Görsel Kimlik — "Premium Siber Komuta / War Room"
+
+- **Değişen dosyalar:**
+  - `OBSbbs/Yora/Content/yora.css` — Güncellendi (kökten yeniden yazım, ~1220→~1890 satır)
+  - `OBSbbs/Yora/Views/Shared/_YoraLayout.cshtml` — Güncellendi (yalnız `?v=3`→`?v=4` × 2)
+  - `OBSbbs/Yora/Views/Yora/Merkez.cshtml` — Güncellendi (1 yerleşim sarmalayıcı + ses dalgası bileşeni + gömülü QR/PIN stil teması)
+  - `OBSbbs/Yora/Scripts/yora.js` — Güncellendi (Chart.js teması + kronometre UI fix)
+  - `OBSbbs/Yora/Views/YoraKumanda/Index.cshtml` — Güncellendi (gömülü `<style>` kökten yeniden yazım + ticker/sparkline DOM + vanilla JS)
+  - `OBSbbs/Yora/Services/YoraSpikerServisi.cs` — Güncellendi (salt-okuma `SonYayin()` accessor + `_sonKaynak` alanı)
+  - `OBSbbs/Yora/Services/YoraKumandaServisi.cs` — Güncellendi (`KumandaDurumOzeti` → `SonSpiker`/`SonSpikerKaynak`)
+
+- **Amaç:** YORA Merkez (masaüstü) ve Kumanda (mobil) arayüzlerini jüri sunumunda etkileyici, projeksiyonda okunur, tek ekranda kontrol edilebilir bir "savunma merkezi" kimliğine taşımak — çekirdek mantık ve önceki optimizasyon korunarak.
+
+- **Neden:** YORA jürinin büyük ekranda göreceği yüz; YAZA'nın gri/sakin kimliğinden tamamen ayrışması ve karartılmış oda + projektör koşulunda yüksek kontrastta çalışması gerekiyordu.
+
+- **Değişiklik Özeti:**
+  - `yora.css` → `:root` tasarım belirteç katmanı + karbon/obsidyen zemin + statik radar ızgara; cam paneller (`backdrop-filter`), aviyonik köşe çentikleri, devasa neon metrik sayıları; **tek ekran taktiksel grid** (6 metrik + 2 grafik solda, spiker sağda tam yükseklik, 3 kanallı log altta içten kaydıran); `#ortakOnayModal` için karanlık/kırmızı-neon modal teması (`_OnayModal.cshtml`'e dokunmadan); doğrulama tabloları "askeri mühür" rozetleri; küçük/kısa ekranda dikey kaydırmaya düşen media query'ler; `prefers-reduced-motion` bloğu.
+  - `_YoraLayout.cshtml` → `yora.css?v=4` + `yora.js?v=4` önbellek kırıcı.
+  - `Merkez.cshtml` → `.yora-orta-alan` (ID'siz görsel sarmalayıcı, 2 sütun), spiker paneline `.yora-spiker-dalga` (aria-hidden AI ses dalgası), gömülü QR/PIN kartı stili yeni palete eşitlendi; `.yora-btn-yikici` yora.css'e taşındı.
+  - `yora.js` → **FIX:** `_eksen`/`_secenekler`/`_grafikleriKur` Chart.js renkleri yeni temaya (soluk siber-mavi ızgara, neon çizgiler, koyu tooltip); **FIX:** kronometre artık gerçekten çalışıyor — `durumGoster()` koşu aşamasına + `durum.baslangicUtc`'ye göre canlı tik, boştayken tutarlı `00:00:00`, NaN/eksikte boş kalmaz.
+  - `Index.cshtml` (mobil) → "hyper-car" teması: dipten sistem durumuna göre ambient glow, cam yuvalı glow'lu premium slider (webkit+moz), cam/neon-tepkili PIN kutuları, YORA AI ticker (Merkez'in canlı spiker cümlesini polling ile yansıtır) + arkasında aksesuar sparkline (İşlem/sn son ~40 örnek — mevcut poll verisinden, **ek istek yok**).
+  - `YoraSpikerServisi.SonYayin()` → mevcut `_sonCumle`/`_sonKaynak` RAM durumunu kilit altında salt-okur; **yeni LLM çağrısı yok, pencere sayacına dokunmaz**. `YoraKumandaServisi.DurumOzeti()` bunu okuyup DTO'ya koyar.
+
+- **Eklenen CSS değişkenleri** (`yora.css` `:root`): veri renkleri `--yora-cyan #00f0ff` · `--yora-yesil #00ff9d` · `--yora-sari #ffb703` · `--yora-turuncu #ff7a1f` · `--yora-kirmizi #ff0055` · `--yora-mor #b98cff` (+ `--yora-vurgu` cyan alias, eski kod için); yüzeyler `--yora-zemin/-2`, `--yora-cam/-2`, `--yora-kati/-2/-3`, `--yora-cizgi/-2`; metin `--yora-metin/-soluk/-cok-soluk`; glow `--yora-glow-{cyan,yesil,sari,kirmizi,mor}`; tipografi `--yora-mono` / `--yora-sans`; geometri `--yora-r/-2/-3`. Mobilde eşdeğerleri `--k-*` (yeni: `--k-cyan/-yesil/-sari/-turuncu/-kirmizi/-mor`, `--k-mono/-sans`).
+
+- **`backdrop-filter` (blur) NEREDE KULLANILMADI** (performans — saniyede ~10 güncellenen yüzeyler): 3 kanallı log listeleri ve log satırları · senaryo kartları (Kanal B) · sparkline SVG'leri · alarm katmanı (`.yora-alarm-katman`) · jüri kumanda şeridi (`.yora-kumanda-serit`) · metrik kart vurgu animasyonu. **Blur KULLANILDI** (yalnız seyrek güncellenen): üst bar, 6 metrik kartı, 2 grafik paneli, spiker paneli, doğrulama paneli, dropdown menü, onay modalı, senaryo seçim banner'ı. Mobilde: PIN kutuları, slider yuvası, ticker, metrik kartları — hepsi seyrek güncellenir.
+
+- **Çekirdek JS render döngüsü TEYİDİ:** SignalR paket işleme (`paketIsle` + batch `_logKanallariniAkit`), rAF çizim döngüsü (`_cizimDongusu`), 4 ayrı kirli bayrak (`_metrikKirli`/`_spikerKirli`/`_kumandaKirli`/`_alarmKirli`) ve `setTimeout` iptal mekanizmaları (`_spikerZ1/Z2`, `_kartVurguZ`) **hiç değiştirilmedi**. `yora.js` diff'i yalnızca: (a) kronometre bölümü — kendi `setInterval`'i + tek DOM düğümü, render yolundan bağımsız; (b) `durumGoster()` içine kronometre kancası — `paketIsle`/rAF path'inde değil; (c) Chart.js config fonksiyonları — statik renk sabitleri, `_cizimDongusu`'ndeki `.update("none")` çağrılarına ek maliyet getirmez.
+
+- **DB Değişikliği:** Yok.
+
+- **SignalR Etkisi:** Yok (yeni hub metodu/olayı yok; `topluPaket`/`durumGuncellendi`/`seansSifirlandi` ve `"kumanda"`/`"spiker"`/`"kumandaBaglandi"` paket sözleşmeleri aynen). Mobil ticker SignalR değil mevcut polling (`Durum()`) üzerinden beslenir.
+
+- **YEDA/YAZA Etkisi:** Yok. `FazHaritasi.cs` güncellenmedi (yeni controller/action yok). `YazaAyar` etkilenmedi. `git status` + `git diff Yaza/` **boş** — YAZA'ya tek dosya dokunulmadı.
+
+- **Sonuç ve Etki:** Merkez artık tek bakışta okunur bir taktiksel köprü (1280px+ / ~820px+ yükseklikte kaydırmasız; altında gerekirse dikey akar). Kumanda tek parmakla tam kontrol + telefonda canlı YORA AI cümleleri. Görsel kimlik YAZA'dan tamamen ayrıştı.
+
+- **Risk ve Dikkat:**
+  - `MvcBuildViews=false` → `.cshtml` Razor'u derlemede doğrulanmadı; brace/paren/`@@` denetimlerini elle yaptım ama **canlıda `/Yora/Merkez` ve `/Yora/Kumanda` bir kez açılıp** görülmeli (auth + çalışan koşu gerektirdiği için ben statik harness ile önizledim — gönderdiğim 2 HTML).
+  - `backdrop-filter` ~9 cam bölge (Merkez) — statik, animasyonsuz; yine de çok zayıf GPU'lu sunum makinesinde F12 → Rendering ile "Paint flashing" bir kez kontrol edilmeli. Gerekirse `.yora-metrik-kart` blur'u düşürülebilir (tek satır).
+  - `YoraSpikerServisi.SonYayin()` → `_kilit` kısa süre tutulur; `AlarmSeviyesiOku` zaten `DurumOzeti()` çağırıyordu, döngü/deadlock yok (lock reentrant + I/O yok).
+
+- **Yapılmayanlar:**
+  - `.yora-qr-koseli*` (Merkez'de karşılık gelen DOM'u olmayan dormant bileşen) — yalnız yeni temayla uyumlu hale getirildi, canlandırılmadı (kapsam dışı, "eksiltme" değil — zaten bağlı değildi).
+  - Mobil ticker koşu durduğunda son cümleyi kısa süre tutar (Merkez ile aynı davranış); `pinEkraninaDon` → `feedSifirla` ile temizlenir.
+  - Kapanış raporu (Parça 7) hâlâ yok — bu görevin kapsamında değildi.
+
+---
+
+- OBSbbs/Yora/Content/yora.css & OBSbbs/Yora/Scripts/yora.js & OBSbbs/Yora/Views/Shared/_YoraLayout.cshtml Güncellendi && OBSbbs/Yora/Views/Yora/Merkez.cshtml & OBSbbs/Yora/Views/YoraKumanda/Index.cshtml & OBSbbs/Yora/Services/YoraSpikerServisi.cs & OBSbbs/Yora/Services/YoraKumandaServisi.cs Güncellendi
+YORA Merkez ve Kumanda arayüzleri "Premium Siber Komuta" temasına geçirildi (CSS değişken sistemi, cam paneller, neon veri renkleri, tek-ekran taktiksel grid, siber modal, premium mobil slider); çalışmayan kronometre canlı hale getirildi, Chart.js yeni temaya entegre edildi ve Merkez'in canlı YORA AI spiker cümlesi salt-okuma bir accessor ile mobil kumandaya ticker olarak yansıtıldı — SignalR/rAF/kirli-bayrak çekirdek render mantığı ve YAZA aynen korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

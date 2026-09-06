@@ -162,6 +162,13 @@ namespace OBSbbs.Yora.Services
         /// <summary>Son yayinlanan cumle (birebir ayni cumleyi tekrar yayinlamamak icin).</summary>
         private static string _sonCumle;
 
+        /// <summary>
+        /// Son yayinlanan cumlenin kaynagi ("ai" | "yerel"). <see cref="_sonCumle"/>
+        /// ile birlikte kilit altinda yazilir; mobil kumandanin <see cref="SonYayin"/>
+        /// ile SALT-OKUMA yansimasi icin tutulur (yeni AI cagrisi URETMEZ).
+        /// </summary>
+        private static string _sonKaynak;
+
         /// <summary>Ardisik Katman 1 basarisizlik sayaci.</summary>
         private static int _ardisikHata;
 
@@ -200,6 +207,7 @@ namespace OBSbbs.Yora.Services
                     _oncekiPencere = null;
                     _sonYayinlananOzet = null;
                     _sonCumle = null;
+                    _sonKaynak = null;
                     _ardisikHata = 0;
                     _sonOrnekZamani = DateTime.MinValue;
                     _pencereBaslangicUtc = DateTime.UtcNow;
@@ -584,6 +592,7 @@ namespace OBSbbs.Yora.Services
                     }
 
                     _sonCumle = cumle;
+                    _sonKaynak = kaynak;
                     _sonYayinlananOzet = ozet;
                 }
 
@@ -611,6 +620,58 @@ namespace OBSbbs.Yora.Services
         private static bool PencereGecerliMi(long pencereNo)
         {
             return _calisiyor && Interlocked.Read(ref _pencereNo) == pencereNo;
+        }
+
+        // =====================================================================
+        // API 3 — Son yayinlanan cumlenin SALT-OKUMA yansimasi
+        // =====================================================================
+
+        /// <summary>
+        /// Merkez ekranindaki YORA AI spiker panelinde SU AN DURAN cumleyi ve
+        /// kaynagini ("ai"/"yerel") dondurur; henuz cumle yoksa <c>null</c>.
+        /// <para>
+        /// Mobil kumanda (<see cref="YoraKumandaServisi.DurumOzeti"/>) bu metodu
+        /// polling ile okuyup ayni cumleyi telefonda bir ticker olarak gosterir.
+        /// SALT OKUMADIR: yeni bir LLM cagrisi URETMEZ, pencere sayacina
+        /// dokunmaz, yalnizca kilit altinda tutulan mevcut RAM durumunu (
+        /// <see cref="_sonCumle"/> / <see cref="_sonKaynak"/>) yuzeye cikarir.
+        /// Kosu baslarken <see cref="Baslat"/> bu alanlari temizler.
+        /// </para>
+        /// Exception sizdirmaz (Bolum 10).
+        /// </summary>
+        public static YoraSonSpiker SonYayin()
+        {
+            try
+            {
+                lock (_kilit)
+                {
+                    if (string.IsNullOrEmpty(_sonCumle))
+                    {
+                        return null;
+                    }
+
+                    return new YoraSonSpiker
+                    {
+                        Cumle = _sonCumle,
+                        Kaynak = _sonKaynak
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(YoraSabitler.LOG_ONEKI_AI + " SonYayin hatasi: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Son yayinlanan spiker cumlesi + kaynagi (salt-okuma yansima taşıyıcısı).</summary>
+        public sealed class YoraSonSpiker
+        {
+            /// <summary>Ekranda duran cumle.</summary>
+            public string Cumle { get; set; }
+
+            /// <summary>Cumlenin kaynagi: "ai" | "yerel".</summary>
+            public string Kaynak { get; set; }
         }
 
         // =====================================================================
