@@ -60,7 +60,7 @@
                 <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / @maksKredi Kredi</span>
             </div>
             <div class="ydcu-kredi-bar-disi">
-                <div class="ydcu-kredi-bar-ici @baslangicRenk" id="canliKrediBar" style="width:@(baslangicYuzde)%;"></div>
+                <div class="ydcu-kredi-bar-ici @baslangicRenk @(baslangicYuzde >= 100 ? "ydcu-bar-dolu" : "")" id="canliKrediBar" style="width:@(baslangicYuzde)%;"></div>
             </div>
         </div>
 
@@ -134,19 +134,30 @@
         </div>
     }
 
-    <!-- ============ DERS LİSTESİ TABLOSU ============ -->
-    <div class="table-responsive">
-        <table class="table table-sm table-hover ydcu-ders-tablosu">
+    <!-- ============ DERS LİSTESİ ============
+         Tek <table>. Masaüstünde klasik tablo; < 768px'te thead gizlenir,
+         her satır flex "kart"a döner (chk | kod+detay | Seç). Mobil detay
+         2. hucrenin icinde (.d-md-none) yasar; ayri blok / ikinci dongu YOK,
+         bu yuzden data-id / .ydcu-toplu-checkbox / .ydcu-sec-btn / closest tr
+         JS kancalari hic degismeden calisir. -->
+    <!-- DİKKAT: Bootstrap'in "table-responsive" sınıfı KASITLI olarak KULLANILMADI.
+         Site.css @@media (max-width:767.98px) içinde ".table-responsive > .table"
+         için "min-width: 620px !important" + "white-space: nowrap" zorluyor; bu da
+         mobilde tabloyu ekrandan taşırıp "Seç" butonunu görünmez yapıyordu.
+         Kendi sarmalımız (.ydcu-tablo-sarmal) mobilde kart düzenine geçtiği için
+         yatay kaydırmaya hiç ihtiyaç yok. -->
+    <div class="ydcu-tablo-sarmal">
+        <table class="table table-hover ydcu-ders-tablosu">
             <thead>
                 <tr>
-                    <th style="width:36px;"></th>
+                    <th class="ydcu-col-chk"></th>
                     <th>Ders Kodu</th>
-                    <th>Ders Adı</th>
-                    <th>Öğretim Görevlisi</th>
-                    <th>Kredi</th>
-                    <th>Kontenjan</th>
-                    <th>Gün / Saat</th>
-                    <th>Aksiyon</th>
+                    <th class="d-none d-md-table-cell">Ders Adı</th>
+                    <th class="d-none d-md-table-cell">Öğretim Görevlisi</th>
+                    <th class="d-none d-md-table-cell">Kredi</th>
+                    <th class="d-none d-md-table-cell">Kontenjan</th>
+                    <th class="d-none d-md-table-cell">Gün / Saat</th>
+                    <th class="text-md-right">Aksiyon</th>
                 </tr>
             </thead>
             <tbody id="dersTabloGovdesi">
@@ -157,29 +168,46 @@
                         string satirClass = ders.ZatenSecildiMi ? "ydcu-satir-eklendi" : (ders.KontenjanDoluMu ? "ydcu-satir-dolu" : "");
                         if (ders.AlttanDersMi) { satirClass += " ydcu-satir-alttan"; }
                         <tr data-id="@ders.DersID" class="@satirClass.Trim()" data-alttan="@(ders.AlttanDersMi ? "1" : "0")">
-                            <td>
+                            <td class="ydcu-col-chk align-middle">
                                 @if (ders.SecilebilirMi)
                                 {
                                     <input type="checkbox" class="ydcu-toplu-checkbox" data-id="@ders.DersID" data-kredi="@ders.Kredi" data-ders-kod="@ders.DersKodu" />
                                 }
                             </td>
-                            <td>
+                            <td class="align-middle">
                                 <strong>@ders.DersKodu</strong>
                                 @if (ders.AlttanDersMi)
                                 {
                                     <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">ALTTAN</span>
                                 }
+
+                                <!-- MOBİL DETAY (yalnızca < 768px) -->
+                                <div class="d-md-none ydcu-mobil-detay">
+                                    <div class="ydcu-mobil-ad">@ders.DersAd</div>
+                                    <div class="ydcu-mobil-haplar">
+                                        @if (!string.IsNullOrEmpty(ders.OgretmenAd))
+                                        {
+                                            <span class="ydcu-hap ydcu-hap-hoca">@ders.OgretmenAd</span>
+                                        }
+                                        <span class="ydcu-hap">@ders.Kredi kredi</span>
+                                        <span class="ydcu-hap">Kont. @ders.DoluKontenjan/@ders.Kontenjan</span>
+                                        @if (!string.IsNullOrEmpty(ders.GunSaatBilgisi))
+                                        {
+                                            <span class="ydcu-hap">@ders.GunSaatBilgisi</span>
+                                        }
+                                    </div>
+                                </div>
                             </td>
-                            <td>@ders.DersAd</td>
-                            <td class="text-muted">@ders.OgretmenAd</td>
-                            <td>@ders.Kredi</td>
-                            <td>
+                            <td class="d-none d-md-table-cell align-middle ydcu-hucre-ad">@ders.DersAd</td>
+                            <td class="d-none d-md-table-cell align-middle text-muted">@ders.OgretmenAd</td>
+                            <td class="d-none d-md-table-cell align-middle">@ders.Kredi</td>
+                            <td class="d-none d-md-table-cell align-middle">
                                 <span class="ydcu-kontenjan-metin">
                                     <span class="ydcu-dolu-deger">@ders.DoluKontenjan</span> / @ders.Kontenjan
                                 </span>
                             </td>
-                            <td class="text-muted">@ders.GunSaatBilgisi</td>
-                            <td>
+                            <td class="d-none d-md-table-cell align-middle text-muted">@ders.GunSaatBilgisi</td>
+                            <td class="text-md-right align-middle ydcu-col-aksiyon">
                                 @if (ders.ZatenSecildiMi)
                                 {
                                     <span class="ydcu-eklendi-rozet">
@@ -204,7 +232,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Görüntülenecek ders bulunamadı.</td>
+                        <td colspan="8" class="text-center text-muted py-4 ydcu-bos-satir">Görüntülenecek ders bulunamadı.</td>
                     </tr>
                 }
             </tbody>
@@ -263,25 +291,68 @@
 
     .ydcu-kredi-bar-disi {
         width: 100%;
-        height: 12px;
-        background: #F1F5F9;
+        height: 14px;
+        background: #EEF2F6;
         border-radius: 999px;
         overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, .12);
     }
 
     .ydcu-kredi-bar-ici {
         height: 100%;
         border-radius: 999px;
-        transition: width .6s ease, background-color .4s ease;
+        transition: width .6s ease, background-color .4s ease, box-shadow .4s ease;
+        /* Doluluk oranına göre dinamik renk: sunucu/istemci bg-* sınıflarını
+           üretmeye devam eder; buradaki eşleme yalnızca görsel katmandır. */
+        background: linear-gradient(90deg, #14B8A6, #0EA5B7);
+        box-shadow: 0 0 0 1px rgba(14, 165, 183, .18);
     }
+
+        /* %0–~70: kurumsal yumuşak teal/mavi (sunucu: bg-success) */
+        .ydcu-kredi-bar-ici.bg-success {
+            background: linear-gradient(90deg, #14B8A6, #0EA5B7);
+            box-shadow: 0 0 0 1px rgba(14, 165, 183, .18);
+        }
+
+        /* ~71–95: göz yormayan kehribar / uyarı (sunucu: bg-info) */
+        .ydcu-kredi-bar-ici.bg-info {
+            background: linear-gradient(90deg, #F59E0B, #F5B315);
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, .22);
+        }
+
+        /* ~96–99: doygun kehribar (sunucu: bg-warning) */
+        .ydcu-kredi-bar-ici.bg-warning {
+            background: linear-gradient(90deg, #F97316, #F59E0B);
+            box-shadow: 0 0 0 1px rgba(249, 115, 22, .25);
+        }
+
+        /* %100 — limit doldu: şık başarı yeşili (her sınıfı ezer) */
+        .ydcu-kredi-bar-ici.ydcu-bar-dolu {
+            background: linear-gradient(90deg, #16A34A, #22C55E) !important;
+            box-shadow: 0 0 0 1px rgba(22, 163, 74, .28), 0 0 10px rgba(34, 197, 94, .35) !important;
+        }
 
     .ydcu-toplu-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: .4rem;
         white-space: nowrap;
         flex-shrink: 0;
+        border-radius: 9px;
+        font-weight: 700;
+        padding: .5rem 1rem;
+        transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
     }
+
+        .ydcu-toplu-btn:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, .28);
+        }
+
+        .ydcu-toplu-btn:not(:disabled):active {
+            transform: translateY(0);
+        }
 
         .ydcu-toplu-btn:disabled {
             opacity: .55;
@@ -291,11 +362,25 @@
     .ydcu-uyari-panel {
         display: flex;
         align-items: flex-start;
-        gap: .65rem;
-        border-radius: 10px;
-        padding: .9rem 1.1rem;
+        gap: .7rem;
+        border-radius: 12px;
+        padding: .95rem 1.15rem;
         font-size: .85rem;
+        line-height: 1.55;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
     }
+
+        .ydcu-uyari-panel > .svg-ikon {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+        }
+
+        .ydcu-uyari-panel strong {
+            display: inline-block;
+            margin-bottom: .1rem;
+        }
 
         .ydcu-uyari-panel.danger {
             background: var(--ydcu-hata-zemin);
@@ -357,9 +442,46 @@
             border: 1px solid var(--ydcu-gumus);
         }
 
+    /* Sarmal yalnızca kenarlık + gölge taşır; overflow:hidden YOK
+       (thead'i aşağı kaydıran / üstte yapay boşluk yaratan kaynak buydu). */
+    .ydcu-tablo-sarmal {
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+        overflow-x: auto;   /* yalnızca masaüstü güvenlik payı; mobilde kart düzeni */
+    }
+
     .ydcu-ders-tablosu {
         background: #fff;
+        margin-bottom: 0;
     }
+
+        /* thead kartın en üst çizgisine sıfır oturur: üst kenarlık/boşluk yok */
+        .ydcu-ders-tablosu thead th {
+            border-top: 0;
+            border-bottom: 2px solid var(--ydcu-gumus);
+            padding: .8rem .7rem;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+            color: var(--ydcu-celik);
+        }
+
+        .ydcu-ders-tablosu tbody td {
+            padding: .85rem .7rem;
+            vertical-align: middle;
+            font-size: .84rem;
+        }
+
+        .ydcu-ders-tablosu .ydcu-hucre-ad {
+            font-weight: 600;
+            color: var(--ydcu-antrasit);
+        }
+
+        .ydcu-col-chk {
+            width: 40px;
+        }
 
     .ydcu-toplu-checkbox {
         width: 16px;
@@ -401,18 +523,37 @@
         }
 
     .ydcu-sec-btn {
-        background: var(--ydcu-bilgi-yazi, #1D4ED8);
-        border-color: var(--ydcu-bilgi-yazi, #1D4ED8);
+        background: var(--ydcu-bordo, #8A1538);
+        border: 1px solid var(--ydcu-bordo, #8A1538);
         color: #fff;
         font-weight: 700;
-        min-width: 64px;
+        min-width: 66px;
+        border-radius: 8px;
+        padding: .38rem .95rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
+        transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
     }
 
-        .ydcu-sec-btn:hover {
-            background: #1741B0;
-            border-color: #1741B0;
+        .ydcu-sec-btn:hover,
+        .ydcu-sec-btn:focus {
+            background: var(--ydcu-bordo, #8A1538);
+            border-color: var(--ydcu-bordo, #8A1538);
             color: #fff;
+            filter: brightness(.92);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(var(--ydcu-bordo-rgb, 138, 21, 56), .28);
         }
+
+        .ydcu-sec-btn:active {
+            transform: translateY(0);
+            filter: brightness(.85);
+        }
+
+    /* Kontenjanı/kredisi dolu veya zaten seçilmiş satırlarda net görsel geri bildirim */
+    tr.ydcu-satir-dolu .badge-danger {
+        box-shadow: none;
+        opacity: 1;
+    }
 
     /* FXB8.3 — Alttan ders şeridi, rozeti ve filtresi */
     tr.ydcu-satir-alttan {
@@ -461,6 +602,132 @@
             margin: 0;
             cursor: pointer;
         }
+
+    /* Mobil detay bloğu — masaüstünde .d-md-none zaten gizler */
+    .ydcu-mobil-detay {
+        margin-top: .35rem;
+    }
+
+    .ydcu-mobil-ad {
+        font-weight: 700;
+        font-size: .9rem;
+        color: var(--ydcu-antrasit);
+        line-height: 1.3;
+    }
+
+    .ydcu-mobil-haplar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem;
+        margin-top: .4rem;
+    }
+
+        .ydcu-mobil-haplar .ydcu-hap {
+            display: inline-block;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            background: #F1F5F9;
+            color: var(--ydcu-celik);
+            font-size: .7rem;
+            font-weight: 700;
+            padding: .16rem .45rem;
+            border-radius: 6px;
+        }
+
+        .ydcu-mobil-haplar .ydcu-hap-hoca {
+            background: var(--ydcu-bilgi-zemin);
+            color: var(--ydcu-bilgi-yazi);
+        }
+
+    /* ================================================================
+       MOBİL (< 768px, Bootstrap "md" eşiği): thead gizlenir, her <tr>
+       tek bir şık karta döner. 2. hücre (kod + .ydcu-mobil-detay) büyür,
+       aksiyon hücresi sağda sabit kalır — ortada boşluk / yatay taşma yok.
+       ================================================================ */
+    @@media (max-width: 767.98px) {
+        .ydcu-tablo-sarmal {
+            border: 0;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .ydcu-ders-tablosu,
+        .ydcu-ders-tablosu tbody {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0 !important;   /* Site.css'ten miras 620px'i ez */
+        }
+
+            .ydcu-ders-tablosu thead {
+                display: none;
+            }
+
+            .ydcu-ders-tablosu tbody tr {
+                display: flex;
+                align-items: flex-start;
+                gap: .55rem;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                white-space: normal;      /* miras "nowrap" varsa iptal */
+                background: #fff;
+                border: 1px solid var(--ydcu-gumus);
+                border-radius: 12px;
+                padding: .75rem .8rem;
+                margin-bottom: .7rem;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+            }
+
+            .ydcu-ders-tablosu tbody tr.ydcu-satir-alttan {
+                box-shadow: inset 4px 0 0 var(--ydcu-hata-yazi, #E11D48), 0 1px 3px rgba(15, 23, 42, .05);
+            }
+
+            .ydcu-ders-tablosu tbody td {
+                display: block;
+                border: 0 !important;
+                padding: 0 !important;
+                white-space: normal !important;   /* miras "nowrap" iptal */
+                max-width: 100%;
+            }
+
+                /* checkbox */
+                .ydcu-ders-tablosu tbody td.ydcu-col-chk {
+                    flex: 0 0 auto;
+                    width: auto;
+                    padding-top: .15rem !important;
+                }
+
+                /* kod + mobil detay: kalan alanı doldurur, taşmayı keser */
+                .ydcu-ders-tablosu tbody td:nth-child(2) {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                }
+
+                /* aksiyon: sağda, dokunmatik dostu */
+                .ydcu-ders-tablosu tbody td.ydcu-col-aksiyon {
+                    flex: 0 0 auto;
+                    text-align: right;
+                }
+
+                    .ydcu-ders-tablosu tbody td.ydcu-col-aksiyon .ydcu-sec-btn {
+                        min-height: 40px;
+                        padding: .5rem 1.1rem;
+                        font-size: .85rem;
+                        white-space: nowrap;
+                    }
+
+            .ydcu-ders-tablosu tbody td.ydcu-bos-satir {
+                flex: 1 1 100%;
+                text-align: center;
+                padding: 1rem 0 !important;
+            }
+
+        .ydcu-toplu-btn {
+            width: 100%;
+        }
+    }
 </style>
 
 @section Scripts {
@@ -500,6 +767,8 @@
                 var $bar = $('#canliKrediBar');
 
                 $bar.removeClass('bg-success bg-info bg-warning').addClass(renk);
+                // Salt görsel: %100'de şık başarı yeşili (eşik/AJAX mantığına dokunmaz).
+                $bar.toggleClass('ydcu-bar-dolu', yuzde >= 100);
                 $bar.css('width', yuzde + '%');
                 $('#canliKrediMetin').text(yeniKredi + ' / ' + MAKS_KREDI + ' Kredi');
             }

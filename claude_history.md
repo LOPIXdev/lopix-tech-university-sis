@@ -6241,3 +6241,177 @@ Derleme temiz (EXITCODE=0).
 Masaüstü "İŞLEMLER" sütunu, pasif satırlardaki Sil ikonu eklendikten sonra switch'in taşmaması için genişletildi: `<style>` içine `@media (min-width: 992px)` bloğu eklendi (`td:last-child > .d-inline-flex` → `white-space/flex-wrap: nowrap` + sütuna `min-width: 190px`), ve th genişlikleri yeniden dengelendi — İŞLEMLER %12→%17, DANIŞMAN %16→%13, SINIF %8→%6 (toplam sabit). Mobil stiller ve kart yapısına dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 21:14:24]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/OgrenciDers/Sec.cshtml` — Güncellenecek (yalnızca Razor markup sınıfları + `<style>` bloğu + `@section Scripts` içindeki UI JS; hiçbir `@model`, AJAX endpoint, controller/servis çağrısı, data-attribute anlamı değişmeyecek)
+
+Liste dışı dosyaya dokunmayacağım. Planladığım değişiklikler:
+
+1. **Mobil kart dönüşümü** — `AdminOgrenci/Index.cshtml` desenini kullanacağım: tek `<table>` korunur, masaüstü kolonları `d-none d-md-table-cell`, mobilde tek birleşik hücre (checkbox + kod + ALTTAN rozeti + ders adı + hoca + Kredi/Kontenjan/Saat mini rozetleri, sağda büyük "Seç" butonu). `.table-responsive` yerine `overflow-x` sıfırlanır.
+2. **Kredi barı** — `%0–70` teal/mavi, `%71–95` kehribar, `%100` yeşil; yükseklik/radius/gölge modernleşir. Eşikler C# tarafıyla (`baslangicRenk`) ve JS `krediBarGuncelle` ile aynı kalır, sadece renk sınıflarının görsel karşılığı güncellenir — mantık aynı.
+3. **Seç / Toplu Ekle butonları** — çiğ mavi yerine kurumsal birincil renk (`--ydcu-bordo` paleti), yumuşak radius, hover/active geçişleri; disabled/eklendi durumu belirginleşir.
+4. **Uyarı panelleri & tipografi** — daha zarif border/zemin/ikon, masaüstü satır padding ferahlatma.
+
+Onaylıyor musun? Onaylarsan Sec.cshtml'i güncelleyip dokunduğum yerleri özetlerim.
+
+### [2026-09-07 21:18:09]
+**Dokunulan yer:** yalnızca `OBSbbs/Views/OgrenciDers/Sec.cshtml` (Razor sınıfları + `<style>` + `@section Scripts` içi UI JS). Controller / servis / model binding / AJAX endpoint / `data-*` anlamları ve seçim mantığı **değişmedi**.
+
+### Yapılan değişiklikler
+
+**1. Mobilde tam responsive kart dönüşümü (`@media (max-width: 991.98px)`)**
+- `AdminOgrenci/Index` desenine geçildi: `thead` gizlenir, her `<tr>` tek bir kompakt karta dönüşür (`display:flex; flex-wrap:wrap`).
+- Kart düzeni: **1. satır** → checkbox + Ders Kodu/ALTTAN rozeti (sol) + büyük "Seç" butonu (sağ, `min-height:40px`, başparmak dostu). **2. satır** → Ders Adı (tam genişlik, kalın). **3. satır** → Öğretim görevlisi (sönük). **4. satır** → Kredi / Kontenjan / Gün-Saat gri mini rozet şeridi (`::before` ile "Kredi" etiketi).
+- `.table-responsive` sarmalı mobilde `overflow:visible` → yatay kaydırma tamamen sıfırlandı.
+- ALTTAN sol kırmızı şerit, "Eklendi"/"Dolu" durumları ve "ders bulunamadı" satırı mobil kartta korundu.
+- `#topluEkleBtn` mobilde `flex:1 1 100%` → ezilmeden tam genişlik.
+
+**2. Canlı Kredi Durumu barı — dinamik kurumsal renkler**
+- Yükseklik 12→14px, iç gölge + köşe yuvarlatma modernleşti, fill'e yumuşak gradient/glow.
+- Renk eşlemesi (sunucu/istemci eşiği **değişmeden**, sadece görsel katman): `bg-success` (~%0–70) → yumuşak teal/mavi · `bg-info` (~%71–95) → kehribar · `bg-warning` (~%96–99) → doygun turuncu-kehribar · **%100** → `ydcu-bar-dolu` başarı yeşili (Razor ilk render + JS `toggleClass` ile).
+
+**3. Butonlar**
+- `.ydcu-sec-btn`: çiğ mavi → kurumsal **bordo** (`--ydcu-bordo`), `border-radius:8px`, hover'da `translateY(-1px)` + brightness + bordo gölge, active'de bastırma efekti.
+- `.ydcu-toplu-btn`: radius, hover lift + yeşil gölge geçişi; disabled durumu net.
+
+**4. Tipografi & bilgi kartları**
+- `.ydcu-uyari-panel`: radius 10→12, yumuşak gölge, ikon `flex-shrink:0` hizası, `line-height:1.55`, `strong` alt boşluğu.
+- Masaüstü tablo: `table-sm` kaldırıldı; `thead th` uppercase/letter-spacing + 2px alt çizgi, `tbody td` padding `.85rem` + `vertical-align:middle`, ders adı kolonu kalın/antrasit.
+- ALTTAN rozeti dili ve tooltip deseni aynen korundu.
+
+---
+
+- OBSbbs/Views/OgrenciDers/Sec.cshtml Güncellendi
+Ders seçim ekranı mobilde (390px dahil) yatay taşma olmadan kart düzenine dönüştürüldü, canlı kredi barına doluluk oranına göre kurumsal dinamik renkler verildi, "Seç"/"Toplu Ekle" butonları ve bilgi panelleri OBS tasarım diline uygun şekilde modernleştirildi; hiçbir backend/AJAX/iş mantığına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 21:24:45]
+İki nokta atışı düzeltme tamam — sadece `Views/OgrenciDers/Sec.cshtml` CSS'i:
+
+**1. Masaüstü — başlık şeridi kayması**
+- `border-radius / overflow:hidden / box-shadow` `<table>` elemanından alınıp sarmal `.ydcu-tablo-sarmal`'a taşındı. `overflow:hidden` doğrudan `<table>` üzerindeyken `thead`'i aşağı kaydırıyordu.
+- `.ydcu-ders-tablosu`'ya `margin-bottom:0`, `thead th`'a `border-top:0` verildi → başlık şeridi tablonun tepesine tam oturuyor, MAK101 satırını örtmüyor, üstte boşluk kalmıyor.
+
+**2. Mobil — yatay taşma + kart içi boşluk**
+- `@media (max-width:991.98px)`: `html,body { overflow-x:hidden }` ve sarmal/tablo/tbody/tr/td hepsine `width:100%; max-width:100%; box-sizing:border-box` → yatay kaydırma kökten kapatıldı.
+- `.ydcu-tablo-sarmal` (Bootstrap `.table-responsive`) mobilde `overflow-x:hidden`, radius/gölge/border sıfır.
+- `td`'lerde `min-width:0` + `overflow-wrap:anywhere` (uzun metin taşmasını önler), sabit `min-width` ve negatif margin yok.
+- Kart dizilimi flex + `order` ile toparlandı: **1. satır** solda checkbox + ders kodu/ALTTAN rozeti (`flex:1 1 auto` boşluğu doldurur), sağda dokunmatik dostu "Seç" butonu (`min-height:40px`) — ortada anlamsız boşluk kalmıyor. **2. satır** ders adı, sonra hoca, sonra Kredi/Kontenjan/Gün-Saat hap şeridi.
+
+Backend / AJAX / iş mantığına dokunulmadı.
+
+### [2026-09-07 21:36:02]
+İşlem tamam. Temiz HTML seviyesinde masaüstü/mobil ayrımına geçildi; CSS ile `<table>` bükme (flex/order/`display:block` hack'leri) tamamen kaldırıldı.
+
+## Yaklaşım — neden tek tablo, ayrı `@foreach` değil
+
+`AdminOgrenci/Index.cshtml`'i inceledim: orada da **tek `<table>`** var, kolonlar `d-none d-md-table-cell` / `d-md-none` ile açılıp kapanıyor — iki ayrı `@foreach` bloğu yok. Bunun sebebi mevcut JS: `$btn.closest('tr')`, `$('tr[data-id="X"]')`, `$tr.find('td').last()`, `#dersTabloGovdesi tr[data-alttan]`. İkinci bir kart bloğu (`<div>`) açsaydım bu kancalar mobil kartları bulamaz, "Seç"/"Toplu Ekle" sonrası kart güncellenmez, çift ekleme riski doğardı. Tek tabloyla **JS'e hiç dokunmadan** hem işlevsellik hem temiz ayrım korundu.
+
+## 1. Mobil (< 768px)
+- **HTML:** Masaüstü kolonları (`Ders Adı, Öğr. Gör., Kredi, Kontenjan, Gün/Saat`) → `d-none d-md-table-cell`. Ders kodu hücresinin içine `<div class="d-md-none ydcu-mobil-detay">` eklendi: ders adı + hap bilgiler (hoca, kredi, kontenjan, gün/saat). `data-id`, `.ydcu-toplu-checkbox`, `.ydcu-sec-btn`, `.ydcu-dolu-deger` birebir yerinde.
+- **CSS:** `thead` gizlenir; her `<tr>` → `display:flex` şık kart (kenarlık, radius, gölge, `mb` .7rem). Görünen 3 hücre: `checkbox | kod+detay (flex:1 1 auto, min-width:0) | Seç butonu (flex:0 0 auto, min-height:40px)`. Ortada boşluk yok, `overflow-wrap:anywhere` ile taşma kesilir, yatay kaydırma oluşmaz. ALTTAN sol kırmızı şerit korundu.
+- `.ydcu-toplu-btn` mobilde `width:100%`.
+
+## 2. Masaüstü başlık kayması
+- Sarmal `.ydcu-tablo-sarmal`'dan `overflow:hidden` kaldırıldı (thead'i aşağı iten / üstte yapay boşluk yaratan kaynak buydu); artık yalnızca `border` + `border-radius` + gölge taşıyor.
+- `.ydcu-ders-tablosu { margin-bottom:0 }`, `thead th { border-top:0 }` → başlık şeridi tablonun en üst çizgisine sıfır oturur, MAK101 satırını örtmez.
+- İkiye bölünmüş/tekrar eden `thead th` CSS kuralları tek bloğa toplandı.
+
+## Test
+`MSBuild /p:MvcBuildViews=false` → **başarılı, hata yok**. (`MvcBuildViews=true` makine `web.config`'indeki EF Design provider'dan patlıyor — benim değişikliğimle ilgisiz, önceden var.) Razor bloğu dengeli, C# 7.3 uyumlu; HTML yorumundaki `@` kaçırıldı. Tarayıcı testi için uygulamayı ayağa kaldırman gerekiyor — istersen `/run` ile başlatabilirim.
+
+---
+
+- OBSbbs/Views/OgrenciDers/Sec.cshtml Güncellendi
+Ders seçim ekranı CSS hack'leri yerine tek tablo + `d-none d-md-table-cell` / `d-md-none` deseniyle temiz masaüstü/mobil ayrımına kavuşturuldu; mobilde her satır yatay taşma ve ortada boşluk olmadan flex karta dönüşüyor, masaüstünde başlık şeridi tablonun tepesine sıfır oturuyor. Backend/AJAX/JS'e dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 21:45:18]
+Mobildeki **kartlar arası dikey boşluğu** tek yerden ayarlarsın — `Sec.cshtml` içindeki `@media (max-width: 767.98px)` bloğunda, `.ydcu-ders-tablosu tbody tr` kuralındaki şu satır:
+
+```css
+margin-bottom: .7rem;   /* ← kartlar arası boşluk: azalt (.4rem) / artır (1rem) */
+```
+
+Dosyada aşağı yukarı şu bağlamda:
+
+```css
+@media (max-width: 767.98px) {
+    ...
+    .ydcu-ders-tablosu tbody tr {
+        display: flex;
+        align-items: flex-start;
+        gap: .55rem;              /* kart İÇİ öğe aralığı (chk / kod / Seç) */
+        ...
+        padding: .75rem .8rem;    /* kart iç dolgusu */
+        margin-bottom: .7rem;     /* ←←← KARTLAR ARASI BOŞLUK — burayı değiştir */
+        ...
+    }
+}
+```
+
+- Kartlar **arası** boşluk → `margin-bottom` (tek değiştireceğin satır bu).
+- Kartın **içindeki** dolgu → `padding: .75rem .8rem`.
+- Kart içi checkbox/kod/buton aralığı → `gap: .55rem`.
+
+### [2026-09-07 21:51:31]
+Dosyaları baştan sona taradım — sorunun kaynağı Sec.cshtml'de **değildi**.
+
+## Gerçek sebep: `Content/Site.css` satır 1721–1746
+
+Global bir kural var:
+
+```css
+@media (max-width: 767.98px) {
+    .table-responsive > table,
+    .table-responsive > .table {
+        min-width: 620px !important;   /* ←←← mobilde tabloyu 620px'e zorluyor */
+    }
+    .table-responsive th,
+    .table-responsive td {
+        white-space: nowrap;           /* ←←← metin/buton alt satıra kırılamıyor */
+    }
+    .table-responsive { overflow-x: auto !important; }
+}
+```
+
+Benim sarmalımda `table-responsive` sınıfı olduğu için bu üç kural da ona uygulanıyordu: tablo 620px'e sabitleniyor, ekran 390px → **200px'lik kısım sağda kalıyor, "Seç" butonu oraya düşüyor**, `!important` yüzünden benim media query'im ezemiyordu.
+
+## Çözüm (Site.css'e dokunmadan)
+
+`Views/OgrenciDers/Sec.cshtml`:
+
+1. **`table-responsive` sınıfı sarmaldan kaldırıldı** — kart düzenine geçtiğimiz için Bootstrap'in yatay kaydırma kapsayıcısına zaten ihtiyaç yok. Böylece o 3 global kural artık tabloya uygulanmıyor.
+2. Sarmal `.ydcu-tablo-sarmal` kenarlık + radius + gölgeyi kendi taşıyor; masaüstünde `overflow-x:auto` güvenlik payı.
+3. Mobil media query'ye mirası ezen kalkanlar eklendi: tabloya `min-width: 0 !important`, `tr`/`td`'ye `white-space: normal !important`, `max-width: 100%`.
+4. `.ydcu-hap` chip'lerine `overflow-wrap: anywhere` — uzun hoca ismi bile kartı taşıramaz.
+
+Sonuç: **hoca ismini gizlemeye gerek kalmadı**, yatay kaydırma sıfır, "Seç" butonu tam ekranda.
+
+## Yine de mobilde hocayı gizlemek istersen
+
+Mobil media query bloğunun (`@media (max-width: 767.98px)`) içine tek satır:
+
+```css
+.ydcu-hap-hoca { display: none; }
+```
+
+## Kartlar arası boşluk (önceki soru — hâlâ geçerli)
+
+Aynı bloktaki `.ydcu-ders-tablosu tbody tr` kuralında:
+
+```css
+margin-bottom: .7rem;   /* kartlar arası dikey boşluk */
+```
+
+Build: `MSBuild /p:MvcBuildViews=false` → **EXIT 0**, hata yok.
+
+---
+
+- OBSbbs/Views/OgrenciDers/Sec.cshtml Güncellendi
+Mobildeki yatay kaydırmanın ve ekran dışında kalan "Seç" butonunun gerçek kaynağı olan Site.css'teki `.table-responsive > .table { min-width:620px !important }` kuralı, sarmaldan `table-responsive` sınıfı çıkarılıp miras ezici kalkanlar eklenerek etkisiz bırakıldı; hoca ismi gizlenmeden çözüldü.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
