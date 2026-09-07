@@ -6950,3 +6950,312 @@ Yeni dosya yok → "Include in Project" gerekmiyor.
 Sol menüde sayfaya sığmayıp aşağıda kalan öğelerin varlığını belli etmek için, alt kenarda scroll ile otomatik kaybolan gradient + chevron göstergesi eklendi; ayrıca link/başlık aralıkları sıkıştırılarak taşma en aza indirildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:34:42]
+## Sidebar Analizi — Mevcut Durum
+
+Ekran görüntüsü + `_NavbarPartial.cshtml` + `Site.css` incelendi. Sidebar üç rolde de aynı yapıyı kullanıyor: marka bloğu (logo + "YILDIZLAR YATIRIM / ÜNİVERSİTESİ" + "Öğrenci Bilgi Sistemi") → bölüm başlıkları (`.sidebar-baslik`) → ikonlu linkler (`.sidebar-link` + inline 24-viewBox SVG) → `© yıl YYÜ` altbilgi.
+
+**Ana problem:** `Site.css` içinde `.sidebar-link`, `.sidebar-baslik`, `.sidebar-marka`, `.sidebar-logo-img` kuralları **üç ayrı nesilde** tanımlı (satır ~85–425, ~1305–1573, ~2067–2299), sonuncusu `!important` ile kazanıyor. Bu yüzden görsel dil tutarsız: iki farklı "üniversite adı" tipografisi (Cinzel serif vs Montserrat), iki farklı kırmızı, iki farklı aktif-link efekti kod içinde yan yana duruyor.
+
+---
+
+## 1. Renk Sistemi
+
+Şu an sidebar'da **3 farklı kırmızı** dolaşıyor, hiçbiri marka değişkeni değil:
+
+| Yer | Mevcut | Sorun |
+|---|---|---|
+| `.uni-satir-2` ("ÜNİVERSİTESİ") | `#dc2626` (Tailwind red-600) | Marka bordosu değil |
+| Eski blok (ölü) | `#E63946` | Üçüncü kırmızı |
+| `.sidebar-link.aktif` gradient | `#8B1E28 → #A61E2B` | Tek doğru olan bu |
+| Logo | parlak kırmızı-gümüş | Referans alınmalı |
+
+**Öneri:** `:root`'taki marka paletine sabitlen, sidebar'a özel token seti tanımla:
+
+```css
+:root{
+  --sidebar-zemin:#17171A;      /* nötr, hafif sıcak siyah */
+  --sidebar-yazi:#A9ABB3;       /* pasif link (kontrast 6.9:1 ✔) */
+  --sidebar-baslik:#8A8A93;     /* bölüm başlığı — şu anki #64748b AA'da kalıyor (3.7:1) */
+  --sidebar-hover-zemin:rgba(255,255,255,.055);
+  --sidebar-aktif-zemin:rgba(192,34,45,.14);
+  --sidebar-aktif-cizgi:var(--ydcu-kirmizi);   /* #C0222D */
+  --sidebar-aktif-yazi:#FFFFFF;
+}
+```
+
+"ÜNİVERSİTESİ" kırmızısını `#dc2626` → `var(--ydcu-kirmizi)` (`#C0222D`) yap; logo, aktif link ve başlık aynı bordo ailesinden gelsin.
+
+---
+
+## 2. Tipografi / Font
+
+- `@import` yalnızca **Montserrat** yüklüyor; CSS ise `Cinzel`, `Inter`, `Plus Jakarta Sans` (yorumda) çağırıyor — hiçbiri yüklenmediği için `Times New Roman` / sistem fontuna düşüyor. `body` ise `Segoe UI`. Yani uygulamada fiilen **3 font ailesi** var.
+- Montserrat (geniş harf aralıklı, geometrik) bir üniversite ERP'sinden çok spor kulübü kimliği veriyor. Yorumlarda hedef "İTÜ Kepler / Tabler.io standardı" deniyor — o dünyada standart **Inter** veya sistem yığını.
+
+**Öneri:** Tek aile seç:
+- **Basit yol:** Montserrat'ı tamamen bırak, her yerde `Segoe UI, system-ui, -apple-system, "Inter", sans-serif`. Sıfır network maliyeti, kurumsal.
+- **Marka yolu:** Inter'i düzgün yükle (`wght@400;500;600;700`) ve body dahil her yerde kullan.
+
+Marka bloğu tipografisi (tek fonta göre):
+
+| Öğe | Mevcut | Öneri |
+|---|---|---|
+| "YILDIZLAR YATIRIM" | 1.0rem / 700 / 1.2px | **1.05rem / 700 / .3px** — asıl isim, öne çıkmalı |
+| "ÜNİVERSİTESİ" | 1.1rem / 800 / 1.5px `#dc2626` | **.8rem / 600 / 2px** `var(--ydcu-kirmizi)` — alt satır, isimden küçük |
+| "Öğrenci Bilgi Sistemi" | .75rem / 600 | **.7rem / 500** `--sidebar-baslik` |
+
+Şu an alt satır (ÜNİVERSİTESİ) üst satırdan büyük — hiyerarşi ters. Ağır `letter-spacing` + `800/900 weight` + `text-shadow`/`glow` kombinasyonu tarihli duruyor; sadeleştir.
+
+---
+
+## 3. İkonografi — Aynı ikon farklı sayfalarda
+
+`.svg-ikon` nav'da fiilen `stroke-width:2`, 19px, 24-viewBox → efektif ~2.5px, fazla kalın. **`stroke-width:1.5`** kurumsal/rafine görünüm verir (tek yerde, `.sidebar-link .svg-ikon`).
+
+Asıl sorun: **mezuniyet-kepi ikonu 4 farklı hedefte** kullanılıyor, kullanıcı ayırt edemiyor:
+
+| Link | Mevcut ikon | Öneri |
+|---|---|---|
+| Admin ▸ Fakülteler | 🎓 kep | Sütunlu bina (`bank`/`columns`) |
+| Admin ▸ Öğrenciler | 🎓 kep | Çoklu kullanıcı (`users`) |
+| Admin ▸ Mezuniyet Denetimi | 🎓 kep | Pano + tik (`clipboard-check`) |
+| Öğrenci ▸ Mezuniyet Durumu | 🎓 kep | 🎓 kep (kalsın — tek gerçek "mezuniyet") |
+| Öğrenci ▸ Notlarım | 🔒 asma kilit | Ödül/yıldız (`award`) veya `file-text` |
+| Admin ▸ Not Yönetimi | 🔒 asma kilit | `clipboard-list` / `award` |
+| Admin ▸ Dönem Ayarları | 📅 takvim | `calendar-cog` / `sliders` (Ders Programı da düz takvim kullanıyor, çakışıyor) |
+| Admin ▸ Sistem Kayıtları | dosya-satır | `scroll-text` / `shield` (log/denetim çağrışımı) |
+
+Kilit ikonunun "Notlarım / Not Yönetimi"nde olması semantik olarak yanlış (not = kilitli değil).
+
+**Tutarlı olanlar (dokunma):** dashboard = 4 kare mozaik (3 rolde de panel), Ders Seçimi / Dersler = kitap, Not Girişi = kalem, Profilim = kişi, Ders Programım = takvim-ızgara. Bunlar iyi.
+
+---
+
+## 4. Metin / Terminoloji Tutarlılığı
+
+Roller arası aynı kavram farklı yazılıyor:
+
+| Kavram | Öğrenci | Öğretmen | Admin | Öneri (hepsinde) |
+|---|---|---|---|---|
+| Ana ekran | "Öğrenci Paneli" | "Akademisyen Paneli" | "Anasayfa" | **"Genel Bakış"** (veya hepsi "Anasayfa") |
+| Öğretim elemanı | — | "Akademisyen" | "Öğretim Görevlileri" | **"Öğretim Elemanları"** — tek terim |
+| Bölüm başlığı casing | "Öğrenci İşlemleri" | "Akademisyen İşlemleri" | "YÖNETİM", "AKADEMİK KADRO & YAPI" | CSS zaten `uppercase` yapıyor → kaynakta **hepsi Title Case** yaz, tutarlılık için |
+| Giriş (çıkışta) | — | — | "Erişim" başlığı | "Hesap" |
+
+CSS `text-transform:uppercase` uyguladığı için kaynaktaki karışık casing sadece bakım kirliliği — hepsini normalize et.
+
+---
+
+## 5. Etkileşim Durumları (aktif / hover / focus)
+
+**Aktif link** şu an: doygun bordo gradient dolgu + `0 2px 8px rgba(139,30,40,.35)` glow. Tabler/Kepler çizgisinde bu fazla "parlıyor". Kurumsal desen: **sol accent çubuğu + hafif tonlu zemin**:
+
+```css
+.sidebar-link.aktif{
+  background:var(--sidebar-aktif-zemin);
+  color:var(--sidebar-aktif-yazi);
+  font-weight:600;
+  box-shadow:inset 3px 0 0 var(--sidebar-aktif-cizgi);  /* glow yerine */
+}
+.sidebar-link.aktif .svg-ikon{ stroke:var(--ydcu-kirmizi); }
+```
+
+**Focus** (klavye erişilebilirliği) hiç yok:
+
+```css
+.sidebar-link:focus-visible{
+  outline:2px solid var(--ydcu-kirmizi);
+  outline-offset:-2px;
+}
+```
+
+**Mini modda** (70px) sadece ikon kalıyor ama yalnızca yavaş native `title` tooltip var. Hover'da CSS tooltip (link etiketini `::after` ile sağda göster) ekle — mini mod kullanılabilir hale gelir.
+
+**Scrollbar:** global `rgba(0,0,0,.18)` thumb, `#17171A` sidebar üstünde görünmez. Sidebar'a özel: `rgba(255,255,255,.16)`.
+
+---
+
+## 6. Erişilebilirlik Özet
+
+| Öğe | Kontrast | Durum |
+|---|---|---|
+| Pasif link `#94a3b8` / zemin | 6.9:1 | ✔ |
+| Bölüm başlığı `#64748b` / zemin | ~3.7:1 | �’✗ AA altında → `#8A8A93` yap (5.2:1) |
+| Aktif link beyaz / bordo | 9:1 | ✔ |
+| `© #52525B` altbilgi | ~2.9:1 | ✗ dekoratif ama `#71717A`'ya çek |
+
+Ek: `nav` öğesine `aria-label="Ana menü"`, aktif linke `aria-current="page"`.
+
+---
+
+## 7. Küçük Tutarsızlıklar
+
+- Uzun etiketler (`Öğretim Görevlileri`, `AKADEMİK KADRO & YAPI`) 240px'de `white-space:nowrap` + `.sidebar` `overflow:hidden` → kırpılıyor, ellipsis bile yok. Ya `--sidebar-genislik` 240→**256px**, ya `text-overflow:ellipsis`.
+- `:root` iki kez tanımlı, `--sidebar-genislik` iki farklı değer (264px sonra 240px). Tek yerde topla.
+- Ölü değişken/kural: `--sidebar-hover`, `#800020` fallback, Cinzel bloğu, `.sidebar-marka-metin` seti — hiçbiri render'a girmiyor, sil.
+- Yorumlar stale: "YILDIZ DEMİR ÇELİK", "YDÇÜ", `alt="YYÜ Logo"` vs dosya `ydculogoside.png`. Marka adıyla hizala.
+- Nav ikon boyutu normal modda 19px, mini modda 20px — 20px'e sabitle.
+
+---
+
+## Öncelik Sırası
+
+1. **CSS konsolidasyonu** — 3 nesil `.sidebar-*` kuralını tek bloğa indir, `!important` temizliği. (Görsel risk burada; önce bu.)
+2. **Renk tekleştirme** — tüm kırmızılar → `--ydcu-bordo`/`--ydcu-kirmizi`; sidebar token seti.
+3. **Font kararı** — Montserrat'ı bırak veya Inter'e tam geç; marka bloğu hiyerarşisini düzelt.
+4. **İkon düzeltmeleri** — 4 tekrarlı kep + 2 kilit ikonu; `stroke-width:1.5`.
+5. **Terminoloji** — "Panel/Anasayfa", "Akademisyen/Öğretim Görevlileri" normalize.
+6. **Aktif/focus/tooltip + kontrast** düzeltmeleri.
+
+---
+
+Bu bir analiz/öneri adımıdır — **hiçbir dosya oluşturulmadı veya değiştirilmedi.** Uygulanmasını istersen, ön bildirim protokolüne göre dokunulacak dosya listesini (`Content/Site.css`, `Views/Shared/_NavbarPartial.cshtml`) verip onay bekleyeceğim.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:36:12]
+Tasarım etkisi en yüksek 3 madde (1. madde = CSS konsolidasyonu hariç), önem sırasıyla:
+
+---
+
+## 1) Kırmızıyı tekleştir + aktif link tasarımını değiştir
+
+**Neden birinci:** Sidebar'da şu an 3 farklı kırmızı var (`#dc2626`, `#E63946`, `#8B1E28→#A61E2B` gradient) ve hiçbiri `:root`'taki marka bordosuyla aynı değil. Bir kurumsal kimlikte en çok göze batan tutarsızlık budur — logo bir kırmızı, başlık başka, aktif menü başka.
+
+**Yapılacak:**
+- "ÜNİVERSİTESİ" ve aktif link → tek kaynak: `var(--ydcu-bordo)` / `var(--ydcu-kirmizi)`.
+- Aktif link: doygun gradient dolgu + `0 2px 8px` glow yerine **sol accent çubuğu + hafif tonlu zemin** (Tabler/Kepler standardı):
+
+```css
+.sidebar-link.aktif{
+  background:rgba(192,34,45,.14);
+  color:#fff; font-weight:600;
+  box-shadow:inset 3px 0 0 var(--ydcu-kirmizi);
+}
+.sidebar-link.aktif .svg-ikon{ stroke:var(--ydcu-kirmizi); }
+```
+
+Daha sakin, daha "yönetim paneli", marka rengiyle %100 uyumlu.
+
+---
+
+## 2) Tek font ailesine geç + marka bloğu hiyerarşisini düzelt
+
+**Neden ikinci:** `@import` sadece Montserrat yüklüyor ama CSS `Cinzel`/`Inter` de çağırıyor → fiilen 3 font (Montserrat + Times New Roman fallback + Segoe UI). Montserrat'ın geniş harf aralığı + 800/900 weight + text-shadow/glow kombinasyonu üniversiteden çok spor kulübü havası veriyor.
+
+**Yapılacak:**
+- Montserrat'ı bırak → her yerde `Segoe UI, system-ui, "Inter", sans-serif` (sıfır network maliyeti, kurumsal), ya da Inter'i düzgün yükleyip body dahil kullan.
+- Marka bloğu hiyerarşisini ters çevir — şu an alt satır üstten büyük:
+
+| Satır | Mevcut | Öneri |
+|---|---|---|
+| YILDIZLAR YATIRIM | 1.0rem / 700 | **1.05rem / 700 / .3px** (asıl isim, öne çıkar) |
+| ÜNİVERSİTESİ | 1.1rem / 800 / 1.5px | **.8rem / 600 / 2px**, marka bordosu (alt satır) |
+| Öğrenci Bilgi Sistemi | .75rem / 600 | **.7rem / 500**, gri |
+
+`text-shadow`/`glow` efektlerini kaldır — düz renk daha temiz.
+
+---
+
+## 3) Tekrarlı ikonları semantik olarak ayır
+
+**Neden üçüncü:** Görsel değil işlevsel netlik sorunu — mezuniyet-kepi ikonu **4 farklı hedefte** (Fakülteler, Öğrenciler, Mezuniyet Denetimi, Mezuniyet Durumu), kilit ikonu **2 not ekranında** kullanılıyor. Kullanıcı menüde ikonla tarama yapamıyor.
+
+**Yapılacak:**
+
+| Link | Mevcut | Öneri |
+|---|---|---|
+| Fakülteler | 🎓 kep | sütunlu bina |
+| Öğrenciler (admin) | 🎓 kep | çoklu kullanıcı |
+| Mezuniyet Denetimi | 🎓 kep | pano + tik |
+| Mezuniyet Durumu (öğrenci) | 🎓 kep | 🎓 kep (kalsın) |
+| Notlarım / Not Yönetimi | 🔒 kilit | ödül/yıldız veya `file-text` |
+
+Ayrıca nav ikonları fiilen `stroke-width:2` (24-viewBox'ta ~2.5px, kalın) → **`1.5`** yap, rafine kurumsal görünüm.
+
+---
+
+Bu bir öneri adımıdır — **hiçbir dosya oluşturulmadı veya değiştirilmedi.** Uygulama istersen ön bildirim protokolüyle dosya listesi (`Content/Site.css`, `Views/Shared/_NavbarPartial.cshtml`) verip onay bekleyeceğim.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:54:08]
+Tüm öneriler uygulandı. Özet:
+
+## Yapılan Değişiklikler
+
+### `Content/Site.css` — CSS konsolidasyonu (Madde 1)
+- **3 nesil sidebar kuralı tek bölüme indirildi.** `.sidebar-link` / `.sidebar-baslik` / `.sidebar-marka` / mini-mod / mobil çekmece kuralları 3 ayrı yerde (`~96–457`, `~1257–1652`, `~2036–2299`) `!important` yığınıyla çakışıyordu → tek "3. SOL SIDEBAR — TEK KAYNAK (KONSOLİDE)" bölümü. **~570 satır net azalma** (5638 → 5066), `!important` yalnızca gerçekten gereken 3–4 noktada.
+- **Ölü kod silindi:** `body.sidebar-kapali`, `.sidebar-toggle-btn`, `.sidebar-kapat-btn`, `body.sidebar-ac`, `.sidebar-header/.sidebar-brand`, `.sidebar-baslik-alani`, `.sidebar-marka-sol/-metin`, `--sidebar-hover`, `#800020` fallback, Cinzel bloğu, dublike `:root`, "Bölüm 12" mobil bloğu.
+
+### Renk sistemi (Madde 1 – öneri sırası)
+- Sidebar'a özel token seti (`--sidebar-zemin #17171A`, `--sidebar-yazi`, `--sidebar-baslik-yazi`, `--sidebar-aktif-*` …), hepsi `:root` marka paletine bağlı.
+- **3 farklı kırmızı** (`#dc2626`, `#E63946`, gradient) elendi → "ÜNİVERSİTESİ" ve aktif çizgi `var(--ydcu-kirmizi)` ailesinden. Koyu zeminde AA için `--sidebar-marka-kirmizi: #E0555F` (logo yıldızıyla uyumlu).
+- **Aktif link:** doygun bordo gradient + glow → **sol accent çubuğu (`inset 3px`) + %16 tonlu zemin + beyaz ikon**. Sakin, kurumsal.
+- Kontrast düzeltmeleri: bölüm başlığı `#64748b` (3.7:1) → `#8A8A93` (5.3:1); pasif link 7.9:1.
+
+### Tipografi (Madde 2)
+- **Montserrat tamamen kaldırıldı** (`@import` + `_Layout` `<link>` + preconnect). Tüm arayüz sistem yığınında (Segoe UI / system-ui). Sıfır font network isteği.
+- Marka hiyerarşisi düzeltildi: "YILDIZLAR YATIRIM" `1.02rem/700` (öne çıkar), "ÜNİVERSİTESİ" `0.8rem/600` (alt satır, küçük), `text-shadow`/glow atıldı.
+
+### İkonografi (Madde 3)
+| Link | Eski | Yeni |
+|---|---|---|
+| Fakülteler | 🎓 kep | sütunlu bina |
+| Mezuniyet Denetimi | 🎓 kep | pano + tik |
+| Notlarım (öğrenci) | 🔒 kilit | ödül madalyası |
+| Not Yönetimi (admin) | 🔒 kilit | tablo/cetvel |
+| Sistem Kayıtları | dosya | liste/aktivite |
+| Dönem Ayarları | takvim | takvim + tik |
+| Danışmanım | çoklu kişi | kişi + tik |
+
+Nav ikon `stroke-width` 2 → **1.6** (rafine).
+
+### Diğer
+- **Terminoloji:** 3 rolde de panel linki → **"Genel Bakış"**; bölüm başlıkları Title Case ("Yönetim", "Akademik Kadro & Yapı", "Not & Öğrenci İşleri").
+- **Erişilebilirlik:** `nav aria-label="Ana menü"`, `.sidebar-link:focus-visible` + `.sidebar-toggle-mini-btn:focus-visible` kırmızı ring, `prefers-reduced-motion` bloğu.
+- **Sidebar scrollbar:** koyu zeminde görünür açık thumb.
+- **Sidebar 240 → 256px** + uzun etiketlerde ellipsis.
+- **Mini modda hover ile sağda etiket balonu** (`::after` / `attr(title)`).
+
+## Aklımda tutulan 2 alternatif (istersen sırayla deneriz)
+- **Alternatif A — Aktif link:** tonlu zemin + sol çubuk yerine **düz dolu bordo (`--ydcu-bordo`) + beyaz ikon/yazı**. Daha belirgin/dolu görünüm.
+- **Alternatif B — Marka kırmızısı:** açılmış `#E0555F` yerine **saf marka bordosu `#C0222D`** (daha koyu/kurumsal, kontrast ~3:1) veya "ÜNİVERSİTESİ"yi beyaz bırakıp altına ince kırmızı ayraç çizgisi.
+
+---
+
+- `OBSbbs/Content/Site.css` Güncellendi && `OBSbbs/Views/Shared/_NavbarPartial.cshtml` Güncellendi && `OBSbbs/Views/Shared/_Layout.cshtml` Güncellendi
+Tüm rollerde ortak sidebar; 3 nesil çakışan CSS tek konsolide bölüme indirildi, renkler marka paletine bağlandı, aktif/hover/focus durumları kurumsallaştırıldı, Montserrat kaldırılıp sistem fontuna geçildi, 7 tekrarlı/yanlış ikon ayrıştırıldı ve panel etiketleri "Genel Bakış" olarak tekleştirildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 01:18:25]
+Üç screenshot'ı piksel düzeyinde inceledim, üç sorunun da kök nedenini buldum ve düzelttim.
+
+## Düzeltmeler
+
+### 1. Masaüstü — mini (gizli) sidebar ikon kayması
+`desktophide.png` üzerinde ölçtüm: daraltma butonunun alt kenarı ile logonun üst kenarı **0px boşlukla üst üste biniyordu** (mini modda `.sidebar-marka` blok akışındaydı, buton `margin-bottom:0` + logo `margin-top:0`). 
+→ Mini moddaki marka alanı gerçek **flex kolona** çevrildi (`align-items:center; gap:.5rem; padding:.85rem 0`). Buton + logo artık dikeyde eşit boşluklu, yatayda `text-align/absolute` değil flex ile **tam ortalı** (alt-piksel kayması olmaz). Logo 38→36px.
+
+### 2. Telefonda mobil görünüm tamamen bozuk
+Kök neden: `.main-wrapper { margin-left: 256px }` kuralı, CSS konsolidasyonunda `@media (max-width:991.98px){ margin-left:0 }` override'ından **kaynak sırasında sonra** kaldığı için mobilde kazanıyordu (eskiden `!important` savaşıyla çözülüyordu; temizlikte o `!important`'lar kalkınca sıra açığa çıktı). İçerik 256px sağa itiliyor → 390px ekranda ~134px alan → tablo sütunu "Ö/Ğ/R/E/N/C/İ..." dikey 1 harfe iniyor, topbar eziliyor.
+→ Base `.main-wrapper` margin kuralı sidebar bölümüne (mobil override'dan **önceye**) taşındı. Artık mobilde `margin-left:0` kesin kazanıyor; topbar tam genişlik, tablo normal.
+
+### 3. Desktop DevTools — sidebar açılınca "olmaması gereken görüntü"
+`desktopmobile.png`'de aktif "Bölümler" linkinin etrafındaki sert kırmızı çerçeve = fare tıklamasından sonra takılı kalan `:focus-visible` odak halkası (`outline: 2px solid var(--ydcu-kirmizi)`).
+→ `:focus:not(:focus-visible) { outline: none }` ile fare odağında halka tamamen kapatıldı; klavye halkası kırmızı yerine **yumuşak yarı-saydam beyaz**'a çekildi — takılı kalsa bile "hata kutusu" gibi durmuyor. Mini toggle butonu için de aynısı.
+
+### Ek sağlamlaştırma
+- Mini tooltip: `opacity:0` → **`display:none` ↔ `display:block`**. Gizliyken hiç kutu üretmiyor → yatay kayan çubuk / taşma riski sıfır.
+- Mobilde pencere küçültülünce `body`'de kalan `sidebar-mini` sınıfı çekmeceyi bozmasın diye `@media` içinde tam-etiketli görünüme açıkça resetlendi (`display: revert` yerine kesin değerler).
+- `Site.css?v=7 → v=8` (önbellek kırma).
+
+---
+
+- `OBSbbs/Content/Site.css` Güncellendi && `OBSbbs/Views/Shared/_Layout.cshtml` Güncellendi
+Masaüstü mini sidebar'daki buton/logo çakışması flex düzenle giderildi; mobil görünümdeki asıl bozukluk (`.main-wrapper` margin'inin mobil override'ı ezmesi) kaynak sırası düzeltilerek çözüldü; sidebar açıkken görünen sert kırmızı odak çerçevesi yalnızca-klavye yumuşak halkaya indirildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

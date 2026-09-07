@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap');
+﻿/* Fontlar: sistem yigini (Segoe UI / system-ui). Harici font/ikon paketi yok. */
 
 /* =====================================================================
    YDÇÜ OBS (OBSbbs) — KURUMSAL STİL SİSTEMİ (PAKET 1)
@@ -29,7 +29,7 @@
     --ydcu-bilgi-yazi: #1D4ED8;
     --ydcu-bilgi-zemin: #EFF6FF;
     --ydcu-bilgi-border: #BFDBFE;
-    --sidebar-genislik: 264px;
+    --sidebar-genislik: 256px; /* kanonik değer; sidebar bölümünde de aynı */
     --topbar-yukseklik: 60px;
     --gecis-hizli: .18s ease;
     --gecis-normal: .28s cubic-bezier(.4, 0, .2, 1);
@@ -94,365 +94,493 @@ a {
 }
 
 /* =====================================================================
-   3. SABİT SOL SIDEBAR & MINI SLIM MOD
+   3. SOL SIDEBAR — TEK KAYNAK (KONSOLİDE)
+   ---------------------------------------------------------------------
+   Bu bölüm eski 3 nesil sidebar kuralının (marka / link / mini mod /
+   mobil çekmece) yerine geçer. Renkler :root marka paletine bağlıdır;
+   !important yalnızca Bootstrap ile çakışan noktalarda kullanılır.
    ===================================================================== */
 :root {
-    --sidebar-genislik: 240px;
-    --sidebar-mini-genislik: 70px;
-    --sidebar-zemin: #18181B;
-    --sidebar-hover: #27272A;
-    --sidebar-yazi: #A1A1AA;
+    --sidebar-genislik: 256px;
+    --sidebar-mini-genislik: 72px;
+    --sidebar-zemin: #17171A;
+    --sidebar-kenar: rgba(255, 255, 255, 0.07);
+    --sidebar-yazi: #A9ABB3;
+    --sidebar-yazi-hover: #F4F4F5;
+    --sidebar-baslik-yazi: #8A8A93;
+    --sidebar-hover-zemin: rgba(255, 255, 255, 0.055);
+    --sidebar-aktif-zemin: rgba(var(--ydcu-bordo-rgb), 0.16);
+    --sidebar-aktif-cizgi: var(--ydcu-kirmizi);
     --sidebar-aktif-yazi: #FFFFFF;
+    /* Koyu zeminde AA kontrast için açılmış marka kırmızısı (logo yıldızıyla uyumlu). */
+    --sidebar-marka-kirmizi: #E0555F;
+    --sidebar-scrollbar: rgba(255, 255, 255, 0.16);
 }
 
-/* 1. Sidebar Ana Kapsayıcı */
+/* --- 3.1 Kapsayıcı ------------------------------------------------- */
 .sidebar {
     position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: var(--sidebar-genislik) !important;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-genislik);
     background-color: var(--sidebar-zemin);
     display: flex;
     flex-direction: column;
     z-index: 1040;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: width, transform;
     overflow: hidden;
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 1px 0 0 var(--sidebar-kenar), 4px 0 18px rgba(0, 0, 0, 0.14);
+    transition: width var(--gecis-normal), transform var(--gecis-normal);
+    will-change: width, transform;
 }
 
-/* 2. Logo ve Başlık Alanı */
+/* Ana içerik, sidebar genişliği kadar sağa kayar. Bu kural sidebar
+   bölümünde tutulur ki mobil override (3.7) kaynak sırasında sonra
+   gelsin ve kazansın (eskiden !important savaşıyla çözülüyordu). */
+.main-wrapper {
+    margin-left: var(--sidebar-genislik);
+}
+
+/* --- 3.2 Marka (logo + üniversite adı) --------------------------- */
 .sidebar-marka {
-    padding: 1.35rem 0.85rem 1.15rem;
+    position: relative;
+    flex-shrink: 0;
+    padding: 1.25rem 0.9rem 1.05rem;
+    text-align: center;
+    border-bottom: 1px solid var(--sidebar-kenar);
+}
+
+.sidebar-toggle-mini-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    flex-shrink: 0;
-    position: relative;
-    text-align: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--sidebar-baslik-yazi);
+    cursor: pointer;
+    transition: background-color var(--gecis-hizli), border-color var(--gecis-hizli), color var(--gecis-hizli);
 }
+
+    .sidebar-toggle-mini-btn:hover {
+        background: var(--ydcu-bordo);
+        border-color: var(--ydcu-bordo);
+        color: #FFFFFF;
+    }
+
+    .sidebar-toggle-mini-btn:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.55);
+        outline-offset: 2px;
+    }
+
+    .sidebar-toggle-mini-btn .svg-ikon {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2.4;
+        pointer-events: none;
+        transition: transform var(--gecis-normal);
+    }
 
 .sidebar-marka-govde {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
+    transition: transform var(--gecis-normal);
 }
 
-/* Logo artık dış yuvarlağa göre otomatik %100 büyür, buraya dokunmanıza gerek kalmaz */
 .sidebar-logo-img {
-    width: 100px !important;
-    height: auto !important;
+    display: block;
+    width: 96px;
+    height: auto;
     max-width: 100%;
-    object-fit: contain !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    display: block;
-    margin: 0 auto 0.75rem auto;
-    /* Akıcı küçülme ve büyüme animasyonu */
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    margin: 0 auto 0.6rem;
+    object-fit: contain;
+    background: transparent;
+    transition: width var(--gecis-normal), margin var(--gecis-normal);
 }
 
-/* Büyük modda logonun altındaki ek üst metin (XXXX) */
 .sidebar-ek-yazi {
-    margin-top: 0.65rem;
-    font-size: 0.80rem;
-    font-weight: 700;
-    color: #CBD5E1; /* Açık gri / beyaz tonu */
-    letter-spacing: 0.04em;
-    text-transform: uppercase; /* İsteğe bağlı: tüm harfleri büyük yapar */
-    line-height: 1.2;
-}
-
-/* Menü daraldığında (Mini Modda) bu üst metni gizle */
-body.sidebar-mini .sidebar-ek-yazi {
-    display: none !important;
-}
-
-/* Büyük Mod Metni */
-.sidebar-obs-baslik-buyuk {
-    display: block;
-    margin-top: 0.75rem;
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: #FFFFFF;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-}
-
-
-
-/* Daraltma Butonu */
-.sidebar-toggle-mini-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #94A3B8;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    transition: all 0.2s ease;
-    z-index: 10;
+    gap: 1px;
+    overflow: hidden;
+    transition: opacity var(--gecis-hizli), max-height var(--gecis-normal);
 }
 
-    .sidebar-toggle-mini-btn:hover {
-        background: var(--ydcu-bordo, #800020);
-        border-color: var(--ydcu-bordo, #800020);
-        color: #FFFFFF;
-    }
+.uni-satir-1 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.22;
+    color: #F1F5F9;
+}
 
-    .sidebar-toggle-mini-btn .svg-ikon {
-        width: 13px;
-        height: 13px;
-        stroke: currentColor;
-        stroke-width: 2.4;
-        fill: none;
-        pointer-events: none;
-    }
+.uni-satir-2 {
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    line-height: 1.25;
+    color: var(--sidebar-marka-kirmizi);
+}
 
-/* 3. Menü Linkleri */
+.sidebar-obs-baslik-buyuk {
+    margin-top: 6px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    color: var(--sidebar-baslik-yazi);
+}
+
+/* --- 3.3 Menü --------------------------------------------------- */
 .sidebar-nav {
     flex: 1 1 auto;
-    padding: 0.85rem 0.6rem;
+    min-height: 0;
+    padding: 0.7rem 0.6rem 1rem;
     overflow-y: auto;
     overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scrollbar) transparent;
 }
 
+    .sidebar-nav::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+        background: var(--sidebar-scrollbar);
+        border-radius: 4px;
+    }
+
 .sidebar-baslik {
-    font-size: 0.68rem;
+    padding: 1rem 0.75rem 0.35rem;
+    font-size: 0.67rem;
     font-weight: 700;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #71717A;
-    padding: 0.85rem 0.65rem 0.35rem;
+    color: var(--sidebar-baslik-yazi);
     white-space: nowrap;
+    user-select: none;
 }
+
+    .sidebar-baslik:first-child {
+        padding-top: 0.35rem;
+    }
 
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    padding: 0.5rem 0.7rem;
-    color: var(--sidebar-yazi);
-    text-decoration: none !important;
+    gap: 0.8rem;
+    margin-bottom: 2px;
+    padding: 0.6rem 0.7rem;
     border-radius: 8px;
+    color: var(--sidebar-yazi);
     font-size: 0.84rem;
-    font-weight: 600;
-    margin-bottom: 1px;
-    transition: all 0.15s ease;
+    font-weight: 500;
+    line-height: 1.2;
     white-space: nowrap;
+    overflow: hidden;
+    transition: background-color var(--gecis-hizli), color var(--gecis-hizli), box-shadow var(--gecis-hizli);
 }
 
-    .sidebar-link:hover {
-        background-color: var(--sidebar-hover);
-        color: #FFFFFF;
-    }
-
-    .sidebar-link.aktif {
-        background-color: var(--ydcu-bordo, #800020);
-        color: #FFFFFF;
-        box-shadow: 0 2px 6px rgba(128, 0, 32, 0.35);
+    .sidebar-link > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .sidebar-link .svg-ikon {
         width: 19px;
         height: 19px;
-        stroke: currentColor;
-        stroke-width: 2;
-        fill: none;
+        stroke-width: 1.6;
         flex-shrink: 0;
     }
 
+    .sidebar-link:hover {
+        background-color: var(--sidebar-hover-zemin);
+        color: var(--sidebar-yazi-hover);
+    }
+
+    /* Yalnızca klavye odağı: yumuşak açık halka (fare tıklamasında görünmez,
+       yanlışlıkla kalırsa da "hata kutusu" gibi durmaz). */
+    .sidebar-link:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    .sidebar-link:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.55);
+        outline-offset: -3px;
+    }
+
+    .sidebar-link.aktif {
+        background-color: var(--sidebar-aktif-zemin);
+        color: var(--sidebar-aktif-yazi);
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--sidebar-aktif-cizgi);
+    }
+
+        .sidebar-link.aktif .svg-ikon {
+            stroke: var(--sidebar-aktif-yazi);
+        }
+
+/* --- 3.4 Alt bilgi + taşma göstergesi ------------------------- */
 .sidebar-alt {
-    padding: 0.75rem 1rem;
-    font-size: 0.72rem;
-    color: #52525B;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+    padding: 0.8rem 1rem;
+    font-size: 0.7rem;
+    color: var(--sidebar-baslik-yazi);
     text-align: center;
     white-space: nowrap;
+    border-top: 1px solid var(--sidebar-kenar);
 }
 
+.sidebar-scroll-cue {
+    position: relative;
+    height: 0;
+    flex-shrink: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+    .sidebar-scroll-cue button {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 2px;
+        height: 40px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0 0 5px;
+        border: 0;
+        background: linear-gradient(to top, var(--sidebar-zemin) 35%, rgba(23, 23, 26, 0));
+        color: var(--sidebar-yazi);
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+        .sidebar-scroll-cue button:hover {
+            color: var(--sidebar-yazi-hover);
+        }
+
+        .sidebar-scroll-cue button svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+            animation: sidebarCueBounce 1.6s ease-in-out infinite;
+        }
+
+@keyframes sidebarCueBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(3px);
+    }
+}
+
+/* --- 3.5 Mobil karartma katmanı ------------------------------ */
 .sidebar-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 1020;
+    background: rgba(15, 23, 42, 0.6);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    z-index: 1030;
 }
 
-/* =====================================================================
-   MİNİ İKON MODU (body.sidebar-mini)
-   ===================================================================== */
+/* --- 3.6 MİNİ (ikon) MOD ------------------------------------ */
 body.sidebar-mini .sidebar {
-    width: var(--sidebar-mini-genislik) !important;
+    width: var(--sidebar-mini-genislik);
+    overflow: visible;
 }
 
 body.sidebar-mini .main-wrapper {
-    margin-left: var(--sidebar-mini-genislik) !important;
+    margin-left: var(--sidebar-mini-genislik);
 }
 
+/* Mini modda marka alanı: dikey, tam ortalı, buton + logo eşit boşlukla.
+   (text-align/absolute yerine flex → alt-piksel kayması olmaz.) */
 body.sidebar-mini .sidebar-marka {
-    padding: 0.75rem 0.4rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 0 0.7rem;
 }
+
+body.sidebar-mini .sidebar-toggle-mini-btn {
+    position: static;
+    margin: 0;
+}
+
+    body.sidebar-mini .sidebar-toggle-mini-btn .svg-ikon {
+        transform: rotate(180deg);
+    }
 
 body.sidebar-mini .sidebar-logo-img {
-    width: 40px !important;
-    margin-bottom: 0 !important;
-    transform: scale(0.95);
+    width: 36px;
+    margin: 0;
 }
 
-/* Büyük başlığı gizle, sadece "OBS" göster */
+body.sidebar-mini .sidebar-ek-yazi,
 body.sidebar-mini .sidebar-obs-baslik-buyuk,
 body.sidebar-mini .sidebar-baslik,
-body.sidebar-mini .sidebar-link span,
-body.sidebar-mini .sidebar-alt {
-    display: none !important;
+body.sidebar-mini .sidebar-link > span,
+body.sidebar-mini .sidebar-alt,
+body.sidebar-mini .sidebar-scroll-cue {
+    display: none;
 }
 
-body.sidebar-mini .sidebar-obs-baslik-mini {
-    display: block !important;
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: #FFFFFF;
-    margin-top: 0.35rem;
-    letter-spacing: 0.08em;
+body.sidebar-mini .sidebar-nav {
+    padding: 0.6rem 0.4rem;
+    overflow: visible;
 }
-
-/* Mini modda açma butonu OBS yazısının altına yerleşir */
-body.sidebar-mini .sidebar-marka .sidebar-toggle-mini-btn {
-    position: static;
-    width: 26px;
-    height: 26px;
-    margin: 0.45rem auto 0;
-}
-
-    body.sidebar-mini .sidebar-marka .sidebar-toggle-mini-btn .svg-ikon {
-        transform: rotate(180deg);
-    }
 
 body.sidebar-mini .sidebar-link {
+    position: relative;
     justify-content: center;
-    padding: 0.75rem 0;
-    margin: 0.2rem 0.35rem;
+    gap: 0;
+    padding: 0.7rem 0;
+    margin: 0.15rem 0.35rem;
+    overflow: visible;
 }
 
     body.sidebar-mini .sidebar-link .svg-ikon {
-        margin: 0;
         width: 20px;
         height: 20px;
     }
-/* =====================================================================
-   MİNİ İKON MODU (body.sidebar-mini)
-   ===================================================================== */
-body.sidebar-mini .sidebar {
-    width: var(--sidebar-mini-genislik) !important;
-}
 
-body.sidebar-mini .main-wrapper {
-    margin-left: var(--sidebar-mini-genislik) !important;
-}
-
-body.sidebar-mini .sidebar-marka {
-    padding: 0.85rem 0.4rem 0.65rem;
-}
-
-    body.sidebar-mini .sidebar-marka img,
-    body.sidebar-mini .sidebar-logo-img {
-        width: 36px !important;
-        height: 36px !important;
-        margin-bottom: 0.5rem;
+    body.sidebar-mini .sidebar-link.aktif {
+        box-shadow: inset 0 0 0 1px var(--sidebar-aktif-cizgi);
     }
 
-/* Dar modda tüm metinleri gizle */
-body.sidebar-mini .sidebar-marka-metin-alani,
-body.sidebar-mini .sidebar-marka-metin,
-body.sidebar-mini .sidebar-baslik,
-body.sidebar-mini .sidebar-link span,
-body.sidebar-mini .sidebar-alt {
-    display: none !important;
-}
-
-/* Mini modda açma butonu logonun altına yerleşir ve yönü döner */
-body.sidebar-mini .sidebar-marka .sidebar-toggle-mini-btn {
-    position: static;
-    width: 26px;
-    height: 26px;
-    margin: 0 auto;
-}
-
-    body.sidebar-mini .sidebar-marka .sidebar-toggle-mini-btn .svg-ikon {
-        transform: rotate(180deg);
+    /* Mini modda etiket, yalnızca hover/odak anında sağda balon olarak
+       oluşturulur (display:none → gizliyken kutu üretmez, yatay taşma /
+       kayan çubuk riski yok). */
+    body.sidebar-mini .sidebar-link::after {
+        content: attr(title);
+        display: none;
+        position: absolute;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.4rem 0.62rem;
+        border-radius: 6px;
+        background: #27272A;
+        color: #F4F4F5;
+        font-size: 0.78rem;
+        font-weight: 500;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        pointer-events: none;
+        z-index: 60;
     }
 
-body.sidebar-mini .sidebar-link {
-    justify-content: center;
-    padding: 0.75rem 0;
-    margin: 0.2rem 0.35rem;
-}
-
-    body.sidebar-mini .sidebar-link .svg-ikon {
-        margin: 0;
-        width: 20px;
-        height: 20px;
-    }
-/* 1. Toggle butonunu masaüstünde de görünür yapın */
-.sidebar-toggle-btn {
-    display: inline-flex;
-    background: transparent;
-    border: 1px solid var(--ydcu-gumus);
-    border-radius: 8px;
-    width: 36px;
-    height: 36px;
-    align-items: center;
-    justify-content: center;
-    color: var(--ydcu-antrasit);
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: all var(--gecis-hizli);
-}
-
-    .sidebar-toggle-btn:hover {
-        background: var(--ydcu-zemin);
-        border-color: var(--ydcu-bordo);
-        color: var(--ydcu-bordo);
+    body.sidebar-mini .sidebar-link:hover::after,
+    body.sidebar-mini .sidebar-link:focus-visible::after {
+        display: block;
     }
 
-/* 2. Masaüstü Kapanma & Genişleme Sınıfları (GPU Accelerated) */
-body.sidebar-kapali .sidebar {
-    transform: translateX(-100%);
-}
-
-body.sidebar-kapali .main-wrapper {
-    margin-left: 0;
-}
-
-/* 3. Mobil Uyumluluk */
+/* --- 3.7 MOBİL ÇEKMECE (< 992px) --------------------------- */
 @media (max-width: 991.98px) {
     .sidebar {
         transform: translateX(-100%);
+        width: var(--sidebar-genislik);
+        box-shadow: none;
+        z-index: 1060;
+    }
+
+    .main-wrapper,
+    body.sidebar-mini .main-wrapper {
+        margin-left: 0;
+    }
+
+    body.sidebar-mini .sidebar {
+        width: var(--sidebar-genislik);
+        overflow: hidden;
     }
 
     body.sidebar-mobil-ac .sidebar {
         transform: translateX(0);
+        box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
     }
 
     body.sidebar-mobil-ac .sidebar-overlay {
         display: block;
     }
 
-    body.sidebar-kapali .sidebar {
-        transform: translateX(-100%);
+    body.sidebar-mobil-ac {
+        overflow: hidden;
+    }
+
+    /* Mobilde mini mod yok: pencere küçültülünce kalan `sidebar-mini`
+       sınıfı çekmeceyi bozmasın — her zaman tam etiketli görünüm. */
+    body.sidebar-mini .sidebar-marka {
+        display: block;
+        padding: 1.25rem 0.9rem 1.05rem;
+    }
+
+    body.sidebar-mini .sidebar-toggle-mini-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        margin: 0;
+    }
+
+    body.sidebar-mini .sidebar-logo-img {
+        width: 96px;
+        margin: 0 auto 0.6rem;
+    }
+
+    body.sidebar-mini .sidebar-ek-yazi {
+        display: flex;
+    }
+
+    body.sidebar-mini .sidebar-obs-baslik-buyuk,
+    body.sidebar-mini .sidebar-baslik,
+    body.sidebar-mini .sidebar-alt,
+    body.sidebar-mini .sidebar-link > span {
+        display: block;
+    }
+
+    body.sidebar-mini .sidebar-nav {
+        padding: 0.7rem 0.6rem 1rem;
+    }
+
+    body.sidebar-mini .sidebar-link {
+        justify-content: flex-start;
+        gap: 0.8rem;
+        padding: 0.6rem 0.7rem;
+        margin: 0 0 2px;
+    }
+
+        body.sidebar-mini .sidebar-link::after {
+            display: none;
+        }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar-marka-govde,
+    .sidebar-logo-img,
+    .main-wrapper,
+    .sidebar-toggle-mini-btn .svg-ikon {
+        transition: none !important;
+    }
+
+    .sidebar-scroll-cue button svg {
+        animation: none;
     }
 }
 
@@ -460,7 +588,8 @@ body.sidebar-kapali .main-wrapper {
    4. SAĞ İÇERİK ALANI, TOPBAR & GITHUB PROFİL ALTYAPISI
    ===================================================================== */
 .main-wrapper {
-    margin-left: var(--sidebar-genislik);
+    /* margin-left, sidebar bölümünde (3.1) tanımlıdır — mobil override'ın
+       kaynak sırasında sonra gelip kazanması için. */
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -1098,38 +1227,10 @@ label {
 
 /* ---------------------------------------------------------------------
    12. RESPONSIVE — MOBİL SIDEBAR DAVRANIŞI (<992px)
+   Kaldırıldı: bu bölümün kuralları ya konsolide sidebar bölümünde
+   (3.7 MOBİL ÇEKMECE) tekrarlanıyordu ya da kullanılmayan seçicilerdi
+   (`.sidebar-kapat-btn`, `.sidebar-toggle-btn`, `body.sidebar-ac`).
    --------------------------------------------------------------------- */
-@media (max-width: 991.98px) {
-    .sidebar {
-        transform: translateX(-100%);
-    }
-
-    .sidebar-kapat-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .main-wrapper {
-        margin-left: 0;
-    }
-
-    .sidebar-toggle-btn {
-        display: inline-flex;
-    }
-
-    body.sidebar-ac .sidebar {
-        transform: translateX(0);
-    }
-
-    body.sidebar-ac .sidebar-overlay {
-        display: block;
-    }
-
-    .topbar-ad-soyad {
-        display: none;
-    }
-}
 
 @media (max-width: 575.98px) {
     .page-content {
@@ -1254,388 +1355,18 @@ label {
             background-color: var(--ydcu-zemin);
         }
 
-/* GPU İvmeli Smooth Sidebar Gizleme */
-body.sidebar-kapali .sidebar {
-    transform: translateX(-100%);
-}
-
-body.sidebar-kapali .main-wrapper {
-    margin-left: 0;
-}
-
-/* =====================================================================
-   SIDEBAR & MINI SLIM MOD TASARIMI (LOGO & BUTON DÜZENİ)
-   ===================================================================== */
-:root {
-    --sidebar-genislik: 240px;
-    --sidebar-mini-genislik: 70px;
-    --sidebar-zemin: #18181B;
-    --sidebar-hover: #27272A;
-    --sidebar-yazi: #A1A1AA;
-    --sidebar-aktif-yazi: #FFFFFF;
-}
-
-/* 1. Sidebar Temel Yapısı */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: var(--sidebar-genislik) !important;
-    background-color: var(--sidebar-zemin);
-    display: flex;
-    flex-direction: column;
-    z-index: 1040;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: width, transform;
-    overflow: hidden;
-}
-
-.main-wrapper {
-    margin-left: var(--sidebar-genislik) !important;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background-color: #F8FAFC;
-    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: margin-left;
-}
-
-/* 2. Sidebar Header & Logo */
-.sidebar-marka {
-    min-height: 64px;
-    padding: 0.75rem 0.85rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    flex-shrink: 0;
-    position: relative;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar-marka-sol {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    overflow: hidden;
-}
-
-.sidebar-marka img {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    flex-shrink: 0;
-    transition: transform 0.25s ease;
-}
-
-.sidebar-marka-metin {
-    white-space: nowrap;
-    opacity: 1;
-    transition: opacity 0.2s ease;
-}
-
-.sidebar-marka-baslik {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: #FFFFFF;
-    line-height: 1.15;
-}
-
-.sidebar-marka-alt {
-    font-size: 0.7rem;
-    color: var(--sidebar-yazi);
-}
-
-/* Normal Mod Toggle Butonu (<) */
-.sidebar-toggle-mini-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #94A3B8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    flex-shrink: 0;
-}
-
-    .sidebar-toggle-mini-btn:hover {
-        background: var(--ydcu-bordo, #800020);
-        border-color: var(--ydcu-bordo, #800020);
-        color: #FFFFFF;
-        transform: scale(1.08);
-    }
-
-    .sidebar-toggle-mini-btn .svg-ikon {
-        width: 14px;
-        height: 14px;
-        stroke: currentColor;
-        stroke-width: 2.4;
-        fill: none;
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        pointer-events: none;
-    }
-
-/* 3. Linkler ve Menü Öğeleri */
-.sidebar-nav {
-    flex: 1;
-    padding: 0.6rem 0.6rem;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.sidebar-baslik {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #71717A;
-    padding: 0.65rem 0.65rem 0.28rem;
-    white-space: nowrap;
-    transition: opacity 0.2s ease;
-}
-
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.5rem 0.7rem;
-    color: var(--sidebar-yazi);
-    text-decoration: none !important;
-    border-radius: 8px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    margin-bottom: 1px;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-}
-
-    .sidebar-link:hover {
-        background-color: var(--sidebar-hover);
-        color: #FFFFFF;
-    }
-
-    .sidebar-link.aktif {
-        background-color: var(--ydcu-bordo, #800020);
-        color: #FFFFFF;
-        box-shadow: 0 2px 6px rgba(128, 0, 32, 0.35);
-    }
-
-    .sidebar-link .svg-ikon {
-        width: 19px;
-        height: 19px;
-        stroke: currentColor;
-        stroke-width: 2;
-        fill: none;
-        flex-shrink: 0;
-    }
-
-.sidebar-alt {
-    padding: 0.75rem 1rem;
-    font-size: 0.72rem;
-    color: #52525B;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    text-align: center;
-    white-space: nowrap;
-}
-
 /* ---------------------------------------------------------------------
-   Menü taşma göstergesi: alt kenarda silinen gradient + chevron.
-   .sidebar-nav ile .sidebar-alt arasında, yükseklik almayan bir katman;
-   button'u yukarı doğru taşar ve son öğeleri yumuşakça örter.
-   Görünürlüğü site.js (App._sidebarBaslat) [hidden] ile yönetir.
+   NOT: Buradaki eski sidebar/mini-mod kuralları (2. nesil) kaldırıldı.
+   Tüm sidebar stilleri artık "3. SOL SIDEBAR — TEK KAYNAK (KONSOLİDE)"
+   bölümündedir. Eski `body.sidebar-kapali` / `.sidebar-marka-sol` /
+   `.sidebar-marka-metin` seçicileri kullanılmadığı için silindi.
    --------------------------------------------------------------------- */
-.sidebar-scroll-cue {
-    position: relative;
-    height: 0;
-    flex-shrink: 0;
-    z-index: 5;
-    pointer-events: none;
-}
-
-    .sidebar-scroll-cue button {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 2px;
-        height: 40px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        padding: 0 0 5px;
-        border: 0;
-        background: linear-gradient(to top, var(--sidebar-zemin) 35%, rgba(24, 24, 27, 0));
-        color: #A1A1AA;
-        cursor: pointer;
-        pointer-events: auto;
-    }
-
-        .sidebar-scroll-cue button:hover {
-            color: #FFFFFF;
-        }
-
-        .sidebar-scroll-cue button svg {
-            width: 18px;
-            height: 18px;
-            stroke: currentColor;
-            stroke-width: 2.4;
-            fill: none;
-            animation: sidebarCueBounce 1.6s ease-in-out infinite;
-        }
-
-@keyframes sidebarCueBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sidebar-scroll-cue button svg { animation: none; }
-}
-
-/* Mini ikon modda gizle (dar bar + kısa liste; gradient orada iyi durmaz) */
-body.sidebar-mini .sidebar-scroll-cue {
-    display: none !important;
-}
 
 /* =====================================================================
-   MİNİ İKON MODU (body.sidebar-mini)
-   ===================================================================== */
-body.sidebar-mini .sidebar {
-    width: var(--sidebar-mini-genislik) !important;
-}
-
-body.sidebar-mini .main-wrapper {
-    margin-left: var(--sidebar-mini-genislik) !important;
-}
-
-/* Mini Modda Logo ve Buton Dikey (Alt Alta) Dizilir */
-body.sidebar-mini .sidebar-marka {
-    padding: 0.85rem 0.5rem 0.65rem;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.55rem;
-}
-
-body.sidebar-mini .sidebar-marka-sol {
-    justify-content: center;
-    width: 100%;
-}
-
-body.sidebar-mini .sidebar-marka img {
-    margin: 0 auto;
-    display: block;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-body.sidebar-mini .sidebar-marka-metin,
-body.sidebar-mini .sidebar-baslik,
-body.sidebar-mini .sidebar-link span,
-body.sidebar-mini .sidebar-alt {
-    display: none !important;
-}
-
-/* Logonun Altındaki Şık Genişletme Butonu (>) */
-body.sidebar-mini .sidebar-toggle-mini-btn {
-    position: static;
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #94A3B8;
-    margin: 0 auto;
-}
-
-    body.sidebar-mini .sidebar-toggle-mini-btn:hover {
-        background: var(--ydcu-bordo, #800020);
-        border-color: var(--ydcu-bordo, #800020);
-        color: #FFFFFF;
-        box-shadow: 0 2px 10px rgba(128, 0, 32, 0.5);
-        transform: scale(1.12);
-    }
-
-    body.sidebar-mini .sidebar-toggle-mini-btn .svg-ikon {
-        transform: rotate(180deg);
-    }
-
-body.sidebar-mini .sidebar-link {
-    justify-content: center;
-    padding: 0.75rem 0;
-    margin: 0.2rem 0.35rem;
-}
-
-    body.sidebar-mini .sidebar-link .svg-ikon {
-        margin: 0;
-        width: 20px;
-        height: 20px;
-    }
-
-/* =====================================================================
-   AŞAMA 1: RESPONSIVE SIDEBAR & ÇEKMECE SİSTEMİ (< 992px)
+   RESPONSIVE TOPBAR — MOBİL MENÜ BUTONU (< 992px)
+   (Sidebar çekmece kuralları konsolide sidebar bölümündedir.)
    ===================================================================== */
 @media (max-width: 991.98px) {
-    /* Ana içerik alanını tam genişlik yap */
-    .main-wrapper {
-        margin-left: 0 !important;
-        width: 100% !important;
-    }
-
-    /* Sol Menü: Mobilde ekranın sol dışına gizle */
-    #ydcuSidebar,
-    .sidebar {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        bottom: 0 !important;
-        width: 264px !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        background-color: #18181B !important;
-        z-index: 1060 !important;
-        transform: translateX(-100%) !important;
-        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        box-shadow: none !important;
-        display: flex !important;
-        flex-direction: column !important;
-    }
-
-    /* Menü AÇILDIĞINDA ekrana kaydır */
-    body.sidebar-mobil-ac #ydcuSidebar,
-    body.sidebar-mobil-ac .sidebar {
-        transform: translateX(0) !important;
-        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6) !important;
-    }
-
-    /* Karartma Katmanı (Overlay) */
-    #sidebarOverlay,
-    .sidebar-overlay {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        background-color: rgba(15, 23, 42, 0.65) !important;
-        backdrop-filter: blur(2px);
-        z-index: 1050 !important;
-        display: none !important;
-    }
-
-    body.sidebar-mobil-ac #sidebarOverlay,
-    body.sidebar-mobil-ac .sidebar-overlay {
-        display: block !important;
-    }
-
-    /* Menü açıkken arka plan kaymasını kilitle */
-    body.sidebar-mobil-ac {
-        overflow: hidden !important;
-    }
-
-    /* Üç Çizgili Buton Görünümü */
     .topbar-mobil-btn {
         display: inline-flex !important;
         align-items: center;
@@ -2033,270 +1764,12 @@ body.sidebar-mini .sidebar-link {
     overflow: visible !important; /* Kart çerçevesinde scrollbar oluşmasını engeller */
 }
 
-.sidebar-header,
-.sidebar-brand {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 1.25rem 0.75rem 1rem 0.75rem !important;
-    position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-
-/* =====================================================================
-   SİDEBAR LOGO, BAŞLIK VE TİPOGRAFİ (PREMIUM & SMOOTH)
-   ===================================================================== */
-
-/* Logo ve Başlık Kapsayıcısı: Ortalanmış Dikey Düzen */
-.sidebar-header,
-.sidebar-brand {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 1.25rem 0.75rem 1rem 0.75rem !important;
-    position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* Logo Boyutu ve Akıcı Küçülme Animasyonu */
-.sidebar-logo-img {
-    width: 90px !important;
-    height: auto !important;
-    max-width: 100%;
-    object-fit: contain !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    display: block;
-    margin: 0 auto 0.75rem auto;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* Sidebar mini moda geçtiğinde logo akıcı küçülür */
-body.sidebar-mini .sidebar-logo-img {
-    width: 40px !important;
-    margin-bottom: 0 !important;
-    transform: scale(0.95);
-}
-
-/* Mini modda yazılar kaybolur */
-body.sidebar-mini .sidebar-baslik-alani,
-body.sidebar-mini .sidebar-brand-text {
-    opacity: 0;
-    visibility: hidden;
-    height: 0;
-    margin: 0;
-    padding: 0;
-    transition: opacity 0.2s ease, height 0.2s ease;
-}
-
-/* Başlık Alanı Düzeni */
-.sidebar-baslik-alani {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    width: 100%;
-    transition: opacity 0.3s ease;
-}
-
-    /* "YILDIZ DEMİR ÇELİK" -> Metalik Çelik */
-    .sidebar-uni-ad,
-    .sidebar-baslik-alani span:first-child {
-        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
-        font-size: 0.82rem !important;
-        font-weight: 800 !important;
-        letter-spacing: 1.8px !important;
-        text-transform: uppercase !important;
-        color: #E2E8F0 !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px rgba(226, 232, 240, 0.25) !important;
-        line-height: 1.2;
-    }
-
-    /* "ÜNİVERSİTESİ" -> Canlı Bordo */
-    .sidebar-uni-tur,
-    .sidebar-baslik-alani span:nth-child(2) {
-        font-family: 'Cinzel', 'Times New Roman', 'Georgia', serif !important;
-        font-size: 0.92rem !important;
-        font-weight: 900 !important;
-        letter-spacing: 2.5px !important;
-        text-transform: uppercase !important;
-        color: #E63946 !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(230, 57, 70, 0.5) !important;
-        line-height: 1.2;
-    }
-
-    /* "Öğrenci Bilgi Sistemi" */
-    .sidebar-sistem-ad,
-    .sidebar-baslik-alani span:last-child {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
-        font-size: 0.76rem !important;
-        font-weight: 600 !important;
-        letter-spacing: 0.5px !important;
-        color: #94A3B8 !important;
-        margin-top: 5px;
-    }
-
-/* =====================================================================
-   SİDEBAR LOGO VE METİN HİZALAMA (SİZİN HTML CLASSLARINIZA ÖZEL)
-   ===================================================================== */
-
-/* 1. Marka Gövdesi Dikey Hizalama & Akıcı Geçiş */
-.sidebar-marka-govde {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    width: 100% !important;
-    transition: transform 0.25s ease, opacity 0.2s ease !important;
-}
-
-/* 2. Logo ve Akıcı Geçiş (Ani kaybolma/küçülme engellendi) */
-.sidebar-logo-img {
-    width: 105px !important;
-    height: auto !important;
-    margin: 0 auto 0.65rem auto !important;
-    display: block !important;
-    object-fit: contain !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    transition: transform 0.25s ease, opacity 0.2s ease, width 0.25s ease, margin 0.25s ease !important;
-}
-
-body.sidebar-mini .sidebar-marka-govde {
-    transform: scale(0.96);
-}
-
-body.sidebar-mini .sidebar-logo-img {
-    width: 38px !important;
-    margin-bottom: 0 !important;
-    transform: scale(1);
-    transition: transform 0.25s ease, opacity 0.2s ease, width 0.25s ease, margin 0.25s ease !important;
-}
-
-/* 3. Üniversite Adı Alanı (Plus Jakarta Sans & Temiz Kurumsal Tipografi) */
-.sidebar-ek-yazi {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 2px !important;
-    margin-bottom: 0.25rem !important;
-    transition: transform 0.25s ease, opacity 0.2s ease, max-height 0.25s ease !important;
-    opacity: 1;
-    max-height: 80px;
-}
-
-    /* "YILDIZLAR YATIRIM" -> Plus Jakarta Sans / Tok & Modern Kurumsal (#f1f5f9) */
-.uni-satir-1 {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    color: #f1f5f9;
-}
-
-.uni-satir-2 {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #dc2626;
-}
-
-.sidebar-obs-baslik-buyuk {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.8px;
-    color: #94a3b8;
-}
-
-/* 5. Mini Modda Yazıların Akıcı ve Temiz Gizlenmesi */
-body.sidebar-mini .sidebar-ek-yazi,
-body.sidebar-mini .sidebar-obs-baslik-buyuk {
-    opacity: 0 !important;
-    max-height: 0 !important;
-    overflow: hidden !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-    transform: translateY(-4px) scale(0.96);
-    display: none !important;
-}
-
-/* 6. Modern Sidebar Başlıkları & Menü Bağlantıları (3 Bölüm Stili & Aktif Buton Uyum) */
-.sidebar-baslik {
-    font-size: 0.67rem !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.08em !important;
-    color: #64748b !important;
-    padding: 1.05rem 0.75rem 0.35rem !important;
-    white-space: nowrap !important;
-    user-select: none !important;
-    transition: opacity 0.2s ease !important;
-}
-
-.sidebar-baslik:first-of-type {
-    padding-top: 0.4rem !important;
-}
-
-.sidebar-link {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.85rem !important;
-    padding: 0.62rem 0.8rem !important;
-    color: #94a3b8 !important;
-    text-decoration: none !important;
-    border-radius: 8px !important;
-    font-size: 0.84rem !important;
-    font-weight: 500 !important;
-    margin-bottom: 3px !important;
-    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease !important;
-    white-space: nowrap !important;
-}
-
-.sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: #f8fafc !important;
-}
-
-.sidebar-link.aktif {
-    background: linear-gradient(135deg, #8B1E28 0%, #A61E2B 100%) !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    box-shadow: 0 2px 8px rgba(139, 30, 40, 0.35) !important;
-}
-
-.sidebar-link.aktif .svg-ikon {
-    stroke: #FFFFFF !important;
-}
-
-/* Mini Modda İkon Hizalaması ve Bozulmama Garantisi */
-body.sidebar-mini .sidebar-baslik {
-    display: none !important;
-}
-
-body.sidebar-mini .sidebar-link {
-    justify-content: center !important;
-    padding: 0.72rem 0 !important;
-    margin: 0.2rem 0.45rem !important;
-    border-radius: 8px !important;
-}
-
-body.sidebar-mini .sidebar-link .svg-ikon {
-    margin: 0 !important;
-    width: 20px !important;
-    height: 20px !important;
-}
+/* ---------------------------------------------------------------------
+   NOT: Buradaki eski sidebar logo/tipografi/link kuralları (3. nesil,
+   `.sidebar-header` / `.sidebar-baslik-alani` / Cinzel + Montserrat)
+   kaldırıldı. Tümü "3. SOL SIDEBAR — TEK KAYNAK (KONSOLİDE)" bölümünde
+   birleştirildi; fontlar sistem yığınına (Segoe UI / system-ui) çekildi.
+   --------------------------------------------------------------------- */
 
 
 /* =====================================================================
