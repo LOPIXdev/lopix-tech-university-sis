@@ -5410,3 +5410,163 @@ Jüri sunumunun kapanışında operatörün tek tuşla kapanış raporunu üreti
 `SonucModel<T>`'nin çift "Veri" serileştirme hatası nedeniyle tarayıcıya null gelen rapor verisi, action'ları doğrudan anonim nesne döndürerek düzeltildi; kapanış raporunun koşu kimliği modal açılırken [NOTION'A GÖNDER] butonuna `data-kosu-id` ile bağlanıp gönderim akışına doğru aktarıldı ve Notion durum rozeti "Aktarılıyor → Aktarıldı" olarak güncellendi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 14:05:58]
+**Dokunulacak dosyalar:**
+- `Views/AdminOgrenci/MezuniyetDenetim.cshtml` — Güncellenecek
+- `Content/Site.css` — Güncellenecek (yalnızca bu ekrana özel `.ydmd-*` önekli mobil kart/responsive stilleri eklenecek; mevcut kurallar değiştirilmeyecek)
+
+Backend'e (`AdminOgrenciController`, `MezuniyetServisi`, `MezuniyetDurumuViewModel`) dokunulmayacak. Mevcut model alanları (`m.OgrenciNo`, `m.AdSoyad`, `m.Sinif`, `m.Gno`, `m.KazanilanAkts`, `m.GerekenAkts`, `m.AlttanDersSayisi`, `m.MezunOlabilirMi`, `m.GenelDurum`, `m.OgrenciID`), `Url.Action("MezuniyetDetay", ...)` ve ViewBag tabanlı sayfalama mantığı birebir korunacak.
+
+Planlanan yapı:
+1. **Masaüstü (≥768px):** başlık/geri butonu toolbar'a, bölüm seçici `ydcu-modern-filtre-kart` diline, özet kutusu ikonlu `alert-info` benzeri panele; tablo `align-middle` + hover, durum rozetleri (yeşil/sarı/gri), sağa hizalı `btn-outline-danger` Detay butonu.
+2. **Mobil (<768px):** çift render — masaüstü tablo `d-none d-md-table`, mobil için `d-md-none` iki sütunlu kart listesi (sol: Ad Soyad + No/Sınıf/GNO/AKTS/Alttan rozetleri; sağ: durum rozeti + dokunmatik Detay butonu). Yatay kaydırma tamamen kaldırılır.
+3. Boş durum kartları ikonlu `empty state`, pagination `flex-wrap`.
+
+CLAUDE.md protokolü gereği burada **duruyorum**. Onaylıyor musun? `Content/Site.css` içinde `--ydcu-bilgi-*`, `--ydcu-gumus`, `--ydcu-celik` gibi değişkenlerin ve `.ydcu-soft-badge` / `.ydcu-soft-rozet` sınıflarının mevcut tanımlarını görebilmem için ilgili bölümü paylaşman (veya "oku" demen) yeterli.
+
+### [2026-09-07 14:09:06]
+Değişiklikler tamam. Backend'e dokunulmadı; yalnızca view + Site.css.
+
+## Yapılan görsel/yapısal değişiklikler
+
+**Masaüstü (≥768px)**
+- Başlık + açıklama + "← Öğrenciler" butonu `shadow-sm` toolbar kartına alındı.
+- Bölüm seçici, `AdminOgrenci/Index` filtre diliyle uyumlu kapsül input + mikro başlık + `btn-primary` "Denetle" olarak kurumsal filtre kartına dönüştürüldü.
+- Özet metni ikonlu açık-mavi bilgi paneline (`--ydcu-bilgi-*` token'ları) taşındı.
+- Tablo `ydcu-tablo-baslik-kurumsal` başlık stili, `align-middle`, `table-hover`; sütunlar: Öğrenci No | Ad Soyad | Sınıf | GNO | Kazanılan AKTS | Alttan | Durum | İşlem.
+- Durum rozetleri: `badge-success` "Mezun Olabilir" / `badge-warning` "X Kriter Eksik" (eksik kriter sayısı `m.Kriterler`'den) / `badge-secondary` "Kısmen Denetlendi" (`m.DenetlenemeyenVar`).
+- GNO ≥ 2.00 yeşil vurgulu, alttan ders sayısı kırmızı; boş değerler "—".
+- "Detay" butonu `btn-outline-danger`, sağa hizalı.
+
+**Mobil (<768px)**
+- Yatay kaydırma tamamen kaldırıldı (`overflow-x: hidden`, tablo `d-none d-md-block`).
+- `d-md-none` altında tam genişlikte iki sütunlu kart listesi: sol tarafta kalın Ad Soyad + altında `[Öğrenci No]`, `Sınıf: X`, `GNO: x.xx` (2.00 üstü yeşil), `AKTS: x/y`, varsa kırmızı `X Alttan` mini rozetleri; sağ tarafta üstte durum rozeti, altta ≥38px dokunma alanlı sağa hizalı "Detay".
+- Toolbar/filtre butonları mobilde tam genişlik.
+
+**Boş durum & doğrulama**
+- "Bölüm seçiniz" ve "öğrenci yok" durumları ikon dairesi + başlık + açıklama içeren `empty state` kartı.
+- Pagination `flex-wrap` ile mobilde taşmadan kırılıyor; model alanları, `Url.Action("MezuniyetDetay", …)` ve ViewBag sayfalama mantığı korundu.
+
+## Doğrulama adımları
+1. `/AdminOgrenci/MezuniyetDenetim` → bölüm seçmeden: empty state kartı görünmeli.
+2. Bir bölüm seç + "Denetle" → yükleniyor metni çıkmalı, sonuç tablosu + özet paneli gelmeli.
+3. Masaüstü (≥1200px): 8 sütun hizalı, rozet renkleri doğru, Detay butonu sağda.
+4. DevTools 390px: sağa-sola kaydırma çubuğu **olmamalı**; her öğrenci tek kart, sol bilgi / sağ durum+Detay; Detay butonu parmakla rahat basılır.
+5. Çok kayıtlı bölümde alt sayfalama: 390px'de "← Önceki / Sayfa N / Sonraki →" alt alta kırılmalı, taşmamalı.
+
+- [Views/AdminOgrenci/MezuniyetDenetim.cshtml Güncellendi && Content/Site.css Güncellendi]
+Mezuniyet Denetimi ekranı, FULL CLOSED sayfa standartlarına (toolbar kartı, kurumsal filtre kartı, ikonlu bilgi paneli, hover'lı tablo ve renkli durum rozetleri) yükseltildi; mobilde tablo yatay kaydırması kaldırılıp `AdminFakulte/Index` mantığında sol-bilgi / sağ-aksiyon iki sütunlu kart listesine dönüştürüldü, boş durumlar ikonlu empty state kartı yapıldı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 14:18:22]
+Değişiklikler tamam — yalnızca `Views/AdminOgrenci/MezuniyetDenetim.cshtml` (markup sınıfları + dosya içi `<style>` bloğu). Backend'e dokunulmadı.
+
+## Yapılanlar
+
+**1. Masaüstü filtre boşluğu**
+- Filtre satırına `ydmd-filtre-satir` sınıfı; `BÖLÜM` alanına `mr-sm-2`, "Denetle" butonuna `ml-md-2` eklendi.
+- Dosya içi `@media (min-width:768px)` bloğunda satır `align-items:center` + select ↔ buton arası `.5rem` / `.25rem` margin → buton artık select kutusuna çarpmıyor, ikon-select-buton dikeyde hizalı.
+
+**2. Mobil satır ayırıcı & tipografi**
+- Chip'li kart yapısı, `ydmd-satir` blok yapısına dönüştürüldü: her öğrenci `border-bottom:1px solid #edf2f7` + `padding-bottom/margin-bottom:.9rem`; `:last-child` için kenarlık/boşluk sıfır.
+- Meta satırı düz metinden renkli+ayraçlı yapıya geçti:
+  - Öğrenci No & Sınıf → `text-muted`
+  - GNO → `≥2.00` ise `text-success font-weight-bold`, altı ise `text-danger font-weight-bold` (masaüstüyle tutarlı)
+  - AKTS → etiket `text-muted`, değer `text-dark`
+  - Alttan ders `>0` → `text-danger font-weight-bold`, `=0` ise hiç gösterilmiyor (nötr)
+  - Alanlar arasına soluk `·` ayraç (`.ydmd-ayrac`, `#cbd5e1`)
+
+**3. Durum rozeti & Detay butonu**
+- Sağ sütun `d-flex flex-column align-items-end flex-shrink-0`; rozet `white-space:nowrap`, altında `mt-2` ile Detay butonu (min 38px dokunma alanı) — birbirine yapışmadan sağa hizalı.
+
+## Teslim — değişen kod blokları
+
+Filtre satırı:
+```cshtml
+<div class="d-flex flex-column flex-md-row align-items-md-end gap-2 ydmd-filtre-satir">
+    <div class="ydmd-filtre-alan mr-sm-2">
+        <div class="ydcu-filtre-mikro-baslik">BÖLÜM</div>
+        <div class="ydcu-filtre-kapsul-input">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" /></svg>
+            @Html.DropDownList("bolumId", (IEnumerable<SelectListItem>)ViewBag.BolumlerListesi, "--- Bölüm seçiniz ---",
+                new { @class = "ydcu-kapsul-alan", id = "mezBolumId" })
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center ydmd-denetle-btn ml-md-2" id="mezDenetleBtn">
+        <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+        <span>Denetle</span>
+    </button>
+    <span id="mezYukleniyor" class="text-muted ydmd-yukleniyor" style="display:none;">
+        Denetleniyor, bu işlem birkaç saniye sürebilir…
+    </span>
+</div>
+```
+
+Mobil liste:
+```cshtml
+<div class="d-md-none ydmd-mobil-liste">
+    @foreach (var m in liste)
+    {
+        int gerekenAktsM = m.GerekenAkts > 0 ? m.GerekenAkts : gerekenAktsSabit;
+        bool gnoIyi = m.Gno.HasValue && m.Gno.Value >= 2.00m;
+        <div class="ydmd-satir d-flex justify-content-between align-items-start">
+            <div class="ydmd-satir-sol pr-2">
+                <div class="ydmd-satir-ad">@m.AdSoyad</div>
+                <div class="ydmd-satir-meta">
+                    <span class="text-muted">@m.OgrenciNo</span>
+                    <span class="ydmd-ayrac">·</span>
+                    <span class="text-muted">Sınıf: @(m.Sinif.HasValue ? m.Sinif.Value.ToString() : "—")</span>
+                    <span class="ydmd-ayrac">·</span>
+                    <span class="text-muted">GNO:</span>
+                    @if (m.Gno.HasValue)
+                    {
+                        <span class="@(gnoIyi ? "text-success" : "text-danger") font-weight-bold">@m.Gno.Value.ToString("0.00")</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                    <span class="ydmd-ayrac">·</span>
+                    <span class="text-muted">AKTS:</span>
+                    <span class="text-dark">@m.KazanilanAkts/@gerekenAktsM</span>
+                    @if (m.AlttanDersSayisi > 0)
+                    {
+                        <span class="ydmd-ayrac">·</span>
+                        <span class="text-danger font-weight-bold">@m.AlttanDersSayisi Alttan</span>
+                    }
+                </div>
+            </div>
+            <div class="ydmd-satir-sag d-flex flex-column align-items-end flex-shrink-0">
+                <span class="badge @rozSinifBul(m) ydmd-durum-rozet">@rozMetinBul(m)</span>
+                <a href="@Url.Action("MezuniyetDetay", "AdminOgrenci", new { id = m.OgrenciID })" class="btn btn-sm btn-outline-danger ydmd-detay-btn mt-2">Detay</a>
+            </div>
+        </div>
+    }
+</div>
+```
+
+Dosya içi `<style>` (kapanış `</div>`'den sonra):
+```css
+@media (min-width: 768px) {
+    .ydmd-filtre-satir { align-items: center; }
+    .ydmd-filtre-satir .ydmd-filtre-alan { margin-right: .5rem; }
+    .ydmd-filtre-satir .ydmd-denetle-btn { margin-left: .25rem; }
+}
+@media (max-width: 767.98px) {
+    .ydmd-mobil-liste { display: block; }
+    .ydmd-satir { padding-bottom: .9rem; margin-bottom: .9rem; border-bottom: 1px solid #edf2f7; }
+    .ydmd-satir:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+    .ydmd-satir-ad { font-weight: 700; font-size: .92rem; color: #1e293b; line-height: 1.25; margin-bottom: .3rem; word-break: break-word; }
+    .ydmd-satir-meta { font-size: .76rem; line-height: 1.6; }
+    .ydmd-ayrac { color: #cbd5e1; margin: 0 .3rem; }
+    .ydmd-satir-sag .ydmd-durum-rozet { white-space: nowrap; }
+    .ydmd-satir-sag .ydmd-detay-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: .3rem .9rem; }
+}
+```
+
+- [Views/AdminOgrenci/MezuniyetDenetim.cshtml Güncellendi]
+Masaüstünde BÖLÜM seçici ile "Denetle" butonu arasına hizalı nefes payı eklendi; mobil öğrenci listesi soft ayırıcı çizgilerle bölündü ve meta bilgileri (No/Sınıf/GNO/AKTS/Alttan) renk + `·` ayraçlarla taranabilir bir hiyerarşiye kavuşturuldu, durum rozeti ile Detay butonu sağda derli toplu hizalandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

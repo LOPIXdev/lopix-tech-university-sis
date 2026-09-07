@@ -5424,6 +5424,130 @@ select.ydcu-gecerli.form-control {
 
 /* Hover Efekti: Hafif büyüme ve neon derinlik */
 .triad-icon-item:hover {
-    transform: scale(3.18);
+    transform: scale(3.75);
     filter: drop-shadow(0 0 8px rgba(0, 255, 157, 0.4));
+}
+/* =====================================================================
+   YDMD: MEZUNİYET DENETİMİ (AdminOgrenci/MezuniyetDenetim) — FULL CLOSED
+   Sadece bu ekrana özel; mevcut kurallar değiştirilmedi.
+   ===================================================================== */
+.ydmd-toolbar-kart .card-body h1 { line-height: 1.2; }
+.ydmd-geri-btn { height: 34px; font-weight: 600; border-radius: 8px; white-space: nowrap; }
+
+.ydmd-filtre-kart .ydmd-filtre-alan { min-width: 260px; }
+.ydmd-filtre-kart .ydcu-filtre-kapsul-input { height: 36px; }
+.ydmd-filtre-kart .ydcu-kapsul-alan { cursor: pointer; }
+.ydmd-denetle-btn { height: 36px; font-weight: 600; border-radius: 8px; white-space: nowrap; }
+.ydmd-yukleniyor { font-size: .82rem; align-self: center; }
+
+/* Özet bilgi paneli */
+.ydmd-ozet-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    background: var(--ydcu-bilgi-zemin);
+    border: 1px solid var(--ydcu-bilgi-border);
+    color: var(--ydcu-bilgi-yazi);
+    border-radius: 10px;
+    padding: .85rem 1rem;
+    font-size: .85rem;
+}
+.ydmd-ozet-ikon .svg-ikon { width: 20px; height: 20px; stroke: currentColor; flex-shrink: 0; }
+.ydmd-ozet-metin { line-height: 1.4; }
+
+/* Boş durum kartı */
+.ydmd-bos-durum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .5rem;
+    background: #fff;
+    border: 1px solid var(--ydcu-gumus);
+    border-radius: 12px;
+    padding: 2.75rem 1.5rem;
+}
+.ydmd-bos-ikon {
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--ydcu-bilgi-zemin);
+    color: var(--ydcu-bilgi-yazi);
+    margin-bottom: .25rem;
+}
+.ydmd-bos-ikon .svg-ikon { width: 26px; height: 26px; stroke: currentColor; }
+.ydmd-bos-baslik { font-size: 1rem; font-weight: 700; color: var(--ydcu-koyu, #1e293b); margin: 0; }
+.ydmd-bos-metin { font-size: .84rem; color: var(--ydcu-celik); max-width: 420px; margin: 0; }
+
+/* Tablo */
+.ydmd-tablo th,
+.ydmd-tablo td { padding-top: .55rem !important; padding-bottom: .55rem !important; vertical-align: middle !important; }
+.ydmd-durum-rozet { font-weight: 600; font-size: .72rem; padding: .35em .6em; }
+.ydmd-detay-btn { font-weight: 600; border-radius: 7px; padding: .2rem .7rem; min-height: 30px; }
+
+/* Mobil kart listesi */
+.ydmd-mobil-liste { display: flex; flex-direction: column; gap: .55rem; }
+.ydmd-kart {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: .6rem;
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--ydcu-gumus);
+    border-radius: 12px;
+    padding: .75rem .85rem;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.ydmd-kart-sol { min-width: 0; flex: 1 1 auto; }
+.ydmd-kart-ad {
+    font-weight: 700;
+    font-size: .92rem;
+    color: #1e293b;
+    line-height: 1.25;
+    margin-bottom: .35rem;
+    word-break: break-word;
+}
+.ydmd-kart-rozetler { display: flex; flex-wrap: wrap; gap: .3rem .4rem; }
+.ydmd-mini-rozet {
+    display: inline-flex;
+    align-items: center;
+    font-size: .7rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: .28rem .45rem;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+}
+.ydmd-mini-rozet.notr { background: #e2e8f0; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ydmd-mini-rozet.iyi { background: #ECFDF5; color: #065F46; }
+.ydmd-mini-rozet.uyari { background: #FEF2F2; color: #B91C1C; }
+
+.ydmd-kart-sag {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .5rem;
+    flex-shrink: 0;
+}
+.ydmd-kart-sag .ydmd-detay-btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .3rem .9rem;
+}
+
+@media (max-width: 767.98px) {
+    .ydmd-sayfa { overflow-x: hidden; }
+    .ydmd-toolbar-kart .card-body { gap: .5rem; }
+    .ydmd-toolbar-kart h1.h4 { font-size: 1.15rem; }
+    .ydmd-toolbar-kart p.text-muted { font-size: .76rem; }
+    .ydmd-geri-btn { width: 100%; }
+    .ydmd-filtre-kart .ydmd-filtre-alan { min-width: 0; width: 100%; }
+    .ydmd-denetle-btn { width: 100%; }
+    .ydmd-yukleniyor { align-self: flex-start; }
 }
