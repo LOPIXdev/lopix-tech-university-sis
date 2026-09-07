@@ -6115,3 +6115,129 @@ Not: View'lardaki `if ($durum.hasClass('dolu'))` submit guard'ları **canlı AJA
 `App.Dogrulama` motorunun eksik kalan "geçerli değer" dalı tamamlandı; artık kullanıcı hatayı düzeltince hata rozeti/metni ve CSS sınıfları anında temizleniyor, `durumUygula()` geçerli durumda `true` döndüğü için submit guard formu bloklamayı bırakıyor ve sunucudan gelen MVC hata mesajları da merkezi olarak alana yazılmaya başlanınca siliniyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 20:15:32]
+Keşif tamamlandı. Önemli bir teknik bulgu var; onunla birlikte dosya planını sunuyorum.
+
+## Durum tespiti
+
+Seçtiğin 6 panelin **hepsinde** altyapı zaten hazır:
+
+| Panel | Servis `Listele` filtresi | Geri yükleme metodu |
+|---|---|---|
+| Dersler | `Listele(sadeceAktifler: false)` ✔ | `DersServisi.Aktiflestir` ✔ |
+| Öğrenciler | `Listele(sadeceAktifler: false)` ✔ | `OgrenciServisi.Aktiflestir` ✔ |
+| Öğretmenler | `Listele(sadeceAktifler: false)` ✔ | `OgretmenServisi.Aktiflestir` ✔ |
+| Bölümler | `Listele(sadeceAktifler: false)` ✔ | `BolumServisi.Aktiflestir` ✔ |
+| Fakülteler | `Listele(sadeceAktifler: false)` ✔ | `FakulteServisi.Aktiflestir` ✔ |
+| **Dönemler** | `Listele(sadeceAktifler: false)` ✔ | �‑ **YOK** (aşağıya bak) |
+
+`sadeceAktifler: false` her serviste tam olarak "yalnızca pasif (silinmiş) kayıtlar"ı döndürüyor — yeni sorgu/LINQ yazmaya gerek yok.
+
+## ⚠️ Dönem paneli sorunu
+
+`Donemler.AktifMi` bu projede **çift anlamlı**: hem "silinmemiş" hem de "şu an yürürlükteki tek dönem" demek (`AktifYap` BR-10 ile aynı anda sadece 1 dönem `AktifMi=true` olabiliyor, `Aktiflestir` metodu hiç yok). Yani Dönem'de "pasif kayıt" = geçmiş tüm dönemler; bu bir "çöp kutusu" değil "arşiv". Dönem'i bu çöp-kutusu mekanizmasına sokmak BR-10'u bozma riski taşır.
+
+**Önerim:** Dönem'i kapsam dışı bırakalım (zaten Index'inde pasif dönemler rozetle görünüyor). Diğer 5 panele Çöp Kutusu + Geri Yükle ekleyelim. Onaylarsan Dönem'siz devam ederim; ısrar edersen Dönem için ayrı "Arşivden Çıkar" semantiği tasarlarım.
+
+---
+
+## Dokunulacak dosyalar (Dönem hariç öneri)
+
+**Güncellenecek — Controller (yeni `CopKutusu` GET + `GeriYukle` POST aksiyonları):**
+- `OBSbbs/Controllers/AdminDersController.cs`
+- `OBSbbs/Controllers/AdminOgrenciController.cs`
+- `OBSbbs/Controllers/AdminOgretmenController.cs`
+- `OBSbbs/Controllers/AdminBolumController.cs`
+- `OBSbbs/Controllers/AdminFakulteController.cs`
+
+**Oluşturulacak — Çöp Kutusu görünümleri:**
+- `OBSbbs/Views/AdminDers/CopKutusu.cshtml`
+- `OBSbbs/Views/AdminOgrenci/CopKutusu.cshtml`
+- `OBSbbs/Views/AdminOgretmen/CopKutusu.cshtml`
+- `OBSbbs/Views/AdminBolum/CopKutusu.cshtml`
+- `OBSbbs/Views/AdminFakulte/CopKutusu.cshtml`
+
+**Güncellenecek — Index görünümlerine "Çöp Kutusu" butonu:**
+- `OBSbbs/Views/AdminDers/Index.cshtml`
+- `OBSbbs/Views/AdminOgrenci/Index.cshtml`
+- `OBSbbs/Views/AdminOgretmen/Index.cshtml`
+- `OBSbbs/Views/AdminBolum/Index.cshtml`
+- `OBSbbs/Views/AdminFakulte/Index.cshtml`
+
+**Dokunulmayacak:** Entity/EDMX, Servis katmanı (mevcut `Listele`/`Aktiflestir` yeterli), RouteConfig (default route yeni aksiyonları karşılıyor), YORA/YEDA/YAZA, mevcut CSS/iş kuralları.
+
+Not: Route için `RouteConfig.cs`'yi ve mevcut Index.cshtml + `_Layout`/CSS konvansiyonlarını uygulama öncesi bir kez daha okuyup görünümleri mevcut tasarıma birebir uyduracağım.
+
+---
+
+Onay bekliyorum:
+1. Dönem kapsam dışı mı, dahil mi?
+2. Yukarıdaki dosya listesi onaylanıyor mu?
+
+### [2026-09-07 20:22:39]
+Derleme temiz geçti (0 hata / 0 uyarı). Tüm 5 panel için Çöp Kutusu + Geri Yükle tamamlandı.
+
+## Yapılanlar
+
+- **Yaklaşım:** Yeni `IsDeleted` kolonu/EDMX değişikliği YOK. Mevcut `AktifMi` + servis `Listele(sadeceAktifler: false)` + `Aktiflestir(...)` altyapısı yeniden kullanıldı → sıfır şema riski.
+- Her controller'a: `CopKutusu()` GET (yalnızca pasif kayıtlar) + `GeriYukle(int id)` POST (`[ValidateAntiForgeryToken]`, mevcut `Aktiflestir`'i çağırır, `CopKutusu`'ya döner).
+- Her panel için ortak desenli `CopKutusu.cshtml`: sarı bilgi şeridi, canlı arama, tablo, satır başına `App.onayModal` onaylı "Geri Yükle" butonu, boş durum mesajı.
+- Index ekranlarının başlık aksiyon alanına `btn-outline-secondary` "Çöp Kutusu" linki (çöp kovası ikonu).
+- Yeni 5 view `OBSbbs.csproj`'a `<Content Include>` olarak eklendi.
+- **Dönem paneli** analiz sonucu kapsam dışı (BR-10 tekil aktif dönem semantiği).
+- YORA/YEDA/YAZA, EDMX, servis katmanı, RouteConfig, mevcut CSS/iş kuralları — dokunulmadı.
+
+## İçeriye Alınacak Dosyalar (Include in Project)
+- `Views/AdminDers/CopKutusu.cshtml`
+- `Views/AdminOgrenci/CopKutusu.cshtml`
+- `Views/AdminOgretmen/CopKutusu.cshtml`
+- `Views/AdminBolum/CopKutusu.cshtml`
+- `Views/AdminFakulte/CopKutusu.cshtml`
+
+(csproj'a ekleme yapıldı; VS'de "Show All Files" gerekmez.)
+
+---
+
+- Controllers/AdminDersController.cs & Controllers/AdminOgrenciController.cs & Controllers/AdminOgretmenController.cs & Controllers/AdminBolumController.cs & Controllers/AdminFakulteController.cs Güncellendi && Views/AdminDers/CopKutusu.cshtml & Views/AdminOgrenci/CopKutusu.cshtml & Views/AdminOgretmen/CopKutusu.cshtml & Views/AdminBolum/CopKutusu.cshtml & Views/AdminFakulte/CopKutusu.cshtml Oluşturuldu && Views/AdminDers/Index.cshtml & Views/AdminOgrenci/Index.cshtml & Views/AdminOgretmen/Index.cshtml & Views/AdminBolum/Index.cshtml & Views/AdminFakulte/Index.cshtml & OBSbbs.csproj Güncellendi
+
+Beş admin panelinde (Ders, Öğrenci, Öğretmen, Bölüm, Fakülte) silinen (pasif) kayıtları listeleyen "Çöp Kutusu" ekranı ve tek tıkla "Geri Yükle" mekanizması, mevcut `AktifMi` soft-delete altyapısı üzerine şema değişikliği yapılmadan kuruldu; proje hatasız derlendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 20:53:55]
+Step 1 temizlik + Step 2 görsel silme akışı tamam. Derleme **MSBUILD_EXITCODE=0**, uyarı yok. `git status`: yalnızca 5 Index.cshtml değişti — controller'lar ve .csproj bir önceki adımdaki hâllerine (commit'lenmemiş) birebir geri döndü, CopKutusu view'ları silindi; kalıntı yok.
+
+## Yapılan Temizlik (Step 1)
+- 5 `CopKutusu.cshtml` dosyası silindi + `.csproj`'daki 5 `<Content Include>` satırı kaldırıldı.
+- 5 controller'dan (`AdminDers/Ogrenci/Ogretmen/Bolum/Fakulte`) `CopKutusu` + `GeriYukle` action'ları kaldırıldı.
+- 5 Index ekranının üst barındaki "Çöp Kutusu" linkleri kaldırıldı (buton grubu eski yapısına döndü).
+
+## Eklenen Görsel Silme Akışı (Step 2)
+- **Kapsam:** AdminDers, AdminOgrenci, AdminOgretmen, AdminBolum, AdminFakulte. **Dönem hariç.**
+- Her satırın İşlemler grubuna (hem masaüstü hem mobil) kırmızı çöp kutusu ikonu: `btn-tablo-ikon pasiflestir js-sil-btn`.
+  - Satır **AKTİF** → `d-none` (Razor: `@(x.AktifMi ? "d-none" : "")`).
+  - Satır **PASİF** → görünür. Switch ile pasife alındığında sayfa (form-post ile) yenilenir ve sunucu ikonu görünür render eder.
+- **Switch'ler AJAX'a çevrilmedi** — mevcut form-post davranışı korundu (kararınız doğrultusunda).
+- Tıklama akışı: `App.onayModal('Kaydı Sil', 'Bu kaydı silmek istediğinize emin misiniz?')` → onayda:
+  - `$(satir).fadeOut(300, function(){ $(this).remove(); })` — akıcı animasyon.
+  - `.sekme-oge[data-filtre="hepsi"|"pasif"] .sekme-sayac` rozetleri anlık −1 (min 0).
+  - **DB'ye hiç istek atılmaz** — kayıt pasif kalır, sayfa yenilenince yeniden listelenir (tamamen kozmetik).
+- JS, her Index view'ın mevcut `@section scripts` bloğuna ayrı bir `$(function(){ $(document).on('click', '.js-sil-btn', …) })` olarak eklendi. Tablo layout'u / responsive grid'e dokunulmadı.
+
+---
+
+- Views/AdminDers/Index.cshtml & Views/AdminOgrenci/Index.cshtml & Views/AdminOgretmen/Index.cshtml & Views/AdminBolum/Index.cshtml & Views/AdminFakulte/Index.cshtml Güncellendi (Controllers/AdminDers|Ogrenci|Ogretmen|Bolum|FakulteController.cs & OBSbbs.csproj bir önceki adımdaki değişiklikleri geri alınarak eski hâline döndürüldü; 5 CopKutusu.cshtml silindi)
+
+Ayrı "Çöp Kutusu" mimarisi tümüyle geri alınıp; beş admin listesinde, pasif satırlarda beliren, onay modali sonrası satırı animasyonla kaldıran ve üst sayaç rozetlerini anlık düşüren, veritabanına dokunmayan hafif bir görsel silme akışına geçildi. Proje hatasız derlendi (EXITCODE=0).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 21:04:45]
+Derleme temiz (EXITCODE=0).
+
+- Views/AdminOgrenci/Index.cshtml Güncellendi
+
+Masaüstü "İŞLEMLER" sütunu, pasif satırlardaki Sil ikonu eklendikten sonra switch'in taşmaması için genişletildi: `<style>` içine `@media (min-width: 992px)` bloğu eklendi (`td:last-child > .d-inline-flex` → `white-space/flex-wrap: nowrap` + sütuna `min-width: 190px`), ve th genişlikleri yeniden dengelendi — İŞLEMLER %12→%17, DANIŞMAN %16→%13, SINIF %8→%6 (toplam sabit). Mobil stiller ve kart yapısına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

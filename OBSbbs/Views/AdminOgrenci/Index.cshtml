@@ -32,6 +32,19 @@
         margin-left: 0.01rem !important;
     }
 
+    /* Masaüstü: İşlemler sütununda tüm ikonlar + switch tek satırda, taşmasız */
+    @@media (min-width: 992px) {
+        #ogrenciTablosu td:last-child > .d-inline-flex {
+            white-space: nowrap;
+            flex-wrap: nowrap;
+        }
+
+        #ogrenciTablosu th:last-child,
+        #ogrenciTablosu td:last-child {
+            min-width: 190px;
+        }
+    }
+
     /* Şık Sayfa Boyutu Segmented Toggle */
     .ydcu-sayfa-boyut-sarmal {
         display: inline-flex;
@@ -425,7 +438,7 @@
                         </th>
 
                         <!-- 4. Danışman (%18) -->
-                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 16%;">
+                        <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 13%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>DANIŞMAN</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
@@ -433,15 +446,15 @@
                         </th>
 
                         <!-- 5. Sınıf (%8) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 8%;">
+                        <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 6%;">
                             <div class="ydcu-baslik-sarmal">
                                 <span>SINIF</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
-                        <!-- 6. İşlemler (%12) -->
-                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 12%;">İŞLEMLER</th>
+                        <!-- 6. İşlemler (%17) -->
+                        <th class="border-top-0 text-right pr-4 d-none d-md-table-cell" style="width: 17%;">İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="ogrenciTabloGovde">
@@ -528,6 +541,11 @@
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                             </a>
 
+                                            <!-- Görsel Sil (mobil) -->
+                                            <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(o.AktifMi ? "d-none" : "")" style="width: 26px; height: 26px;" title="Kaydı listeden kaldır">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                            </button>
+
                                             <!-- Kaydırmalı Aktif/Pasif Switch -->
                                             @if (o.AktifMi)
                                             {
@@ -602,6 +620,11 @@
                                            title="Öğrenciyi Düzenle">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                         </a>
+
+                                        <!-- Görsel Sil: yalnızca pasif satırda görünür, kaydı listeden kaldırır (DB'ye dokunmaz) -->
+                                        <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(o.AktifMi ? "d-none" : "")" title="Kaydı listeden kaldır">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                        </button>
 
                                         <!-- Kaydırmalı Aktif/Pasif Switch -->
                                         @if (o.AktifMi)
@@ -693,6 +716,20 @@
                 $(this).data('submitted', true);
             });
         }
+
+        // Görsel "Sil": kaydı DB'ye dokunmadan listeden kaldırır + sayaç rozetlerini düşürür.
+        $(function () {
+            $(document).on('click', '.js-sil-btn', function () {
+                var $btn = $(this);
+                App.onayModal('Kaydı Sil', 'Bu kaydı silmek istediğinize emin misiniz? (SOFT DELETE)', function () {
+                    $btn.closest('tr').fadeOut(300, function () { $(this).remove(); });
+                    $('.sekme-oge[data-filtre="hepsi"] .sekme-sayac, .sekme-oge[data-filtre="pasif"] .sekme-sayac').each(function () {
+                        var n = parseInt($(this).text(), 10);
+                        if (!isNaN(n) && n > 0) $(this).text(n - 1);
+                    });
+                });
+            });
+        });
 
         $(function () {
             var sayfaBoyutu = 50; // Varsayılan 50 kayıt

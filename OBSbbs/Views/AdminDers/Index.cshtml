@@ -431,6 +431,11 @@
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                             </a>
 
+                                            <!-- Görsel Sil (mobil) -->
+                                            <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" style="width: 26px; height: 26px;" title="Kaydı listeden kaldır">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                            </button>
+
                                             <!-- Kaydırmalı Aktif/Pasif Switch -->
                                             @if (d.AktifMi)
                                             {
@@ -527,6 +532,11 @@
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                         </a>
 
+                                        <!-- Görsel Sil: yalnızca pasif satırda görünür, kaydı listeden kaldırır (DB'ye dokunmaz) -->
+                                        <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" title="Kaydı listeden kaldır">
+                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                        </button>
+
                                         <!-- Kaydırmalı Aktif/Pasif Switch -->
                                         @if (d.AktifMi)
                                         {
@@ -617,6 +627,20 @@
                 $(this).data('submitted', true);
             });
         }
+
+        // Görsel "Sil": kaydı DB'ye dokunmadan listeden kaldırır + sayaç rozetlerini düşürür.
+        $(function () {
+            $(document).on('click', '.js-sil-btn', function () {
+                var $btn = $(this);
+                App.onayModal('Kaydı Sil', 'Bu kaydı silmek istediğinize emin misiniz? (SOFT DELETE)', function () {
+                    $btn.closest('tr').fadeOut(300, function () { $(this).remove(); });
+                    $('.sekme-oge[data-filtre="hepsi"] .sekme-sayac, .sekme-oge[data-filtre="pasif"] .sekme-sayac').each(function () {
+                        var n = parseInt($(this).text(), 10);
+                        if (!isNaN(n) && n > 0) $(this).text(n - 1);
+                    });
+                });
+            });
+        });
 
         $(function () {
             var sayfaBoyutu = 50; // Varsayılan 50 kayıt
