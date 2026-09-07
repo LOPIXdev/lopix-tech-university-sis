@@ -289,17 +289,25 @@ $(function () {
 
 
 // BOOTSTRAP 4 NESTED MODAL GLOBAL FIX
-// Üst üste açılan modalların z-index'lerini otomatik ayarlar ve kapanma kilidini çözer.
+// Yalnızca GERÇEKTEN üst üste açılan modallarda z-index'i artırır.
+// Tek modal açılışında (uygulamadaki %99 senaryo) Bootstrap'ın kendi
+// varsayılanlarına (modal 1050 / backdrop 1040) hiç dokunmaz — aksi hâlde
+// show.bs.modal olayı modal daha display:none iken tetiklendiğinden modal
+// yanlışlıkla 1040'a düşürülüp backdrop'ın altında kalıyor ve kararıyordu.
 $(document).on('show.bs.modal', '.modal', function () {
-    var zIndex = 1040 + (10 * $('.modal:visible').length);
+    // Bu modalın ALTINDA hâlihazırda açık kaç modal var?
+    var altKatman = $('.modal.show').not(this).length;
+    if (altKatman === 0) { return; } // tek modal: Bootstrap varsayılanları geçerli
+
+    var zIndex = 1050 + (altKatman * 20);
     $(this).css('z-index', zIndex);
     setTimeout(function () {
-        $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+        $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 10).addClass('modal-stack');
     }, 0);
 });
 
 $(document).on('hidden.bs.modal', '.modal', function () {
-    if ($('.modal:visible').length > 0) {
+    if ($('.modal.show').length > 0) {
         // Altta hala açık bir modal varsa, sayfa kilidini (modal-open) geri yükle
         setTimeout(function () {
             $('body').addClass('modal-open');
@@ -810,3 +818,8 @@ $(function () {
     App.Dogrulama.baslat();
 });
 $(window).on("resize", function () { App._stickyBaslikOffsetGuncelle(); });
+
+// Modal stacking context fix (backdrop altında kalma sorununu çözer)
+$(document).on('show.bs.modal', '.modal', function () {
+    $(this).appendTo('body');
+});

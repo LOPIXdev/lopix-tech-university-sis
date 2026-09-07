@@ -43,7 +43,7 @@
     <div class="ydcu-sayfa-baslik">
         <h1>Notlarım</h1>
         <p>Açıklanmış (mühürlenmiş) notlarınızı, dönem ortalamalarınızı ve genel not ortalamanızı buradan takip edebilirsiniz.</p>
-        <a href="@Url.Action("Transkript", "Ogrenci")" class="ydcu-transkript-link">Transkript &#8594;</a>
+        @*<a href="@Url.Action("Transkript", "Ogrenci")" class="ydcu-transkript-link">Transkript &#8594;</a>*@
     </div>
 
     @if (Model.HicNotYok)
@@ -51,6 +51,17 @@
         <div class="ydcu-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
             <p>Henüz açıklanmış notunuz bulunmamaktadır. Notlar, öğretim görevlisi tarafından ilan edildikten sonra bu sayfada görünecektir.</p>
+        </div>
+    }
+    else if (Model.DonemSecilmedi)
+    {
+        <div class="ydcu-donem-secici">
+            <label for="donemSeciciSelect">Dönem</label>
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, "Lütfen dönem seçiniz", new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
+        </div>
+        <div class="ydcu-bos-durum">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <p>Notlarınızı görüntülemek için yukarıdan bir dönem seçiniz.</p>
         </div>
     }
     else
@@ -102,7 +113,7 @@
         <!-- ============ DÖNEM SEÇİCİ ============ -->
         <div class="ydcu-donem-secici">
             <label for="donemSeciciSelect">Dönem</label>
-            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, "Lütfen dönem seçiniz", new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
         </div>
 
         if (donemdeNotYok)
@@ -436,7 +447,12 @@
 
             // Dönem değişince aynı ekranı yeni dönemle yeniden yükle.
             $('#donemSeciciSelect').on('change', function () {
-                window.location.href = '@Url.Action("Notlarim", "Ogrenci")' + '?donemId=' + $(this).val();
+                var secilen = $(this).val();
+                if (!secilen) {
+                    window.location.href = '@Url.Action("Notlarim", "Ogrenci")';
+                    return;
+                }
+                window.location.href = '@Url.Action("Notlarim", "Ogrenci")' + '?donemId=' + secilen;
             });
 
             // Satıra tıklanınca ders detay modalı açılır.

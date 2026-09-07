@@ -6486,3 +6486,113 @@ Bu, `.ydcu-tablo-sarmal` bloğunun içinde; mobil media query'deki `overflow: vi
 ```css
 .ydcu-ders-tablosu thead th { position: static; box-shadow: none; }
 ```
+
+### [2026-09-07 22:21:36]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Ogrenci/Program.cshtml` — Güncellenecek (yalnızca bu dosya; markup + `<style>` bloğu)
+
+Backend/controller/model/AJAX'a dokunulmayacak. Görselleri ve `Views/NotGiris/Program.cshtml` referansını inceledim.
+
+**Yapılacaklar özeti (onay bekliyor):**
+
+1. **Mobil hücre çakışması:** Gün sütunlarına `min-width: 150px` taban genişliği; ders kartlarına `overflow-wrap: anywhere` + `word-break: break-word` + `overflow:hidden`; `table-layout: fixed` yerine `auto` + col genişlikleri, böylece "Salı" metinleri "Pazartesi"ye taşmaz.
+2. **Saat kolonu sticky:** NotGiris'teki gibi `position: sticky; left: 0` — yatay kaydırmada saat kolonu sabit kalır.
+3. **Masaüstü dikey kompaktlık:** Hücre/kart `padding` ve `margin` değerlerini NotGiris ölçülerine indir (`.25rem` td, `.3rem .4rem` kart); özet bloğunu tablo **üstüne** kompakt tek satıra taşı; başlık/filtre boşluklarını daralt → 1080p'de tek bakışta hafta.
+4. **Filtre çubuğu taşması:** `.dp-filtre .form-group { margin-bottom: 0 }`, `flex-wrap` düzeni, yeşil checkbox çizgisi hizası — NotGiris deseni.
+5. **Kart/renk polishi:** `border-radius`, gölge, `dp-tablo-sarmal` inset shadow NotGiris ile aynı çizgiye; pastel renkler ve `dp-bekliyor` (kesikli kenar + opacity) + "Onay bekliyor" rozeti korunur, rozet `margin-top` ile metnin üstünü örtmeyecek şekilde ayrılır.
+6. Mobilde "yana kaydır" ipucu (`dp-kaydir-ipucu`) eklenir.
+
+Onaylıyor musunuz?
+
+### [2026-09-07 22:22:50]
+- Views/Ogrenci/Program.cshtml Güncellendi
+
+Öğrenci haftalık ders programı ekranı `NotGiris/Program.cshtml` ile aynı tasarım çizgisine getirildi: mobilde gün sütunlarına `min-width:150px` taban genişliği + kartlara `overflow-wrap:anywhere/word-break` verilerek hücrelerin iç içe geçmesi (Salı metninin Pazartesi'ye taşması) giderildi; saat kolonu yatay kaydırmada sabit (`sticky`) yapıldı; özet bloğu tablo üstüne kompakt tek satıra alınıp hücre/kart padding-margin değerleri düşürülerek masaüstünde hafta tek bakışta sığacak şekilde dikeyde sıkıştırıldı; filtre çubuğu hizası temizlendi, "Onay bekliyor" rozeti metinlerden ayrıldı ve sarmalayıcıya NotGiris'teki inset gölge eklendi. Backend'e dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:27:54]
+İki düzeltme yapıldı:
+
+**1. İlk yükleme fix'i (`OgrenciController.Notlarim`)**
+`donemId` gelmediğinde artık servise aktif dönem yerine **transkriptte notu olan en son dönemin ID'si** gönderiliyor. Böylece istatistik kartları (GNO/ANO/kredi) ve not tablosu ilk açılışta doğru dolar, dropdown'daki seçili dönem ile ekrandaki veri aynı olur. Dropdown listesi boşsa (hiç mühürlü not yok) eski davranış korunur.
+
+**2. Dropdown metni tekrarı (`GosterimAdi`)**
+`AkademikYil + " " + DonemAd` her zaman birleştiriyordu; `DonemAd` zaten "2024-2025 Bahar" içerdiği için "2024-2025 2024-2025 Bahar" çıkıyordu. Artık `DonemAd` akademik yıl ile başlıyorsa yalnızca `DonemAd` gösteriliyor → "2024-2025 Bahar".
+
+Çalışan diğer akışlara (dönem değiştirme reload'u, ders detay modalı, alttan dersler, Transkript/Program ekranları) dokunulmadı.
+
+- OBSbbs/Controllers/OgrenciController.cs & OBSbbs/Models/ViewModels/TranskriptViewModels.cs Güncellendi
+Notlarım ekranının ilk açılışında seçili dönemin notlarının ve istatistiklerinin gelmemesi sorunu, parametresiz girişte notu olan en son dönemin hedeflenmesiyle giderildi; dönem açılır listesindeki mükerrer "2024-2025 2024-2025 Bahar" metni temizlendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:37:54]
+Önceki adımda gereksiz eklediğim "otomatik en son dönemi seç" mantığını kaldırdım; onun yerine senin istediğin davranışı koydum.
+
+**1. Dönem droplist metni** (`TranskriptViewModels.cs` → `GosterimAdi`)
+Artık `AkademikYil + DonemAd` birleştirmesi yok; `DonemAd` zaten tam adı içerdiği için sadece o gösteriliyor → "2024-2025 Bahar".
+
+**2. İlk açılışta boş gelme** (`OgrenciController.Notlarim` + `Notlarim.cshtml` + yeni `DonemSecilmedi` bayrağı)
+- URL'de `donemId` yoksa artık hiçbir dönemin verisi çekilmiyor. Controller `DonemSecilmedi = true` ile dönüyor.
+- Droplist'in başına **"Lütfen dönem seçiniz"** boş seçeneği eklendi (`optionLabel`). Ekranda sadece dönem seçici + "Notlarınızı görüntülemek için yukarıdan bir dönem seçiniz." mesajı görünüyor.
+- Kullanıcı bir dönem seçince `?donemId=16` ile sayfa açılıyor ve notlar/istatistikler doğru geliyor (bu akış zaten çalışıyordu). Boş seçenek tekrar seçilirse `donemId`siz ilk ekrana dönüyor.
+
+- OBSbbs/Controllers/OgrenciController.cs & OBSbbs/Models/ViewModels/TranskriptViewModels.cs & OBSbbs/Views/Ogrenci/Notlarim.cshtml Güncellendi
+Dönem açılır listesindeki mükerrer metin yalnızca dönem adına indirildi; Notlarım ekranı ilk açılışta otomatik veri yüklemek yerine "Lütfen dönem seçiniz" boş seçeneğiyle açılıp kullanıcı dönem seçtikten sonra notları gösterecek şekilde düzenlendi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:40:02]
+Evet, çözüm basit — **kod hatası değil, derleme tazeliği sorunu.**
+
+`DonemSecilmedi` özelliği kaynak dosyada mevcut (`TranskriptViewModels.cs:117`) ve `DonemNotlariViewModel` sınıfının tek tanımı var. Hata, Razor view'ın çalışma anında **eski `OBSbbs.dll`'e** karşı derlenmesinden kaynaklanıyor; `.cs` değişikliği henüz assembly'e yansımamış.
+
+Çözüm: **projeyi yeniden derle** (Visual Studio'da Build > Rebuild Solution, ya da IIS Express'i durdurup yeniden başlat). Bazen `bin/` ve `Temporary ASP.NET Files` cache'i inatçı olur; o durumda `bin/obj` temizleyip tekrar build. Kodda düzeltme gerekmez.
+
+### [2026-09-07 22:46:35]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Shared/_NavbarPartial.cshtml` — Güncellenecek (öğrenci bloğunda "Notlarım" ile "Mezuniyet Durumu" arasına `Ogrenci/Transkript`'e giden "Transkript" sidebar-link'i eklenecek, diğerleriyle aynı yapı/aktiflik kontrolü/SVG ikon deseniyle)
+
+Bu tek dosyalık değişiklik. Onay verirsen uygularım.
+
+### [2026-09-07 22:46:53]
+- Views/Shared/_NavbarPartial.cshtml Güncellendi
+
+Öğrenci sidebar'ında "Notlarım" ile "Mezuniyet Durumu" arasına, `Ogrenci/Transkript` adresine yönlendiren "Transkript" bağlantısı eklendi; diğer bağlantılarla aynı `sidebar-link` yapısı, aktiflik kontrolü ve SVG ikon deseni kullanıldı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:54:47]
+## Teşhis
+
+Sorun z-index'te ama kaynağı `Notlarim.cshtml` / `AdminNot/Index.cshtml` değil — ortak dosya `OBSbbs/Scripts/site.js` sonundaki **"BOOTSTRAP 4 NESTED MODAL GLOBAL FIX"** bloğu (satır ~291-308).
+
+```js
+$(document).on('show.bs.modal', '.modal', function () {
+    var zIndex = 1040 + (10 * $('.modal:visible').length);
+    $(this).css('z-index', zIndex);
+    setTimeout(function () {
+        $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+    }, 0);
+});
+```
+
+Bootstrap 4.6.2 `show.bs.modal` olayını modal **henüz `display:none` iken** tetikler. Dolayısıyla tek bir modal açılırken `$('.modal:visible').length === 0` olur ve:
+
+- `zIndex = 1040` hesaplanır → modal, Bootstrap'ın varsayılan **1050** değerinden **1040'a düşürülür** (sidebar da 1040).
+- Backdrop `setTimeout(0)` ile bir tik sonra 1039'a çekilene kadar, DOM'da `.main-wrapper > .modal`'dan sonra gelen `.modal-backdrop` de **1040**'ta kalır. Eşit z-index + DOM'da sonra gelme = **backdrop modalın üstüne biner** → modal içeriği kararır. Bu durum ortalanmış modallarda ve tekrar açılışlarda kalıcılaşır (ekran görüntüsündeki hâl).
+
+`App.onayModal` zaten gerçek iç içe modal kullanmıyor (alttakini kapatıp öyle açıyor), yani bu blok pratikte hiç doğru senaryoda çalışmıyor, sadece zarar veriyor. Düzeltme tek noktada her iki ekranı (ve tüm diğer modalları) çözer.
+
+**Dokunulacak dosyalar:**
+- `OBSbbs/Scripts/site.js` — Güncellenecek (yalnızca satır ~291-308'deki global `show.bs.modal` / `hidden.bs.modal` handler'ı: tek modal açıkken Bootstrap varsayılanlarına dokunmama, yalnızca gerçekten üst üste binen modallarda 1050+ üzerinden artırma)
+
+Onay verirsen / dosyanın güncel hâlini teyit edersen uygulayıp kapanış formatıyla bitireceğim.
+
+### [2026-09-07 22:55:15]
+- OBSbbs/Scripts/site.js Güncellendi
+
+`site.js` sonundaki global `show.bs.modal` handler'ı, tek modal açılışında Bootstrap 4.6.2'nin kendi z-index değerlerini (modal 1050 / backdrop 1040) bozup modalı backdrop'ın altına düşürüyordu; artık yalnızca gerçekten üst üste açılan modallarda katman katman artırıyor, tek modalda hiç müdahale etmiyor. Bu tek değişiklik hem `Ogrenci/Notlarim` ders detay pop-up'ını hem `AdminNot/Index` "Mührü Aç" pop-up'ını (ve tüm diğer modalları) düzeltir. Tarayıcıda `site.js` için sert yenileme (Ctrl+F5) gerekebilir.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

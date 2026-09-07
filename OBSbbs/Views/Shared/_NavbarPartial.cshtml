@@ -67,6 +67,11 @@
                 <span>Notlarım</span>
             </a>
 
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Transkript" ? "aktif" : "")" href="@Url.Action("Transkript", "Ogrenci")" title="Transkript">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /><path d="M8 9h2" /></svg>
+                <span>Transkript</span>
+            </a>
+
             <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Mezuniyet" ? "aktif" : "")" href="@Url.Action("Mezuniyet", "Ogrenci")" title="Mezuniyet Durumu">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
                 <span>Mezuniyet Durumu</span>

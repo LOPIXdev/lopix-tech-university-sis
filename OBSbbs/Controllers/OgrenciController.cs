@@ -71,6 +71,24 @@ namespace OBSbbs.Controllers
         {
             int kullaniciId = SessionHelper.KullaniciID;
 
+            var transkriptSonuc = _transkriptServisi.GetirTranskript(kullaniciId);
+            var donemSecenekleri = transkriptSonuc.Basarili
+                ? transkriptSonuc.Veri.Donemler
+                : new System.Collections.Generic.List<DonemNotlariViewModel>();
+
+            // İlk açılış: URL'de donemId yoksa hiçbir dönemin verisini otomatik
+            // yükleme. Kullanıcı dropdown'dan bir dönem seçene kadar ekranda
+            // yalnızca "Lütfen dönem seçiniz" boş durumu gösterilir.
+            if (!donemId.HasValue)
+            {
+                ViewBag.DonemSecenekleri = new SelectList(donemSecenekleri, "DonemID", "GosterimAdi");
+                return View(new DonemNotlariViewModel
+                {
+                    DonemSecilmedi = true,
+                    HicNotYok = donemSecenekleri.Count == 0
+                });
+            }
+
             var sonuc = _transkriptServisi.GetirDonemNotlari(kullaniciId, donemId);
 
             if (!sonuc.Basarili)
@@ -78,11 +96,6 @@ namespace OBSbbs.Controllers
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new DonemNotlariViewModel { HicNotYok = true });
             }
-
-            var transkriptSonuc = _transkriptServisi.GetirTranskript(kullaniciId);
-            var donemSecenekleri = transkriptSonuc.Basarili
-                ? transkriptSonuc.Veri.Donemler
-                : new System.Collections.Generic.List<DonemNotlariViewModel>();
 
             ViewBag.DonemSecenekleri = new SelectList(donemSecenekleri, "DonemID", "GosterimAdi", sonuc.Veri.DonemID);
 
