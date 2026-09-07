@@ -729,6 +729,19 @@ namespace OBSbbs.Services
                         .ToList()
                         .ToDictionary(x => x.DersID, x => x);
 
+                    // Bileşen özeti (Örn: "Vize %40, Final %60") — TEK sorgu, SinavTipleri.Sira sırasıyla.
+                    var bilesenSatirlari = db.Sinavlar
+                        .Where(s => dersIdler.Contains(s.DersID) && s.AktifMi)
+                        .Select(s => new { s.DersID, s.SinavTipleri.SinavTipiAd, s.SinavTipleri.Sira, s.AgirlikYuzdesi })
+                        .ToList();
+
+                    var bilesenOzetiByDers = bilesenSatirlari
+                        .GroupBy(x => x.DersID)
+                        .ToDictionary(
+                            g => g.Key,
+                            g => string.Join(", ", g.OrderBy(x => x.Sira)
+                                                    .Select(x => x.SinavTipiAd + " %" + x.AgirlikYuzdesi)));
+
                     var liste = new List<NotGirisDersViewModel>();
 
                     foreach (var ders in dersler)
@@ -797,6 +810,7 @@ namespace OBSbbs.Services
                             OnayliOgrenciSayisi = onayliSayi,
                             TanimliSinavSayisi = tanimliSinavSayisi,
                             AgirlikToplami = agirlikToplami,
+                            BilesenOzeti = bilesenOzetiByDers.ContainsKey(ders.DersID) ? bilesenOzetiByDers[ders.DersID] : null,
                             BilesenlerHazirMi = bilesenlerHazirMi,
                             MuhurluMu = muhurluMu,
                             NotGirisiAcikMi = notGirisiAcikMi,

@@ -43,6 +43,11 @@ namespace OBSbbs.Models.ViewModels
         // AgirlikToplami == Sabitler.SINAV_AGIRLIK_TOPLAMI (100)
         public bool BilesenlerHazirMi { get; set; }
 
+        // FXB3.5 — Sınav bileşenlerinin okunabilir dağılımı (Örn: "Vize %40, Final %60").
+        // Hiç aktif bileşen yoksa null.
+        [Display(Name = "Değerlendirme")]
+        public string BilesenOzeti { get; set; }
+
         // Bu dersin TÜM onaylı öğrencilerinin DersNotSonuclari.IsSealed değeri true mu.
         public bool MuhurluMu { get; set; }
 

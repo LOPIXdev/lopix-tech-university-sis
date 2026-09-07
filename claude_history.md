@@ -5570,3 +5570,138 @@ Dosya içi `<style>` (kapanış `</div>`'den sonra):
 Masaüstünde BÖLÜM seçici ile "Denetle" butonu arasına hizalı nefes payı eklendi; mobil öğrenci listesi soft ayırıcı çizgilerle bölündü ve meta bilgileri (No/Sınıf/GNO/AKTS/Alttan) renk + `·` ayraçlarla taranabilir bir hiyerarşiye kavuşturuldu, durum rozeti ile Detay butonu sağda derli toplu hizalandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 14:31:55]
+`Views/NotGiris/Derslerim.cshtml` üzerinde yapılan düzenlemeler:
+
+**1. `<style>` bloğu — yalnızca yeni `@@media (max-width: 767.98px)` kuralı eklendi:**
+- `.table-responsive` içinde `overflow-x: visible` → yatay kaydırma çubuğu tamamen kalktı, tablo `width:100%`.
+- Mobil başlık/hücre için kompakt padding, dikey hizalama.
+- Sol blok tipografisi (`.ydcu-mobil-ders-ad` break-word, rozet satırı, alt bilgi).
+- Sağ blok (`.ydcu-mobil-islem-hucre` 118px, dokunmatik dostu 32px ikonlar).
+- Kartlar arası ince ayırıcı: `tr.not-ders-satir > td { border-top: 1px solid #eef2f7 }`, ilk satırda üst çizgi yok.
+- Üst filtre barında dönem kapsülü ve arama kutusu mobilde `width:100%` → 390px'de taşma yok (zaten `flex-column` ile alt alta, `mb-2` boşluklu).
+
+**2. Tablo `thead` — masaüstü sütunları KORUNDU:**
+- Mevcut 7 `<th>`'ye `d-none d-md-table-cell` eklendi (masaüstünde `table-cell` = birebir aynı render).
+- Başa 2 mobil-özel `<th class="d-md-none">` eklendi: "DERS BİLGİSİ" + "DURUM & İŞLEM".
+
+**3. Tablo `tbody` satırı — masaüstü hücreleri KORUNDU:**
+- Mevcut 7 `<td>`'ye `d-none d-md-table-cell` eklendi.
+- Satır başına 2 mobil-özel `<td class="d-md-none">`:
+  - **SOL:** Ders Adı (kalın, koyu) → altında flex-wrap rozetler `[DersKodu]` `[Kredi Kredi]` `[Sınıf. Snf]` → altında `BolumAd` + bileşen özeti (`N bileşen (%100)` yeşil / `Bileşenler tanımlanmamış` kırmızı).
+  - **SAĞ (dikey hizalı kolon):** `N Onaylı` (yeşil soft badge) → durum rozeti (Açık=emerald / Mühürlü=slate / Dönem Dışı=amber / diğer=rose) → `[Not Girişi]` butonu `btn-sm`; bileşen hazır değilse veya durum uygun değilse `disabled` + tooltip korunur, açıksa `/NotGiris/Index?dersId=` linki.
+- Sıralama motoru: mobil hücreler hem `th` hem `td` tarafında aynı 2 pozisyon kaydırması yaptığı için indeksler hizalı kaldı (AdminDers/Index ile aynı desen).
+
+Backend (`NotGirisController`, `OgretmenServisi`, ViewModel), arama filtresi, dönem AJAX dropdown'ı, sayfalama JS'i ve buton iş kuralları değiştirilmedi.
+
+**Doğrulama adımları:**
+
+*390px mobil viewport:*
+1. DevTools → 390×844. Sayfada ve tablo alanında yatay kaydırma çubuğu **olmamalı**; gövde `overflow-x` yok.
+2. Her ders bir kart: solda ders adı + `AIIT101` / `3 Kredi` / `1. Snf` rozetleri alt alta sarmalı; altında bölüm + bileşen özeti.
+3. Sağda `11 Onaylı` → durum rozeti → `Not Girişi` butonu dikey hizalı.
+4. Bileşeni tanımsız derste buton gri/`disabled`, hover tooltip "Önce ders için sınav değerlendirme bileşenleri tanımlanmalıdır."
+5. Kartlar arası ince çizgi var, ilk kartın üstünde çizgi yok.
+6. Üst barda "Haftalık Programım", dönem seçici ve "Ders kodu veya adı ara..." alt alta, taşmadan; arama yazınca liste filtreleniyor, dönem değişince AJAX yenileniyor.
+7. Boş dönem: "Bu dönemde size atanmış ders bulunmamaktadır." satırı taşmadan görünüyor.
+
+*Masaüstü (≥768px, örn. 1440px):*
+1. 7 sütunlu tablo (Ders Kodu / Ders Adı / Sınıf / Onaylı Öğrenci / Bileşenler / Durum / İşlem) piksel piksel eskisiyle aynı; mobil hücreler `d-md-none` ile gizli.
+2. Sütun başlıklarına tıklayınca sıralama doğru sütunu sıralıyor (indeks kayması yok).
+3. Sayfa boyutu toggle (20/50/100), arama, dönem AJAX, ikon butonlar ve tooltipler eskisi gibi.
+4. 768px kırılım noktasında geçiş: bir altında kart, bir üstünde tablo; ara durumda çift içerik yok.
+
+- [Views/NotGiris/Derslerim.cshtml Güncellendi]
+Not Girişi "Derslerim" ekranının masaüstü tablosu hiç bozulmadan, mobil (<768px) görünümü AdminDers/Index desenindeki çift sütunlu (sol: ders bilgisi hiyerarşisi + rozetler, sağ: onaylı sayı / durum rozeti / Not Girişi butonu) akıcı kart/liste düzenine dönüştürülüp yatay kaydırma tamamen kaldırıldı; tüm model alanları, arama, dönem dropdown'ı ve buton iş kuralları korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 14:55:04]
+**Dokunulan dosyalar:**
+- `Models/ViewModels/NotGirisDersViewModel.cs` — Güncellendi (yeni `string BilesenOzeti`)
+- `Services/OgretmenServisi.cs` — Güncellendi (`GetirDerslerim` içinde tek sorgulu bileşen özeti projeksiyonu)
+- `Views/NotGiris/Derslerim.cshtml` — Güncellendi (masaüstü "DEĞERLENDİRME" sütunu + bağımsız mobil kart listesi + JS senkronu)
+
+Build: `OBSbbs -> bin\OBSbbs.dll` başarılı.
+
+---
+
+### 1. Mikro-backend
+**`NotGirisDersViewModel.cs`:** `BilesenOzeti` alanı eklendi (`[Display(Name="Değerlendirme")]`, aktif bileşen yoksa `null`).
+
+**`OgretmenServisi.GetirDerslerim`:** Mevcut `sinavOzet` sorgusunun yanına **tek** ek sorgu kondu (N+1 yok):
+```csharp
+var bilesenSatirlari = db.Sinavlar
+    .Where(s => dersIdler.Contains(s.DersID) && s.AktifMi)
+    .Select(s => new { s.DersID, s.SinavTipleri.SinavTipiAd, s.SinavTipleri.Sira, s.AgirlikYuzdesi })
+    .ToList();
+var bilesenOzetiByDers = bilesenSatirlari
+    .GroupBy(x => x.DersID)
+    .ToDictionary(g => g.Key,
+        g => string.Join(", ", g.OrderBy(x => x.Sira).Select(x => x.SinavTipiAd + " %" + x.AgirlikYuzdesi)));
+```
+`SinavTipleri` navigasyonu projeksiyonda tek JOIN'e çevrilir; sıralama `SinavTipleri.Sira`. Sonuç `"Vize %40, Final %60"` biçiminde `BilesenOzeti`'ye; hiç aktif bileşen yoksa dict'te yok → `null`.
+
+### 2. Masaüstü (≥768px)
+- Tablo `<div class="table-responsive d-none d-md-block">` içine alındı — mobilde tamamen gizli.
+- 5. sütun başlığı **"BİLEŞENLER" → "DEĞERLENDİRME"**.
+- Hücre içeriği artık `@ders.BilesenOzeti` (örn. `Vize %40, Final %60`); ağırlık 100 değilse yanında soluk `(%NN)` uyarısı; hiç bileşen yoksa kırmızı `Tanımlanmamış` rozeti.
+- Genişlik dengesi: Ders Kodu 12→11, Ders Adı 30→28, Sınıf 9→8, Onaylı Öğrenci 13→11, Değerlendirme 14→**20**, Durum 14, İşlem 8. Masaüstü satır hücrelerindeki tipografi/ikon/rozet stilleri değişmedi.
+
+### 3. Mobil (<768px) — kök çözüm
+- Tablonun altına `<div class="ydcu-mobil-ders-listesi d-md-none p-2">` bağımsız kart listesi eklendi. `<table>` mobilde hiç render edilmiyor → hücre-arası dev boşluk ve sağa taşan "DURUM & İŞLEM" sorunu kökten bitti.
+- Her ders: `card mb-2 shadow-sm border-0 p-3`, iç `d-flex justify-content-between align-items-start`:
+  - **SOL** (`flex:1 1 auto; min-width:0`): Ders Adı (kalın) → `[Kod] [Kredi] [Sınıf]` flex-wrap rozetleri → Bölüm Adı → `BilesenOzeti` (varsa mavi, yoksa kırmızı "Bileşenler Tanımlanmamış").
+  - **SAĞ** (`min-width:104px; max-width:118px; text-nowrap yok, word-break var`): `N Onaylı` yeşil rozet → durum rozeti (Açık/Mühürlü/Dönem Dışı/diğer) → `Not Girişi` butonu. `NotGirisiAcikMi` ise `/NotGiris/Index?dersId=` linki; bileşen hazır değilse veya durum uygunsuzsa `disabled` + birebir aynı tooltip.
+- `min-width:0` + `word-break` + flex sayesinde 390px'de **hiçbir yatay kaydırma yok**.
+
+**JS senkronu:** `tumKartlar` dizisi eklendi; `filtreleVeSayfala` artık aktif sayfadaki ders ID'lerine göre kartları `toggle` ediyor — hızlı arama, sayfa boyutu, sayfalama ve dönem AJAX yenilemesi mobil kartlarda da çalışıyor. Arama sonuçsuzsa mobil listeye de "bulunamadı" mesajı basılıyor. Masaüstü sıralama motoru yalnızca tabloyu etkiliyor (mobilde başlık yok, kartlar DersKodu sırasında kalır).
+
+---
+
+### Doğrulama adımları
+
+**390px mobil viewport:**
+1. Yatay scrollbar **yok**; sayfa ve kart listesi `w-100`, taşma sıfır.
+2. Her ders bir kart: solda ad + `AIIT101 / 3 Kredi / 1. Sınıf` rozetleri + bölüm + `Vize %40, Final %60` (mavi).
+3. Bileşeni olmayan derste sol alt "Bileşenler Tanımlanmamış" kırmızı; sağdaki buton gri `disabled`, tooltip "Önce ders için sınav değerlendirme bileşenleri tanımlanmalıdır."
+4. Sağ kolon karta sıkışık, ekran sağına taşmıyor.
+5. "Ders kodu veya adı ara..." → hem (gizli) tabloyu hem kartları filtreliyor; sonuç yoksa "Arama kriterlerine uyan ders kaydı bulunamadı."
+6. Dönem dropdown değişince AJAX sonrası kartlar yeniden doluyor.
+7. Sayfa boyutu 20/50/100 ve sayfalama okları kartları da sayfalıyor.
+8. Üst barda "Haftalık Programım", dönem seçici, arama alt alta ve taşmasız.
+
+**Masaüstü (≥768px, örn. 1440px):**
+1. 7 sütunlu tablo; 5. sütun başlığı **DEĞERLENDİRME**, içerik `Vize %40, Final %60`.
+2. Bileşen tanımsız derste kırmızı `Tanımlanmamış`.
+3. Mobil kart listesi görünmüyor (`d-md-none`).
+4. Sıralama, arama, dönem AJAX, sayfa boyutu, ikon butonlar + tooltipler eskisi gibi.
+5. Değerlendirme metinleri genişletilen sütuna sığıyor; Sınıf/Onaylı sütunları kompakt.
+6. 767↔768px geçişinde çift içerik yok (tam birinde tablo, diğerinde kart).
+
+- [Models/ViewModels/NotGirisDersViewModel.cs & Services/OgretmenServisi.cs Güncellendi && Views/NotGiris/Derslerim.cshtml Güncellendi]
+Sınav bileşeni yüzdelikleri tek ek sorguyla (N+1 yok) `BilesenOzeti` olarak servisten dinamik geliyor; masaüstünde "DEĞERLENDİRME" sütunu bu değeri basıyor; mobil görünüm tablo yerine bağımsız `d-md-none` kart listesine çevrilerek 390px'de yatay kayma ve ortadaki boşluk tamamen giderildi, arama/sayfalama/dönem AJAX senkronu korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:00:36]
+`Views/NotGiris/Derslerim.cshtml` — Güncellendi
+
+**Hata sebebi:** "DEĞERLENDİRME" hücresine eklediğim Razor bloğunda, zaten C# kod bağlamında (`@if { ... }` süslü parantezleri içinde) olan iç içe koşula tekrar `@` yazılmıştı:
+
+```razor
+@if (!string.IsNullOrEmpty(ders.BilesenOzeti))
+{
+    <span ...>@ders.BilesenOzeti</span>
+    @if (!ders.BilesenlerHazirMi)   // ← HATALI: kod bloğu içinde @ olmaz
+    { ... }
+}
+```
+
+**Düzeltme:** İçteki `@if` → düz `if` yapıldı (satır 385). Dış `@if` markup bağlamında olduğu için o doğru; dosyadaki diğer tüm `@if`/`@foreach` ifadeleri de markup bağlamında olduğundan dokunulmadı.
+
+- [Views/NotGiris/Derslerim.cshtml Güncellendi]
+Değerlendirme sütunundaki iç içe C# koşulundan fazladan `@` işareti kaldırılarak Razor derleme hatası (HttpParseException) giderildi; sayfa artık derlenip açılıyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
