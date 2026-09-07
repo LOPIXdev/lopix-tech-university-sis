@@ -6624,3 +6624,20 @@ Not: harf renk grubunu seçen view-local bir `Func<string,string> harfRenkSinifi
 Kimlik kartındaki ölü boşluk kapatıldı: metadata grid artık `flex: 1 1 auto` ile divider'a kadar uzanıyor (sabit `460px` taban ve `160px` min sütun kaldırıldı, `repeat(3, minmax(0,1fr))`), kart `align-items: stretch` + daha dar `gap`/padding aldı. Sağ özet paneli sıkılaştırıldı (padding-left 1.5→1.25rem, GNO 2.5→2.3rem, kompakt boşluklar), elips gibi görünen Kredi/AKTS rozetleri 8px köşeli kutulara ve etiketleri kısa "Kredi"/"AKTS"ye çevrildi (uzun ifade `title` olarak taşındı). Böylece Yazdır butonunun ve divider'ın solundaki geniş boşluk kalktı, okunabilirlik korunarak alan kullanımı optimize edildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:29:06]
+- OBSbbs/Views/Ogrenci/Mezuniyet.cshtml Güncellendi
+Sayfa tamamen yeniden tasarlandı; hiçbir backend/model/Razor mantığına dokunulmadı. Eski düzenin kök sorunu, sayfanın Transkript'e özel (page-local) `ydcu-*` sınıflarına bağlı olması ve bu sayfada o stillerin hiç tanımlı olmamasıydı — künye dev bir dikey liste, kartlar çerçevesiz, başlıklar devasa çıkıyordu. Artık sayfanın kendine ait, tam kapsamlı bir `mz-*` stil seti var:
+
+- **Üst alan**: Öğrenci kimliği ferah 3 sütunlu bir metadata kartına (muted uppercase etiket + koyu değer) dönüştü ve yanına durum bandı 2 sütunlu grid içinde yerleştirildi; banda "X sağlandı / Y eksik / Z denetlenemedi" sayaç rozetleri eklendi.
+- **Kriter kartları**: üstten renkli şerit (yeşil/kırmızı/gri), ikon + başlık + rozet hizası düzeltildi, Mevcut→Hedef artık oklu tek bir mikro-panelde, ilerleme çubuğu 8px yanında % değeriyle.
+- **AKTS İlerlemesi** ve **Eksik Dersler** artık gerçek kart (`mz-kart` + `mz-kart-baslik`), başlık sağında özet metrik; alttan ders tablosu düzenlendi, "Son Not" harf rozeti, koşullu/denetlenemedi notları uyarı kutularına alındı.
+- Kurumsal renk skalasına (`--ydcu-*`) sadık kalındı; yalnızca taşmayı önleyen tek bir dar-ekran kuralı bırakıldı, mobil-özel tasarım yapılmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:32:12]
+- OBSbbs/Views/Ogrenci/Mezuniyet.cshtml Güncellendi
+Yalnızca geniş ekran (`min-width: 901px`) için sarı durum bandındaki 3 sayaç düzenlendi: banda `align-items: stretch`, metin bloğu tam yüksekliği kaplayan flex sütun oldu ve `.mz-band-sayaclar` `margin-top: auto` ile bandın alt kenarına yaslandı; sayaçlar artık `auto-fit` grid ile bandın tüm genişliğine eşit dağılan, ortalanmış ve daha büyük (10px köşeli, dikey/yatay paylı) kutulara dönüştü. Mobil görünüm (≤900px) hiç değişmedi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

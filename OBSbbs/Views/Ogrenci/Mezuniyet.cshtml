@@ -10,6 +10,8 @@
 
     var kriterler = Model.Kriterler ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.MezuniyetKriteri>();
     int eksikSayisi = kriterler.Count(k => k.Saglandi == false);
+    int saglananSayisi = kriterler.Count(k => k.Saglandi == true);
+    int denetlenemeyenSayisi = kriterler.Count(k => k.Saglandi == null);
 
     // Hiç açıklanmış not yoksa: GNO hesaplanmamış ve kazanılan AKTS 0'dır.
     bool hicVeriYok = !Model.Gno.HasValue && Model.KazanilanAkts == 0;
@@ -24,89 +26,119 @@
     string bandBaslik;
     if (Model.MezunOlabilirMi)
     {
-        bandSinifi = "mez-band-yesil";
+        bandSinifi = "mz-band--yesil";
         bandBaslik = "Mezuniyet koşullarını sağlıyorsunuz.";
     }
     else if (eksikSayisi == 0 && Model.DenetlenemeyenVar)
     {
-        bandSinifi = "mez-band-gri";
+        bandSinifi = "mz-band--gri";
         bandBaslik = "Denetim kısmen yapılabildi.";
     }
     else
     {
-        bandSinifi = "mez-band-sari";
+        bandSinifi = "mz-band--sari";
         bandBaslik = "Mezuniyet için " + eksikSayisi + " koşul eksik.";
     }
 }
 
-<div class="container-fluid mez-sayfa">
+<div class="container-fluid mz-sayfa">
 
-    <div class="ydcu-sayfa-baslik">
-        <a href="@Url.Action("Notlarim", "Ogrenci")" class="ydcu-geri-link">&#8592; Notlarım</a>
+    <div class="mz-sayfa-baslik">
+        <a href="@Url.Action("Notlarim", "Ogrenci")" class="mz-geri-link">&#8592; Notlarım</a>
         <h1>Mezuniyet Durumu</h1>
         <p>Mezuniyet koşullarınızın ön denetimi. Bu ekran bilgilendirme amaçlıdır.</p>
     </div>
 
-    <!-- ============ ÖĞRENCİ KÜNYESİ ============ -->
-    <div class="ydcu-kunye-karti">
-        <div class="ydcu-kunye-bilgi">
-            <div class="ydcu-kunye-satir"><span>Öğrenci No</span><strong>@Model.OgrenciNo</strong></div>
-            <div class="ydcu-kunye-satir"><span>Ad Soyad</span><strong>@Model.AdSoyad</strong></div>
-            <div class="ydcu-kunye-satir"><span>Fakülte</span><strong>@Model.FakulteAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Bölüm</span><strong>@Model.BolumAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Sınıf</span><strong>@Model.Sinif</strong></div>
-            <div class="ydcu-kunye-satir"><span>Kayıt Yılı</span><strong>@Model.KayitYili</strong></div>
-            <div class="ydcu-kunye-satir"><span>Danışman</span><strong>@Model.DanismanAdSoyad</strong></div>
+    <!-- ============ ÖĞRENCİ KİMLİK + DURUM BANDI ============ -->
+    <div class="mz-ust">
+        <div class="mz-kimlik-karti">
+            <div class="mz-kimlik-meta">
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Öğrenci No</span>
+                    <strong class="mz-meta-deger">@Model.OgrenciNo</strong>
+                </div>
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Ad Soyad</span>
+                    <strong class="mz-meta-deger">@Model.AdSoyad</strong>
+                </div>
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Sınıf</span>
+                    <strong class="mz-meta-deger">@Model.Sinif</strong>
+                </div>
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Fakülte</span>
+                    <strong class="mz-meta-deger">@Model.FakulteAd</strong>
+                </div>
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Bölüm</span>
+                    <strong class="mz-meta-deger">@Model.BolumAd</strong>
+                </div>
+                <div class="mz-meta-hucre">
+                    <span class="mz-meta-etiket">Kayıt Yılı</span>
+                    <strong class="mz-meta-deger">@Model.KayitYili</strong>
+                </div>
+                <div class="mz-meta-hucre mz-meta-hucre--genis">
+                    <span class="mz-meta-etiket">Danışman</span>
+                    <strong class="mz-meta-deger">@Model.DanismanAdSoyad</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="mz-band @bandSinifi">
+            <div class="mz-band-ikon">
+                @if (Model.MezunOlabilirMi)
+                {
+                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                }
+                else if (bandSinifi == "mz-band--gri")
+                {
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
+                }
+            </div>
+            <div class="mz-band-metin">
+                <strong>@bandBaslik</strong>
+                @if (Model.DenetlenemeyenVar && !Model.MezunOlabilirMi && bandSinifi != "mz-band--gri")
+                {
+                    <span class="mz-band-alt">Ayrıca denetlenemeyen kriter(ler) var.</span>
+                }
+                <div class="mz-band-sayaclar">
+                    <span class="mz-sayac mz-sayac--yesil">@saglananSayisi sağlandı</span>
+                    <span class="mz-sayac mz-sayac--kirmizi">@eksikSayisi eksik</span>
+                    @if (denetlenemeyenSayisi > 0)
+                    {
+                        <span class="mz-sayac mz-sayac--gri">@denetlenemeyenSayisi denetlenemedi</span>
+                    }
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- ============ ÜST DURUM BANDI ============ -->
-    <div class="mez-band @bandSinifi">
-        <div class="mez-band-ikon">
-            @if (Model.MezunOlabilirMi)
-            {
-                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-            }
-            else if (bandSinifi == "mez-band-gri")
-            {
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
-            }
-            else
-            {
-                <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-            }
-        </div>
-        <div class="mez-band-metin">
-            <strong>@bandBaslik</strong>
-            @if (Model.DenetlenemeyenVar && !Model.MezunOlabilirMi && bandSinifi != "mez-band-gri")
-            {
-                <span class="mez-band-alt">Ayrıca denetlenemeyen kriter(ler) var.</span>
-            }
-        </div>
-    </div>
-
-    <p class="mez-uyari-notu">
+    <p class="mz-uyari-notu">
         Bu sayfa bilgilendirme amaçlıdır. Resmi mezuniyet kararı öğrenci işleri tarafından verilir.
     </p>
 
     @if (hicVeriYok)
     {
-        <div class="ydcu-bos-durum">
+        <div class="mz-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
             <p>Mezuniyet denetimi için ders notlarınızın açıklanmış olması gerekir. Aşağıdaki kriterler, mevcut durumunuzla birlikte yine de gösterilmektedir.</p>
         </div>
     }
 
     <!-- ============ KRİTER KARTLARI ============ -->
-    <div class="mez-kriter-grid">
+    <div class="mz-kriter-grid">
         @foreach (var k in kriterler)
         {
-            string kartSinifi = k.Saglandi == true ? "mez-kart-basarili"
-                : (k.Saglandi == false ? "mez-kart-eksik" : "mez-kart-belirsiz");
+            string kartSinifi = k.Saglandi == true ? "mz-kart--basarili"
+                : (k.Saglandi == false ? "mz-kart--eksik" : "mz-kart--belirsiz");
 
-            <div class="mez-kriter-karti @kartSinifi">
-                <div class="mez-kriter-baslik">
-                    <span class="mez-kriter-ikon">
+            <div class="mz-kriter-karti @kartSinifi">
+                <div class="mz-kriter-baslik">
+                    <span class="mz-kriter-ikon">
                         @if (k.Saglandi == true)
                         {
                             <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
@@ -123,77 +155,86 @@
                     <h3>@k.KriterAd</h3>
                     @if (k.Saglandi == null)
                     {
-                        <span class="mez-rozet mez-rozet-gri">Denetlenemedi</span>
+                        <span class="mz-rozet mz-rozet--gri">Denetlenemedi</span>
                     }
                     else if (k.Saglandi == true)
                     {
-                        <span class="mez-rozet mez-rozet-yesil">Sağlandı</span>
+                        <span class="mz-rozet mz-rozet--yesil">Sağlandı</span>
                     }
                     else
                     {
-                        <span class="mez-rozet mez-rozet-kirmizi">Eksik</span>
+                        <span class="mz-rozet mz-rozet--kirmizi">Eksik</span>
                     }
                 </div>
 
-                <div class="mez-kriter-durum">
-                    <div><span class="mez-etiket">Mevcut</span><strong>@k.MevcutDurum</strong></div>
-                    <div><span class="mez-etiket">Hedef</span><strong>@k.HedefDurum</strong></div>
+                <div class="mz-kriter-durum">
+                    <div class="mz-durum-hucre">
+                        <span class="mz-etiket">Mevcut</span>
+                        <strong>@k.MevcutDurum</strong>
+                    </div>
+                    <span class="mz-durum-ok">&#8594;</span>
+                    <div class="mz-durum-hucre">
+                        <span class="mz-etiket">Hedef</span>
+                        <strong>@k.HedefDurum</strong>
+                    </div>
                 </div>
 
                 @if (k.IlerlemeYuzdesi.HasValue)
                 {
-                    <div class="progress mez-ilerleme">
-                        <div class="progress-bar" role="progressbar"
-                             style="width:@(k.IlerlemeYuzdesi.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"
-                             aria-valuenow="@k.IlerlemeYuzdesi.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)"
-                             aria-valuemin="0" aria-valuemax="100"></div>
+                    <div class="mz-ilerleme-satir">
+                        <div class="progress mz-ilerleme">
+                            <div class="progress-bar" role="progressbar"
+                                 style="width:@(k.IlerlemeYuzdesi.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"
+                                 aria-valuenow="@k.IlerlemeYuzdesi.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)"
+                                 aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <span class="mz-ilerleme-yuzde">%@k.IlerlemeYuzdesi.Value.ToString("0.#")</span>
                     </div>
                 }
 
                 @if (!string.IsNullOrEmpty(k.Aciklama))
                 {
-                    <p class="mez-kriter-aciklama">@k.Aciklama</p>
+                    <p class="mz-kriter-aciklama">@k.Aciklama</p>
                 }
             </div>
         }
     </div>
 
     <!-- ============ AKTS İLERLEME ÇUBUĞU ============ -->
-    <div class="ydcu-kart mez-akts-karti">
-        <div class="ydcu-kart-baslik">
+    <div class="mz-kart mz-akts-karti">
+        <div class="mz-kart-baslik">
             <h2>AKTS İlerlemesi</h2>
+            <span class="mz-akts-ozet"><strong>@Model.KazanilanAkts</strong> / @hedefAkts AKTS &nbsp;&middot;&nbsp; <strong>%@(aktsYuzde.ToString("0.#"))</strong></span>
         </div>
-        <div class="progress mez-akts-bar">
+        <div class="progress mz-akts-bar">
             <div class="progress-bar" role="progressbar"
                  style="width:@(aktsYuzde.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"
                  aria-valuenow="@Model.KazanilanAkts" aria-valuemin="0" aria-valuemax="@hedefAkts"></div>
         </div>
-        <p class="mez-akts-metin">
-            <strong>@Model.KazanilanAkts</strong> / @hedefAkts AKTS
-            (<strong>%@(aktsYuzde.ToString("0.#"))</strong>)
-        </p>
     </div>
 
     <!-- ============ EKSİK DERSLER ============ -->
-    <div class="ydcu-kart">
-        <div class="ydcu-kart-baslik">
+    <div class="mz-kart">
+        <div class="mz-kart-baslik">
             <h2>Eksik Dersler</h2>
+            @if (alttanDersler.Count > 0)
+            {
+                <span class="mz-akts-ozet">Toplam <strong>@alttanDersler.Count</strong> ders, <strong>@alttanKredi</strong> kredi</span>
+            }
         </div>
 
         @if (alttanDersler.Count == 0)
         {
-            <div class="ydcu-alttan-bos">
+            <div class="mz-alttan-bos">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
                 <span>Tekrar alınması gereken (alttan) dersiniz bulunmamaktadır.</span>
             </div>
         }
         else
         {
-            <div class="ydcu-alttan-bolum">
-                <h3 class="ydcu-alt-baslik">Tekrar Alınması Gereken Dersler</h3>
-                <p class="ydcu-alttan-ozet">Toplam @alttanDersler.Count ders, @alttanKredi kredi</p>
+            <div class="mz-alttan-bolum">
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover ydcu-alttan-tablosu">
+                    <table class="table table-sm table-hover mz-alttan-tablosu">
                         <thead>
                             <tr>
                                 <th>Ders Kodu</th>
@@ -207,11 +248,11 @@
                         <tbody>
                             @foreach (var durum in alttanDersler)
                             {
-                                <tr class="ydcu-alttan-satir">
+                                <tr class="mz-alttan-satir">
                                     <td><strong>@durum.DersKodu</strong></td>
                                     <td>@(durum.SonDeneme != null ? durum.SonDeneme.DersAd : "-")</td>
                                     <td>@(durum.SonDeneme != null ? durum.SonDeneme.Kredi.ToString() : "-")</td>
-                                    <td>@durum.SonHarf</td>
+                                    <td><span class="mz-harf">@durum.SonHarf</span></td>
                                     <td>@durum.DenemeSayisi</td>
                                     <td>@(durum.SonDeneme != null ? durum.SonDeneme.DonemAd : "-")</td>
                                 </tr>
@@ -221,7 +262,7 @@
                 </div>
                 @if (kosulluAlttanVarMi)
                 {
-                    <div class="ydcu-kosullu-not">
+                    <div class="mz-kosullu-not">
                         Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
                     </div>
                 }
@@ -233,7 +274,7 @@
         }
         @if (zorunluKriter != null && zorunluKriter.Saglandi == null)
         {
-            <div class="mez-denetlenemedi-not">
+            <div class="mz-denetlenemedi-not">
                 <strong>Eksik zorunlu dersler:</strong> @zorunluKriter.Aciklama
             </div>
         }
@@ -242,19 +283,100 @@
 </div>
 
 <style>
-    .mez-band {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        border-radius: 12px;
-        padding: 1.1rem 1.3rem;
-        margin-bottom: .6rem;
-        border: 1px solid transparent;
+    .mz-sayfa {
+        color: var(--ydcu-antrasit);
     }
 
-        .mez-band .mez-band-ikon svg {
-            width: 34px;
-            height: 34px;
+    /* ============ SAYFA BAŞLIĞI ============ */
+    .mz-sayfa-baslik {
+        margin-bottom: 1.1rem;
+    }
+
+    .mz-geri-link {
+        display: inline-block;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--ydcu-celik);
+        margin-bottom: .25rem;
+    }
+
+    .mz-sayfa-baslik h1 {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        margin: 0 0 .2rem;
+    }
+
+    .mz-sayfa-baslik p {
+        font-size: .88rem;
+        color: var(--ydcu-celik);
+        margin: 0;
+    }
+
+    /* ============ ÜST: KİMLİK + DURUM BANDI ============ */
+    .mz-ust {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 1rem;
+        align-items: stretch;
+        margin-bottom: .6rem;
+    }
+
+    .mz-kimlik-karti {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
+    }
+
+    .mz-kimlik-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .85rem 1.3rem;
+    }
+
+    .mz-meta-hucre {
+        display: flex;
+        flex-direction: column;
+        gap: .18rem;
+        min-width: 0;
+    }
+
+    .mz-meta-hucre--genis {
+        grid-column: 1 / -1;
+    }
+
+    .mz-meta-etiket {
+        font-size: .67rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--ydcu-celik);
+    }
+
+    .mz-meta-deger {
+        font-size: .95rem;
+        font-weight: 600;
+        color: var(--ydcu-antrasit);
+        line-height: 1.3;
+        word-break: break-word;
+    }
+
+    /* ============ DURUM BANDI ============ */
+    .mz-band {
+        display: flex;
+        align-items: flex-start;
+        gap: .85rem;
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        border: 1px solid transparent;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
+    }
+
+        .mz-band .mz-band-ikon svg {
+            width: 30px;
+            height: 30px;
             fill: none;
             stroke: currentColor;
             stroke-width: 2.2;
@@ -263,87 +385,159 @@
             display: block;
         }
 
-    .mez-band-metin strong {
+    .mz-band-ikon {
+        flex-shrink: 0;
+        margin-top: .1rem;
+    }
+
+    .mz-band-metin strong {
         display: block;
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         font-weight: 800;
+        line-height: 1.3;
     }
 
-    .mez-band-alt {
-        font-size: .82rem;
+    .mz-band-alt {
+        display: block;
+        font-size: .8rem;
         opacity: .85;
+        margin-top: .1rem;
     }
 
-    .mez-band-yesil {
-        background: #ECFDF5;
-        border-color: #A7F3D0;
+    .mz-band-sayaclar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+        margin-top: .6rem;
+    }
+
+    .mz-sayac {
+        font-size: .7rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: .13rem .55rem;
+        background: rgba(255, 255, 255, .65);
+        border: 1px solid rgba(0, 0, 0, .08);
+    }
+
+    .mz-sayac--yesil {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .mz-sayac--kirmizi {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .mz-sayac--gri {
+        color: var(--ydcu-celik);
+    }
+
+    .mz-band--yesil {
+        background: var(--ydcu-basari-zemin);
+        border-color: var(--ydcu-basari-border);
         color: #065F46;
     }
 
-    .mez-band-sari {
-        background: #FFFBEB;
-        border-color: #FDE68A;
+    .mz-band--sari {
+        background: var(--ydcu-uyari-zemin);
+        border-color: var(--ydcu-uyari-border);
         color: #92400E;
     }
 
-    .mez-band-gri {
-        background: #EFF6FF;
-        border-color: #BFDBFE;
+    .mz-band--gri {
+        background: var(--ydcu-bilgi-zemin);
+        border-color: var(--ydcu-bilgi-border);
         color: #1E40AF;
     }
 
-    .mez-uyari-notu {
+    .mz-uyari-notu {
         font-size: .76rem;
         color: var(--ydcu-celik);
         margin: 0 0 1rem;
     }
 
-    .mez-kriter-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: .85rem;
+    /* ============ BOŞ DURUM ============ */
+    .mz-bos-durum {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .6rem;
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        color: var(--ydcu-celik);
         margin-bottom: 1rem;
     }
 
-    .mez-kriter-karti {
+        .mz-bos-durum .svg-ikon {
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .mz-bos-durum p {
+            max-width: 520px;
+            margin: 0;
+            font-size: .86rem;
+        }
+
+    /* ============ KRİTER KARTLARI ============ */
+    .mz-kriter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .mz-kriter-karti {
         background: #fff;
         border: 1px solid var(--ydcu-gumus);
-        border-left-width: 4px;
-        border-radius: 12px;
-        padding: .9rem 1.1rem;
+        border-top: 3px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
+        display: flex;
+        flex-direction: column;
+        gap: .7rem;
     }
 
-    .mez-kart-basarili {
-        border-left-color: #10B981;
+    .mz-kart--basarili {
+        border-top-color: var(--ydcu-basari-yazi);
     }
 
-    .mez-kart-eksik {
-        border-left-color: #EF4444;
+    .mz-kart--eksik {
+        border-top-color: var(--ydcu-hata-yazi);
     }
 
-    .mez-kart-belirsiz {
-        border-left-color: #94A3B8;
-        background: #F8FAFC;
+    .mz-kart--belirsiz {
+        border-top-color: var(--ydcu-celik);
+        background: var(--ydcu-zemin);
     }
 
-    .mez-kriter-baslik {
+    .mz-kriter-baslik {
         display: flex;
         align-items: center;
-        gap: .5rem;
-        margin-bottom: .6rem;
+        gap: .55rem;
     }
 
-        .mez-kriter-baslik h3 {
-            font-size: .95rem;
+        .mz-kriter-baslik h3 {
+            font-size: .98rem;
             font-weight: 800;
             color: var(--ydcu-antrasit);
             margin: 0;
             flex: 1;
+            min-width: 0;
         }
 
-        .mez-kriter-baslik .mez-kriter-ikon svg {
-            width: 20px;
-            height: 20px;
+        .mz-kriter-baslik .mz-kriter-ikon svg {
+            width: 21px;
+            height: 21px;
             fill: none;
             stroke-width: 2.4;
             stroke-linecap: round;
@@ -351,112 +545,299 @@
             display: block;
         }
 
-    .mez-kart-basarili .mez-kriter-ikon svg {
-        stroke: #10B981;
+    .mz-kriter-ikon {
+        flex-shrink: 0;
     }
 
-    .mez-kart-eksik .mez-kriter-ikon svg {
-        stroke: #EF4444;
+    .mz-kart--basarili .mz-kriter-ikon svg {
+        stroke: var(--ydcu-basari-yazi);
     }
 
-    .mez-kart-belirsiz .mez-kriter-ikon svg {
-        stroke: #94A3B8;
+    .mz-kart--eksik .mz-kriter-ikon svg {
+        stroke: var(--ydcu-hata-yazi);
     }
 
-    .mez-rozet {
-        font-size: .68rem;
-        font-weight: 700;
+    .mz-kart--belirsiz .mz-kriter-ikon svg {
+        stroke: var(--ydcu-celik);
+    }
+
+    .mz-rozet {
+        flex-shrink: 0;
+        font-size: .64rem;
+        font-weight: 800;
         border-radius: 999px;
-        padding: .12rem .55rem;
+        padding: .16rem .55rem;
         text-transform: uppercase;
-        letter-spacing: .03em;
+        letter-spacing: .04em;
     }
 
-    .mez-rozet-yesil {
-        background: #D1FAE5;
-        color: #065F46;
+    .mz-rozet--yesil {
+        background: var(--ydcu-basari-zemin);
+        color: var(--ydcu-basari-yazi);
+        border: 1px solid var(--ydcu-basari-border);
     }
 
-    .mez-rozet-kirmizi {
-        background: #FEE2E2;
-        color: #991B1B;
+    .mz-rozet--kirmizi {
+        background: var(--ydcu-hata-zemin);
+        color: var(--ydcu-hata-yazi);
+        border: 1px solid var(--ydcu-hata-border);
     }
 
-    .mez-rozet-gri {
+    .mz-rozet--gri {
         background: #E2E8F0;
         color: #475569;
+        border: 1px solid #CBD5E1;
     }
 
-    .mez-kriter-durum {
+    .mz-kriter-durum {
         display: flex;
-        gap: 1.5rem;
-        font-size: .84rem;
-        margin-bottom: .5rem;
+        align-items: center;
+        gap: .9rem;
+        padding: .6rem .8rem;
+        background: var(--ydcu-zemin);
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 10px;
     }
 
-        .mez-kriter-durum .mez-etiket {
-            display: block;
-            font-size: .68rem;
-            font-weight: 700;
-            color: var(--ydcu-celik);
-            text-transform: uppercase;
-            letter-spacing: .03em;
-        }
+    .mz-durum-hucre {
+        display: flex;
+        flex-direction: column;
+        gap: .1rem;
+    }
 
-        .mez-kriter-durum strong {
-            color: var(--ydcu-antrasit);
-        }
+    .mz-durum-ok {
+        color: var(--ydcu-celik);
+        font-size: 1rem;
+        line-height: 1;
+    }
 
-    .mez-ilerleme {
+    .mz-etiket {
+        font-size: .64rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .mz-durum-hucre strong {
+        font-size: .88rem;
+        color: var(--ydcu-antrasit);
+    }
+
+    .mz-ilerleme-satir {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .mz-ilerleme {
+        flex: 1;
         height: 8px;
         border-radius: 999px;
-        margin-bottom: .5rem;
+        background: #EEF2F6;
+        margin: 0;
+        overflow: hidden;
     }
 
-        .mez-ilerleme .progress-bar {
-            background: var(--ydcu-bordo);
+        .mz-ilerleme .progress-bar {
+            background: linear-gradient(90deg, var(--ydcu-bordo), var(--ydcu-kirmizi));
+            border-radius: 999px;
         }
 
-    .mez-kriter-aciklama {
+    .mz-kart--basarili .mz-ilerleme .progress-bar {
+        background: var(--ydcu-basari-yazi);
+    }
+
+    .mz-ilerleme-yuzde {
+        font-size: .74rem;
+        font-weight: 800;
+        color: var(--ydcu-celik);
+        min-width: 34px;
+        text-align: right;
+    }
+
+    .mz-kriter-aciklama {
         font-size: .76rem;
         color: var(--ydcu-celik);
         margin: 0;
+        line-height: 1.45;
     }
 
-    .mez-akts-karti .mez-akts-bar {
-        height: 20px;
-        border-radius: 999px;
+    /* ============ GENEL KART ============ */
+    .mz-kart {
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 14px;
+        padding: 1.1rem 1.35rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
     }
 
-        .mez-akts-karti .mez-akts-bar .progress-bar {
-            background: var(--ydcu-bordo);
-            font-size: .75rem;
-            font-weight: 700;
+    .mz-kart-baslik {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .5rem;
+        border-bottom: 1px solid var(--ydcu-gumus);
+        padding-bottom: .55rem;
+        margin-bottom: .85rem;
+    }
+
+        .mz-kart-baslik h2 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--ydcu-antrasit);
+            margin: 0;
         }
 
-    .mez-akts-metin {
-        font-size: .9rem;
-        color: var(--ydcu-antrasit);
-        margin: .5rem 0 0;
+    .mz-akts-ozet {
+        font-size: .82rem;
+        color: var(--ydcu-celik);
     }
 
-    .mez-denetlenemedi-not {
-        background: #F1F5F9;
-        border: 1px dashed #CBD5E1;
+        .mz-akts-ozet strong {
+            color: var(--ydcu-antrasit);
+        }
+
+    .mz-akts-bar {
+        height: 12px;
+        border-radius: 999px;
+        background: #EEF2F6;
+        margin: 0;
+        overflow: hidden;
+    }
+
+        .mz-akts-bar .progress-bar {
+            background: linear-gradient(90deg, var(--ydcu-bordo), var(--ydcu-kirmizi));
+            border-radius: 999px;
+        }
+
+    /* ============ EKSİK DERSLER ============ */
+    .mz-alttan-bos {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: var(--ydcu-basari-zemin);
+        border: 1px solid var(--ydcu-basari-border);
+        color: var(--ydcu-basari-yazi);
+        border-radius: 10px;
+        padding: .75rem 1rem;
+        font-size: .84rem;
+        font-weight: 600;
+    }
+
+        .mz-alttan-bos .svg-ikon {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+    .mz-alttan-tablosu {
+        background: #fff;
+        margin-bottom: 0;
+    }
+
+        .mz-alttan-tablosu thead th {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--ydcu-celik);
+            border-bottom: 2px solid var(--ydcu-gumus);
+        }
+
+        .mz-alttan-tablosu td {
+            vertical-align: middle;
+            font-size: .86rem;
+        }
+
+    tr.mz-alttan-satir {
+        box-shadow: inset 3px 0 0 var(--ydcu-hata-yazi);
+    }
+
+    .mz-harf {
+        display: inline-block;
+        min-width: 34px;
+        text-align: center;
+        font-size: .72rem;
+        font-weight: 800;
+        padding: .12rem .4rem;
+        border-radius: 6px;
+        background: var(--ydcu-hata-zemin);
+        color: var(--ydcu-hata-yazi);
+        border: 1px solid var(--ydcu-hata-border);
+    }
+
+    .mz-kosullu-not {
+        background: var(--ydcu-uyari-zemin);
+        border: 1px solid var(--ydcu-uyari-border);
+        color: var(--ydcu-uyari-yazi);
+        border-radius: 10px;
+        padding: .7rem .9rem;
+        font-size: .78rem;
+        margin-top: .8rem;
+        line-height: 1.45;
+    }
+
+    .mz-denetlenemedi-not {
+        background: var(--ydcu-zemin);
+        border: 1px dashed var(--ydcu-gumus);
         border-radius: 10px;
         padding: .7rem .9rem;
         font-size: .8rem;
         color: var(--ydcu-celik);
         margin-top: .8rem;
+        line-height: 1.45;
     }
 
-    @@media (max-width: 800px) {
-        .mez-kriter-grid {
+    /* ============ GENİŞ EKRAN: DURUM BANDI SAYAÇLARINI ALANA YAY ============ */
+    @@media (min-width: 901px) {
+        .mz-band {
+            align-items: stretch;
+        }
+
+        .mz-band-metin {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mz-band-sayaclar {
+            margin-top: auto;
+            padding-top: .95rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: .6rem;
+        }
+
+        .mz-sayac {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: .5rem .6rem;
+            font-size: .82rem;
+            border-radius: 10px;
+        }
+    }
+
+    /* ============ DAR EKRAN (yalnızca kırılmayı önleme) ============ */
+    @@media (max-width: 900px) {
+        .mz-ust {
             grid-template-columns: 1fr;
         }
 
-        .ydcu-kunye-bilgi {
+        .mz-kriter-grid {
             grid-template-columns: 1fr;
+        }
+
+        .mz-kimlik-meta {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 </style>
