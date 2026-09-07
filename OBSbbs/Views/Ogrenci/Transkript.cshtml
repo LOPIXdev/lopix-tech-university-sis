@@ -26,6 +26,33 @@
         }
     };
 
+    // View-local sunum yardımcısı: harf notunu akademik ağırlığına göre bir
+    // renk grubuna eşler (yalnızca CSS sınıfı döndürür, hesaplama yapmaz).
+    Func<string, string> harfRenkSinifi = (harf) =>
+    {
+        switch (harf)
+        {
+            case "AA":
+            case "BA":
+            case "BB":
+                return "tr-harf--yesil";
+            case "CB":
+            case "CC":
+                return "tr-harf--mavi";
+            case "DC":
+            case "DD":
+                return "tr-harf--sari";
+            case "FD":
+            case "FF":
+            case "DZ":
+            case "GR":
+            case "W":
+                return "tr-harf--kirmizi";
+            default:
+                return "tr-harf--notr";
+        }
+    };
+
     Func<decimal?, string> gnoRozetSinifi = (gno) =>
     {
         if (!gno.HasValue) return "ydcu-gno-notr";
@@ -53,6 +80,7 @@
         .ThenBy(h => h.Key, StringComparer.Ordinal)
         .ToList();
     int harfEnBuyuk = harfDagilimi.Count > 0 ? harfDagilimi.Max(h => h.Value) : 0;
+    int harfToplam = harfDagilimi.Sum(h => h.Value);
 
     // --- MEZUNİYET İLERLEMESİ (yalnızca ilerleme; mezuniyet HÜKMÜ verilmez) ---
     int hedefAkts = Sabitler.MEZUNIYET_TOPLAM_AKTS;
@@ -69,36 +97,65 @@
         <p>Tüm akademik geçmişiniz, dönem dönem notlarınız ve ANO/GNO gelişiminiz bu sayfadadır.</p>
     </div>
 
-    <!-- ============ ÖĞRENCİ KÜNYESİ ============ -->
-    <div class="ydcu-kunye-karti">
-        <div class="ydcu-kunye-bilgi">
-            <div class="ydcu-kunye-satir"><span>Öğrenci No</span><strong>@Model.OgrenciNo</strong></div>
-            <div class="ydcu-kunye-satir"><span>Ad Soyad</span><strong>@Model.AdSoyad</strong></div>
-            <div class="ydcu-kunye-satir"><span>Fakülte</span><strong>@Model.FakulteAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Bölüm</span><strong>@Model.BolumAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Sınıf</span><strong>@Model.Sinif</strong></div>
-            <div class="ydcu-kunye-satir"><span>Kayıt Yılı</span><strong>@Model.KayitYili</strong></div>
-            <div class="ydcu-kunye-satir"><span>Danışman</span><strong>@Model.DanismanAdSoyad</strong></div>
+    <!-- ============ ÖĞRENCİ AKADEMİK KİMLİK KARTI ============ -->
+    <div class="ydcu-kunye-karti tr-kimlik">
+        <div class="tr-kimlik-meta">
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Öğrenci No</span>
+                <strong class="tr-meta-deger">@Model.OgrenciNo</strong>
+            </div>
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Ad Soyad</span>
+                <strong class="tr-meta-deger">@Model.AdSoyad</strong>
+            </div>
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Sınıf</span>
+                <strong class="tr-meta-deger">@Model.Sinif</strong>
+            </div>
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Fakülte</span>
+                <strong class="tr-meta-deger">@Model.FakulteAd</strong>
+            </div>
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Bölüm</span>
+                <strong class="tr-meta-deger">@Model.BolumAd</strong>
+            </div>
+            <div class="tr-meta-hucre">
+                <span class="tr-meta-etiket">Kayıt Yılı</span>
+                <strong class="tr-meta-deger">@Model.KayitYili</strong>
+            </div>
+            <div class="tr-meta-hucre tr-meta-hucre--genis">
+                <span class="tr-meta-etiket">Danışman</span>
+                <strong class="tr-meta-deger">@Model.DanismanAdSoyad</strong>
+            </div>
         </div>
 
-        <div class="ydcu-kunye-ozet">
-            <div class="ydcu-kunye-gno">
-                <span class="ydcu-notlar-ozet-etiket">Güncel GNO</span>
+        <div class="tr-kimlik-ozet">
+            <div class="tr-gno-kart @gnoRozetSinifi(Model.GuncelGno)">
+                <span class="tr-gno-etiket">Güncel GNO</span>
                 @if (Model.GuncelGno.HasValue)
                 {
-                    <span class="ydcu-kunye-gno-deger @gnoRozetSinifi(Model.GuncelGno)">@Model.GuncelGno.Value.ToString("0.00")</span>
+                    <span class="tr-gno-deger">@Model.GuncelGno.Value.ToString("0.00")</span>
                 }
                 else
                 {
-                    <span class="ydcu-kunye-gno-deger ydcu-gno-notr">—</span>
-                    <small class="text-muted d-block">Ortalama henüz hesaplanmadı.</small>
+                    <span class="tr-gno-deger">—</span>
+                    <small class="tr-gno-not">Ortalama henüz hesaplanmadı.</small>
                 }
             </div>
-            <div class="ydcu-kunye-mini">
-                <div><span class="ydcu-notlar-ozet-etiket">Kazanılan Kredi</span><strong>@Model.ToplamKazanilanKredi</strong></div>
-                <div><span class="ydcu-notlar-ozet-etiket">Kazanılan AKTS</span><strong>@Model.ToplamKazanilanAkts</strong></div>
+
+            <div class="tr-hap-grup" title="Kazanılan Kredi / AKTS">
+                <span class="tr-hap">
+                    <span class="tr-hap-etiket">Kredi</span>
+                    <span class="tr-hap-deger">@Model.ToplamKazanilanKredi</span>
+                </span>
+                <span class="tr-hap">
+                    <span class="tr-hap-etiket">AKTS</span>
+                    <span class="tr-hap-deger">@Model.ToplamKazanilanAkts</span>
+                </span>
             </div>
-            <button type="button" id="btnYazdir" class="btn btn-sm btn-outline-secondary ydcu-baski-gizle">
+
+            <button type="button" id="btnYazdir" class="tr-yazdir-btn ydcu-baski-gizle">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
                 Yazdır
             </button>
@@ -216,22 +273,22 @@
                 }
             </div>
 
-            <div class="ydcu-notlar-ozet-grid">
-                <div class="ydcu-notlar-ozet-karti">
-                    <span class="ydcu-notlar-ozet-etiket">Toplam Alınan Ders</span>
-                    <span class="ydcu-notlar-ozet-deger">@Model.ToplamDersSayisi</span>
+            <div class="tr-kpi-grid">
+                <div class="tr-kpi">
+                    <span class="tr-kpi-etiket">Toplam Alınan Ders</span>
+                    <span class="tr-kpi-deger">@Model.ToplamDersSayisi</span>
                 </div>
-                <div class="ydcu-notlar-ozet-karti">
-                    <span class="ydcu-notlar-ozet-etiket">Başarılı</span>
-                    <span class="ydcu-notlar-ozet-deger ydcu-gno-yesil">@Model.BasariliDersSayisi</span>
+                <div class="tr-kpi tr-kpi--basarili">
+                    <span class="tr-kpi-etiket">Başarılı</span>
+                    <span class="tr-kpi-deger">@Model.BasariliDersSayisi</span>
                 </div>
-                <div class="ydcu-notlar-ozet-karti">
-                    <span class="ydcu-notlar-ozet-etiket">Başarısız</span>
-                    <span class="ydcu-notlar-ozet-deger ydcu-gno-kirmizi">@Model.BasarisizDersSayisi</span>
+                <div class="tr-kpi tr-kpi--basarisiz">
+                    <span class="tr-kpi-etiket">Başarısız</span>
+                    <span class="tr-kpi-deger">@Model.BasarisizDersSayisi</span>
                 </div>
-                <div class="ydcu-notlar-ozet-karti">
-                    <span class="ydcu-notlar-ozet-etiket">Dönem Sayısı</span>
-                    <span class="ydcu-notlar-ozet-deger">@Model.Donemler.Count</span>
+                <div class="tr-kpi">
+                    <span class="tr-kpi-etiket">Dönem Sayısı</span>
+                    <span class="tr-kpi-deger">@Model.Donemler.Count</span>
                 </div>
             </div>
 
@@ -242,30 +299,33 @@
             }
             else
             {
-                <div class="ydcu-harf-dagilim">
+                <div class="tr-harf-dagilim">
                     @foreach (var harf in harfDagilimi)
                     {
                         int yuzde = harfEnBuyuk > 0 ? (int)Math.Round((harf.Value * 100.0) / harfEnBuyuk) : 0;
-                        <div class="ydcu-harf-satir">
-                            <span class="ydcu-harf-etiket @harfRozetSinifi(harf.Key)">@harf.Key</span>
-                            <span class="ydcu-harf-bar"><span class="ydcu-harf-bar-dolu" style="width:@(yuzde)%"></span></span>
-                            <span class="ydcu-harf-adet">@harf.Value</span>
+                        int payYuzde = harfToplam > 0 ? (int)Math.Round((harf.Value * 100.0) / harfToplam) : 0;
+                        <div class="tr-harf-satir @harfRenkSinifi(harf.Key)">
+                            <span class="tr-harf-rozet">@harf.Key</span>
+                            <span class="tr-harf-iz"><span class="tr-harf-dolu" style="width:@(yuzde)%"></span></span>
+                            <span class="tr-harf-adet">@harf.Value<small>%@payYuzde</small></span>
                         </div>
                     }
                 </div>
-                <small class="text-muted d-block mt-1">Tekrar edilen (eski) denemeler bu dağılıma dahil değildir.</small>
+                <small class="text-muted d-block mt-2">Tekrar edilen (eski) denemeler bu dağılıma dahil değildir.</small>
             }
 
             <h3 class="ydcu-alt-baslik">Mezuniyet İlerlemesi</h3>
-            <div class="progress ydcu-mezuniyet-bar">
-                <div class="progress-bar" role="progressbar"
-                     style="width:@(ilerlemeYuzde.ToString(System.Globalization.CultureInfo.InvariantCulture))%"
-                     aria-valuenow="@Model.ToplamKazanilanAkts" aria-valuemin="0" aria-valuemax="@hedefAkts"></div>
+            <div class="tr-mezuniyet">
+                <div class="tr-mezuniyet-ust">
+                    <span>Kazanılan AKTS: <strong>@Model.ToplamKazanilanAkts</strong> / @hedefAkts</span>
+                    <span class="tr-mezuniyet-yuzde">%@(ilerlemeYuzde.ToString("0.#"))</span>
+                </div>
+                <div class="progress tr-mezuniyet-bar">
+                    <div class="progress-bar" role="progressbar"
+                         style="width:@(ilerlemeYuzde.ToString(System.Globalization.CultureInfo.InvariantCulture))%"
+                         aria-valuenow="@Model.ToplamKazanilanAkts" aria-valuemin="0" aria-valuemax="@hedefAkts"></div>
+                </div>
             </div>
-            <p class="ydcu-mezuniyet-metin">
-                Kazanılan AKTS: <strong>@Model.ToplamKazanilanAkts</strong> / @hedefAkts
-                (<strong>%@(ilerlemeYuzde.ToString("0.#"))</strong>)
-            </p>
         </div>
     }
 
@@ -282,80 +342,191 @@
         margin-bottom: .3rem;
     }
 
+    /* ============ AKADEMİK KİMLİK KARTI ============ */
     .ydcu-kunye-karti {
         display: flex;
         flex-wrap: wrap;
-        gap: 1.2rem;
-        justify-content: space-between;
+        gap: 1.25rem;
+        align-items: stretch;
         background: #fff;
         border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
-        padding: 1.1rem 1.3rem;
+        border-radius: 14px;
+        padding: 1.25rem 1.4rem;
         margin-bottom: 1rem;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
     }
 
-    .ydcu-kunye-bilgi {
+    .tr-kimlik-meta {
         display: grid;
-        grid-template-columns: repeat(2, minmax(210px, 1fr));
-        gap: .3rem 1.6rem;
-        flex: 1 1 420px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .9rem 1.4rem;
+        flex: 1 1 auto;
+        align-content: start;
     }
 
-    .ydcu-kunye-satir {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        font-size: .84rem;
-        border-bottom: 1px dashed #EEF1F4;
-        padding: .2rem 0;
-    }
-
-        .ydcu-kunye-satir span {
-            color: var(--ydcu-celik);
-        }
-
-        .ydcu-kunye-satir strong {
-            color: var(--ydcu-antrasit);
-            text-align: right;
-        }
-
-    .ydcu-kunye-ozet {
+    .tr-meta-hucre {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
-        gap: .5rem;
-        min-width: 200px;
+        gap: .2rem;
+        min-width: 0;
     }
 
-    .ydcu-kunye-gno {
-        text-align: right;
+    .tr-meta-hucre--genis {
+        grid-column: 1 / -1;
     }
 
-    .ydcu-kunye-gno-deger {
-        display: block;
-        font-size: 2.4rem;
-        font-weight: 800;
-        line-height: 1.1;
+    .tr-meta-etiket {
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--ydcu-celik);
     }
 
-    .ydcu-kunye-mini {
+    .tr-meta-deger {
+        font-size: .96rem;
+        font-weight: 600;
+        color: var(--ydcu-antrasit);
+        line-height: 1.3;
+        word-break: break-word;
+    }
+
+    .tr-kimlik-ozet {
         display: flex;
-        gap: 1.2rem;
-        text-align: right;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .55rem;
+        flex: 0 0 236px;
+        max-width: 236px;
+        padding-left: 1.25rem;
+        border-left: 1px solid var(--ydcu-gumus);
     }
 
-        .ydcu-kunye-mini strong {
-            display: block;
-            font-size: 1.1rem;
-            color: var(--ydcu-antrasit);
+    .tr-gno-kart {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .1rem;
+        padding: .7rem 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--ydcu-gumus);
+        background: var(--ydcu-zemin);
+        text-align: center;
+    }
+
+    .tr-gno-kart.ydcu-gno-yesil {
+        background: var(--ydcu-basari-zemin);
+        border-color: var(--ydcu-basari-border);
+    }
+
+    .tr-gno-kart.ydcu-gno-sari {
+        background: var(--ydcu-uyari-zemin);
+        border-color: var(--ydcu-uyari-border);
+    }
+
+    .tr-gno-kart.ydcu-gno-kirmizi {
+        background: var(--ydcu-hata-zemin);
+        border-color: var(--ydcu-hata-border);
+    }
+
+    .tr-gno-etiket {
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--ydcu-celik);
+    }
+
+    .tr-gno-deger {
+        font-size: 2.3rem;
+        font-weight: 800;
+        line-height: 1.05;
+        color: var(--ydcu-antrasit);
+    }
+
+    .tr-gno-kart.ydcu-gno-yesil .tr-gno-deger {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .tr-gno-kart.ydcu-gno-sari .tr-gno-deger {
+        color: var(--ydcu-uyari-yazi);
+    }
+
+    .tr-gno-kart.ydcu-gno-kirmizi .tr-gno-deger {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    .tr-gno-not {
+        color: var(--ydcu-celik);
+        font-size: .72rem;
+    }
+
+    .tr-hap-grup {
+        display: flex;
+        gap: .45rem;
+    }
+
+    .tr-hap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .05rem;
+        padding: .4rem .5rem;
+        border-radius: 8px;
+        background: var(--ydcu-zemin);
+        border: 1px solid var(--ydcu-gumus);
+    }
+
+    .tr-hap-etiket {
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        color: var(--ydcu-celik);
+    }
+
+    .tr-hap-deger {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+    }
+
+    .tr-yazdir-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        padding: .5rem .9rem;
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ydcu-antrasit);
+        background: #fff;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+        .tr-yazdir-btn:hover {
+            background: var(--ydcu-zemin);
+            border-color: var(--ydcu-celik);
+            box-shadow: 0 1px 3px rgba(30, 30, 30, .1);
         }
 
+        .tr-yazdir-btn .svg-ikon {
+            width: 15px;
+            height: 15px;
+        }
+
+    /* ============ GENEL KART ============ */
     .ydcu-kart {
         background: #fff;
         border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
+        border-radius: 14px;
+        padding: 1.1rem 1.35rem;
         margin-bottom: 1rem;
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .04);
     }
 
     .ydcu-kart-baslik {
@@ -366,7 +537,7 @@
         gap: .6rem;
         border-bottom: 1px solid var(--ydcu-gumus);
         padding-bottom: .5rem;
-        margin-bottom: .7rem;
+        margin-bottom: .8rem;
     }
 
         .ydcu-kart-baslik h2 {
@@ -400,68 +571,184 @@
     }
 
     .ydcu-alt-baslik {
-        font-size: .85rem;
+        font-size: .8rem;
         font-weight: 800;
         color: var(--ydcu-antrasit);
         text-transform: uppercase;
-        letter-spacing: .03em;
-        margin: 1.1rem 0 .5rem;
+        letter-spacing: .04em;
+        margin: 1.3rem 0 .7rem;
     }
 
-    .ydcu-harf-dagilim {
+    /* ============ GENEL ÖZET KPI KARTLARI ============ */
+    .tr-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .85rem;
+    }
+
+    .tr-kpi {
         display: flex;
         flex-direction: column;
-        gap: .3rem;
+        gap: .35rem;
+        padding: .85rem 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--ydcu-gumus);
+        background: linear-gradient(180deg, #fff, var(--ydcu-zemin));
     }
 
-    .ydcu-harf-satir {
+    .tr-kpi--basarili {
+        border-color: var(--ydcu-basari-border);
+        background: linear-gradient(180deg, #fff, var(--ydcu-basari-zemin));
+    }
+
+    .tr-kpi--basarisiz {
+        border-color: var(--ydcu-hata-border);
+        background: linear-gradient(180deg, #fff, var(--ydcu-hata-zemin));
+    }
+
+    .tr-kpi-etiket {
+        font-size: .68rem;
+        font-weight: 700;
+        color: var(--ydcu-celik);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .tr-kpi-deger {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
+        line-height: 1;
+    }
+
+    .tr-kpi--basarili .tr-kpi-deger {
+        color: var(--ydcu-basari-yazi);
+    }
+
+    .tr-kpi--basarisiz .tr-kpi-deger {
+        color: var(--ydcu-hata-yazi);
+    }
+
+    /* ============ HARF NOTU DAĞILIMI ============ */
+    .tr-harf-dagilim {
+        display: flex;
+        flex-direction: column;
+        gap: .55rem;
+    }
+
+    .tr-harf-satir {
         display: flex;
         align-items: center;
-        gap: .6rem;
+        gap: .7rem;
+        --tr-harf-renk: var(--ydcu-celik);
+        --tr-harf-zemin: var(--ydcu-zemin);
+        --tr-harf-border: var(--ydcu-gumus);
     }
 
-    .ydcu-harf-etiket {
-        min-width: 40px;
+    .tr-harf-satir.tr-harf--yesil {
+        --tr-harf-renk: #0D9488;
+        --tr-harf-zemin: #F0FDFA;
+        --tr-harf-border: #99F6E4;
+    }
+
+    .tr-harf-satir.tr-harf--mavi {
+        --tr-harf-renk: #475569;
+        --tr-harf-zemin: #F1F5F9;
+        --tr-harf-border: #CBD5E1;
+    }
+
+    .tr-harf-satir.tr-harf--sari {
+        --tr-harf-renk: var(--ydcu-uyari-yazi);
+        --tr-harf-zemin: var(--ydcu-uyari-zemin);
+        --tr-harf-border: var(--ydcu-uyari-border);
+    }
+
+    .tr-harf-satir.tr-harf--kirmizi {
+        --tr-harf-renk: var(--ydcu-hata-yazi);
+        --tr-harf-zemin: var(--ydcu-hata-zemin);
+        --tr-harf-border: var(--ydcu-hata-border);
+    }
+
+    .tr-harf-rozet {
+        flex: 0 0 auto;
+        min-width: 42px;
         text-align: center;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        padding: .22rem .4rem;
+        border-radius: 6px;
+        color: var(--tr-harf-renk);
+        background: var(--tr-harf-zemin);
+        border: 1px solid var(--tr-harf-border);
     }
 
-    .ydcu-harf-bar {
+    .tr-harf-iz {
         flex: 1;
-        height: 12px;
-        background: #F1F5F9;
+        height: 9px;
+        background: #EEF2F6;
         border-radius: 999px;
         overflow: hidden;
     }
 
-    .ydcu-harf-bar-dolu {
+    .tr-harf-dolu {
         display: block;
         height: 100%;
-        background: var(--ydcu-bordo);
+        min-width: 6px;
         border-radius: 999px;
+        background: var(--tr-harf-renk);
+        box-shadow: 0 1px 2px rgba(30, 30, 30, .18);
     }
 
-    .ydcu-harf-adet {
-        min-width: 28px;
-        font-size: .82rem;
-        font-weight: 700;
-        color: var(--ydcu-antrasit);
+    .tr-harf-adet {
+        flex: 0 0 auto;
+        min-width: 54px;
         text-align: right;
+        font-size: .9rem;
+        font-weight: 800;
+        color: var(--ydcu-antrasit);
     }
 
-    .ydcu-mezuniyet-bar {
-        height: 16px;
-        border-radius: 999px;
-    }
-
-        .ydcu-mezuniyet-bar .progress-bar {
-            background: var(--ydcu-bordo);
+        .tr-harf-adet small {
+            display: inline-block;
+            margin-left: .3rem;
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--ydcu-celik);
         }
 
-    .ydcu-mezuniyet-metin {
+    /* ============ MEZUNİYET İLERLEMESİ ============ */
+    .tr-mezuniyet-ust {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: .8rem;
         font-size: .84rem;
         color: var(--ydcu-celik);
-        margin: .4rem 0 0;
+        margin-bottom: .4rem;
     }
+
+    .tr-mezuniyet-ust strong {
+        color: var(--ydcu-antrasit);
+    }
+
+    .tr-mezuniyet-yuzde {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ydcu-bordo);
+    }
+
+    .tr-mezuniyet-bar {
+        height: 12px;
+        border-radius: 999px;
+        background: #EEF2F6;
+        overflow: hidden;
+    }
+
+        .tr-mezuniyet-bar .progress-bar {
+            background: linear-gradient(90deg, var(--ydcu-bordo), var(--ydcu-kirmizi));
+            border-radius: 999px;
+        }
 
     .ydcu-belge-notu {
         font-size: .74rem;
@@ -477,7 +764,7 @@
         gap: .6rem;
         background: #fff;
         border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 2.5rem 1.5rem;
         text-align: center;
         color: var(--ydcu-celik);
@@ -493,36 +780,6 @@
             margin: 0;
             font-size: .88rem;
         }
-
-    .ydcu-notlar-ozet-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: .85rem;
-    }
-
-    .ydcu-notlar-ozet-karti {
-        background: var(--ydcu-zemin);
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
-        padding: .8rem 1rem;
-        display: flex;
-        flex-direction: column;
-        gap: .3rem;
-    }
-
-    .ydcu-notlar-ozet-etiket {
-        font-size: .72rem;
-        font-weight: 700;
-        color: var(--ydcu-celik);
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    .ydcu-notlar-ozet-deger {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--ydcu-antrasit);
-    }
 
     .ydcu-gno-yesil {
         color: var(--ydcu-basari-yazi);
@@ -571,13 +828,34 @@
         color: var(--ydcu-celik);
     }
 
-    @@media (max-width: 800px) {
-        .ydcu-notlar-ozet-grid {
-            grid-template-columns: repeat(2, 1fr);
+    @@media (max-width: 992px) {
+        .tr-kimlik-meta {
+            grid-template-columns: repeat(2, minmax(150px, 1fr));
         }
 
-        .ydcu-kunye-bilgi {
+        .tr-kimlik-ozet {
+            flex-basis: 100%;
+            max-width: none;
+            padding-left: 0;
+            border-left: 0;
+            border-top: 1px solid var(--ydcu-gumus);
+            padding-top: 1rem;
+        }
+    }
+
+    @@media (max-width: 800px) {
+        .tr-kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .tr-kimlik-meta {
             grid-template-columns: 1fr;
+        }
+
+        .tr-meta-hucre--genis {
+            grid-column: auto;
         }
     }
 
@@ -603,6 +881,10 @@
             border-radius: 0 !important;
             box-shadow: none !important;
             page-break-inside: avoid;
+        }
+
+        .tr-kimlik-ozet {
+            border-left: 1px solid #999 !important;
         }
 
         .ydcu-belge-notu {

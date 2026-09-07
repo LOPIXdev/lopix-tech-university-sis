@@ -6596,3 +6596,31 @@ Onay verirsen / dosyanın güncel hâlini teyit edersen uygulayıp kapanış for
 `site.js` sonundaki global `show.bs.modal` handler'ı, tek modal açılışında Bootstrap 4.6.2'nin kendi z-index değerlerini (modal 1050 / backdrop 1040) bozup modalı backdrop'ın altına düşürüyordu; artık yalnızca gerçekten üst üste açılan modallarda katman katman artırıyor, tek modalda hiç müdahale etmiyor. Bu tek değişiklik hem `Ogrenci/Notlarim` ders detay pop-up'ını hem `AdminNot/Index` "Mührü Aç" pop-up'ını (ve tüm diğer modalları) düzeltir. Tarayıcıda `site.js` için sert yenileme (Ctrl+F5) gerekebilir.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:13:43]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Ogrenci/Transkript.cshtml` — Güncellenecek (yalnızca markup + sayfa içi `<style>` bloğu; backend, model, Razor döngüleri, grafik JS'i ve hesaplama satırlarına dokunulmaz)
+
+**Planlanan değişiklikler (yalnızca frontend/UX):**
+
+1. **Öğrenci Künye Kartı** → "Akademik Kimlik Kartı": sol/orta 2–3 sütunlu ferah metadata grid (muted uppercase etiket + koyu değer, dikey hiyerarşi), sağ blok ayrık bir KPI paneli — büyük renkli GNO skor kartı, altında "Kazanılan Kredi / AKTS" hap rozetleri, ikonlu-hover'lı "Yazdır" butonu.
+2. **Genel Özet KPI kartları**: yumuşak mikro arka plan, ince kenarlık, anlamlı renk (Başarılı=zümrüt, Başarısız=yumuşak kırmızı).
+3. **Harf Notu Dağılımı**: harf grubuna göre renk paleti (AA/BA/BB teal-yeşil, CB/CC mavi-gri, DC/DD sarı-turuncu, FD/FF/DZ/GR/W bordo-kırmızı), 8px rounded-pill hafif gölgeli barlar, sağda hizalı adet + yüzde.
+4. **Mezuniyet İlerlemesi**: doluluk yüzdesini net gösteren kurumsal progress bar.
+5. **Mobil**: künye ve harf panelleri `col-12` benzeri dikey kırılma; tablolar `.table-responsive` içinde kalır.
+
+Renk için mevcut `--ydcu-*` değişkenleri + harf grubu tonları kullanılacak. Harf renklerini seçmek için Razor'da yalnızca **görsel sınıf döndüren yeni bir `Func`** ekleyeceğim (mevcut `harfRozetSinifi` badge mantığına dokunmadan) — bu backend/model değil, view-local sunum yardımcısıdır; onaylıyor musunuz?
+
+### [2026-09-07 23:17:17]
+- OBSbbs/Views/Ogrenci/Transkript.cshtml Güncellendi
+Transkript sayfası backend/model/döngü/grafik mantığına hiç dokunmadan yalnızca markup ve sayfa içi `<style>` düzeyinde modernize edildi: üst alan ferah 3 sütunlu (muted uppercase etiket + koyu değer) bir "Akademik Kimlik Kartı"na ve sağda ayrık bir KPI paneline (renkli GNO skor kartı + Kredi/AKTS hap rozetleri + ikonlu-hover'lı Yazdır butonu) dönüştürüldü; Genel Özet kutuları yumuşak mikro arka plan ve anlamlı renklerle (Başarılı=zümrüt, Başarısız=yumuşak kırmızı) yenilendi; harf notu barları harf grubuna göre renk paletiyle (yeşil/teal, mavi-gri, sarı-turuncu, bordo-kırmızı) 9px rounded-pill hafif gölgeli çizgilere çevrildi ve sağda hizalı adet + yüzde eklendi; mezuniyet çubuğu doluluk yüzdesini net gösteren kurumsal bir bara dönüştü. Mobilde kimlik kartı ve KPI/harf panelleri kademeli olarak tek sütuna kırılıyor, tablolar `.table-responsive` içinde kaldı.
+
+Not: harf renk grubunu seçen view-local bir `Func<string,string> harfRenkSinifi` (yalnızca CSS sınıfı döndürür) ve dağılımda yüzde göstermek için `int harfToplam = harfDagilimi.Sum(...)` satırı eklendi — ikisi de sunum amaçlı, mevcut hesaplama/model erişimi değişmedi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:22:21]
+- OBSbbs/Views/Ogrenci/Transkript.cshtml Güncellendi
+Kimlik kartındaki ölü boşluk kapatıldı: metadata grid artık `flex: 1 1 auto` ile divider'a kadar uzanıyor (sabit `460px` taban ve `160px` min sütun kaldırıldı, `repeat(3, minmax(0,1fr))`), kart `align-items: stretch` + daha dar `gap`/padding aldı. Sağ özet paneli sıkılaştırıldı (padding-left 1.5→1.25rem, GNO 2.5→2.3rem, kompakt boşluklar), elips gibi görünen Kredi/AKTS rozetleri 8px köşeli kutulara ve etiketleri kısa "Kredi"/"AKTS"ye çevrildi (uzun ifade `title` olarak taşındı). Böylece Yazdır butonunun ve divider'ın solundaki geniş boşluk kalktı, okunabilirlik korunarak alan kullanımı optimize edildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
