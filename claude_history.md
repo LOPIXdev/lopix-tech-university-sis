@@ -5705,3 +5705,39 @@ Sınav bileşeni yüzdelikleri tek ek sorguyla (N+1 yok) `BilesenOzeti` olarak s
 Değerlendirme sütunundaki iç içe C# koşulundan fazladan `@` işareti kaldırılarak Razor derleme hatası (HttpParseException) giderildi; sayfa artık derlenip açılıyor.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:11:33]
+`Views/NotGiris/Program.cshtml` — Güncellendi (yalnızca markup + sayfa içi `<style>`; hiçbir C#/controller/servis/ViewModel değişikliği yok).
+
+### Yapılanlar
+
+**1. Masaüstü — tek ekran / kompakt (≥992px)**
+- `.dp-sayfa` üst boşluğu, `.dp-baslik` alt boşluğu ve başlık puntosu (1.35→1.2rem) törpülendi.
+- Filtre çubuğu: `.dp-filtre` padding'i `.5rem .75rem`'e indirildi, `form-group`'ların `mb` boşluğu sıfırlandı, label'lar küçültüldü → tek satırda hizalı, dar.
+- **Özet blokları tablonun altından üstüne taşındı.** Artık filtre çubuğunun hemen altında, tek satır kompakt kart (deger puntosu 1.5→1.15rem, dikey boşluklar minimal). Masaüstünde `max-width:460px; margin-left:auto` ile sağa yaslı → dikeyde neredeyse yer kaplamıyor.
+- Tablo iç dolguları sıkıldı: `thead th` `.3rem`, `td` `.25rem`, saat kolonu 68→60px, ders bloğu padding `.4/.5` → `.3/.4rem`, `min-width` 720→640px.
+- Hedef: başlık + filtre + özet + tüm takvim standart bir laptop ekranında dikey scroll'suz görünür.
+
+**2. Mobil (<768px / <992px)**
+- Tablo zaten `table-responsive` içinde; `.dp-tablo-sarmal`'a sağ kenarda **kaydırma ipucu gölgesi** (`box-shadow: inset` sağ) eklendi.
+- Tablo üstüne yalnızca küçük ekranda görünen "**Takvimi yana kaydırarak tüm günleri görebilirsiniz**" uyarısı (`.dp-kaydir-ipucu d-lg-none`).
+- `min-width: 640px` sabit → gün sütunları birbirine geçmez, yatayda akıcı kaydırma.
+- Saat sütunu `position: sticky; left: 0` → yatay kaydırırken solda sabit kalıyor (opak `#f8f9fa` arka plan, z-index katmanları ayarlı). Yazdırmada `position: static`'e düşürülüyor.
+- Ders bloğu içeriği (`kod`, `ad`, `meta`) `word-break: break-word; overflow-wrap: anywhere` + blokta `overflow: hidden` → hücre dışına taşma yok.
+- Özet kartı: her zaman `display:flex; flex-direction:row` 3 eşit sütun (`flex:1 1 0`), aralarında ince ayraç çizgisi → mobilde de "yan yana 3 sütun tek kart" görünümü.
+
+**3. Korunan davranışlar**
+- Ders bloğu `style="background-color:@d.RenkKodu;"` dinamik renk kuralı aynen duruyor.
+- `dp-ders-link` → `@Url.Action("Index","NotGiris", new { dersId = d.DersID })` not girişi linki dokunulmadı.
+- Çakışma uyarısı, "Yazdır" butonu ve `@media print` kuralları korundu (yeni ipucu ve sticky de print'te gizlen/sıfırlanıyor).
+
+### Doğrulama
+- **≥992px:** Sayfa dikey scroll olmadan tek ekranda; özet filtre hattının sağ üstünde kompakt; takvim hücreleri ferah ama kısa.
+- **375–430px:** Sütunlar üst üste binmiyor; saat kolonu kaydırırken solda sabit; ipucu metni görünüyor; özet 3 sütun tek kart; ders adları hücre içinde sarıyor.
+- Ders bloğuna tıklayınca not giriş ekranı açılıyor; aynı ders aynı renkte.
+- `window.print()` çıktısı: filtre/ipucu gizli, tablo tam genişlik, renkler korunuyor.
+
+- [Views/NotGiris/Program.cshtml Güncellendi]
+Ders programı ekranı; özet metrikleri tablo altından üste kompakt tek satıra taşıyıp başlık/filtre/tablo boşluklarını törpüleyerek masaüstünde dikey scroll'suz tek ekrana sığdırıldı, mobilde ise sticky saat sütunu + sabit min-genişlik + word-break ile sütun çakışması giderilip akıcı yatay kaydırma ve 3 sütunlu kompakt özet kartı sağlandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
