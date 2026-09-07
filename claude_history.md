@@ -6641,3 +6641,42 @@ Sayfa tamamen yeniden tasarlandı; hiçbir backend/model/Razor mantığına doku
 Yalnızca geniş ekran (`min-width: 901px`) için sarı durum bandındaki 3 sayaç düzenlendi: banda `align-items: stretch`, metin bloğu tam yüksekliği kaplayan flex sütun oldu ve `.mz-band-sayaclar` `margin-top: auto` ile bandın alt kenarına yaslandı; sayaçlar artık `auto-fit` grid ile bandın tüm genişliğine eşit dağılan, ortalanmış ve daha büyük (10px köşeli, dikey/yatay paylı) kutulara dönüştü. Mobil görünüm (≤900px) hiç değişmedi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:39:42]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Ogretmen/Danisanlarim.cshtml` — Güncellenecek (yalnızca markup + sayfa içi `<style>` / `@section Scripts` blokları)
+
+Site.css'e dokunmayı planlamıyorum; sticky başlık taşmasını bu sayfaya özel override ile view içinde çözeceğim.
+
+Ekran görüntüsünü ve mevcut dosyayı inceledim. Tespit ve plan:
+
+**1. Başlık şeridinin satır üstüne binmesi:** Global `Site.css` (satır 5055-5060) `.table thead th` için `position: sticky; top: 56px` uyguluyor; `.table-responsive { overflow: visible }` ile birleşince başlık ilk satırın üstüne düşüyor, sağdaki "İŞLEM" `th` kutusu da ayrı yüzüyor. Çözüm: bu sayfadaki `#danisanlarTablosu thead th` için `position: static` override + `thead` arkaplan/gölge ile temiz oturtma (masaüstünde de mobilde de).
+
+**2. Kaymış filtre switch'i:** `card-header`'daki `Sadece Onay Bekleyenleri Göster` toggle'ını header'dan alıp, "Sayfada X kayıt göster" / "Ara:" araç çubuğunun içine (solda) derli toplu bir `d-flex align-items-center` rozet-switch olarak taşıyacağım; metin `white-space: nowrap`, taşma yok. `sadeceBekleyenlerToggle` id'si korunur, JS aynen çalışır.
+
+**3. Butonlar & rozetler:** "Onay Paneli" / "Akademik Durum" butonlarına zarif padding/height, ikon-metin dengesi; "X Ders Bekliyor" rozetine daha okunur tipografi/kontrast.
+
+**4. Mobil uyum:** `AdminOgrenci/Index.cshtml` desenini uygulayacağım — tek `<table>`, masaüstü sütunları `d-none d-md-table-cell`, mobilde her danışan tek bir bilgi kartı hücresine dönüşür (no/ad/sınıf/kredi/bekleyen rozet + tam genişlik butonlar), yatay scroll yok.
+
+Onaylıyor musunuz? Onaylarsanız uygulayıp kapanış formatıyla bitiririm.
+
+### [2026-09-07 23:42:27]
+**Yapılan değişiklikler — `Views/Ogretmen/Danisanlarim.cshtml`:**
+
+1. **Başlık kayması:** Sorun global `Site.css`'teki `.table thead th { position: sticky; top: 56px }` kuralının bu tabloda başlığı ilk satırın üstüne düşürmesiydi. Bu sayfaya özel `#danisanlarTablosu thead th { position: static !important }` override'ı eklendi; başlık artık tablonun en üstüne temiz oturuyor. Sağda yüzen "İŞLEM" kutusu da düzeldi.
+2. **Filtre switch'i:** `card-header`'dan alındı, araç çubuğunda "Sayfada X kayıt göster"in yanına derli toplu bir pill/checkbox rozeti ("Sadece onay bekleyenler", `white-space: nowrap`) olarak taşındı. `#sadeceBekleyenlerToggle` id'si korunduğu için JS aynen çalışıyor.
+3. **Butonlar & rozetler:** "Onay Paneli" / "Akademik Durum" butonları zarif padding + 8px radius + hizalı ikon/metin; "X Ders Bekliyor" rozeti daha okunur tipografi ve satır yüksekliğiyle ferahlatıldı.
+4. **Mobil:** `AdminOgrenci/Index` deseni — tek `<table>`, masaüstü sütunları `d-none d-md-table-cell`; <768px'te her danışan tek bir Bootstrap bilgi kartına dönüşüyor (ad/no + bekleyen rozet, sınıf/ders sayısı/kredi kutucukları, tam genişlik alt alta butonlar). `min-width: 620px` tuzağı ID override'ıyla kırıldı, yatay scroll yok.
+
+Controller/Action/Model'e dokunulmadı.
+
+- Views/Ogretmen/Danisanlarim.cshtml Güncellendi
+Danışan Listesi ekranındaki sticky başlık taşmasını ve kart dışına çıkan filtre switch'ini düzelttik; işlem butonlarını modernleştirip sayfayı tam responsive (mobilde kart görünümü) hale getirdik.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:46:03]
+- Views/Ogretmen/Danisanlarim.cshtml Güncellendi
+Danışan Listesi sayfasının stil bloğundaki `@@media (max-width: 767.98px)` kuralına `.ydcu-footer { display: none !important; }` eklendi; footer yalnızca bu sayfada ve yalnızca mobil görünümde gizlenir, masaüstünde ve diğer sayfalarda aynen görünür.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

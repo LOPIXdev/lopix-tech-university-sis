@@ -1,4 +1,4 @@
-﻿@model List<OBSbbs.Models.ViewModels.DanisanOgrenciViewModel>
+@model List<OBSbbs.Models.ViewModels.DanisanOgrenciViewModel>
 @{
     ViewBag.Title = "Danışanlarım (Liste B)";
 }
@@ -20,26 +20,32 @@
 
     <div class="card">
         <div class="card-header ydcu-danisanlar-header">
-            <span>Danışanlarım</span>
-            <label class="ydcu-toggle-switch">
-                <input type="checkbox" id="sadeceBekleyenlerToggle" />
-                <span class="ydcu-toggle-slider"></span>
-                <span class="ydcu-toggle-metin">Sadece Onay Bekleyenleri Göster</span>
-            </label>
+            <span class="ydcu-danisanlar-baslik">Danışanlarım</span>
         </div>
         <div class="card-body">
 
             <div class="ydcu-tablo-arac-cubugu">
-                <div class="ydcu-sayfa-uzunluk">
-                    <span>Sayfada</span>
-                    <select id="danisanSayfaUzunluk">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="-1">Tümü</option>
-                    </select>
-                    <span>kayıt göster</span>
+                <div class="ydcu-arac-sol">
+                    <div class="ydcu-sayfa-uzunluk">
+                        <span>Sayfada</span>
+                        <select id="danisanSayfaUzunluk">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="-1">Tümü</option>
+                        </select>
+                        <span>kayıt göster</span>
+                    </div>
+
+                    <label class="ydcu-bekleyen-filtre" title="Yalnızca onay bekleyen ders seçimi olan danışanları listele">
+                        <input type="checkbox" id="sadeceBekleyenlerToggle" />
+                        <span class="ydcu-bekleyen-filtre-kutu">
+                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                        </span>
+                        <span class="ydcu-bekleyen-filtre-metin">Sadece onay bekleyenler</span>
+                    </label>
                 </div>
+
                 <div class="ydcu-arama-kutusu">
                     <span>Ara:</span>
                     <input type="text" id="danisanArama" placeholder="Öğrenci no veya ad soyad..." />
@@ -50,13 +56,14 @@
                 <table class="table table-sm table-hover ydcu-veri-tablosu" id="danisanlarTablosu">
                     <thead>
                         <tr>
-                            <th data-sort="metin">Öğrenci No</th>
-                            <th data-sort="metin">Ad Soyad</th>
-                            <th data-sort="sayi" class="text-center">Sınıf</th>
-                            <th data-sort="sayi" class="text-center">Ders Sayısı</th>
-                            <th data-sort="sayi" class="text-center">Toplam Kredi</th>
-                            <th data-sort="sayi" class="text-center">Onay Bekleyen Ders</th>
-                            <th class="text-center">İşlem</th>
+                            <th class="d-md-none">Danışan</th>
+                            <th data-sort="metin" class="d-none d-md-table-cell">Öğrenci No</th>
+                            <th data-sort="metin" class="d-none d-md-table-cell">Ad Soyad</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Sınıf</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Ders Sayısı</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Toplam Kredi</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Onay Bekleyen Ders</th>
+                            <th class="text-center d-none d-md-table-cell">İşlem</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,12 +73,47 @@
                             {
                                 string satirClass = ogr.BekleyenOnaySayisi > 0 ? "ydcu-satir-bekleyen" : "";
                                 <tr class="@satirClass" data-bekleyen="@ogr.BekleyenOnaySayisi">
-                                    <td><strong>@ogr.OgrenciNo</strong></td>
-                                    <td>@ogr.AdSoyad</td>
-                                    <td class="text-center">@ogr.Sinif</td>
-                                    <td class="text-center">@ogr.SecilenDersSayisi</td>
-                                    <td class="text-center"><strong>@ogr.ToplamKredi</strong></td>
-                                    <td class="text-center">
+
+                                    @* ---- MOBİL: tek bilgi kartı hücresi ---- *@
+                                    <td class="d-md-none ydcu-mobil-hucre">
+                                        <div class="ydcu-mobil-kart">
+                                            <div class="ydcu-mk-ust">
+                                                <div class="ydcu-mk-kimlik">
+                                                    <span class="ydcu-mk-ad">@ogr.AdSoyad</span>
+                                                    <span class="ydcu-mk-no">@ogr.OgrenciNo</span>
+                                                </div>
+                                                @if (ogr.BekleyenOnaySayisi > 0)
+                                                {
+                                                    <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
+                                                }
+                                            </div>
+
+                                            <div class="ydcu-mk-bilgi">
+                                                <div><span class="ydcu-mk-etiket">Sınıf</span><span class="ydcu-mk-deger">@ogr.Sinif</span></div>
+                                                <div><span class="ydcu-mk-etiket">Ders Sayısı</span><span class="ydcu-mk-deger">@ogr.SecilenDersSayisi</span></div>
+                                                <div><span class="ydcu-mk-etiket">Toplam Kredi</span><span class="ydcu-mk-deger">@ogr.ToplamKredi</span></div>
+                                            </div>
+
+                                            <div class="ydcu-mk-islem">
+                                                <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-primary ydcu-islem-btn">
+                                                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                                    <span>Onay Paneli</span>
+                                                </a>
+                                                <a href="@Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-outline-secondary ydcu-islem-btn">
+                                                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
+                                                    <span>Akademik Durum</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    @* ---- MASAÜSTÜ: klasik sütunlar ---- *@
+                                    <td class="d-none d-md-table-cell"><strong>@ogr.OgrenciNo</strong></td>
+                                    <td class="d-none d-md-table-cell">@ogr.AdSoyad</td>
+                                    <td class="text-center d-none d-md-table-cell">@ogr.Sinif</td>
+                                    <td class="text-center d-none d-md-table-cell">@ogr.SecilenDersSayisi</td>
+                                    <td class="text-center d-none d-md-table-cell"><strong>@ogr.ToplamKredi</strong></td>
+                                    <td class="text-center d-none d-md-table-cell">
                                         @if (ogr.BekleyenOnaySayisi > 0)
                                         {
                                             <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
@@ -81,15 +123,17 @@
                                             <span class="text-muted">-</span>
                                         }
                                     </td>
-                                    <td class="text-center">
-                                        <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary">
-                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                                            <span>Onay Paneli</span>
-                                        </a>
-                                        <a href="@Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-outline-secondary">
-                                            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
-                                            <span>Akademik Durum</span>
-                                        </a>
+                                    <td class="text-center d-none d-md-table-cell">
+                                        <div class="ydcu-islem-grup">
+                                            <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary ydcu-islem-btn">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                                <span>Onay Paneli</span>
+                                            </a>
+                                            <a href="@Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-outline-secondary ydcu-islem-btn">
+                                                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
+                                                <span>Akademik Durum</span>
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -97,7 +141,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">Danışanlığınızda kayıtlı öğrenci bulunmuyor.</td>
+                                <td colspan="8" class="text-center text-muted py-4">Danışanlığınızda kayıtlı öğrenci bulunmuyor.</td>
                             </tr>
                         }
                     </tbody>
@@ -163,61 +207,26 @@
         gap: .75rem;
     }
 
-    .ydcu-toggle-switch {
-        display: flex;
-        align-items: center;
-        gap: .6rem;
-        margin: 0;
-        cursor: pointer;
-        font-weight: 600;
-        font-size: .82rem;
+    .ydcu-danisanlar-baslik {
+        font-weight: 700;
         color: var(--ydcu-antrasit);
     }
 
-        .ydcu-toggle-switch input {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-    .ydcu-toggle-slider {
-        position: relative;
-        width: 40px;
-        height: 22px;
-        background: #D5D6D8;
-        border-radius: 999px;
-        transition: background .2s ease;
-        flex-shrink: 0;
-    }
-
-        .ydcu-toggle-slider:before {
-            content: "";
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            left: 3px;
-            top: 3px;
-            background: #fff;
-            border-radius: 50%;
-            transition: transform .2s ease;
-        }
-
-    .ydcu-toggle-switch input:checked + .ydcu-toggle-slider {
-        background: var(--ydcu-bordo);
-    }
-
-        .ydcu-toggle-switch input:checked + .ydcu-toggle-slider:before {
-            transform: translateX(18px);
-        }
-
+    /* ---- Araç çubuğu ---- */
     .ydcu-tablo-arac-cubugu {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: .85rem;
+        gap: .85rem 1.1rem;
         margin-bottom: 1rem;
+    }
+
+    .ydcu-arac-sol {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .6rem 1rem;
     }
 
     .ydcu-sayfa-uzunluk, .ydcu-arama-kutusu {
@@ -240,6 +249,94 @@
                 border-color: var(--ydcu-bordo);
                 box-shadow: 0 0 0 .15rem rgba(var(--ydcu-bordo-rgb), .15);
             }
+
+    /* ---- "Sadece onay bekleyenler" rozet-switch ---- */
+    .ydcu-bekleyen-filtre {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        margin: 0;
+        padding: .32rem .7rem .32rem .55rem;
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 999px;
+        background: #fff;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color .15s ease, background .15s ease;
+    }
+
+        .ydcu-bekleyen-filtre input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .ydcu-bekleyen-filtre-kutu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        border: 1.5px solid var(--ydcu-gumus);
+        background: #fff;
+        flex-shrink: 0;
+        transition: background .15s ease, border-color .15s ease;
+    }
+
+        .ydcu-bekleyen-filtre-kutu .svg-ikon {
+            width: 12px;
+            height: 12px;
+            stroke: #fff;
+            opacity: 0;
+            transition: opacity .15s ease;
+        }
+
+    .ydcu-bekleyen-filtre-metin {
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-bekleyen-filtre:hover {
+        border-color: var(--ydcu-bordo);
+    }
+
+    .ydcu-bekleyen-filtre input:checked ~ .ydcu-bekleyen-filtre-kutu {
+        background: var(--ydcu-bordo);
+        border-color: var(--ydcu-bordo);
+    }
+
+        .ydcu-bekleyen-filtre input:checked ~ .ydcu-bekleyen-filtre-kutu .svg-ikon {
+            opacity: 1;
+        }
+
+    .ydcu-bekleyen-filtre input:checked ~ .ydcu-bekleyen-filtre-metin {
+        color: var(--ydcu-bordo);
+    }
+
+    .ydcu-bekleyen-filtre input:focus-visible ~ .ydcu-bekleyen-filtre-kutu {
+        box-shadow: 0 0 0 .15rem rgba(var(--ydcu-bordo-rgb), .2);
+    }
+
+    /* ---- Tablo başlığı: bu sayfada sticky KAPALI (ilk satırı örtme sorunu) ---- */
+    #danisanlarTablosu thead th {
+        position: static !important;
+        top: auto !important;
+        z-index: auto !important;
+    }
+
+    #danisanlarTablosu thead th {
+        background: #F1F5F9;
+        color: var(--ydcu-antrasit);
+        font-size: .74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--ydcu-gumus);
+    }
 
     .ydcu-veri-tablosu thead th[data-sort] {
         cursor: pointer;
@@ -268,6 +365,10 @@
             color: var(--ydcu-bordo);
         }
 
+    #danisanlarTablosu tbody td {
+        vertical-align: middle;
+    }
+
     tr.ydcu-satir-bekleyen {
         background-color: var(--ydcu-uyari-zemin) !important;
     }
@@ -277,11 +378,40 @@
         background: var(--ydcu-uyari-zemin);
         color: var(--ydcu-uyari-yazi);
         border: 1px solid var(--ydcu-uyari-border);
-        font-weight: 700;
-        font-size: .74rem;
-        padding: .3rem .6rem;
+        font-weight: 600;
+        font-size: .75rem;
+        letter-spacing: .1px;
+        line-height: 1.2;
+        padding: .32rem .66rem;
         border-radius: 999px;
+        white-space: nowrap;
     }
+
+    /* ---- İşlem butonları ---- */
+    .ydcu-islem-grup {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        justify-content: center;
+    }
+
+    .ydcu-islem-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .38rem;
+        font-size: .8rem;
+        font-weight: 600;
+        padding: .4rem .8rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        line-height: 1.15;
+    }
+
+        .ydcu-islem-btn .svg-ikon {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
 
     .ydcu-tablo-alt-cubuk {
         display: flex;
@@ -303,6 +433,130 @@
         font-weight: 700;
         color: var(--ydcu-antrasit);
         font-size: .8rem;
+    }
+
+    /* ---- Mobil bilgi kartı (varsayılan gizli, <768px'te açılır) ---- */
+    .ydcu-mobil-hucre { display: none; }
+
+    .ydcu-mobil-kart {
+        display: flex;
+        flex-direction: column;
+        gap: .7rem;
+    }
+
+    .ydcu-mk-ust {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: .6rem;
+    }
+
+    .ydcu-mk-kimlik {
+        display: flex;
+        flex-direction: column;
+        gap: .1rem;
+        min-width: 0;
+    }
+
+    .ydcu-mk-ad {
+        font-weight: 700;
+        font-size: .95rem;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-mk-no {
+        font-size: .78rem;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-mk-bilgi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+        .ydcu-mk-bilgi > div {
+            flex: 1 1 30%;
+            display: flex;
+            flex-direction: column;
+            gap: .1rem;
+            background: #F8FAFC;
+            border: 1px solid var(--ydcu-gumus);
+            border-radius: 8px;
+            padding: .4rem .55rem;
+        }
+
+    .ydcu-mk-etiket {
+        font-size: .64rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        color: var(--ydcu-celik);
+    }
+
+    .ydcu-mk-deger {
+        font-size: .92rem;
+        font-weight: 700;
+        color: var(--ydcu-antrasit);
+    }
+
+    .ydcu-mk-islem {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+        .ydcu-mk-islem .ydcu-islem-btn {
+            width: 100%;
+            justify-content: center;
+            padding: .6rem .8rem;
+            font-size: .85rem;
+        }
+
+    @@media (max-width: 767.98px) {
+        .ydcu-danisanlar-header { justify-content: flex-start; }
+
+        .ydcu-tablo-arac-cubugu { gap: .7rem; }
+
+        .ydcu-arac-sol { width: 100%; justify-content: space-between; }
+
+        .ydcu-arama-kutusu { width: 100%; }
+
+            .ydcu-arama-kutusu input { flex: 1 1 auto; }
+
+        /* Tabloyu kart listesine indir: yatay scroll yok */
+        #danisanlarTablosu,
+        #danisanlarTablosu tbody,
+        #danisanlarTablosu tbody tr { display: block; width: 100%; }
+
+        #danisanlarTablosu thead { display: none; }
+
+        .table-responsive { overflow: visible !important; }
+
+            .table-responsive > #danisanlarTablosu { min-width: 0 !important; }
+
+        #danisanlarTablosu tbody tr {
+            border: 1px solid var(--ydcu-gumus);
+            border-radius: 12px;
+            padding: .85rem;
+            margin-bottom: .8rem;
+            background: #fff;
+        }
+
+            #danisanlarTablosu tbody tr.ydcu-satir-bekleyen {
+                border-color: var(--ydcu-uyari-border);
+            }
+
+        .ydcu-mobil-hucre {
+            display: block;
+            padding: 0 !important;
+            border: 0 !important;
+        }
+
+        /* Bu sayfada footer yalnızca mobilde gizlenir */
+        .ydcu-footer {
+            display: none !important;
+        }
     }
 </style>
 
@@ -405,12 +659,13 @@
 
         $(function () {
             // Varsayılan sıralama: önce bekleyen onayı olanlar, sonra öğrenci no
+            // (Masaüstü "Öğrenci No" sütunu td index 1 — index 0 mobil bilgi kartıdır.)
             var $tbody = $('#danisanlarTablosu tbody');
             var baslangicSirali = $tbody.find('tr').toArray().sort(function (a, b) {
                 var ab = parseInt($(a).attr('data-bekleyen')) || 0;
                 var bb = parseInt($(b).attr('data-bekleyen')) || 0;
                 if (bb !== ab) { return bb - ab; }
-                return $(a).find('td').eq(0).text().localeCompare($(b).find('td').eq(0).text(), 'tr');
+                return $(a).find('td').eq(1).text().localeCompare($(b).find('td').eq(1).text(), 'tr');
             });
             $.each(baslangicSirali, function (i, satir) { $tbody.append(satir); });
 
