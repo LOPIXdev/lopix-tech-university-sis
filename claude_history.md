@@ -5741,3 +5741,101 @@ Değerlendirme sütunundaki iç içe C# koşulundan fazladan `@` işareti kaldı
 Ders programı ekranı; özet metrikleri tablo altından üste kompakt tek satıra taşıyıp başlık/filtre/tablo boşluklarını törpüleyerek masaüstünde dikey scroll'suz tek ekrana sığdırıldı, mobilde ise sticky saat sütunu + sabit min-genişlik + word-break ile sütun çakışması giderilip akıcı yatay kaydırma ve 3 sütunlu kompakt özet kartı sağlandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:25:34]
+`Views/AdminNot/Index.cshtml` — Güncellendi (yalnızca view; `AdminNotController`, servis, model'e dokunulmadı). Build: `OBSbbs -> bin\OBSbbs.dll` başarılı.
+
+### Yapılanlar
+
+**1. Masaüstü (≥768px)**
+- **Tek satır filtre barı:** Kart başlığına `[Ders adı/kodu ara]` (istemci tarafı, anlık) + `[Dönem]` + `[Durum]` yan yana yerleştirildi. Dönem/Durum hâlâ kendi GET `<form>`'unda `this.form.submit()` ile sunucuya gidiyor (ID'ler `#donemSecici`, `#durumSecici` korundu); arama kutusu form dışında, sayfa yenilemesiz.
+- **Sayfalama + sayfa boyutu:** `AdminOgrenci/AdminDers` ile birebir aynı JS motoru (`filtreleVeSayfala` / `sayfalamaCiz` / `btn-sayfa` / `ydcu-tablo-alt-cubuk`) entegre edildi. `10 / 25 / 50` seçenekleri (varsayılan 25), "Toplam N dersten x–y arası" bilgi metni, sayfa numaraları + ileri/geri.
+- **Tablo:** `ydcu-sabit-tablo` + `ydcu-tablo-baslik-kurumsal` kurumsal stili, sıralanabilir başlıklar (`App.tabloSiralayiciBaslat`). Sütunlar: **Ders Kodu | Ders Adı | Öğretim Görevlisi | Öğrenci | Durum | Mühür Bilgisi | İşlemler**.
+- "Mühür Tarihi" + "Mühürleyen" iki sütunu tek **"Mühür Bilgisi"** sütununda birleştirildi (`Mühürleyen · 26.06.2026 17:00`); kayıt yoksa "-" yerine soft gri **"Mühür kaydı yok"**.
+- İşlem butonları `btn-group btn-group-sm` içinde hizalı; mühürsüz derste soft gri "İşlem yok".
+
+**2. Mobil (<768px) — yatay kaydırma bitti**
+- Masaüstü tablo `d-none d-md-block`; altında `d-md-none` kart listesi (`overflow-x` yok, `w-100`).
+- Her ders çift sütunlu kart:
+  - **SOL:** Ders adı (kalın, `word-break`) → `[DersKodu]` badge + öğretim görevlisi (küçük nötr) → `N öğrenci` → mühürlüyse gri `Mühürleyen: Ad Soyad · tarih`.
+  - **SAĞ:** durum rozeti (Mühürlü yeşil / Mühürsüz gri / Bileşen eksik sarı) → altta `[Mührü Aç]` + `[Yeniden Hesapla]` `btn-block btn-sm` (dokunmatik dostu). Mühürsüz kartta buton yok (masaüstü mantığıyla aynı).
+  - Kartlar arası `border-bottom`, son kartta çizgisiz.
+- Sayfalama/arama mobil kartları da senkron yönetiyor (aktif sayfadaki ders ID'lerine göre `toggle`).
+
+**3. Dönem Geneli İşlemler**
+- Bağımsız alt kontrol kartına dönüştürüldü (`card border-0 shadow-sm mt-3`, `card-header` + uyarı paneli + `#topluGnoBtn`). Buton ID'si, `disabled` mantığı ve `#topluGnoSonuc` korundu.
+
+**4. Korunan bağımlılıklar (sıfır değişiklik)**
+- `.js-muhur-ac-btn` / `.js-yeniden-hesapla-btn` sınıfları + `data-ders-id` / `data-ders-kodu` (delegated `$(document).on` sayesinde hem tablo hem kart butonları çalışır).
+- Mühür açma modalı (`#muhurAcModal`, `#muhurAcGerekce`, 10 karakter sayacı `#muhurAcSayac`, `#muhurAcOnaylaBtn`), `App.onayModal` ikinci onay, `App.ajaxGonder` çağrıları, `MuhruAc` / `YenidenHesapla` / `TopluGnoHesapla` action URL'leri, token doğrulaması (`App.ajaxGonder` içinde) — tümü aynen.
+- Tek `@section Scripts`; mevcut tüm AJAX/modal kodu birebir korunup pagination JS aynı `$(function(){})` içine eklendi.
+
+### Doğrulama
+1. **Rebuild:** sıfır hata (yapıldı).
+2. **Masaüstü:** Arama + Dönem + Durum tek satırda; tablo sayfalanıyor, 10/25/50 çalışıyor; başlıklara tıklayınca sıralanıyor; "Mührü Aç" modalı açılıyor, "Yeniden Hesapla" onay modalı tetikleniyor.
+3. **Mobil 390px:** Tablo görünmüyor, kart listesi ekrana tam oturuyor, yatay scroll **yok**; kart butonları modalı/onayı sorunsuz tetikliyor; durum rozetleri ve mühür geçmişi okunaklı.
+
+- [Views/AdminNot/Index.cshtml Güncellendi]
+Not Yönetimi ekranı FULL CLOSED standardına yükseltildi: tek satır filtre barı + istemci taraflı sayfalama/arama/sıralama (10-25-50), birleşik "Mühür Bilgisi" sütunu, mobilde tabloyu gizleyip çift sütunlu kart listesine geçerek yatay kaydırma tamamen kaldırıldı; tüm mühür açma/hesaplama AJAX'ları, modal ve buton bağımlılıkları korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:35:41]
+`Views/AdminNot/Index.cshtml` — Güncellendi. Backend'e sıfır dokunuş. Build: `OBSbbs -> bin\OBSbbs.dll` başarılı.
+
+### Yapılanlar
+
+**1. "Göster / Toplam ... arası" alanı kaldırıldı**
+- Alt sayfalama çubuğundan `#sayfalamaBilgiMetin` (bilgi metni) ve `#sayfaBoyutuToggle` (10/25/50) blokları tamamen silindi.
+- Çubuk artık yalnızca ortalanmış sayfa numaralarını (`‹ 1 2 3 … ›`) gösteriyor: `d-flex justify-content-center`.
+- JS'ten `#sayfaBoyutuToggle` click handler'ı ve tüm `#sayfalamaBilgiMetin` yazma satırları çıkarıldı; `sayfaBoyutu` sabit 25.
+- Yalnızca tek sayfa varken alt çubuk tümüyle gizleniyor (`$('.ydcu-tablo-alt-cubuk').toggle(...)`), boş şerit/üst üste binme kalmadı.
+
+**2. "Dönem Geneli İşlemler" üste taşındı**
+- Sayfa sonundaki büyük kart kaldırıldı; yerine **sayfa başlığının hemen altına, veri kartının üstüne** kompakt bir üst kontrol kartı (`ydcu-donem-genel-kart`) kondu.
+- İçerik: solda sarı ikon + kısaltılmış tek satır uyarı metni, sağda `btn-sm` "Tüm Ortalamaları Yeniden Hesapla" butonu; altında `#topluGnoSonuc` sonuç paneli.
+- `#topluGnoBtn` ID'si, `disabled` mantığı (`@(seciliDonemId.HasValue ? "" : "disabled")`), `#topluGnoSonuc` ve tüm `App.onayModal` + `App.ajaxGonder('TopluGnoHesapla')` akışı birebir korundu.
+- Mobilde buton tam genişlik, metin sarmalı.
+
+**3. Tablo düzeni korundu**
+- Masaüstü tablo (`d-none d-md-block`) sütunları, `btn-group btn-group-sm` hizalı işlem butonları, sıralama ve arama aynen çalışıyor.
+- Mobil çift sütunlu kart listesi (`d-md-none`) ve sayfalama–kart senkronu bozulmadı.
+- `.js-muhur-ac-btn` / `.js-yeniden-hesapla-btn` sınıf + `data-ders-id`/`data-ders-kodu`, mühür açma modalı (`#muhurAcModal`, `#muhurAcGerekce`, `#muhurAcSayac`, `#muhurAcOnaylaBtn`) ve `MuhruAc`/`YenidenHesapla` AJAX çağrıları değişmedi.
+
+### Doğrulama
+1. **Rebuild:** sıfır hata.
+2. **Masaüstü:** Üstte kompakt "Dönem Geneli" kartı + tek satır filtre; tablo altında sadece sayfa numaraları; "Göster" bileşeni ve bilgi metni yok; mühür açma/hesaplama modalları çalışıyor.
+3. **Mobil 390px:** Üst kontrol kartı tam genişlik buton; kart listesi yatay taşmasız; sayfalama sade; kart butonları modalı sorunsuz tetikliyor; üst üste binen bozuk alan kalmadı.
+
+- [Views/AdminNot/Index.cshtml Güncellendi]
+Sayfalama üstündeki "Göster / Toplam N ders" bileşeni her iki görünümden kaldırıldı, alt çubuk yalnızca sayfa numaralarıyla sadeleşti; "Dönem Geneli İşlemler" kartı sayfa sonundan alınıp başlık altına kompakt bir üst işlem kartı olarak taşındı, tüm AJAX/modal/ID bağımlılıkları korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:43:31]
+`Views/AdminNot/Index.cshtml` — Güncellendi. Yalnızca masaüstü tablo; backend, C# ve mobil (`<768px`) kart yapısı değişmedi. Build başarılı.
+
+### Yapılanlar (tüm dönemlerde geçerli — `#notTablosu` seçicisine bağlı genel CSS)
+
+**1. İşlem butonları küçültüldü / taşma engellendi**
+- `btn-group` kaldırıldı (yatay zorlama yapıyordu). Yerine `d-inline-flex flex-column flex-xl-row ... justify-content-end` esnek grup:
+  - `<1200px`: butonlar **dikey** (alt alta), hücreye sığar.
+  - `≥1200px`: yan yana.
+- Butonlar `btn-sm` + `ydcu-islem-btn`: `font-size .78rem`, `padding .2rem .5rem`, `white-space: nowrap`, `gap .25rem`. Kompakt ve zarif; `.js-muhur-ac-btn` / `.js-yeniden-hesapla-btn` sınıf ve `data-*` bağımlılıkları aynen korundu.
+
+**2. Sütun genişlikleri optimize edildi**
+- `#notTablosu { table-layout: fixed; width: 100%; }` — sabit yerleşim, sütunlar `<th>` yüzdelerine kilitli.
+- Yeni dağılım: Ders Kodu 11→**9%**, Ders Adı 26→24%, Öğretim Görevlisi 17→16%, Öğrenci 9→**7%**, Durum 11→**10%** (ortalandı), Mühür Bilgisi 17→16%, **İşlemler 8→18%** (toplam %100).
+- Tüm `td`'ler `white-space: normal; word-break: break-word; overflow-wrap: anywhere` → uzun ders adı / öğretmen adı hücre içinde sarıyor, dışarı taşmıyor.
+- `.table-responsive.d-md-block { overflow-x: visible }` — sabit yerleşim zaten taşmayı bitirdiğinden yatay kaydırma çubuğu oluşmuyor; tablo `%100` ekrana oturuyor.
+
+### Doğrulama
+1. **Rebuild:** sıfır hata.
+2. Dönem dropdown'ı sunucu tarafı `this.form.submit()` ile aynı sayfayı yeniden render ettiği için `#notTablosu` CSS'i **her dönemde** aynı şekilde uygulanıyor (donemId=1, 2, 3… fark etmez).
+3. Masaüstü ≥768px: butonlar hücre içinde (dar ekranda dikey, geniş ekranda yatay), tablo sağa taşmıyor, sütunlar hizalı.
+4. Mobil <768px: `d-md-none` kart listesi hiç değişmedi.
+
+- [Views/AdminNot/Index.cshtml Güncellendi]
+Masaüstü Not Yönetimi tablosu `table-layout: fixed` + yeniden dengelenmiş sütun genişlikleriyle sabitlendi; İşlem butonları `btn-group` yerine kompakt esnek gruba (dar ekranda dikey, ≥1200px yatay) alınıp küçültülerek her dönemde sağa taşma tamamen giderildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
