@@ -243,13 +243,13 @@ body.sidebar-mini .sidebar-ek-yazi {
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    padding: 0.65rem 0.75rem;
+    padding: 0.5rem 0.7rem;
     color: var(--sidebar-yazi);
     text-decoration: none !important;
     border-radius: 8px;
     font-size: 0.84rem;
     font-weight: 600;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
@@ -1384,7 +1384,7 @@ body.sidebar-kapali .main-wrapper {
 /* 3. Linkler ve Menü Öğeleri */
 .sidebar-nav {
     flex: 1;
-    padding: 0.85rem 0.6rem;
+    padding: 0.6rem 0.6rem;
     overflow-y: auto;
     overflow-x: hidden;
 }
@@ -1395,7 +1395,7 @@ body.sidebar-kapali .main-wrapper {
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #71717A;
-    padding: 0.85rem 0.65rem 0.35rem;
+    padding: 0.65rem 0.65rem 0.28rem;
     white-space: nowrap;
     transition: opacity 0.2s ease;
 }
@@ -1404,13 +1404,13 @@ body.sidebar-kapali .main-wrapper {
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    padding: 0.65rem 0.75rem;
+    padding: 0.5rem 0.7rem;
     color: var(--sidebar-yazi);
     text-decoration: none !important;
     border-radius: 8px;
     font-size: 0.84rem;
     font-weight: 600;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
@@ -1442,6 +1442,64 @@ body.sidebar-kapali .main-wrapper {
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     text-align: center;
     white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------
+   Menü taşma göstergesi: alt kenarda silinen gradient + chevron.
+   .sidebar-nav ile .sidebar-alt arasında, yükseklik almayan bir katman;
+   button'u yukarı doğru taşar ve son öğeleri yumuşakça örter.
+   Görünürlüğü site.js (App._sidebarBaslat) [hidden] ile yönetir.
+   --------------------------------------------------------------------- */
+.sidebar-scroll-cue {
+    position: relative;
+    height: 0;
+    flex-shrink: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+    .sidebar-scroll-cue button {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 2px;
+        height: 40px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0 0 5px;
+        border: 0;
+        background: linear-gradient(to top, var(--sidebar-zemin) 35%, rgba(24, 24, 27, 0));
+        color: #A1A1AA;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+        .sidebar-scroll-cue button:hover {
+            color: #FFFFFF;
+        }
+
+        .sidebar-scroll-cue button svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            fill: none;
+            animation: sidebarCueBounce 1.6s ease-in-out infinite;
+        }
+
+@keyframes sidebarCueBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-scroll-cue button svg { animation: none; }
+}
+
+/* Mini ikon modda gizle (dar bar + kısa liste; gradient orada iyi durmaz) */
+body.sidebar-mini .sidebar-scroll-cue {
+    display: none !important;
 }
 
 /* =====================================================================

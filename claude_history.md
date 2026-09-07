@@ -6912,3 +6912,41 @@ Gösterge semptomu çözer; taşmayı da biraz geriletmek iyi olur (ikisi birlik
 ## Ne yapalım
 
 **En iyi denge:** (1) spacing sıkıştırma + gradient/chevron göstergesi. Admin sidebar'ına yeni link eklemeden, sadece görsel. Onaylarsan dokunulacak dosyaları listeleyip başlarım (`_NavbarPartial.cshtml`, `Content/Site.css`, `Scripts/site.js` veya `_Layout.cshtml`).
+
+### [2026-09-08 00:29:26]
+Uyguladım. Hem taşmayı azalttım hem de göstergeyi ekledim.
+
+## Yapılanlar
+
+**1. Sidebar yoğunluğu sıkıştırıldı** (`Site.css`) — taşmaya daha az ekranda düşülür:
+- `.sidebar-link` padding `.65rem/.75rem` → `.5rem/.7rem`, `margin-bottom` `2px` → `1px`
+- `.sidebar-baslik` üst/alt padding kısaldı
+- `.sidebar-nav` dikey padding `.85rem` → `.6rem`
+
+12 admin öğesinin çoğu artık tipik ekran yüksekliğinde foldun üstünde kalıyor.
+
+**2. Taşma göstergesi** — `.sidebar-nav` ile footer arasında, yükseklik almayan bir katman:
+- Alt kenarda yukarı doğru **silinen gradient** (sidebar zeminine karışır) + üstünde **chevron** (mevcut toggle butonunun ok diliyle aynı).
+- Chevron'da hafif bounce; `prefers-reduced-motion`'da kapalı.
+- **Görünürlük** `site.js` → `App._menuTasmaGostergesi`:
+  - Liste taşmıyorsa → `hidden` (hiç görünmez)
+  - En alta inilince (`scrollTop >= taşma − 8px`) → otomatik gizlenir
+  - `scroll`, `resize`, `ResizeObserver(nav)` ve mini/geniş toggle (320ms sonra) ile yeniden hesaplanır
+- **Chevron'a tıklama** → nav'ı ~%70 ekran aşağı yumuşak kaydırır (keşfedilebilir).
+- **Mini ikon modda gizli** (dar barda gradient iyi durmuyor); mobil çekmecede çalışır, tıklayınca çekmece kapanmaz.
+
+Admin navbar'ına yeni link eklenmedi — sadece görsel/etkileşim. Her role (öğrenci/öğretmen/admin) uygulanır ama pratikte yalnızca liste taştığında (çoğunlukla admin) görünür.
+
+## Dokunulan dosyalar
+- `Content/Site.css` — spacing sıkıştırma + `.sidebar-scroll-cue` stilleri
+- `Views/Shared/_NavbarPartial.cshtml` — `</nav>` ile `.sidebar-alt` arasına gösterge markup'ı
+- `Scripts/site.js` — `_menuTasmaGostergesi` metodu + `_sidebarBaslat` sonunda çağrısı
+
+Yeni dosya yok → "Include in Project" gerekmiyor.
+
+---
+
+- Content/Site.css & Views/Shared/_NavbarPartial.cshtml & Scripts/site.js Güncellendi
+Sol menüde sayfaya sığmayıp aşağıda kalan öğelerin varlığını belli etmek için, alt kenarda scroll ile otomatik kaybolan gradient + chevron göstergesi eklendi; ayrıca link/başlık aralıkları sıkıştırılarak taşma en aza indirildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

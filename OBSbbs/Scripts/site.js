@@ -275,6 +275,43 @@ var App = {
                 $('body').removeClass('sidebar-mobil-ac');
             }
         });
+
+        this._menuTasmaGostergesi();
+    },
+
+    // -------------------------------------------------------------
+    // Menü taşma göstergesi: liste sayfaya sığmıyorsa alt kenarda
+    // chevron göster; en alta inilince veya taşma yoksa gizle.
+    // -------------------------------------------------------------
+    _menuTasmaGostergesi: function () {
+        var nav = document.querySelector('.sidebar-nav');
+        var cue = document.querySelector('.sidebar-scroll-cue');
+        if (!nav || !cue) { return; }
+
+        var guncelle = function () {
+            var tasma = nav.scrollHeight - nav.clientHeight;
+            var altaYakin = nav.scrollTop >= tasma - 8;
+            cue.hidden = (tasma <= 8) || altaYakin;
+        };
+
+        nav.addEventListener('scroll', guncelle, { passive: true });
+        $(window).on('resize', guncelle);
+        if (window.ResizeObserver) {
+            new ResizeObserver(guncelle).observe(nav);
+        }
+        // Mini/geniş geçişte genişlik → yükseklik değişebilir (0.3s transition).
+        $(document).on('click', '#sidebarToggleBtn, .sidebar-toggle-mini-btn', function () {
+            setTimeout(guncelle, 320);
+        });
+
+        var btn = cue.querySelector('button');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                nav.scrollBy({ top: Math.round(nav.clientHeight * 0.7), behavior: 'smooth' });
+            });
+        }
+
+        guncelle();
     }
 };
 
