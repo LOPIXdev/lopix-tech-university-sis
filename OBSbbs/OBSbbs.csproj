@@ -176,6 +176,8 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\ViewModels\KararGecmisiViewModel.cs" />
+    <Compile Include="Models\ViewModels\OgrenciProfilViewModel.cs" />
     <Compile Include="Startup.cs" />
     <Compile Include="Helpers\DenetimHelper.cs" />
     <Compile Include="Helpers\GirisHizSiniri.cs" />
@@ -699,6 +701,12 @@
     <Content Include="Yora\Views\YoraKumanda\Index.cshtml" />
     <Content Include="Yora\Views\Yora\Gecis.cshtml" />
     <Content Include="Yora\App_Data\yora-analist-persona.md" />
+    <Content Include="Views\Ogretmen\DanisanProgram.cshtml" />
+    <Content Include="Views\Ogretmen\KararGecmisim.cshtml" />
+    <Content Include="Views\Ogretmen\Profilim.cshtml" />
+    <Content Include="Views\Ogrenci\DersGecmisim.cshtml" />
+    <Content Include="Views\Ogrenci\Profilim.cshtml" />
+    <Content Include="Views\Ogrenci\Danismanim.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\Logs\" />

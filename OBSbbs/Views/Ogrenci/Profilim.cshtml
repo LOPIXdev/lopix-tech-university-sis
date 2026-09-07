@@ -1,0 +1,106 @@
+@model OBSbbs.Models.ViewModels.OgrenciProfilViewModel
+@{
+    ViewBag.Title = "Profilim";
+    string basHarfler = "ÖĞ";
+    if (!string.IsNullOrWhiteSpace(Model.AdSoyad))
+    {
+        var p = Model.AdSoyad.Trim().Split(' ');
+        basHarfler = p.Length >= 2
+            ? (p[0].Substring(0, 1) + p[p.Length - 1].Substring(0, 1)).ToUpper()
+            : p[0].Substring(0, 1).ToUpper();
+    }
+}
+
+<div class="container-fluid px-0">
+
+    <div class="d-flex align-items-center mb-3">
+        <h1 class="h5 font-weight-bold mb-0">Profilim</h1>
+    </div>
+
+    <div class="row">
+        <!-- ============ SOL: ÖĞRENCİ KÜNYESİ ============ -->
+        <div class="col-lg-5 col-xl-4 mb-4">
+            <div class="card border-0 shadow-sm ydcu-profil-ana-kart">
+                <div class="card-body p-4 d-flex flex-column align-items-center text-center">
+
+                    <div class="ydcu-avatar-cerceve mb-3">
+                        <div class="ydcu-ogretmen-avatar-modern">@basHarfler</div>
+                    </div>
+
+                    <h2 class="h5 font-weight-bold text-dark mb-2">@Model.AdSoyad</h2>
+                    <div class="mb-3">
+                        @if (Model.AktifMi)
+                        {
+                            <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span> Aktif Öğrenci</span>
+                        }
+                        else
+                        {
+                            <span class="ydcu-soft-badge soft-slate"><span class="badge-dot dot-slate"></span> Pasif</span>
+                        }
+                    </div>
+
+                    <div class="ydcu-uyari-panel info w-100" style="display:flex; gap:.55rem; align-items:flex-start; border-radius:10px; padding:.7rem .85rem; font-size:.78rem; background:var(--ydcu-bilgi-zemin); border:1px solid var(--ydcu-bilgi-border); color:var(--ydcu-bilgi-yazi); text-align:left;">
+                        <svg class="svg-ikon" viewBox="0 0 24 24" style="width:15px;height:15px;flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+                        <span>Bu bilgiler yalnızca görüntülenebilir. Hatalı bir kayıt için öğrenci işleri ile iletişime geçiniz.</span>
+                    </div>
+
+                    <div class="w-100 d-flex flex-column text-left ydcu-kunye-liste mt-3">
+                        <div class="ydcu-kunye-satir">
+                            <span class="kunye-etiket">ÖĞRENCİ NUMARASI</span>
+                            <span class="kunye-deger font-monospace font-weight-bold text-dark">@Model.OgrenciNo</span>
+                        </div>
+                        <div class="ydcu-kunye-satir">
+                            <span class="kunye-etiket">KURUMSAL E-POSTA</span>
+                            <span class="kunye-deger text-truncate" title="@Model.Eposta">
+                                <a href="mailto:@Model.Eposta" class="text-secondary text-decoration-none">@Model.Eposta</a>
+                            </span>
+                        </div>
+                        <div class="ydcu-kunye-satir">
+                            <span class="kunye-etiket">BÖLÜM</span>
+                            <span class="kunye-deger">@Model.BolumAd</span>
+                        </div>
+                        <div class="ydcu-kunye-satir">
+                            <span class="kunye-etiket">SINIF</span>
+                            <span class="kunye-deger">@Model.Sinif. Sınıf</span>
+                        </div>
+                        <div class="ydcu-kunye-satir border-0">
+                            <span class="kunye-etiket">KAYIT YILI</span>
+                            <span class="kunye-deger">@Model.KayitYili</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SAĞ: DANIŞMAN KARTI ============ -->
+        <div class="col-lg-7 col-xl-8">
+            <div class="card border-0 shadow-sm ydcu-tablo-karti">
+                <div class="card-header bg-white border-bottom">
+                    <strong>Akademik Danışmanım</strong>
+                </div>
+                <div class="card-body">
+                    @if (Model.DanismanAtanmisMi)
+                    {
+                        <div class="d-flex flex-column" style="gap:.65rem;">
+                            <div><span class="text-muted small d-block">Ad Soyad</span><strong>@Model.DanismanUnvanAdSoyad</strong></div>
+                            <div><span class="text-muted small d-block">Bölüm</span>@Model.DanismanBolumAd</div>
+                            <div>
+                                <span class="text-muted small d-block">E-posta</span>
+                                <a href="mailto:@Model.DanismanEposta">@Model.DanismanEposta</a>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("Danismanim", "Ogrenci")" class="btn btn-primary btn-sm mt-3">
+                            <svg class="svg-ikon" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+                            Danışman Onay Geçmişimi Gör
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="text-muted">Henüz bir akademik danışman atanmamış.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

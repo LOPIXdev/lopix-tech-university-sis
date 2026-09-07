@@ -19,6 +19,7 @@ namespace OBSbbs.Controllers
         private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
         private readonly DersProgramiServisi _dersProgramiServisi = new DersProgramiServisi();
         private readonly DonemServisi _donemServisi = new DonemServisi();
+        private readonly OnayServisi _onayServisi = new OnayServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -184,6 +185,59 @@ namespace OBSbbs.Controllers
                 : new System.Collections.Generic.List<DersDurumuViewModel>();
 
             return View(sonuc.Veri);
+        }
+
+        // FXB — Öğrencinin tüm mühürlü ders geçmişi (tekrar / alttan dersler).
+        // SALT OKUMA. OgrenciID oturumdaki KullaniciID'den türetilir (IDOR).
+        [HttpGet]
+        public ActionResult DersGecmisim()
+        {
+            var sonuc = _dersGecmisiServisi.GetirGecmisKendi(SessionHelper.KullaniciID);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new OgrenciDersGecmisi());
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Öğrencinin kendi profil / hesap bilgileri (salt okuma).
+        [HttpGet]
+        public ActionResult Profilim()
+        {
+            var sonuc = _ogrenciServisi.GetirProfil(SessionHelper.KullaniciID);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new OgrenciProfilViewModel());
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Danışman bilgisi + danışmanın öğrencinin seçimlerine verdiği
+        // onay/red kararlarının geçmişi (salt okuma).
+        [HttpGet]
+        public ActionResult Danismanim()
+        {
+            var profil = _ogrenciServisi.GetirProfil(SessionHelper.KullaniciID);
+
+            if (!profil.Basarili)
+            {
+                TempData["Hata"] = profil.Mesaj;
+                return View(new DanismanimViewModel());
+            }
+
+            var kararlar = _onayServisi.GetirOgrenciKararGecmisi(SessionHelper.OgrenciID);
+
+            return View(new DanismanimViewModel
+            {
+                Profil = profil.Veri,
+                KararGecmisi = kararlar.Basarili ? kararlar.Veri : new KararGecmisiViewModel()
+            });
         }
 
         // FXB — Öğrencinin haftalık ders programı. SALT OKUMA: yeni hesaplama yok,

@@ -175,6 +175,73 @@ namespace OBSbbs.Services
         }
 
         // =====================================================================
+        // DANIŞAN PROGRAMI (danışman, salt okuma)
+        // =====================================================================
+        // SUNUCU TARAFI IDOR KORUMASI ([BR-13]): yalnızca oturumdaki öğretim
+        // görevlisinin DANIŞMANI OLDUĞU aktif öğrencinin programı görüntülenebilir.
+        // Kontrol ekranda gizlemekle YETİNMEZ, burada da uygulanır.
+        public SonucModel<DersProgramiViewModel> GetirDanisanProgrami(int danismanKullaniciId, int ogrenciId, int? donemId, bool sadeceOnayli = false)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogretmen = db.Ogretmenler.FirstOrDefault(o => o.KullaniciID == danismanKullaniciId);
+                    if (ogretmen == null)
+                        return SonucModel<DersProgramiViewModel>.HataSonuc("Oturumunuza ait bir öğretim görevlisi kaydı bulunamadı.");
+
+                    var ogrenci = db.Ogrenciler.FirstOrDefault(o => o.OgrenciID == ogrenciId && o.AktifMi == true);
+                    if (ogrenci == null)
+                        return SonucModel<DersProgramiViewModel>.HataSonuc("Öğrenci bulunamadı.");
+
+                    // Bu servisin sorumluluk sınırı gereği DenetimHelper çağrılmaz;
+                    // yetkisiz erişim yalnızca reddedilir (salt-okuma ekranı).
+                    if (ogrenci.DanismanID != ogretmen.OgretmenID)
+                        return SonucModel<DersProgramiViewModel>.HataSonuc("[BR-13] Yalnızca kendi danışanınızın ders programını görüntüleyebilirsiniz.");
+
+                    var donem = donemId.HasValue
+                        ? db.Donemler.FirstOrDefault(d => d.DonemID == donemId.Value)
+                        : db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+
+                    if (donem == null)
+                        return SonucModel<DersProgramiViewModel>.HataSonuc("Görüntülenecek bir akademik dönem bulunamadı.");
+
+                    var model = new DersProgramiViewModel
+                    {
+                        DonemID = donem.DonemID,
+                        DonemAd = donem.DonemAd
+                    };
+
+                    byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+
+                    var sorgu = db.DersSecimleri
+                        .Include(ds => ds.Dersler.DersSaatleri)
+                        .Include(ds => ds.Dersler.Ogretmenler.Kullanicilar)
+                        .Where(ds => ds.OgrenciID == ogrenci.OgrenciID
+                                     && ds.DonemID == donem.DonemID
+                                     && ds.AktifMi == true);
+
+                    sorgu = sadeceOnayli
+                        ? sorgu.Where(ds => ds.DurumID == onaylandi)
+                        : sorgu.Where(ds => ds.DurumID == bekliyor || ds.DurumID == onaylandi);
+
+                    foreach (var secim in sorgu.ToList())
+                        HucreleriEkle(model, secim.Dersler, secim.DurumID,
+                            ((SecimDurumu)secim.DurumID).ToAciklama());
+
+                    OzetHesapla(model);
+                    return SonucModel<DersProgramiViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"DersProgramiServisi.GetirDanisanProgrami(KullaniciID={danismanKullaniciId}, OgrenciID={ogrenciId}) hatası.", ex);
+                return SonucModel<DersProgramiViewModel>.HataSonuc("Ders programı yüklenirken bir hata oluştu.");
+            }
+        }
+
+        // =====================================================================
         // YARDIMCILAR
         // =====================================================================
         private static void HucreleriEkle(DersProgramiViewModel model, Dersler ders, byte durumId, string durumAd, int ogrenciSayisi = 0)

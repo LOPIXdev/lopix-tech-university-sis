@@ -232,6 +232,135 @@ namespace OBSbbs.Services
             });
         }
 
+        // FXB — Danışmanın KENDİ verdiği onay/red kararları (tüm dönemler, salt okuma).
+        // IDOR riski yok: yalnızca OnaylayanKullaniciID == kullaniciId satırları döner.
+        // Yeni hesaplama / DB yazma / DenetimHelper çağrısı YOKTUR.
+        public SonucModel<KararGecmisiViewModel> GetirKararGecmisi(int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                    byte reddedildi = (byte)SecimDurumu.Reddedildi;
+
+                    var kayitlar = db.DersSecimleri
+                        .Include(ds => ds.Dersler)
+                        .Include(ds => ds.Donemler)
+                        .Include(ds => ds.Ogrenciler.Kullanicilar)
+                        .Where(ds => ds.OnaylayanKullaniciID == kullaniciId
+                                     && (ds.DurumID == onaylandi || ds.DurumID == reddedildi))
+                        .OrderByDescending(ds => ds.OnayTarihi)
+                        .ToList();
+
+                    var model = new KararGecmisiViewModel();
+
+                    foreach (var k in kayitlar)
+                    {
+                        model.Kararlar.Add(new KararSatiriViewModel
+                        {
+                            SecimID = k.SecimID,
+                            OgrenciNo = k.Ogrenciler != null ? k.Ogrenciler.OgrenciNo : "-",
+                            OgrenciAdSoyad = (k.Ogrenciler != null && k.Ogrenciler.Kullanicilar != null)
+                                ? $"{k.Ogrenciler.Kullanicilar.Ad} {k.Ogrenciler.Kullanicilar.Soyad}"
+                                : "-",
+                            DersKodu = k.Dersler != null ? k.Dersler.DersKodu : "-",
+                            DersAd = k.Dersler != null ? k.Dersler.DersAd : "-",
+                            Kredi = k.Dersler != null ? k.Dersler.Kredi : 0,
+                            DonemAd = k.Donemler != null ? k.Donemler.DonemAd : "-",
+                            KararTarihi = k.OnayTarihi,
+                            DurumID = k.DurumID,
+                            DurumMetni = ((SecimDurumu)k.DurumID).ToAciklama(),
+                            DurumCss = ((SecimDurumu)k.DurumID).ToRozetCss(),
+                            RedNedeni = k.RedNedeni
+                        });
+                    }
+
+                    model.ToplamOnay = model.Kararlar.Count(x => x.DurumID == onaylandi);
+                    model.ToplamRed = model.Kararlar.Count(x => x.DurumID == reddedildi);
+
+                    return SonucModel<KararGecmisiViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OnayServisi.GetirKararGecmisi(KullaniciID={kullaniciId}) hatası.", ex);
+                return SonucModel<KararGecmisiViewModel>.HataSonuc("Karar geçmişi yüklenirken hata oluştu.");
+            }
+        }
+
+        // FXB — Öğrencinin KENDİ ders seçimlerine danışman/yönetici tarafından
+        // verilmiş onay/red kararları (tüm dönemler, salt okuma). IDOR: OgrenciID
+        // çağıran controller'da SessionHelper.OgrenciID'den alınır.
+        public SonucModel<KararGecmisiViewModel> GetirOgrenciKararGecmisi(int ogrenciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                    byte reddedildi = (byte)SecimDurumu.Reddedildi;
+
+                    var kayitlar = db.DersSecimleri
+                        .Include(ds => ds.Dersler)
+                        .Include(ds => ds.Donemler)
+                        .Where(ds => ds.OgrenciID == ogrenciId
+                                     && (ds.DurumID == onaylandi || ds.DurumID == reddedildi))
+                        .OrderByDescending(ds => ds.OnayTarihi)
+                        .ToList();
+
+                    // Kararı veren kişilerin adları — TEK sorgu (N+1 yok).
+                    var kararVerenIdler = kayitlar
+                        .Where(k => k.OnaylayanKullaniciID.HasValue)
+                        .Select(k => k.OnaylayanKullaniciID.Value)
+                        .Distinct()
+                        .ToList();
+
+                    var kararVerenAdlari = kararVerenIdler.Any()
+                        ? db.Kullanicilar
+                            .Where(k => kararVerenIdler.Contains(k.KullaniciID))
+                            .Select(k => new { k.KullaniciID, k.Ad, k.Soyad })
+                            .ToList()
+                            .ToDictionary(k => k.KullaniciID, k => (k.Ad + " " + k.Soyad).Trim())
+                        : new Dictionary<int, string>();
+
+                    var model = new KararGecmisiViewModel();
+
+                    foreach (var k in kayitlar)
+                    {
+                        string kararVeren = "—";
+                        if (k.OnaylayanKullaniciID.HasValue && kararVerenAdlari.ContainsKey(k.OnaylayanKullaniciID.Value))
+                            kararVeren = kararVerenAdlari[k.OnaylayanKullaniciID.Value];
+
+                        model.Kararlar.Add(new KararSatiriViewModel
+                        {
+                            SecimID = k.SecimID,
+                            DersKodu = k.Dersler != null ? k.Dersler.DersKodu : "-",
+                            DersAd = k.Dersler != null ? k.Dersler.DersAd : "-",
+                            Kredi = k.Dersler != null ? k.Dersler.Kredi : 0,
+                            DonemAd = k.Donemler != null ? k.Donemler.DonemAd : "-",
+                            KararTarihi = k.OnayTarihi,
+                            DurumID = k.DurumID,
+                            DurumMetni = ((SecimDurumu)k.DurumID).ToAciklama(),
+                            DurumCss = ((SecimDurumu)k.DurumID).ToRozetCss(),
+                            RedNedeni = k.RedNedeni,
+                            KararVeren = kararVeren
+                        });
+                    }
+
+                    model.ToplamOnay = model.Kararlar.Count(x => x.DurumID == onaylandi);
+                    model.ToplamRed = model.Kararlar.Count(x => x.DurumID == reddedildi);
+
+                    return SonucModel<KararGecmisiViewModel>.BasariliSonuc(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OnayServisi.GetirOgrenciKararGecmisi(OgrenciID={ogrenciId}) hatası.", ex);
+                return SonucModel<KararGecmisiViewModel>.HataSonuc("Karar geçmişi yüklenirken hata oluştu.");
+            }
+        }
+
         private SonucModel DonemIslemeAcikMi(DersSecimDBEntities db, int donemId)
         {
             var donem = db.Donemler.FirstOrDefault(d => d.DonemID == donemId);

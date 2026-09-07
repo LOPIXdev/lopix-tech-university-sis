@@ -1,0 +1,231 @@
+@model OBSbbs.Models.ViewModels.OgrenciDersGecmisi
+@{
+    ViewBag.Title = "Ders Geçmişim";
+
+    var durumlar = (Model != null && Model.DersKoduBazliDurum != null)
+        ? Model.DersKoduBazliDurum.Values.OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
+        : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
+
+    var denemeler = (Model != null && Model.TumKayitlar != null)
+        ? Model.TumKayitlar
+        : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersGecmisiKaydi>();
+
+    int basariliSayi = durumlar.Count(d => d.BasariylaTamamlandi);
+    int alttanSayi = durumlar.Count(d => d.AlttanDersMi);
+}
+
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Ders Geçmişim</h1>
+        <a href="@Url.Action("Transkript", "Ogrenci")" class="btn btn-outline-secondary">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /></svg>
+            <span>Transkript</span>
+        </a>
+    </div>
+
+    <div class="ydcu-uyari-panel info mb-3">
+        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+        <div>Yalnızca <strong>mühürlenmiş</strong> (resmileşmiş) not kayıtları listelenir. Bir ders birden çok kez alındıysa durum <strong>son denemeye</strong> göre belirlenir.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:1.25rem;">
+        <div style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,var(--ydcu-bordo),#5c1219);">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Alınan Farklı Ders</div>
+            <div style="font-size:2rem; font-weight:800; line-height:1;">@durumlar.Count</div>
+        </div>
+        <div style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#059669,#047857);">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Başarıyla Tamamlanan</div>
+            <div style="font-size:2rem; font-weight:800; line-height:1;">@basariliSayi</div>
+        </div>
+        <div style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#E11D48,#9F1239);">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Alttan Ders</div>
+            <div style="font-size:2rem; font-weight:800; line-height:1;">@alttanSayi</div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header ydcu-danisanlar-header">
+            <span class="ydcu-danisanlar-baslik">Ders Bazında Durum</span>
+        </div>
+        <div class="card-body">
+
+            <div class="ydcu-tablo-arac-cubugu">
+                <div class="ydcu-arac-sol">
+                    <label class="ydcu-bekleyen-filtre">
+                        <select id="durumFiltre" style="border:0; background:transparent; font-size:.8rem; font-weight:600;">
+                            <option value="">Tüm dersler</option>
+                            <option value="basarili">Başarıyla tamamlanan</option>
+                            <option value="alttan">Alttan dersler</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="ydcu-arama-kutusu">
+                    <span>Ara:</span>
+                    <input type="text" id="dersArama" placeholder="Ders kodu veya adı..." />
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover ydcu-veri-tablosu" id="dersDurumTablosu">
+                    <thead>
+                        <tr>
+                            <th data-sort="metin">Ders Kodu</th>
+                            <th data-sort="metin">Ders Adı</th>
+                            <th data-sort="sayi" class="text-center">Deneme</th>
+                            <th data-sort="metin" class="text-center">Son Harf</th>
+                            <th data-sort="metin" class="text-center">Durum</th>
+                            <th>Açıklama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (durumlar.Count > 0)
+                        {
+                            foreach (var d in durumlar)
+                            {
+                                string tip = d.BasariylaTamamlandi ? "basarili" : (d.AlttanDersMi ? "alttan" : "");
+                                string rozet = d.BasariylaTamamlandi
+                                    ? "badge bg-success"
+                                    : (d.AlttanDersMi ? "badge bg-danger" : "badge bg-secondary");
+                                string rozetMetin = d.BasariylaTamamlandi
+                                    ? "Tamamlandı"
+                                    : (d.AlttanDersMi ? "Alttan" : "Değerlendirilmedi");
+                                <tr data-tip="@tip">
+                                    <td><strong>@d.DersKodu</strong></td>
+                                    <td>@(d.SonDeneme != null ? d.SonDeneme.DersAd : "—")</td>
+                                    <td class="text-center">@d.DenemeSayisi</td>
+                                    <td class="text-center">@d.SonHarf</td>
+                                    <td class="text-center"><span class="@rozet">@rozetMetin</span></td>
+                                    <td class="text-muted">@d.DurumAciklama</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-4">Henüz mühürlenmiş ders kaydınız bulunmuyor.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header ydcu-danisanlar-header">
+            <span class="ydcu-danisanlar-baslik">Tüm Denemeler (Dönem Dönem)</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover ydcu-veri-tablosu">
+                    <thead>
+                        <tr>
+                            <th>Ders Kodu</th>
+                            <th>Ders Adı</th>
+                            <th>Dönem</th>
+                            <th class="text-center">Harf</th>
+                            <th class="text-center">Katsayı</th>
+                            <th class="text-center">Kredi</th>
+                            <th class="text-center">Sonuç</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (denemeler.Count > 0)
+                        {
+                            foreach (var k in denemeler)
+                            {
+                                string sonuc = k.BasariliMi == true ? "Başarılı"
+                                    : (k.BasariliMi == false ? "Başarısız" : "—");
+                                string sonucCss = k.BasariliMi == true ? "badge bg-success"
+                                    : (k.BasariliMi == false ? "badge bg-danger" : "badge bg-secondary");
+                                <tr>
+                                    <td><strong>@k.DersKodu</strong></td>
+                                    <td>@k.DersAd</td>
+                                    <td class="text-muted">@k.DonemAd</td>
+                                    <td class="text-center">@k.Harf</td>
+                                    <td class="text-center">@(k.Katsayi.HasValue ? k.Katsayi.Value.ToString("0.00") : "—")</td>
+                                    <td class="text-center">@k.Kredi</td>
+                                    <td class="text-center"><span class="@sonucCss">@sonuc</span></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-4">Kayıt yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-sayfa-baslik-satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem; margin-bottom: 1.1rem; }
+    .ydcu-sayfa-baslik-satir h1 { font-size: 1.35rem; font-weight: 800; color: var(--ydcu-antrasit); margin: 0; }
+    .ydcu-sayfa-baslik-satir .btn { display: inline-flex; align-items: center; gap: .4rem; }
+
+    .ydcu-uyari-panel { display: flex; align-items: flex-start; gap: .65rem; border-radius: 10px; padding: .9rem 1.1rem; font-size: .85rem; }
+    .ydcu-uyari-panel.info { background: var(--ydcu-bilgi-zemin); border: 1px solid var(--ydcu-bilgi-border); color: var(--ydcu-bilgi-yazi); }
+
+    .ydcu-danisanlar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    .ydcu-danisanlar-baslik { font-weight: 700; color: var(--ydcu-antrasit); }
+
+    .ydcu-tablo-arac-cubugu { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem 1.1rem; margin-bottom: 1rem; }
+    .ydcu-arac-sol { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+    .ydcu-arama-kutusu { display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--ydcu-celik); }
+    .ydcu-arama-kutusu input { border: 1px solid var(--ydcu-gumus); border-radius: 8px; padding: .35rem .6rem; font-size: .82rem; }
+    .ydcu-bekleyen-filtre { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .32rem .7rem; border: 1px solid var(--ydcu-gumus); border-radius: 999px; background: #fff; }
+
+    .ydcu-veri-tablosu thead th { background: #F1F5F9; color: var(--ydcu-antrasit); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; border-bottom: 1px solid var(--ydcu-gumus); }
+    .ydcu-veri-tablosu thead th[data-sort] { cursor: pointer; user-select: none; position: relative; padding-right: 1.1rem; }
+    .ydcu-veri-tablosu thead th[data-sort]:after { content: "\2195"; position: absolute; right: .4rem; opacity: .4; font-size: .7rem; }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="asc"]:after { content: "\2191"; opacity: 1; color: var(--ydcu-bordo); }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="desc"]:after { content: "\2193"; opacity: 1; color: var(--ydcu-bordo); }
+    .ydcu-veri-tablosu tbody td { vertical-align: middle; }
+</style>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $tablo = $('#dersDurumTablosu');
+            var $tbody = $tablo.find('tbody');
+            var satirlar = $tbody.find('tr').toArray();
+            var durumSecili = '';
+
+            function ciz() {
+                var arama = ($('#dersArama').val() || '').toLocaleLowerCase('tr-TR').trim();
+                $tbody.empty();
+                var gosterilen = 0;
+                $.each(satirlar, function (i, satir) {
+                    var $s = $(satir);
+                    if (durumSecili && $s.attr('data-tip') !== durumSecili) { return; }
+                    if (arama && $s.text().toLocaleLowerCase('tr-TR').indexOf(arama) === -1) { return; }
+                    $tbody.append(satir);
+                    gosterilen++;
+                });
+                if (gosterilen === 0) {
+                    $tbody.append('<tr><td colspan="6" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>');
+                }
+            }
+
+            $('#dersArama').on('input', ciz);
+            $('#durumFiltre').on('change', function () { durumSecili = $(this).val(); ciz(); });
+
+            $tablo.find('thead th[data-sort]').on('click', function () {
+                var $th = $(this);
+                var index = $th.index();
+                var tip = $th.data('sort');
+                var yon = $th.attr('data-yon') === 'asc' ? 'desc' : 'asc';
+                $tablo.find('thead th').removeAttr('data-yon');
+                $th.attr('data-yon', yon);
+                satirlar.sort(function (a, b) {
+                    var av = $(a).find('td').eq(index).text().trim();
+                    var bv = $(b).find('td').eq(index).text().trim();
+                    var s = tip === 'sayi' ? (parseFloat(av) || 0) - (parseFloat(bv) || 0) : av.localeCompare(bv, 'tr');
+                    return yon === 'asc' ? s : -s;
+                });
+                ciz();
+            });
+        });
+    </script>
+}

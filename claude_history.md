@@ -6680,3 +6680,235 @@ Danışan Listesi ekranındaki sticky başlık taşmasını ve kart dışına ç
 Danışan Listesi sayfasının stil bloğundaki `@@media (max-width: 767.98px)` kuralına `.ydcu-footer { display: none !important; }` eklendi; footer yalnızca bu sayfada ve yalnızca mobil görünümde gizlenir, masaüstünde ve diğer sayfalarda aynen görünür.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 23:51:26]
+Aşağıda önce mevcut durumu çıkardım, sonra sistemde **verisi/servisi zaten hazır olan** ama akademisyene ekran olarak sunulmayan sayfa fikirlerini önem sırasıyla listeledim.
+
+## Mevcut "Akademisyen İşlemleri" sidebar'ı
+
+| Link | Action | Ne yapıyor |
+|---|---|---|
+| Akademisyen Paneli | `Ogretmen/Index` | Dashboard kartları + **Liste A** (verdiğim dersi seçen tüm öğrenciler, salt okunur) |
+| Danışanlarım | `Ogretmen/Danisanlarim` | **Liste B** → satır bazında `OnayPaneli` ve `OgrenciAkademik` (transkript + mezuniyet denetimi + alttan dersler) |
+| Not Girişi | `NotGiris/Derslerim` → `Index` → `Muhurle` |
+| Ders Programım | `NotGiris/Program` | Hocanın kendi haftalık programı |
+
+Danışanlık akışı (`OnayPaneli`, `OgrenciAkademik`, tekil/toplu onay, red) oldukça olgun. Eksik olan şey **danışan bağlamı dışındaki** akademisyen ihtiyaçları.
+
+## Eklenebilecek sayfalar (veri/servis hazır)
+
+**1. Danışanın Haftalık Ders Programı** — *en yüksek değer, en düşük maliyet*
+`Ogrenci/Program.cshtml` + program üretim mantığı zaten var. `OgrenciAkademik` ekranı transkript ve mezuniyeti gösteriyor ama danışanın **bu dönem seçtiği derslerin haftalık çizelgesini / çakışma durumunu** göstermiyor. Danışman onay verirken en çok ihtiyaç duyduğu görünüm bu. `Danisanlarim` satırına "Ders Programı" butonu + yeni `Ogretmen/DanisanProgram(ogrenciId)` action.
+
+**2. Onay / Red Karar Geçmişim**
+`DersSecimleri` üzerinde onaylayan/red nedeni/onay tarihi alanları ve `IslemLoglari` zaten tutuluyor. Akademisyenin kendi verdiği kararların filtrelenebilir listesi (öğrenci, ders, tarih, karar, red nedeni). Hesap verebilirlik + "geçen hafta neyi reddetmiştim" ihtiyacı. Şu an hiçbir yerde toplu görülemiyor.
+
+**3. Verdiğim Dersler → Sınıf/Öğrenci Listesi**
+`OgretmenServisi.GetirDetay` zaten `VerdigiDersler` + kontenjan + öğrenci listesini üretiyor. "Not Girişi" ekranı nota odaklı; ders bazında **onaylı öğrenci listesi (yazdırılabilir sınıf listesi), kontenjan doluluk oranı** veren ayrı bir ekran yok. Dashboard'daki düz Liste A bunun yerini tutmuyor.
+
+**4. Ders Başarı / Not Dağılımı İstatistiği**
+`DersNotSonuclari` mühürlü veriler mevcut. Hocanın kapattığı dersler için harf notu dağılımı (kaç AA…FF), sınıf ortalaması, geçme oranı. Küçük bir istatistik servisi + bar grafik. Jüri sunumunda da gösterişli.
+
+**5. Profilim / Hesap Ayarları**
+Sistemde **hiçbir rol için** profil sayfası yok. Akademisyen için: unvan, bölüm, sicil no, e-posta, aktif danışan sayısı, aktif ders sayısı + parola değiştir. `GetirDetay` verinin çoğunu zaten veriyor.
+
+## Önerim
+
+**1 ve 2'yi** yap: ikisi de mevcut servis/görünümleri yeniden kullanıyor, çekirdeğe temas neredeyse sıfır (`OgretmenController`'a action + `_NavbarPartial`'a link), ve danışmanlık iş akışındaki gerçek boşluğu kapatıyorlar. 3–5 daha büyük ve "güzel olur" kategorisinde.
+
+Hangisini/hangilerini açalım? Seçtiğinde ön bildirim protokolüyle dokunulacak dosya listesini çıkarıp onay isteyeceğim.
+
+### [2026-09-07 23:54:53]
+İnceleme tamam. Servis/veri altyapısı iki sayfa için de hazır; ikisi de salt-okuma, mevcut metotlara dokunmadan yeni metot ekleyerek yapılabiliyor.
+
+## Önerilen iki sayfa
+
+**A) Danışanın Ders Programı** (danışman → danışan bağlamı, `Danisanlarim` satırından açılır)
+`DersProgramiServisi` + `Ogrenci/Program.cshtml` neredeyse birebir yeniden kullanılıyor. Danışman, onay/red kararını verirken danışanın haftalık çizelgesini ve **çakışmalarını** görüyor. Şu an `OgrenciAkademik` transkript/mezuniyet gösteriyor ama haftalık program yok.
+
+**B) Onay / Red Karar Geçmişim** (sidebar → "Danışanlarım"ın altına)
+`DersSecimleri` üzerinde `OnaylayanKullaniciID / OnayTarihi / RedNedeni` zaten tutuluyor. Akademisyenin tüm dönemlerdeki kendi kararlarının filtrelenebilir listesi (öğrenci, ders, tarih, karar, red nedeni). Şu an hiçbir yerde toplu görülemiyor.
+
+---
+
+## Dokunulacak dosyalar
+
+**A) Danışan Ders Programı**
+- `Services/DersProgramiServisi.cs` — Güncellenecek *(yeni metot `GetirDanisanProgrami(danismanKullaniciId, ogrenciId, …)`; [BR-13] danışman IDOR kontrolüyle. Mevcut metotlar değişmez.)*
+- `Controllers/OgretmenController.cs` — Güncellenecek *(yeni action `DanisanProgram(int ogrenciId, int? donemId, bool sadeceOnayli)`)*
+- `Views/Ogretmen/DanisanProgram.cshtml` — Oluşturulacak *(Program.cshtml düzeninin danışman sürümü + öğrenci künyesi + "Danışanlarım'a dön")*
+- `Views/Ogretmen/Danisanlarim.cshtml` — Güncellenecek *(satır işlem grubuna "Ders Programı" butonu — masaüstü + mobil kart)*
+
+**B) Onay/Red Karar Geçmişim**
+- `Models/ViewModels/KararGecmisiViewModel.cs` — Oluşturulacak
+- `Services/OnayServisi.cs` — Güncellenecek *(yeni metot `GetirKararGecmisi(kullaniciId, rolId, filtre)`. Mevcut metotlar değişmez.)*
+- `Controllers/OgretmenController.cs` — Güncellenecek *(yeni action `KararGecmisim`)*
+- `Views/Ogretmen/KararGecmisim.cshtml` — Oluşturulacak
+- `Views/Shared/_NavbarPartial.cshtml` — Güncellenecek *(Akademisyen bloğunda "Danışanlarım"dan sonra "Karar Geçmişim" linki — CLAUDE_YORA teması dışı, FXB çekirdeği; tek satır ekleme)*
+
+Çekirdek davranış değişmez; hepsi additif. Onayınla ikisini de yaparım — yalnızca A veya yalnızca B istersen onu söyle.
+
+### [2026-09-08 00:04:14]
+İş tamam. Öğretim görevlisi tarafına 3 yeni sayfa eklendi; hepsi salt-okuma, mevcut servis metotları korunarak yalnızca yeni metot/aksiyon eklendi. Derleme IDE'de yapılacak (SDK-style olmayan proje).
+
+## Ne yapıldı
+
+| Sayfa | Erişim | Kaynak |
+|---|---|---|
+| **Danışan Ders Programı** | Danışanlarım satırındaki "Ders Programı" butonu | `DersProgramiServisi.GetirDanisanProgrami` (yeni) — [BR-13] danışman kontrolü serviste; `Ogrenci/Program` görünümünün danışman sürümü (çakışma uyarıları dahil) |
+| **Onay / Red Karar Geçmişim** | Sidebar → "Danışanlarım"ın altında | `OnayServisi.GetirKararGecmisi` (yeni) — `DersSecimleri.OnaylayanKullaniciID == oturum` filtresi, tüm dönemler, arama+filtre+sıralama tablo |
+| **Profilim** | Sidebar → bloğun sonunda | `OgretmenServisi.GetirDetay(SessionHelper.OgretmenID)` — Admin "Öğretmen Detay" ekranının aynısı; **yetkisiz giriş sorunu çözüldü:** yeni `Ogretmen/Profilim.cshtml`'de admin'e özel "Listeye Dön" ve "Profili Düzenle" linkleri kaldırıldı, yerine salt-okuma bilgi şeridi kondu |
+
+Yetkisiz erişim notun: `Profilim` action'ı `OgretmenController` içinde olduğu için sınıf düzeyindeki `[RolYetki(OgretimGorevlisi)]` duvarı geçerli; `OgretmenID` oturumdan alınır, `AdminOgretmen` controller'ına hiç dokunulmaz.
+
+Ek olarak `_NavbarPartial.cshtml`'deki "Akademisyen Paneli" aktiflik koşulu (`!= "Danisanlarim"` → `== "Index"`) düzeltildi; yeni action'larda menüde iki öğenin birden "aktif" görünmesini önler.
+
+## Include in Project
+- `Models/ViewModels/KararGecmisiViewModel.cs`
+- `Views/Ogretmen/DanisanProgram.cshtml`
+- `Views/Ogretmen/KararGecmisim.cshtml`
+- `Views/Ogretmen/Profilim.cshtml`
+
+---
+
+- Models/ViewModels/KararGecmisiViewModel.cs & Views/Ogretmen/DanisanProgram.cshtml & Views/Ogretmen/KararGecmisim.cshtml & Views/Ogretmen/Profilim.cshtml Oluşturuldu && Services/OnayServisi.cs & Services/DersProgramiServisi.cs & Controllers/OgretmenController.cs & Views/Ogretmen/Danisanlarim.cshtml & Views/Shared/_NavbarPartial.cshtml Güncellendi
+Öğretim görevlisi paneline, sistemde verisi zaten hazır olan üç salt-okuma ekranı eklendi: danışanın haftalık ders programı (çakışma görünümüyle), danışmanın kendi onay/red kararlarının tüm dönemleri kapsayan geçmişi ve Admin'deki öğretmen detayının kendi kaydına kilitli "Profilim" sürümü; ikisi sidebar'a, biri Danışanlarım satırına bağlandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:06:36]
+`@{ }` blok bloğunun içinde geçersizmiş — Razor zaten `@if/else if` içinde kod bağlamında olduğu için düz satır yeterli. Düzeltildi:
+
+```razor
+else if (SessionHelper.Rol == RolTipi.OgretimGorevlisi)
+{
+    <div class="sidebar-baslik">Akademisyen İşlemleri</div>
+
+    string ogretmenAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    <a class="sidebar-link ...">
+```
+
+- Views/Shared/_NavbarPartial.cshtml Güncellendi
+Sidebar'daki `ogretmenAction` değişkeni, kod bloğu içinde hataya yol açan `@{ }` sarmalından çıkarılıp düz C# satırı olarak yazıldı; ayrıştırıcı hatası giderildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:10:32]
+Öğrenci panelini taradım. **Mevcut durum:** `OgrenciController`'daki her action'ın (Index, Program, Notlarım, Transkript, Mezuniyet) zaten sidebar linki var; `OgrenciDers` tarafında Sec/Secilenler bağlı. Yani boşluk, var olan servislerin ekran olarak sunulmadığı yerlerde.
+
+## Eklenebilecek sayfalar (önem sırasına göre)
+
+### 1. Ders Geçmişim / Tekrar Dersleri — *yüksek değer, servis hazır*
+`DersGecmisiServisi.GetirGecmisKendi` zaten **tüm mühürlü denemeleri**, ders-kodu bazlı durumu (deneme sayısı, son harf, başarılı/alttan), alttan ders listesini üretiyor. Şu an bu zengin veri sadece Notlarım ve Mezuniyet ekranlarında küçük bir "Tekrar Alınması Gereken Dersler" bölümü olarak görünüyor. Tam sayfa: bütün alınan dersler + tekrar/alttan filtreleri. **Efor:** 1 action + 1 view + sidebar link. Yeni servis/DB yok.
+
+### 2. Profilim / Hesap Bilgilerim — *kolay, öğretmen tarafıyla simetrik*
+Öğrenci için profil sayfası yok. No, ad soyad, bölüm/fakülte, sınıf, kayıt yılı, danışman, e-posta. Veriyi `OgrenciServisi` (dashboard özeti) + `MezuniyetDurumuViewModel` zaten veriyor. Öğretmene eklediğimiz `Profilim` ile aynı desen, salt-okuma başlar. **Not:** Sistemde hiç kimse için "parola değiştir" self-servisi yok — o ayrı ve biraz daha işli bir ekleme; Profilim önce salt-okuma çıkar.
+
+### 3. Danışmanım — *çok kolay + değerli bir ikinci parça*
+Dashboard'daki danışman kartının tam sayfası (ünvan, e-posta/mailto, bölüm). Asıl değer: **danışmanın senin ders seçimlerine verdiği onay/red kararları ve red nedenleri** — öğretmene yeni eklediğimiz `KararGecmisim`'in öğrenci-tarafı görünümü. `OnayServisi`'ne küçük bir `GetirOgrenciKararGecmisi(ogrenciId)` metodu yeter.
+
+### 4. Ders Seçim Geçmişim (tüm dönemler) — *orta*
+"Seçilen Derslerim" yalnızca aktif dönemi gösteriyor. Geçmiş dönem seçimleri, bırakılanlar, reddedilenler + nedenleri. #3 ile kısmen örtüşür; ikisini tek sayfada birleştirmek mantıklı.
+
+### 5. Bugünkü / Bu Haftaki Derslerim — *düşük efor, düşük katma değer*
+`DersProgramiServisi` hazır; Program'ın bugüne filtrelenmiş kompakt hali. Ayrı sayfadan çok dashboard widget'ı olarak anlamlı — "Ders Programım" zaten var.
+
+### 6. Aktivite Geçmişim — *düşük öncelik*
+Kendi işlem logların (giriş, seçim, bırakma). `DenetimLogServisi` var ama "kendi" varyantı gerekir. Şeffaflık açısından hoş, acil değil.
+
+---
+
+**Kapsam dışı:** Müfredat/curriculum modülü sistemde yok (`MezuniyetKriteri` yorumunda "müfredat modülü yok" deniyor) — o yüzden "müfredat kontrol listesi / alması gereken tüm dersler" ekranı hazır veriyle yapılamaz, yüksek efor.
+
+**Önerim:** 1 + 2 + 3'ü yap. Üçü de mevcut servisleri yeniden kullanır, çekirdeğe additif dokunur (yeni action + view + sidebar link, gerekirse tek yeni servis metodu). Hangilerini istediğini söyle, ön bildirim listesini çıkarıp başlayayım.
+
+### [2026-09-08 00:17:29]
+Öğrenci paneline 3 sayfa eklendi. Hepsi salt-okuma, mevcut servisler korunarak yeni metot/aksiyon eklendi.
+
+## Ne yapıldı
+
+| Sayfa | Sidebar yeri | Kaynak |
+|---|---|---|
+| **Ders Geçmişim** | Transkript'in altında | `DersGecmisiServisi.GetirGecmisKendi` (hazır, hiç dokunulmadı) — ders bazında durum tablosu (deneme sayısı, son harf, başarılı/alttan/değerlendirilmedi) + dönem dönem tüm denemeler tablosu + özet kartları; arama & durum filtresi |
+| **Danışmanım** | Mezuniyet Durumu'nun altında | `OgrenciServisi.GetirProfil` (yeni) + `OnayServisi.GetirOgrenciKararGecmisi` (yeni) — danışman künyesi + danışmanın **senin seçimlerine verdiği onay/red kararları**, kararı veren + red nedeni ile, tüm dönemler |
+| **Profilim** | En altta | `OgrenciServisi.GetirProfil` (yeni) — öğrenci no, e-posta, bölüm, sınıf, kayıt yılı + danışman kartı; Admin öğretmen-detay stiliyle aynı görsel dil |
+
+**Değişen çekirdek dosyalar (hepsi additif):**
+- `OgrenciServisi.cs` → `GetirProfil` metodu (mevcut metotlar değişmedi)
+- `OnayServisi.cs` → `GetirOgrenciKararGecmisi` metodu (mevcut metotlar değişmedi)
+- `KararGecmisiViewModel.cs` → satır modeline `KararVeren` alanı eklendi (öğretmen tarafı bu alanı kullanmıyor, geriye uyumlu)
+- `OgrenciController.cs` → `DersGecmisim`, `Profilim`, `Danismanim` action'ları + `_onayServisi` alanı
+- `_NavbarPartial.cshtml` → öğrenci bloğuna 3 link (mevcut linklerle aynı `action ==` deseni; parser hatası riski yok)
+
+## Include in Project
+- `Models/ViewModels/OgrenciProfilViewModel.cs`
+- `Views/Ogrenci/DersGecmisim.cshtml`
+- `Views/Ogrenci/Profilim.cshtml`
+- `Views/Ogrenci/Danismanim.cshtml`
+
+---
+
+- Models/ViewModels/OgrenciProfilViewModel.cs & Views/Ogrenci/DersGecmisim.cshtml & Views/Ogrenci/Profilim.cshtml & Views/Ogrenci/Danismanim.cshtml Oluşturuldu && Models/ViewModels/KararGecmisiViewModel.cs & Services/OgrenciServisi.cs & Services/OnayServisi.cs & Controllers/OgrenciController.cs & Views/Shared/_NavbarPartial.cshtml Güncellendi
+Öğrenci paneline verisi sistemde zaten hazır olan üç salt-okuma ekranı eklendi: tüm mühürlü ders geçmişi (tekrar/alttan analiziyle), akademik danışman bilgisi + danışmanın seçimlere verdiği onay/red kararlarının geçmişi, ve öğrencinin kendi profil/hesap kartı; üçü de sidebar'a bağlandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 00:22:37]
+Admin panelini taradım.
+
+**Mevcut durum:** Admin navbar'ında 12 link var ve **her `Admin*` controller'ının `Index`'i zaten bağlı**. Bağlı olmayan tüm view'lar (`Detay`, `Ekle`, `Duzenle`, `AdminDers/Sinavlar`, `AdminOgrenci/Akademik`, `MezuniyetDetay`, `OnayPaneli`) bir listeden tıklanarak açılan bağlamsal sayfalar — bunlar navbar'a girmemeli, doğru konumdalar. Yani **ortada yetim admin view'ı yok.** Boşluk, var olan servislerin ekrana dönüşmediği yerlerde.
+
+## Eklenebilecek sayfalar (önem sırasına göre)
+
+### 1. Kilitli / Sorunlu Hesaplar — *gerçek boşluk, orta-düşük efor*
+`Kullanicilar` tablosunda `KilitBitisTarihi`, `BasarisizGirisSayisi`, `AktifMi` alanları var; 5 hatalı girişte hesap 15 dk kilitleniyor (`HesapController`). **Ama admin'in kilitli hesapları görebileceği veya erken açabileceği hiçbir ekran yok** — kullanıcı beklemek zorunda. Liste (kilitli/pasif/çok denemeli) + "Kilidi Aç" (`KilitBitisTarihi=null`, `BasarisizGirisSayisi=0`) + istenirse "Parola Sıfırla". Sistemde hiç parola-sıfırlama akışı yok, destek açısından yüksek değer. **Efor:** 1 servis metodu + 1 controller + 1 view + link.
+
+### 2. Onay Bekleyen Ders Seçimleri (sistem geneli) — *dashboard'da sadece teaser var*
+Admin dashboard'u yalnızca "son 5 bekleyen seçim"i gösteriyor. `AdminOgrenciController`'da `OnayPaneli / DersOnayla / DersReddet / TopluOnayla` zaten var **ama sadece tek öğrenciye inerek**. Tüm bölümlerdeki bekleyen seçimlerin tek listede, bölüm/danışman/tarih filtreli, satır içi onayla/reddet edilebildiği bir kuyruk yok. Takılı kalmış onayları kovalamak admin'in düzenli işi. **Efor:** orta (yeni liste sorgusu, onay/red aksiyonları hazır).
+
+### 3. Danışman Yük Dağılımı — *neredeyse sıfır efor*
+`OgretmenServisi.Listele` her öğretmen için `AktifDanisanSayisi` ve `AktifDersSayisi`'yi **zaten hesaplıyor**. Danışan sayısına göre sıralı, aşırı yüklü / hiç danışanı olmayan hocaları bölüm bazında öne çıkaran bir görünüm — danışman atamalarını dengelemek için. Sadece mevcut servisin üstüne yeni bir view. **Efor:** çok düşük.
+
+### 4. Kontenjan / Doluluk Raporu — *düşük efor*
+`Dersler.Kontenjan / DoluKontenjan` her ders için var; admin bunu şimdi yalnızca Dersler ızgarasında satır satır görüyor. Aktif dönemde dolu / kritik / boş dersleri doluluk oranına göre sıralayan pano. `DersServisi.Listele` çıktısının üstüne bir görünüm. **Efor:** düşük.
+
+### 5. Dönem Kapanış Kontrol Panosu — *veri hazır*
+`OgretmenServisi.GetirDerslerim(adminId, adminRol)` admin için **zaten** her dersin durumunu döndürüyor ("Bileşen tanımlanmamış" / "Mühürlü" / "Not girişi açık" / "dönem dışında"). Şu an bu `Not Girişi` ekranında ham liste. Dönemi kapatmadan önce "42 dersten 30'u mühürlü, 5'i bileşensiz, 7'si bekliyor" özeti + eksik dersler listesi. **Efor:** düşük-orta.
+
+### 6. Sistem Kayıtları — Özet / Grafik — *nice-to-have*
+`AdminLog/Index` ham filtreli tablo. `DenetimLogServisi` verisinden: son 7 gün giriş sayısı, başarısız giriş trendi, işlem tipi dağılımı, en aktif kullanıcılar. **Efor:** orta (toplama sorguları + basit bar'lar). Değer: düşük-orta.
+
+---
+
+**Önerim:** 1 + 2 + 3'ü yap. 1 gerçek bir işlevsel boşluğu kapatıyor, 3 bedava, 2 admin'in en sık ihtiyacı. 4–6 "güzel olur" kategorisinde. Hangilerini istersen ön bildirim listesini çıkarıp başlarım.
+
+### [2026-09-08 00:25:37]
+Fikir iyi ve yerinde — uzun listede "aşağıda daha var" sinyali vermek bilinen bir kalıp (scroll affordance). Ama sadece ok yerine biraz daha iyisini öneririm.
+
+## Önerim: kaybolan kenar (gradient) + chevron, birlikte
+
+Scroll kabı zaten `.sidebar-nav` (`overflow-y:auto`, `flex:1`). Altına şunu koymak en temizi:
+
+- **Alt kenarda yukarı doğru silinen bir gradient** (`linear-gradient(to top, var(--sidebar-zemin), transparent)`, ~40px). Tek başına ok'tan daha güçlü bir "içerik devam ediyor" sinyali verir; son linkin yarısını yumuşakça örter.
+- Üstüne **küçük bir chevron** (aşağı ok) — mevcut mini-toggle butonundaki chevron diliyle aynı, tutarlı durur.
+- **Görünürlük mantığı:**
+  - İçerik taşmıyorsa (`scrollHeight <= clientHeight`) → hiç gösterme.
+  - En alta inilince (`scrollTop + clientHeight >= scrollHeight - 8`) → yumuşak fade-out.
+  - `resize` ve sidebar mini/geniş toggle'ında yeniden hesapla (bir `ResizeObserver` + scroll listener yeterli).
+- **Chevron'a tıklanınca** nav'ı ~1 grup aşağı kaydır (`scrollBy`) — göstergeyi keşfedilebilir yapar, bedava.
+- `prefers-reduced-motion` → chevron'daki hafif bounce animasyonunu kapat.
+- `aria-hidden` (dekoratifse) veya tıklanabilirse `<button aria-label="Menüde aşağı kaydır">`.
+
+**Maliyet:** `_NavbarPartial.cshtml`'e 1 satır markup + Site.css'e ~15 satır + ~20 satır JS (site.js veya layout). Saf CSS `animation-timeline: scroll()` ile JS'siz de olur ama bu proje büyük ihtimalle eski tarayıcı desteklediği için küçük JS daha güvenli.
+
+## Ama asıl sorunu da azaltayım derim
+
+Gösterge semptomu çözer; taşmayı da biraz geriletmek iyi olur (ikisi birlikte):
+
+1. **Link yoğunluğunu sık:** `.sidebar-link` padding `.65rem .75rem` → `.5rem .7rem`, `margin-bottom: 2px` → `1px`, `.sidebar-baslik` üst padding'i azalt. Sıfır risk, orta boy ekranlarda 12 öğenin çoğunu foldun üstüne alır — belki göstergeye hiç gerek kalmaz.
+2. **Grup başlıklarını katlanabilir yap** (YÖNETİM / AKADEMİK KADRO / NOT & ÖĞRENCİ) — accordion, tek grup açık. En etkili çözüm ama etkileşimi değiştirir, biraz daha iş.
+
+## Ne yapalım
+
+**En iyi denge:** (1) spacing sıkıştırma + gradient/chevron göstergesi. Admin sidebar'ına yeni link eklemeden, sadece görsel. Onaylarsan dokunulacak dosyaları listeleyip başlarım (`_NavbarPartial.cshtml`, `Content/Site.css`, `Scripts/site.js` veya `_Layout.cshtml`).

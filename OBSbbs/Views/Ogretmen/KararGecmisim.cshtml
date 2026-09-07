@@ -1,0 +1,261 @@
+@model OBSbbs.Models.ViewModels.KararGecmisiViewModel
+@{
+    ViewBag.Title = "Karar Geçmişim";
+    var kararlar = Model.Kararlar ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.KararSatiriViewModel>();
+}
+
+<div class="container-fluid">
+
+    <div class="ydcu-sayfa-baslik-satir">
+        <h1>Onay / Red Karar Geçmişim</h1>
+        <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary">
+            <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+            <span>Panele Dön</span>
+        </a>
+    </div>
+
+    <div class="ydcu-uyari-panel info mb-3">
+        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
+        <div>Yalnızca <strong>sizin</strong> verdiğiniz onay ve red kararları listelenir; tüm dönemleri kapsar. Bu ekran salt-okunurdur.</div>
+    </div>
+
+    <div class="ydcu-istatistik-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.25rem; display:grid;">
+        <div class="ydcu-istatistik-karti yesil" style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#059669,#047857);">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Toplam Onay</div>
+            <div style="font-size:2rem; font-weight:800; line-height:1;">@Model.ToplamOnay</div>
+        </div>
+        <div class="ydcu-istatistik-karti kirmizi" style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#E11D48,#9F1239);">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Toplam Red</div>
+            <div style="font-size:2rem; font-weight:800; line-height:1;">@Model.ToplamRed</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header ydcu-danisanlar-header">
+            <span class="ydcu-danisanlar-baslik">Kararlar</span>
+        </div>
+        <div class="card-body">
+
+            <div class="ydcu-tablo-arac-cubugu">
+                <div class="ydcu-arac-sol">
+                    <div class="ydcu-sayfa-uzunluk">
+                        <span>Sayfada</span>
+                        <select id="kararSayfaUzunluk">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="-1">Tümü</option>
+                        </select>
+                        <span>kayıt göster</span>
+                    </div>
+
+                    <label class="ydcu-bekleyen-filtre">
+                        <select id="kararDurumFiltre" style="border:0; background:transparent; font-size:.8rem; font-weight:600;">
+                            <option value="">Tüm kararlar</option>
+                            <option value="onay">Sadece onaylar</option>
+                            <option value="red">Sadece redler</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="ydcu-arama-kutusu">
+                    <span>Ara:</span>
+                    <input type="text" id="kararArama" placeholder="Öğrenci, ders, dönem..." />
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover ydcu-veri-tablosu" id="kararTablosu">
+                    <thead>
+                        <tr>
+                            <th data-sort="tarih">Karar Tarihi</th>
+                            <th data-sort="metin">Öğrenci No</th>
+                            <th data-sort="metin">Ad Soyad</th>
+                            <th data-sort="metin">Ders</th>
+                            <th data-sort="sayi" class="text-center">Kredi</th>
+                            <th data-sort="metin">Dönem</th>
+                            <th data-sort="metin" class="text-center">Karar</th>
+                            <th>Red Nedeni</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (kararlar.Count > 0)
+                        {
+                            foreach (var k in kararlar)
+                            {
+                                string durumTip = k.DurumID == 3 ? "red" : "onay";
+                                <tr data-durum="@durumTip">
+                                    <td class="text-muted">@(k.KararTarihi.HasValue ? k.KararTarihi.Value.ToString("dd.MM.yyyy HH:mm") : "—")</td>
+                                    <td><strong>@k.OgrenciNo</strong></td>
+                                    <td>@k.OgrenciAdSoyad</td>
+                                    <td><strong>@k.DersKodu</strong> <span class="text-muted">@k.DersAd</span></td>
+                                    <td class="text-center">@k.Kredi</td>
+                                    <td class="text-muted">@k.DonemAd</td>
+                                    <td class="text-center"><span class="@k.DurumCss">@k.DurumMetni</span></td>
+                                    <td class="text-muted">@(string.IsNullOrWhiteSpace(k.RedNedeni) ? "—" : k.RedNedeni)</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Henüz onay veya red kararınız bulunmuyor.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ydcu-tablo-alt-cubuk">
+                <span id="kararKayitBilgisi" class="text-muted"></span>
+                <div class="ydcu-sayfalama">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararOnceki">Önceki</button>
+                    <span id="kararSayfaNo" class="ydcu-sayfa-no"></span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararSonraki">Sonraki</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .ydcu-sayfa-baslik-satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem; margin-bottom: 1.1rem; }
+    .ydcu-sayfa-baslik-satir h1 { font-size: 1.35rem; font-weight: 800; color: var(--ydcu-antrasit); margin: 0; }
+    .ydcu-sayfa-baslik-satir .btn { display: inline-flex; align-items: center; gap: .4rem; }
+
+    .ydcu-uyari-panel { display: flex; align-items: flex-start; gap: .65rem; border-radius: 10px; padding: .9rem 1.1rem; font-size: .85rem; }
+    .ydcu-uyari-panel.info { background: var(--ydcu-bilgi-zemin); border: 1px solid var(--ydcu-bilgi-border); color: var(--ydcu-bilgi-yazi); }
+
+    .ydcu-danisanlar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    .ydcu-danisanlar-baslik { font-weight: 700; color: var(--ydcu-antrasit); }
+
+    .ydcu-tablo-arac-cubugu { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem 1.1rem; margin-bottom: 1rem; }
+    .ydcu-arac-sol { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+    .ydcu-sayfa-uzunluk, .ydcu-arama-kutusu { display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--ydcu-celik); }
+    .ydcu-sayfa-uzunluk select, .ydcu-arama-kutusu input { border: 1px solid var(--ydcu-gumus); border-radius: 8px; padding: .35rem .6rem; font-size: .82rem; }
+
+    .ydcu-bekleyen-filtre { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .32rem .7rem; border: 1px solid var(--ydcu-gumus); border-radius: 999px; background: #fff; }
+
+    #kararTablosu thead th { background: #F1F5F9; color: var(--ydcu-antrasit); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; border-bottom: 1px solid var(--ydcu-gumus); }
+    .ydcu-veri-tablosu thead th[data-sort] { cursor: pointer; user-select: none; position: relative; padding-right: 1.1rem; }
+    .ydcu-veri-tablosu thead th[data-sort]:after { content: "\2195"; position: absolute; right: .4rem; opacity: .4; font-size: .7rem; }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="asc"]:after { content: "\2191"; opacity: 1; color: var(--ydcu-bordo); }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="desc"]:after { content: "\2193"; opacity: 1; color: var(--ydcu-bordo); }
+    #kararTablosu tbody td { vertical-align: middle; }
+
+    .ydcu-tablo-alt-cubuk { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: .9rem; font-size: .8rem; }
+    .ydcu-sayfalama { display: flex; align-items: center; gap: .6rem; }
+    .ydcu-sayfa-no { font-weight: 700; color: var(--ydcu-antrasit); font-size: .8rem; }
+</style>
+
+@section Scripts {
+    <script>
+        // Danisanlarim.cshtml ile aynı bağımlılıksız tablo yardımcısı (arama + sayfalama + sıralama).
+        function ydcuTabloKur(ayar) {
+            var $tablo = $(ayar.tablo);
+            var $tbody = $tablo.find('tbody');
+            var satirlar = $tbody.find('tr').toArray();
+            var sayfa = 1;
+            var sayfaUzunluk = ayar.sayfaUzunluk ? parseInt($(ayar.sayfaUzunluk).val()) : 10;
+
+            function eslesiyorMu(satir) {
+                var arama = ayar.arama ? ($(ayar.arama).val() || '').toLocaleLowerCase('tr-TR').trim() : '';
+                if (arama && $(satir).text().toLocaleLowerCase('tr-TR').indexOf(arama) === -1) { return false; }
+                if (ayar.ekstraFiltre && !ayar.ekstraFiltre(satir)) { return false; }
+                return true;
+            }
+
+            function ciz() {
+                var filtreli = satirlar.filter(eslesiyorMu);
+                var etkinUzunluk = sayfaUzunluk === -1 ? filtreli.length : sayfaUzunluk;
+                var toplamSayfa = Math.max(1, Math.ceil(filtreli.length / (etkinUzunluk || 1)));
+                if (sayfa > toplamSayfa) { sayfa = toplamSayfa; }
+
+                var baslangicIdx = (sayfa - 1) * etkinUzunluk;
+                var gosterilecek = etkinUzunluk === filtreli.length ? filtreli : filtreli.slice(baslangicIdx, baslangicIdx + etkinUzunluk);
+
+                $tbody.empty();
+                if (gosterilecek.length === 0) {
+                    var kolonSayisi = $tablo.find('thead th').length;
+                    $tbody.append('<tr><td colspan="' + kolonSayisi + '" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>');
+                } else {
+                    $.each(gosterilecek, function (i, satir) { $tbody.append(satir); });
+                }
+
+                if (ayar.kayitBilgisi) {
+                    if (filtreli.length === 0) {
+                        $(ayar.kayitBilgisi).text('Kayıt bulunamadı.');
+                    } else {
+                        var bas = baslangicIdx + 1;
+                        var bit = Math.min(baslangicIdx + etkinUzunluk, filtreli.length);
+                        $(ayar.kayitBilgisi).text(filtreli.length + ' kayıttan ' + bas + ' - ' + bit + ' arasındaki kayıtlar gösteriliyor');
+                    }
+                }
+                if (ayar.sayfaNo) { $(ayar.sayfaNo).text(sayfa + ' / ' + toplamSayfa); }
+                if (ayar.onceki) { $(ayar.onceki).prop('disabled', sayfa <= 1); }
+                if (ayar.sonraki) { $(ayar.sonraki).prop('disabled', sayfa >= toplamSayfa); }
+            }
+
+            if (ayar.arama) { $(ayar.arama).on('input', function () { sayfa = 1; ciz(); }); }
+            if (ayar.sayfaUzunluk) {
+                $(ayar.sayfaUzunluk).on('change', function () { sayfaUzunluk = parseInt($(this).val()); sayfa = 1; ciz(); });
+            }
+            if (ayar.onceki) { $(ayar.onceki).on('click', function () { if (sayfa > 1) { sayfa--; ciz(); } }); }
+            if (ayar.sonraki) { $(ayar.sonraki).on('click', function () { sayfa++; ciz(); }); }
+
+            $tablo.find('thead th[data-sort]').on('click', function () {
+                var $th = $(this);
+                var index = $th.index();
+                var tip = $th.data('sort');
+                var yon = $th.attr('data-yon') === 'asc' ? 'desc' : 'asc';
+
+                $tablo.find('thead th').removeAttr('data-yon');
+                $th.attr('data-yon', yon);
+
+                satirlar.sort(function (a, b) {
+                    var av = $(a).find('td').eq(index).text().trim();
+                    var bv = $(b).find('td').eq(index).text().trim();
+                    var sonuc;
+                    if (tip === 'sayi') {
+                        sonuc = (parseFloat(av) || 0) - (parseFloat(bv) || 0);
+                    } else if (tip === 'tarih') {
+                        var ad = av.split(' '); var bd = bv.split(' ');
+                        var at = new Date(ad[0].split('.').reverse().join('-') + 'T' + (ad[1] || '00:00'));
+                        var bt = new Date(bd[0].split('.').reverse().join('-') + 'T' + (bd[1] || '00:00'));
+                        sonuc = at - bt;
+                    } else {
+                        sonuc = av.localeCompare(bv, 'tr');
+                    }
+                    return yon === 'asc' ? sonuc : -sonuc;
+                });
+                ciz();
+            });
+
+            ciz();
+            return { yenidenCiz: ciz };
+        }
+
+        $(function () {
+            var durumSecili = '';
+            var tablo = ydcuTabloKur({
+                tablo: '#kararTablosu',
+                arama: '#kararArama',
+                sayfaUzunluk: '#kararSayfaUzunluk',
+                onceki: '#kararOnceki',
+                sonraki: '#kararSonraki',
+                sayfaNo: '#kararSayfaNo',
+                kayitBilgisi: '#kararKayitBilgisi',
+                ekstraFiltre: function (satir) {
+                    if (!durumSecili) { return true; }
+                    return $(satir).attr('data-durum') === durumSecili;
+                }
+            });
+
+            $('#kararDurumFiltre').on('change', function () {
+                durumSecili = $(this).val();
+                tablo.yenidenCiz();
+            });
+        });
+    </script>
+}

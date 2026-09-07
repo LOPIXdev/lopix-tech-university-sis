@@ -661,6 +661,54 @@ namespace OBSbbs.Services
             }
         }
 
+        // --- FXB — Öğrenci "Profilim" / "Danışmanım" ekranları (salt okuma) ---
+        // IDOR: OgrenciID dışarıdan ALINMAZ, KullaniciID'den türetilir.
+        public SonucModel<OgrenciProfilViewModel> GetirProfil(int kullaniciId)
+        {
+            try
+            {
+                using (var db = new DersSecimDBEntities())
+                {
+                    var ogr = db.Ogrenciler
+                        .Include(o => o.Kullanicilar)
+                        .Include(o => o.Bolumler)
+                        .Include(o => o.Ogretmenler.Kullanicilar)
+                        .Include(o => o.Ogretmenler.Bolumler)
+                        .FirstOrDefault(o => o.KullaniciID == kullaniciId);
+
+                    if (ogr == null)
+                        return SonucModel<OgrenciProfilViewModel>.HataSonuc("Öğrenci kaydı bulunamadı.");
+
+                    var m = new OgrenciProfilViewModel
+                    {
+                        OgrenciNo = ogr.OgrenciNo,
+                        AdSoyad = (ogr.Kullanicilar.Ad + " " + ogr.Kullanicilar.Soyad).Trim(),
+                        Eposta = ogr.Kullanicilar.Eposta,
+                        BolumAd = ogr.Bolumler != null ? ogr.Bolumler.BolumAd : "-",
+                        KayitYili = ogr.KayitYili,
+                        Sinif = ogr.Sinif,
+                        AktifMi = ogr.AktifMi
+                    };
+
+                    if (ogr.Ogretmenler != null && ogr.Ogretmenler.Kullanicilar != null)
+                    {
+                        m.DanismanAtanmisMi = true;
+                        m.DanismanUnvan = ogr.Ogretmenler.Unvan;
+                        m.DanismanUnvanAdSoyad = (ogr.Ogretmenler.Unvan + " " + ogr.Ogretmenler.Kullanicilar.Ad + " " + ogr.Ogretmenler.Kullanicilar.Soyad).Trim();
+                        m.DanismanEposta = ogr.Ogretmenler.Kullanicilar.Eposta;
+                        m.DanismanBolumAd = ogr.Ogretmenler.Bolumler != null ? ogr.Ogretmenler.Bolumler.BolumAd : "-";
+                    }
+
+                    return SonucModel<OgrenciProfilViewModel>.BasariliSonuc(m);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata($"OgrenciServisi.GetirProfil(KullaniciID={kullaniciId}) hatası.", ex);
+                return SonucModel<OgrenciProfilViewModel>.HataSonuc("Profil bilgileri yüklenirken hata oluştu.");
+            }
+        }
+
         // [Veri Bütünlüğü] Danışman Bölüm ve Aktiflik Uyumu Kontrolü
         private SonucModel DanismanGecerliMi(DersSecimDBEntities db, int? danismanId, int bolumId)
         {

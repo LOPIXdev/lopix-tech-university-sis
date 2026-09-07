@@ -18,6 +18,8 @@ namespace OBSbbs.Controllers
         private readonly GnoServisi _gnoServisi = new GnoServisi();
         private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
         private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
+        private readonly DersProgramiServisi _dersProgramiServisi = new DersProgramiServisi();
+        private readonly DonemServisi _donemServisi = new DonemServisi();
 
         // 6.1.1 & 6.1.3: Danışman Dashboard ve Liste A (Dersimi Seçenler)
         [HttpGet]
@@ -132,6 +134,76 @@ namespace OBSbbs.Controllers
             // öğrenci için; DenetleYetkili aynı yetkiyi kendi içinde ikinci kez doğrular.
             var mezSonuc = _mezuniyetServisi.DenetleYetkili(ogrenciId, kullaniciId, rolId);
             ViewBag.Mezuniyet = mezSonuc.Basarili ? mezSonuc.Veri : null;
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Danışanın haftalık ders programı (salt okuma).
+        // [BR-13] IDOR kontrolü serviste; yetkisiz erişimde boş ekran yerine
+        // mesajla birlikte Danışanlarım listesine dönülür.
+        [HttpGet]
+        public ActionResult DanisanProgram(int ogrenciId, int? donemId, bool sadeceOnayli = false)
+        {
+            int kullaniciId = SessionHelper.KullaniciID;
+
+            var sonuc = _dersProgramiServisi.GetirDanisanProgrami(kullaniciId, ogrenciId, donemId, sadeceOnayli);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return RedirectToAction("Danisanlarim");
+            }
+
+            var donemListesi = _donemServisi.Listele();
+            ViewBag.DonemSecenekleri = new SelectList(
+                donemListesi.Basarili ? donemListesi.Veri : new List<DonemViewModel>(),
+                "DonemID", "DonemAd", sonuc.Veri.DonemID);
+            ViewBag.SadeceOnayli = sadeceOnayli;
+            ViewBag.OgrenciID = ogrenciId;
+
+            // Başlıkta gösterilecek öğrenci künyesi — aynı danışman güven sınırında.
+            var danisanlar = _ogretmenServisi.GetirDanisanlar(kullaniciId);
+            if (danisanlar.Basarili && danisanlar.Veri != null)
+            {
+                var o = danisanlar.Veri.FirstOrDefault(x => x.OgrenciID == ogrenciId);
+                if (o != null)
+                {
+                    ViewBag.OgrenciAdSoyad = o.AdSoyad;
+                    ViewBag.OgrenciNo = o.OgrenciNo;
+                }
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Danışmanın kendi onay/red kararlarının geçmişi (tüm dönemler, salt okuma).
+        [HttpGet]
+        public ActionResult KararGecmisim()
+        {
+            var sonuc = _onayServisi.GetirKararGecmisi(SessionHelper.KullaniciID);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new KararGecmisiViewModel());
+            }
+
+            return View(sonuc.Veri);
+        }
+
+        // FXB — Öğretim görevlisinin kendi akademik profili. Admin'deki "Öğretmen Detay"
+        // ekranıyla (OgretmenServisi.GetirDetay) aynı veriyi kullanır; yalnızca kendi
+        // kaydına kilitlidir (OgretmenID oturumdan alınır) ve salt-okunurdur.
+        [HttpGet]
+        public ActionResult Profilim()
+        {
+            var sonuc = _ogretmenServisi.GetirDetay(SessionHelper.OgretmenID);
+
+            if (!sonuc.Basarili)
+            {
+                TempData["Hata"] = sonuc.Mesaj;
+                return View(new OgretmenViewModel());
+            }
 
             return View(sonuc.Veri);
         }
