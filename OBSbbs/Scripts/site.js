@@ -679,16 +679,7 @@ App.Dogrulama = (function () {
             return false;
         }
 
-        $alan.removeClass("ydcu-gecersiz").removeAttr("aria-invalid");
-        if (deger.length > 0 && dokunuldu) {
-            $alan.addClass("ydcu-gecerli");
-            var bm = $alan.data("ydcuBasariMetin");
-            $ip.removeClass("hata").addClass("basari").text(bm ? bm : "✓ Uygun");
-        } else {
-            $alan.removeClass("ydcu-gecerli");
-            $ip.removeClass("hata basari").text("");
-        }
-        return true;
+        
     }
 
     function alanDogrula($alan, sessiz) {

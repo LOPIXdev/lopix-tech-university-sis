@@ -53,6 +53,8 @@ namespace OBSbbs.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Ekle(DersViewModel model)
         {
+            SecimAlanlariniTurkcelestir(model);
+
             if (!ModelState.IsValid)
             {
                 _dersServisi.DoldurDropdownlar(model);
@@ -92,6 +94,8 @@ namespace OBSbbs.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Duzenle(DersViewModel model)
         {
+            SecimAlanlariniTurkcelestir(model);
+
             if (!ModelState.IsValid)
             {
                 _dersServisi.DoldurDropdownlar(model);
@@ -110,6 +114,42 @@ namespace OBSbbs.Controllers
             TempData["Hata"] = sonuc.Mesaj;
             _dersServisi.DoldurDropdownlar(model);
             return View(model);
+        }
+
+        // Ders kodu benzersizlik kontrolü — Ekle/Düzenle formunda canlı geri bildirim (AJAX).
+        // Düzenlemede kaydın kendisi haricDersId ile dışlanır; asıl doğrulama kayıt anında da yapılır.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult DersKoduMusaitMi(string dersKodu, int donemId, int? haricDersId)
+        {
+            var sonuc = _dersServisi.DersKoduMusaitMi(dersKodu, donemId, haricDersId);
+
+            // sonuc.Basarili == false → kontrol yapılamadı (formu bloklamıyoruz)
+            return Json(new
+            {
+                Kontrol = sonuc.Basarili,
+                Musait = sonuc.Basarili && sonuc.Veri,
+                Mesaj = sonuc.Mesaj
+            });
+        }
+
+        // Boş <select> gönderildiğinde MVC, değeri int alana bağlayamayıp ModelState'e
+        // İngilizce "The value '' is invalid." ekler. Bunları uygulamanın Türkçe diline çeviriyoruz.
+        private void SecimAlanlariniTurkcelestir(DersViewModel model)
+        {
+            SecimAlaniDuzelt(model.BolumID, "BolumID", "Lütfen bir bölüm seçiniz.");
+            SecimAlaniDuzelt(model.OgretmenID, "OgretmenID", "Lütfen dersi verecek öğretim görevlisini seçiniz.");
+            SecimAlaniDuzelt(model.DonemID, "DonemID", "Lütfen bir dönem seçiniz.");
+            SecimAlaniDuzelt(model.Sinif, "Sinif", "Lütfen sınıf seviyesini seçiniz.");
+        }
+
+        private void SecimAlaniDuzelt(int deger, string alan, string mesaj)
+        {
+            if (deger > 0) return;
+
+            var girdi = ModelState[alan];
+            if (girdi != null) girdi.Errors.Clear();
+            ModelState.AddModelError(alan, mesaj);
         }
 
         // FXB3: Sınav Bileşenleri Tanımlama Ekranı (GET)

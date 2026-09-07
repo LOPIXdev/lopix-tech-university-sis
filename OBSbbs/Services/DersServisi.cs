@@ -210,6 +210,61 @@ namespace OBSbbs.Services
             return SonucModel.BasariliSonuc();
         }
 
+        // 3.1 Ders kodu benzersizliği — TEK KAYNAK (Ekle, Güncelle ve canlı AJAX kontrolü aynı yeri kullanır).
+        // Benzersizlik kapsamı: DersKodu + DonemID (aynı kod farklı dönemlerde geçerlidir).
+        // Düzenlemede kaydın KENDİSİ haricDersId ile dışlanır; pasif ders çakışması ayrı mesajla bildirilir.
+        private bool DersKoduCakisiyorMu(DersSecimDBEntities db, string temizKod, int donemId, int? haricDersId, out string mesaj)
+        {
+            mesaj = null;
+            int haric = haricDersId ?? 0;
+
+            var cakisan = db.Dersler
+                .Where(d => d.DersKodu == temizKod && d.DonemID == donemId && d.DersID != haric)
+                .Select(d => new { d.AktifMi })
+                .FirstOrDefault();
+
+            if (cakisan == null) return false;
+
+            mesaj = cakisan.AktifMi
+                ? $"'{temizKod}' kodlu ders seçilen dönemde zaten tanımlı."
+                : $"'{temizKod}' kodu seçilen dönemde pasif durumdaki bir derse ait. Aynı kodu kullanmak için önce o dersi yeniden aktifleştirin.";
+            return true;
+        }
+
+        // 3.2 Ders kodu müsait mi? — Ekle/Düzenle formundaki canlı (AJAX) geri bildirim için.
+        // haricDersId: düzenlenen dersin kendi ID'si (Ekle'de null). Sunucu kaydında ayrıca doğrulanır.
+        public SonucModel<bool> DersKoduMusaitMi(string dersKodu, int donemId, int? haricDersId)
+        {
+            try
+            {
+                string temizKod = (dersKodu ?? "").Trim().ToUpper();
+
+                if (temizKod.Length < 2 || temizKod.Length > 15)
+                    return SonucModel<bool>.BasariliSonuc(false, "Ders kodu 2 ile 15 karakter arasında olmalıdır.");
+
+                if (donemId <= 0)
+                    return SonucModel<bool>.BasariliSonuc(false, "Önce bir dönem seçiniz.");
+
+                using (var db = new DersSecimDBEntities())
+                {
+                    if (!db.Donemler.Any(d => d.DonemID == donemId))
+                        return SonucModel<bool>.BasariliSonuc(false, "Seçilen dönem bulunamadı.");
+
+                    string cakismaMesaji;
+                    if (DersKoduCakisiyorMu(db, temizKod, donemId, haricDersId, out cakismaMesaji))
+                        return SonucModel<bool>.BasariliSonuc(false, cakismaMesaji);
+
+                    return SonucModel<bool>.BasariliSonuc(true, "Bu ders kodu bu dönemde kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("DersServisi.DersKoduMusaitMi hatası", ex);
+                // Canlı kontrol hata verirse form BLOKLANMAZ; asıl doğrulama kayıt anında yapılır.
+                return SonucModel<bool>.HataSonuc("Ders kodu şu an kontrol edilemedi.");
+            }
+        }
+
         // 4. Yeni Ders Ekleme
         public SonucModel Ekle(DersViewModel model, int islemYapanId)
         {
@@ -218,9 +273,10 @@ namespace OBSbbs.Services
                 using (var db = new DersSecimDBEntities())
                 {
                     string temizKod = model.DersKodu.Trim().ToUpper();
-                    if (db.Dersler.Any(d => d.DersKodu == temizKod && d.DonemID == model.DonemID))
+                    string kodCakismaMesaji;
+                    if (DersKoduCakisiyorMu(db, temizKod, model.DonemID, null, out kodCakismaMesaji))
                     {
-                        return SonucModel.HataSonuc($"'{temizKod}' kodlu ders seçilen dönemde zaten tanımlı.");
+                        return SonucModel.HataSonuc(kodCakismaMesaji);
                     }
 
                     // Ders saatleri çakışma doğrulaması
@@ -377,9 +433,10 @@ namespace OBSbbs.Services
                     }
 
                     string temizKod = model.DersKodu.Trim().ToUpper();
-                    if (db.Dersler.Any(d => d.DersKodu == temizKod && d.DonemID == model.DonemID && d.DersID != model.DersID))
+                    string kodCakismaMesaji;
+                    if (DersKoduCakisiyorMu(db, temizKod, model.DonemID, model.DersID, out kodCakismaMesaji))
                     {
-                        return SonucModel.HataSonuc($"'{temizKod}' kodlu ders seçilen dönemde başka bir derste tanımlı.");
+                        return SonucModel.HataSonuc(kodCakismaMesaji);
                     }
 
                     var dogrulama = SaatleriDogrula(model.DersSaatleri, model.DersID, model.OgretmenID, model.DonemID, db);

@@ -5857,3 +5857,155 @@ Not: seçtiğiniz `HataLog` kaydındaki `NotGiris/Derslerim` Razor `@if` derleme
 Tüm uygulamaya, tek merkezden (`.page-content`), yalnızca CSS ile compositor-dostu, CLS/flicker üretmeyen ve `prefers-reduced-motion` destekli hafif bir sayfa giriş animasyonu eklendi; `Site.css` cache sürümü v6'ya yükseltildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 17:30:39]
+## İnceleme Özeti
+
+### Mevcut yapı
+- **Controller** (`AdminDersController.cs`): `Ekle`/`Duzenle` GET+POST, `[ValidateAntiForgeryToken]`, `ModelState.IsValid` kontrolü, iş kuralları `DersServisi`'nde. Sağlam, dokunmaya gerek yok.
+- **Servis** (`DersServisi.cs`): saat çakışma motoru, kod benzersizliği (kod+dönem), `Kontenjan < DoluKontenjan` reddi, BR-05/BR-06 (aktif seçim varken dönem/bölüm kilidi, kredi artış limiti). Bu server-side kurallar zaten çalışıyor.
+- **ViewModel** (`DersViewModel.cs`): `DersKodu` Required+Len(20), `DersAd` Required+Len(100), `Kredi` Required+Range(1,10), `Kontenjan` Required+Range(1,500), `OgretmenID/BolumID/DonemID` Required, `Sinif` Required.
+- **Client-side doğrulama altyapısı ZATEN VAR**: `Scripts/site.js` → `App.Dogrulama` (FXB-V1'de eklenmiş), `<form data-ydcu-dogrula>` + `data-ydcu-kural` ile opt-in. `Content/Site.css`'te `.ydcu-gecerli/.ydcu-gecersiz/.ydcu-alan-ipucu` stilleri hazır. **AdminDers formları bu motora hiç bağlanmamış** — şu an bu formlarda yalnızca native HTML5 (`type=number min=1`, `required`) + server-side doğrulama var. İngilizce baloncukların kaynağı bu.
+
+### Ekle ↔ Düzenle farkları
+- Ekle: yeni kayıt, `Kontenjan min=1`, dropdown'larda placeholder yok (Bölüm/Dönem/Sınıf otomatik ilk seçili — dikkatsiz kayıt riski), saat tablosu boş başlar.
+- Düzenle: `DersID`+`DoluKontenjan` hidden, `Kontenjan min=@DoluKontenjan`, "En az X" notu, saat satırları server'dan dolu gelir (`ProgramID` hidden + `DersSaatleri.Index` boşluklu-indeks koruması).
+
+### Problem #1 kök nedeni (saat tablosu başlığı bozuk)
+FXB-V1'de eklenen **global** kural `.table thead th { position: sticky; top: var(--ydcu-topbar-h); box-shadow:… }` + `@media(min-width:768px) .table-responsive { overflow: visible }`, form-içi küçük `.ydcu-saat-tablosu`'na da uygulanıyor. Küçük yardımcı tablonun koyu (antrasit) başlığı sayfa kaydırılınca form içeriğinin üstünde yüzüyor / layout kayıyor. Bu tabloyu global sticky davranışından muaf tutmak gerekiyor.
+
+### Problem #2 kök nedeni (İngilizce native mesajlar)
+`Kredi`/`Kontenjan` → `type="number" min="1"`; saat inputları → `required`. Form `novalidate` değil ve `App.Dogrulama` bağlı değil → tarayıcının kendi İngilizce mesajları çıkıyor.
+
+---
+
+## Dokunulacak dosyalar
+
+- **OBSbbs/Views/AdminDers/Ekle.cshtml** — Güncellenecek
+- **OBSbbs/Views/AdminDers/Duzenle.cshtml** — Güncellenecek
+
+**Backend/model/shared JS-CSS'e dokunmayacağım** — `App.Dogrulama` motoru ve `.ydcu-*` stilleri V1'de zaten global olarak eklenmiş; sadece iki view onları kullanacak.
+
+### Yapılması planlanan (onay sonrası)
+
+**Her iki view'da:**
+1. Form'a `novalidate` + `data-ydcu-dogrula` (POST payload / action / route / alan adları **değişmez**).
+2. Alan bazlı `data-ydcu-*`:
+   - `DersKodu`: zorunlu + `maxlength=20` (format regex YOK — mevcut kod çeşitliliğini kırmamak için; Türkçe/serbest giriş engellenmez).
+   - `DersAd`: zorunlu + `maxlength=100` (Türkçe karakter serbest).
+   - `Kredi`: `data-ydcu-kural="kredi"` min=1 max=10 (model Range ile birebir), tam sayı, Türkçe mesaj.
+   - `Kontenjan`: `data-ydcu-kural="kontenjan"` — Ekle'de min=1 max=500; Düzenle'de `min=@Math.Max(1, Model.DoluKontenjan)` + "kayıtlı öğrenci sayısının altına inilemez" mesajı (server kuralının önüne geçen anlaşılır uyarı). `min` attribute'u `data-ydcu-min`'e taşınıp native baloncuk kaldırılır.
+   - Bölüm / Öğretmen / Dönem / Sınıf dropdown'ları: `data-ydcu-kural="secim"` (boş/0 seçim → "Lütfen listeden geçerli bir seçenek seçin").
+3. **Saat tablosu**: sarmalayıcıya `data-ydcu-atla` (motor tablo hücrelerine ipucu enjekte edip layout'u bozmasın) + tabloya özel kompakt doğrulama scripti: satır bazında zorunlu alan + **Bitiş > Başlangıç** kontrolü, mesaj tablonun altındaki tek bir alanda; geçersizse submit engellenir (server çakışma motoruna ek, ondan önce).
+4. **Scoped CSS düzeltmesi (Problem #1)**: `.ydcu-saat-tablosu thead th { position: static; box-shadow: none; z-index:auto; }`, tabloya `table-layout: fixed` + sütun genişlikleri, sarmalayıcıda mobil `overflow-x:auto` / masaüstü normal akış, `max-height` verilmemesi. Desktop + mobil okunabilir, responsive.
+5. **Ekle'de** Bölüm ve Dönem dropdown'larına `"— Seçiniz —"` placeholder (otomatik-ilk-seçili kaynaklı yanlış kayıt riskini kaldırmak için; Sınıf ve Düzenle ekranı olduğu gibi kalır).
+
+Küçük UX dokunuşları: ilk temastan (blur) sonra canlı doğrulama, geçersiz submit'te ilk hatalı alana odak (motor zaten yapıyor), `Kredi`/`Kontenjan` alanlarında `inputmode="numeric"`.
+
+**Onaylıyor musunuz?** Onaylarsanız iki view'ın son hâlini yazar, ZORUNLU KAPANIŞ formatıyla raporlarım.
+
+### [2026-09-07 17:37:39]
+İki dosya da güncellendi. Aşağıda yapılanlar.
+
+## Neleri düzelttim
+
+**Problem #1 — Saat tablosu başlık/layout bozukluğu**
+Kök neden: FXB‑V1'de eklenen **global** `.table thead th { position: sticky; top: var(--ydcu-topbar-h) }` kuralı, form içindeki küçük `.ydcu-saat-tablosu`'nu da yakalıyordu; koyu (antrasit) başlık sayfa kaydırılınca form içeriğinin üzerine "yapışıp" yüzüyordu.
+- Bu tabloya özel `position: static / box-shadow: none / z-index: auto` override'ı eklendi → global sabitlemeden muaf.
+- Tabloya `table-layout: fixed` + sütun sınıfları (`ydcu-s-gun/bas/bit/sil`) → kolonlar desktop ve mobilde kaymıyor.
+- `.table-responsive` yerine kendi sarmalayıcı `.ydcu-saat-sarmal` kullanıldı (global `.table-responsive`'in mobil `max-height` + `overflow:auto !important` davranışı bu form tablosu için istenmiyordu). Mobilde (`≤640px`) yatay kaydırma, üstünde normal akış.
+
+**Problem #2 — İngilizce native validation baloncukları**
+- Form'a `novalidate` + `data-ydcu-dogrula="true"` → tarayıcının "Please enter a value greater than or equal to 1." baloncukları kapandı, projedeki mevcut `App.Dogrulama` motoru (site.js, FXB‑V1) devreye girdi. Tüm mesajlar Türkçe, alanın hemen altında.
+- `Kredi` → `data-ydcu-kural="kredi"` (min 1 / max 10, model `Range(1,10)` ile birebir), `Kontenjan` → `data-ydcu-kural="kontenjan"` (Ekle 1–500; Düzenle min = `Max(1, DoluKontenjan)`), native `min` attribute'ları kaldırıldı.
+
+## Validation kuralları — tek tek gözden geçirme
+
+| Alan | Ekle | Düzenle |
+|---|---|---|
+| Ders Kodu | zorunlu + `maxlength=20` (model ile uyumlu). **Format regex koymadım** — mevcut kayıtlardaki kod çeşitliliğini kırmamak için. `autocomplete=off`. | aynı |
+| Ders Adı | zorunlu + `maxlength=100`. Türkçe karakter serbest (motor yalnızca uzunluk bakıyor). | aynı |
+| Kredi | sayısal + tam sayı + 1–10, Türkçe mesaj | aynı |
+| Kontenjan | sayısal + tam sayı + 1–500 | alt sınır kayıtlı öğrenci sayısı; "Kayıtlı öğrenci sayısı nedeniyle en az N olmalıdır" notu netleştirildi (server'daki `Kontenjan < DoluKontenjan` reddiyle aynı çizgi) |
+| Bölüm / Dönem | **placeholder eklendi** ("— … Seçiniz —") + `secim` kuralı. Önceden ilk kayıt otomatik seçili geliyordu → dikkatsizce yanlış bölüme/döneme ders açma riski vardı | değer her zaman geçerli; sadece `secim` kuralı (zararsız) |
+| Öğretim Görevlisi | mevcut placeholder + `secim` kuralı | `secim` kuralı |
+| Sınıf Seviyesi | dokunulmadı (1–4 her zaman geçerli) | dokunulmadı |
+| Ders Saatleri | motor dışında (`data-ydcu-atla`) tutuldu; kendi kompakt kontrolü: her satırda başlangıç/bitiş/derslik zorunlu **+ bitiş > başlangıç**, mesaj tablonun altında tek alanda, geçersizse submit engelleniyor. Sunucudaki çakışma/öğretmen/derslik motoru bunun üstünde çalışmaya devam ediyor | aynı |
+
+İlişkisel kontroller: saat sırası (client), kontenjan↔dolu kontenjan (client+server), kod↔dönem benzersizliği ve BR‑05/BR‑06 sunucuda korunuyor — bunlara dokunmadım.
+
+UX dokunuşları: ilk blur'dan sonra canlı doğrulama + geçerli alanda yeşil çerçeve (motor), geçersiz submit'te ilk hatalı alana kayma/odak, `inputmode="numeric"`, silme/düzenlemede saat hata mesajının otomatik temizlenmesi.
+
+## Backend
+**Dokunulmadı.** Controller, `DersServisi`, `DersViewModel` ve tüm iş kuralları olduğu gibi. `App.Dogrulama` motoru ve `.ydcu-*` stilleri zaten FXB‑V1'de global olarak eklenmişti; iki view sadece bunları tükete­cek şekilde işaretlendi. POST payload, alan adları, action/route ve AJAX davranışı değişmedi.
+
+## Yapılan kontroller
+- Motor opt‑in (`data-ydcu-dogrula`) + alan kuralları (`data-ydcu-kural/min/max/etiket`) site.js'teki kural sözlüğüyle karşılaştırıldı.
+- Submit sıralaması: site.js `submit.ydcu` (motor) → view `submit` (saat kontrolü); motor bloklarsa `stopImmediatePropagation` ile ikinci handler beklemede kalıyor, çift uyarı yok.
+- `jqueryval` bundle bu sayfalarda yüklü değil → unobtrusive validation ile çakışma yok.
+- CSS özgüllüğü: `.ydcu-saat-tablosu thead th` (2 sınıf) global `.table thead th` (1 sınıf) kuralını yeniyor.
+- Razor: `Math.Max(1, Model.DoluKontenjan).ToString()` anonim nesne içinde geçerli (C# 7.3).
+- .NET Framework projesi olduğu için lokal derleme yapılmadı; değişiklikler yalnızca `.cshtml` (Razor/CSS/JS).
+
+---
+
+- Views/AdminDers/Ekle.cshtml & Views/AdminDers/Duzenle.cshtml Güncellendi
+AdminDers Ekle/Düzenle formları; bozuk saat tablosu başlığı global sticky kuralından muaf tutularak (desktop+mobil responsive) düzeltildi, tarayıcının İngilizce native doğrulama baloncukları kaldırılıp projenin Türkçe `App.Dogrulama` motoruna bağlandı, tüm alan kuralları (kod/ad uzunluk, kredi 1–10, kontenjan alt/üst sınır, dropdown zorunlu seçim, saat sırası) mevcut kayıtları kırmayacak şekilde alanın yanında anlaşılır mesajlarla gösterilecek biçimde tamamlandı; backend'e dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 17:51:57]
+İkinci tur derin analiz tamamlandı. Kod, şema (`fxlschemaanddatawithouttestdatasfull.sql`), seed veriler (`FXBlastData.sql`) ve `App.Dogrulama` motoru incelendi.
+
+## Bulgular
+
+### A. Kesin bug'lar (senin belirttiklerin)
+
+**#1 Saat tablosu başlığı** — Kök neden doğrulandı: FXB‑V1 global `.table thead th { position:sticky }` kuralı form‑içi küçük tabloyu da yakalıyor. (1. turda düzeltildi; bu turda tekrar gözden geçirip sağlamlaştıracağım.)
+
+**#2 İngilizce native mesajlar** — İki katman:
+- `type=number min=1` + `required` → tarayıcı baloncuğu (1. turda `novalidate` + `App.Dogrulama` ile kapatıldı).
+- **Yeni tespit:** Ekle POST'ta boş `<select>` ("— Bölüm Seçiniz —") gönderilirse MVC `int` binding'i başarısız olur ve ModelState'e **"The value '' is invalid."** ekler; `@Html.ValidationMessageFor` bunu İngilizce basar. JS kapalıysa/bypass edilirse görünür. 1. turda eklediğim boş prompt'lar bu yüzeyi açtı → **backend'de Türkçeye çevrilmeli.**
+
+**#3 Benzersizlik / kendisiyle çakışma** — Sunucu tarafı aslında **doğru**: `Guncelle` zaten `d.DersID != model.DersID` ile kendini hariç tutuyor, `Ekle`'de hariç tutulacak kayıt yok. Eksik olan: **canlı (AJAX) ders kodu müsaitlik kontrolü hiç yok** (öğrenci no ekranındaki gibi). Kullanıcı kaydedene kadar hiçbir geri bildirim almıyor. Doğru kurulmazsa (dönem veya `haricDersId` gönderilmezse) tam da "yanlışlıkla uygun/kullanımda diyor" tuzağına düşer. Benzersizlik kapsamı `DersKodu + DonemID` (aynı kod farklı dönemlerde geçerli — seed'de 4 dönemde `BLM101` var).
+
+### B. Kendi bulduğum sorunlar
+
+| # | Sorun | Kanıt / Etki |
+|---|---|---|
+| B1 | `DersViewModel.DersKodu` `[StringLength(20)]` ama DB kolonu **`nvarchar(15)`** | 16–20 karakterlik kod ViewModel+client'ı geçer, SQL'de truncation → generic catch → anlamsız "veritabanı hatası" |
+| B2 | `DersSaatiViewModel.Derslik` `[StringLength(50)]` ama DB **`nvarchar(30)`** | Aynı truncation tuzağı. Ayrıca saat inputlarında `maxlength` hiç yok |
+| B3 | `DersViewModel.DersAd` `[StringLength(100)]` ama DB **`nvarchar(150)`** | Ters yön: 101–150 karakterlik geçerli bir ad kaydedilemez (mevcut veri max ~54, riski düşük ama yanlış) |
+| B4 | `Sinif` (`byte`) üst sınır kontrolü yok; `Gun` (`byte`) 1–7 kontrolü yok | `Sinif=9` / `Gun=9` model binding'i geçer → `Enum.GetName` null → "null günü için…" mesajı |
+| B5 | Boş haftalık saat listesi tamamen sessiz kabul ediliyor | Kasıtlı olabilir; bloklamadan nazik bir bilgilendirme eklenebilir |
+| B6 | `Duzenle`'de `@Html.HiddenFor(m => m.DoluKontenjan)` — RAG'da (satır 6109/11322) açıkça "asla HiddenFor" deniyor | `Guncelle` bu değeri **persist etmiyor** (DB'den taze okuyor) → canlı exploit yok. Raporlayıp yerinde bırakacağım + gerekçe; kaldırmak POST‑back'te kontenjan tabanını bozar |
+| B7 | `Dersler` tablosunda `DersKodu` üzerinde **hiç UNIQUE index yok** | Benzersizlik %100 uygulama kodunda; eşzamanlı iki ekleme yarışı DB'de yakalanmaz. DB değişikliği (Berk) gerektirir → sadece raporlanacak, kod değişikliği yok |
+| B8 | Pasif (soft‑deleted) ders de kod çakışması sayılıyor, ama mesaj bunu söylemiyor | Admin dersi pasife alıp aynı kodu ekleyince "zaten tanımlı" der, listede göremez → kafa karıştırır. Mesajı "pasif durumda, önce aktifleştirin" diye ayıracağım (davranış aynı) |
+
+### C. Bilinçli DEĞİŞTİRİLMEYECEKLER
+- **DersAd benzersizliği eklenmeyecek** — farklı bölümlerde aynı ad geçerli (seed'de mevcut).
+- Kredi `Range(1,10)` — seed'de max Kredi **10** var, sınır doğru.
+- Kontenjan `Range(1,500)` — tahmini max gerçek kontenjan ~348 (ortak dersler), sınır güvenli.
+- Saat çakışma motoru (`SaatleriDogrula`) — kendi kayıtlarını zaten doğru hariç tutuyor (Ekle'de `dersId=0`, Guncelle'de `model.DersID`), dokunulmayacak.
+- `RowVersion` optimistic concurrency — mevcut akış çalışıyor, kapsam dışı.
+
+---
+
+## Dokunulacak dosyalar
+
+- **OBSbbs/Models/ViewModels/DersViewModel.cs** — Güncellenecek
+  `DersKodu` `StringLength(20→15)`, `DersAd` `StringLength(100→150)`, `Sinif` → `[Range(1,4)]` eklenecek. (DB şemasıyla hizalama — hiçbir mevcut kaydı engellemez.)
+- **OBSbbs/Models/ViewModels/DersSaatiViewModel.cs** — Güncellenecek
+  `Derslik` `StringLength(50→30)`, `Gun` → `[Range(1,7)]`.
+- **OBSbbs/Services/DersServisi.cs** — Güncellenecek
+  Tek kaynak benzersizlik yardımcısı `DersKoduCakismaVarMi(db, temizKod, donemId, haricDersId, out mesaj)` — `Ekle` ve `Guncelle` bunu çağıracak (davranış birebir aynı, mesaj netleşiyor, pasif‑ders ayrımı). Yeni public `DersKoduMusaitMi(dersKodu, donemId, haricDersId)` → `SonucModel<bool>` (canlı kontrol için, aynı yardımcıyı kullanır).
+- **OBSbbs/Controllers/AdminDersController.cs** — Güncellenecek
+  Yeni `[HttpPost][AjaxValidateAntiForgeryToken] JsonResult DersKoduMusaitMi(...)`. `Ekle`/`Duzenle` POST'a özel `SecimAlanlariniTurkcelestir(model)` — boş dropdown binding hatasını (`"value '' is invalid"`) temizleyip Türkçe mesaja çevirir. Mevcut action gövdeleri, route, `TempData`/redirect davranışı korunur.
+- **OBSbbs/Views/AdminDers/Ekle.cshtml** — Güncellenecek
+  Ders Kodu altına canlı müsaitlik rozeti (dönem seçili değilse "önce dönem seçiniz"; dönem/kod değişince yeniden sorgu — `App.ajaxGonder`). `maxlength` 20→15. Saat satırı derslik inputlarına `maxlength="30"` (hem server‑render hem JS ile eklenen). Küçük UX: kod alanı otomatik `ToUpper`/trim görselleştirme, boş saat listesi için nazik not.
+- **OBSbbs/Views/AdminDers/Duzenle.cshtml** — Güncellenecek
+  Aynı canlı rozet, `haricDersId=@Model.DersID` ile (kendini hariç tutar). `maxlength` düzeltmeleri, derslik `maxlength="30"`.
+
+**DB / EDMX / _Layout / FilterConfig / Global.asax / RouteConfig — dokunulmayacak.** Yeni dosya yok.
+
+Onaylıyor musun? Onayınca uygular ve zorunlu kapanış formatıyla raporlarım.

@@ -10,12 +10,16 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Ders Kodu")]
         [Required(ErrorMessage = "Ders Kodu zorunludur.")]
-        [StringLength(20, ErrorMessage = "Ders Kodu en fazla 20 karakter olabilir.")]
+        // DB: Dersler.DersKodu nvarchar(15) — sınır şema ile hizalandı; daha uzun
+        // değer eskiden ViewModel'i geçip SQL'de truncation hatası veriyordu.
+        [StringLength(15, MinimumLength = 2, ErrorMessage = "Ders Kodu 2 ile 15 karakter arasında olmalıdır.")]
         public string DersKodu { get; set; }
 
         [Display(Name = "Ders Adı")]
         [Required(ErrorMessage = "Ders Adı zorunludur.")]
-        [StringLength(100, ErrorMessage = "Ders Adı en fazla 100 karakter olabilir.")]
+        // DB: Dersler.DersAd nvarchar(150) — sınır şema ile hizalandı (eski 100
+        // sınırı 101-150 karakterlik geçerli bir adın kaydını engelliyordu).
+        [StringLength(150, ErrorMessage = "Ders Adı en fazla 150 karakter olabilir.")]
         public string DersAd { get; set; }
 
         [Display(Name = "Kredi")]
@@ -46,6 +50,7 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Sınıf Seviyesi")]
         [Required(ErrorMessage = "Sınıf seviyesi zorunludur.")]
+        [Range(1, 4, ErrorMessage = "Sınıf seviyesi 1 ile 4 arasında olmalıdır.")]
         public byte Sinif { get; set; }
 
         [Display(Name = "Zorunlu Mu?")]

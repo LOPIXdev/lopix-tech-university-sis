@@ -7,7 +7,7 @@
     <div class="ydcu-form-karti">
         <div class="ydcu-form-karti-header mavi">Yeni Ders Tanımla</div>
 
-        @using (Html.BeginForm("Ekle", "AdminDers", FormMethod.Post))
+        @using (Html.BeginForm("Ekle", "AdminDers", FormMethod.Post, new { @class = "ydcu-ders-form", novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
@@ -18,12 +18,13 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.DersKodu)
-                        @Html.TextBoxFor(m => m.DersKodu, new { @class = "form-control", placeholder = "Örn: BLM201" })
+                        @Html.TextBoxFor(m => m.DersKodu, new { @class = "form-control", placeholder = "Örn: BLM201", maxlength = "15", autocomplete = "off", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Ders Kodu" })
+                        <div class="ydcu-inline-durum" id="dersKoduDurum" aria-live="polite"></div>
                         @Html.ValidationMessageFor(m => m.DersKodu, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.DersAd)
-                        @Html.TextBoxFor(m => m.DersAd, new { @class = "form-control", placeholder = "Örn: Veri Yapıları ve Algoritmalar" })
+                        @Html.TextBoxFor(m => m.DersAd, new { @class = "form-control", placeholder = "Örn: Veri Yapıları ve Algoritmalar", maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Ders Adı" })
                         @Html.ValidationMessageFor(m => m.DersAd, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -31,12 +32,12 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "— Bölüm Seçiniz —", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Bölüm" })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.OgretmenID)
-                        @Html.DropDownListFor(m => m.OgretmenID, Model.OgretmenlerListesi, "--- Öğretim Görevlisi Seçiniz ---", new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.OgretmenID, Model.OgretmenlerListesi, "--- Öğretim Görevlisi Seçiniz ---", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Öğretim Görevlisi" })
                         @Html.ValidationMessageFor(m => m.OgretmenID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -44,7 +45,7 @@
                 <div class="ydcu-form-grid ydcu-grid-4">
                     <div class="form-group">
                         @Html.LabelFor(m => m.DonemID)
-                        @Html.DropDownListFor(m => m.DonemID, Model.DonemlerListesi, new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.DonemID, Model.DonemlerListesi, "— Dönem Seçiniz —", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Dönem" })
                         @Html.ValidationMessageFor(m => m.DonemID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
@@ -54,12 +55,12 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Kredi)
-                        @Html.TextBoxFor(m => m.Kredi, new { @class = "form-control", type = "number", min = "1" })
+                        @Html.TextBoxFor(m => m.Kredi, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kredi", data_ydcu_min = "1", data_ydcu_max = "10", data_ydcu_etiket = "Kredi" })
                         @Html.ValidationMessageFor(m => m.Kredi, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Kontenjan, "Toplam Kontenjan")
-                        @Html.TextBoxFor(m => m.Kontenjan, new { @class = "form-control", type = "number", min = "1" })
+                        @Html.TextBoxFor(m => m.Kontenjan, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kontenjan", data_ydcu_min = "1", data_ydcu_max = "500", data_ydcu_etiket = "Toplam Kontenjan" })
                         @Html.ValidationMessageFor(m => m.Kontenjan, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -79,20 +80,21 @@
                     </button>
                 </div>
 
-                <div class="table-responsive">
+                <div class="ydcu-saat-sarmal" data-ydcu-atla>
                     <table class="table table-sm ydcu-saat-tablosu" id="saatTablosu">
                         <thead>
                             <tr>
-                                <th style="width:22%;">Gün</th>
-                                <th style="width:20%;">Başlangıç</th>
-                                <th style="width:20%;">Bitiş</th>
-                                <th>Derslik</th>
-                                <th style="width:50px;" class="text-center">Sil</th>
+                                <th class="ydcu-s-gun">Gün</th>
+                                <th class="ydcu-s-bas">Başlangıç</th>
+                                <th class="ydcu-s-bit">Bitiş</th>
+                                <th class="ydcu-s-der">Derslik</th>
+                                <th class="ydcu-s-sil text-center">Sil</th>
                             </tr>
                         </thead>
                         <tbody id="saatTabloGovdesi"></tbody>
                     </table>
                 </div>
+                <div class="ydcu-saat-hata" id="saatHataAlani" aria-live="polite"></div>
             </div>
 
             <div class="ydcu-form-alt-cubuk">
@@ -236,6 +238,9 @@
         overflow: hidden;
     }
 
+        /* FIX (Problem #1): FXB-V1'de eklenen GLOBAL ".table thead th { position:sticky }"
+           kurali bu kucuk form-ici tabloyu da yakaliyor, koyu baslik sayfa kaydirilinca
+           form icerigi uzerinde yuzuyordu. Bu tabloyu sabitleme davranisindan muaf tut. */
         .ydcu-saat-tablosu thead th {
             background: var(--ydcu-antrasit);
             color: #fff;
@@ -243,6 +248,11 @@
             text-transform: uppercase;
             letter-spacing: .03em;
             border: none;
+            position: static;
+            top: auto;
+            z-index: auto;
+            box-shadow: none;
+            white-space: normal;
         }
 
         .ydcu-saat-tablosu td {
@@ -253,7 +263,56 @@
             font-size: .82rem;
             padding: .35rem .5rem;
             height: auto;
+            width: 100%;
+            min-width: 0;
         }
+
+    /* Saat tablosu duzeni: sabit kolonlar + responsive sarmalayici
+       (global .table-responsive'in mobil max-height/overflow davranisi
+       burada istenmiyor, kendi sarmalayicimizi kullaniyoruz). */
+    .ydcu-saat-sarmal {
+        border: 1px solid var(--ydcu-gumus);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ydcu-saat-tablosu {
+        table-layout: fixed;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+        .ydcu-saat-tablosu th,
+        .ydcu-saat-tablosu td {
+            padding: .4rem .5rem;
+        }
+
+        .ydcu-saat-tablosu .ydcu-s-gun { width: 26%; }
+        .ydcu-saat-tablosu .ydcu-s-bas,
+        .ydcu-saat-tablosu .ydcu-s-bit { width: 18%; }
+        .ydcu-saat-tablosu .ydcu-s-sil { width: 46px; }
+
+    .ydcu-saat-hata {
+        margin-top: .5rem;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--ydcu-hata-yazi);
+    }
+
+        .ydcu-saat-hata:empty {
+            display: none;
+        }
+
+    @@media (max-width: 640px) {
+        .ydcu-saat-sarmal {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .ydcu-saat-tablosu {
+            min-width: 520px;
+        }
+    }
 
     .ydcu-satir-sil-btn {
         display: inline-flex;
@@ -289,6 +348,31 @@
         border-top: 1px solid var(--ydcu-gumus);
         background: #FAFBFC;
     }
+
+    /* Ders kodu canlı benzersizlik geri bildirimi */
+    .ydcu-inline-durum {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-top: .3rem;
+        min-height: 1rem;
+        line-height: 1.35;
+    }
+
+        .ydcu-inline-durum:empty {
+            display: none;
+        }
+
+        .ydcu-inline-durum.uygun {
+            color: var(--ydcu-basari-yazi);
+        }
+
+        .ydcu-inline-durum.dolu {
+            color: var(--ydcu-hata-yazi);
+        }
+
+        .ydcu-inline-durum.notr {
+            color: var(--ydcu-celik);
+        }
 
     @@media (max-width: 750px) {
         .ydcu-form-grid, .ydcu-form-grid.ydcu-grid-4 {
@@ -338,7 +422,7 @@
                     '<td><input type="hidden" name="DersSaatleri.Index" value="' + idx + '" />' + gunHtml + '</td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BaslangicSaati" required /></td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BitisSaati" required /></td>' +
-                    '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="Örn: D-103" required /></td>' +
+                    '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="Örn: D-103" maxlength="30" required /></td>' +
                     '<td class="text-center"><button type="button" class="ydcu-satir-sil-btn ydcu-saat-sil-btn" title="Satırı Sil">&times;</button></td>' +
                     '</tr>';
 
@@ -350,7 +434,109 @@
             $(document).on('click', '.ydcu-saat-sil-btn', function () {
                 $(this).closest('tr').remove();
                 bosSatirGoster();
+                $('#saatHataAlani').text('');
             });
+
+            // Saat satirlari App.Dogrulama'nin disinda (data-ydcu-atla) tutuluyor;
+            // tablo hucrelerine ipucu enjekte edilip duzen bozulmasin diye burada
+            // kendi kompakt kontrolumuzu yapiyoruz: zorunlu alanlar + bitis > baslangic.
+            function saatDogrula() {
+                var $hata = $('#saatHataAlani');
+                $hata.text('');
+                var $satirlar = $('#saatTabloGovdesi tr').not('.ydcu-saat-bos-satir');
+                for (var i = 0; i < $satirlar.length; i++) {
+                    var $tr = $($satirlar[i]);
+                    var bas = $tr.find('input[name$=".BaslangicSaati"]').val();
+                    var bit = $tr.find('input[name$=".BitisSaati"]').val();
+                    var der = $.trim($tr.find('input[name$=".Derslik"]').val() || '');
+                    var no = i + 1;
+                    if (!bas || !bit || !der) {
+                        $hata.text(no + '. satırda başlangıç, bitiş ve derslik alanlarının tümü doldurulmalıdır.');
+                        return false;
+                    }
+                    if (bas >= bit) {
+                        $hata.text(no + '. satırda bitiş saati başlangıç saatinden sonra olmalıdır.');
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            $(document).on('input change', '#saatTabloGovdesi input, #saatTabloGovdesi select', function () {
+                $('#saatHataAlani').text('');
+            });
+
+            $('form[data-ydcu-dogrula]').on('submit', function (e) {
+                if ($('#dersKoduDurum').hasClass('dolu')) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    $('#DersKodu').trigger('focus');
+                    if (window.App && App.bildirimGoster) {
+                        App.bildirimGoster('Bu ders kodu bu dönemde kullanımda. Lütfen farklı bir kod girin.', 'warning');
+                    }
+                    return;
+                }
+                if (!saatDogrula()) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    var el = document.getElementById('saatHataAlani');
+                    if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    if (window.App && App.bildirimGoster) {
+                        App.bildirimGoster('Ders saatleri hatalı: lütfen işaretli satırı düzeltin.', 'warning');
+                    }
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // Ders kodu — canlı benzersizlik kontrolü (DersKodu + Dönem kapsamı).
+            // Sunucu kaydında da doğrulanır; bu yalnızca erken geri bildirimdir.
+            // -----------------------------------------------------------------
+            var $kod = $('#DersKodu');
+            var $donem = $('#DonemID');
+            var $kodDurum = $('#dersKoduDurum');
+            var kodZamanlayici = null;
+
+            function kodDurumYaz(sinif, metin) {
+                $kodDurum.removeClass('uygun dolu notr').addClass(sinif).text(metin);
+            }
+
+            function dersKoduKontrol() {
+                var kod = ($kod.val() || '').trim();
+                var donem = $donem.val();
+
+                if (kod.length < 2) { kodDurumYaz('notr', ''); return; }
+                if (!donem) { kodDurumYaz('notr', 'Kod kontrolü için önce dönem seçiniz.'); return; }
+
+                kodDurumYaz('notr', 'Kontrol ediliyor…');
+
+                App.ajaxGonder('@Url.Action("DersKoduMusaitMi", "AdminDers")',
+                    { dersKodu: kod, donemId: donem },
+                    null,
+                    function (res) {
+                        if (!res || res.Kontrol === false) {
+                            kodDurumYaz('notr', 'Ders kodu şu an kontrol edilemedi (kayıt sırasında doğrulanır).');
+                            return;
+                        }
+                        if (res.Musait) {
+                            kodDurumYaz('uygun', '✓ ' + (res.Mesaj || 'Bu ders kodu kullanılabilir.'));
+                        } else {
+                            kodDurumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu ders kodu kullanımda.'));
+                        }
+                    });
+            }
+
+            function kodKontroluGecikmeli() {
+                if (kodZamanlayici) { clearTimeout(kodZamanlayici); }
+                kodZamanlayici = setTimeout(dersKoduKontrol, 400);
+            }
+
+            $kod.on('input', function () {
+                // Ders kodları boşluksuz ve büyük harf saklanır — girişi buna göre normalize et
+                var t = this.value.replace(/\s+/g, '').toUpperCase();
+                if (t !== this.value) { this.value = t; }
+                kodKontroluGecikmeli();
+            });
+            $donem.on('change', dersKoduKontrol);
 
             bosSatirGoster();
         });

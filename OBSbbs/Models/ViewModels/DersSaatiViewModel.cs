@@ -10,6 +10,7 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Gün")]
         [Required(ErrorMessage = "Gün seçimi zorunludur.")]
+        [Range(1, 7, ErrorMessage = "Geçerli bir gün seçiniz.")]
         public byte Gun { get; set; }
 
         [Display(Name = "Başlangıç")]
@@ -22,7 +23,8 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Derslik")]
         [Required(ErrorMessage = "Derslik bilgisi zorunludur.")]
-        [StringLength(50, ErrorMessage = "Derslik en fazla 50 karakter olabilir.")]
+        // DB: DersSaatleri.Derslik nvarchar(30) — sınır şema ile hizalandı.
+        [StringLength(30, ErrorMessage = "Derslik en fazla 30 karakter olabilir.")]
         public string Derslik { get; set; }
 
         public string GunAdi { get; set; }
