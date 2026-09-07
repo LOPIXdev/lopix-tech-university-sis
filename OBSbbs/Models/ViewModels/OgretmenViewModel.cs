@@ -38,7 +38,9 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "E-posta")]
         [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
-        [StringLength(100, ErrorMessage = "E-posta en fazla 100 karakter olabilir.")]
+        // DB: Kullanicilar.Eposta nvarchar(50) — sınır şema ile hizalandı (truncation riski sıfır).
+        // Forma yalnızca "@" öncesi kullanıcı adı girilir; alan adı serviste eklenir.
+        [StringLength(35, ErrorMessage = "E-posta kullanıcı adı en fazla 35 karakter olabilir.")]
         public string Eposta { get; set; }
 
         // 4.4.3: Ekleme anında zorunlu, düzenleme anında boş geçilebilir

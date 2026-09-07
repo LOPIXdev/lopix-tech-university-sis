@@ -209,6 +209,32 @@ namespace OBSbbs.Services
             });
         }
 
+        // 4.1 Fakülte kodu müsait mi? — Ekle/Düzenle formunda canlı (AJAX) geri bildirim.
+        // Düzenlemede kaydın kendisi haricId ile dışlanır; asıl doğrulama kayıt anında da yapılır.
+        public SonucModel<bool> KoduMusaitMi(string fakulteKodu, int? haricId)
+        {
+            try
+            {
+                string temizKod = (fakulteKodu ?? "").Trim().ToUpper();
+                if (temizKod.Length < 2 || temizKod.Length > 20)
+                    return SonucModel<bool>.BasariliSonuc(false, "Fakülte kodu 2 ile 20 karakter arasında olmalıdır.");
+
+                int haric = haricId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool kullaniliyor = db.Fakulteler.Any(f => f.FakulteID != haric && f.AktifMi && f.FakulteKodu == temizKod);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, $"'{temizKod}' kodu başka bir aktif fakülte tarafından kullanılıyor.")
+                        : SonucModel<bool>.BasariliSonuc(true, "Bu fakülte kodu kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("FakulteServisi.KoduMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("Fakülte kodu şu an kontrol edilemedi.");
+            }
+        }
+
         // 5. Pasifleştir — soft delete. Bağlı aktif bölüm varsa engelle.
         public SonucModel Pasiflestir(int id, int kullaniciId)
         {

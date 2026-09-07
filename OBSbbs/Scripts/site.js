@@ -669,17 +669,36 @@ App.Dogrulama = (function () {
     function durumUygula($alan, hata, sessiz) {
         var $ip = ipucuEleman($alan);
         var dokunuldu = $alan.data("ydcuKirli") === true;
-        var deger = trimx($alan.val());
+        var doluMu = trimx($alan.val()).length > 0;
 
         if (hata) {
             $alan.removeClass("ydcu-gecerli").addClass("ydcu-gecersiz").attr("aria-invalid", "true");
             if (!sessiz || dokunuldu) {
                 $ip.removeClass("basari").addClass("hata").text(hata);
+            } else {
+                // Henüz dokunulmadıysa sessizce; eski bir hata izi varsa temizle
+                $ip.removeClass("hata basari").text("");
             }
             return false;
         }
 
-        
+        // GEÇERLİ DEĞER: tüm hata izlerini (rozet + metin + CSS) anında kaldır.
+        $alan.removeClass("ydcu-gecersiz").attr("aria-invalid", "false");
+
+        var basariMetin = $alan.data("ydcuBasariMetin");
+        if (doluMu && dokunuldu) {
+            $alan.addClass("ydcu-gecerli");
+            if (basariMetin) {
+                $ip.removeClass("hata").addClass("basari").text(basariMetin);
+            } else {
+                $ip.removeClass("hata basari").text("");
+            }
+        } else {
+            // Alan boş ya da henüz dokunulmamış: nötr durum, hiçbir işaret gösterme
+            $alan.removeClass("ydcu-gecerli");
+            $ip.removeClass("hata basari").text("");
+        }
+        return true;
     }
 
     function alanDogrula($alan, sessiz) {
@@ -735,6 +754,18 @@ App.Dogrulama = (function () {
 
         $alanlar.on("input.ydcu change.ydcu", function () {
             var $a = $(this);
+
+            // MERKEZİ: Sunucudan gelen (MVC) hata mesajını da kullanıcı yazmaya
+            // başlayınca temizle — böylece her view'da ayrı yama gerekmez.
+            var isim = $a.attr("name");
+            if (isim) {
+                $form.find('span[data-valmsg-for="' + isim + '"]')
+                    .text("")
+                    .removeClass("field-validation-error")
+                    .addClass("field-validation-valid");
+                $a.removeClass("input-validation-error");
+            }
+
             // İlk temastan (blur) önce sessiz: yalnızca zaten hata gösteriliyorsa canlı düzelt
             var sessiz = $a.data("ydcuKirli") !== true;
             alanDogrula($a, sessiz);

@@ -55,6 +55,15 @@ namespace OBSbbs.Controllers
             return View(new BolumViewModel());
         }
 
+        // Canlı (AJAX) bölüm kodu müsaitlik kontrolü — Ekle/Düzenle formu.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult KoduMusaitMi(string bolumKodu, int? haricId)
+        {
+            var s = _bolumServisi.KoduMusaitMi(bolumKodu, haricId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+        }
+
         // 3. Yeni Bölüm Kaydet
         [HttpPost]
         [ValidateAntiForgeryToken]

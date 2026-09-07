@@ -129,6 +129,8 @@ namespace OBSbbs.Services
                         epostaGirdisi = epostaGirdisi.Split('@')[0];
                     }
                     string temizEposta = epostaGirdisi + "@ogr.ydcu.edu.tr";
+                    if (temizEposta.Length > 50)
+                        return SonucModel.HataSonuc("Oluşan e-posta adresi çok uzun (en fazla 50 karakter). Lütfen daha kısa bir kullanıcı adı giriniz.");
                     if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta))
                     {
                         return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi sistemde zaten kayıtlı.");
@@ -221,6 +223,9 @@ namespace OBSbbs.Services
                         }
                         string temizEposta = epostaGirdisi + "@ogr.ydcu.edu.tr";
 
+                        if (temizEposta.Length > 50)
+                            return SonucModel.HataSonuc("Oluşan e-posta adresi çok uzun (en fazla 50 karakter). Lütfen daha kısa bir kullanıcı adı giriniz.");
+
                         if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta && k.KullaniciID != ogr.KullaniciID))
                         {
                             return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi başka bir kullanıcıya ait.");
@@ -258,6 +263,40 @@ namespace OBSbbs.Services
             {
                 LogHelper.Hata("OgrenciServisi.Guncelle hatası", ex);
                 return SonucModel.HataSonuc("Güncelleme işlemi sırasında bir veritabanı hatası oluştu.");
+            }
+        }
+
+        // 4.1 Canlı (AJAX) e-posta müsaitlik kontrolü — Ekle/Düzenle formunda anlık geri bildirim.
+        //     Düzenlemede kaydın kendisi haricOgrenciId ile dışlanır; asıl doğrulama kayıt anında yapılır.
+        public SonucModel<bool> EpostaMusaitMi(string epostaKullaniciAdi, int? haricOgrenciId)
+        {
+            try
+            {
+                string yerel = (epostaKullaniciAdi ?? "").Trim().ToLower();
+                if (yerel.Contains("@")) yerel = yerel.Split('@')[0];
+                if (yerel.Length == 0)
+                    return SonucModel<bool>.BasariliSonuc(false, "E-posta kullanıcı adı boş bırakılamaz.");
+
+                string tamEposta = yerel + "@ogr.ydcu.edu.tr";
+                if (tamEposta.Length > 50)
+                    return SonucModel<bool>.BasariliSonuc(false, "E-posta adresi çok uzun (en fazla 50 karakter).");
+
+                int haric = haricOgrenciId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    int haricKullaniciId = haric == 0 ? 0
+                        : db.Ogrenciler.Where(o => o.OgrenciID == haric).Select(o => o.KullaniciID).FirstOrDefault();
+
+                    bool kullaniliyor = db.Kullanicilar.Any(k => k.KullaniciID != haricKullaniciId && k.Eposta.ToLower() == tamEposta);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, $"'{tamEposta}' adresi sistemde zaten kayıtlı.")
+                        : SonucModel<bool>.BasariliSonuc(true, $"'{tamEposta}' adresi kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgrenciServisi.EpostaMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("E-posta şu an kontrol edilemedi.");
             }
         }
 

@@ -54,6 +54,8 @@ namespace OBSbbs.Controllers
                 ModelState.AddModelError("Parola", "Yeni öğretmen kaydında parola zorunludur.");
             }
 
+            BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
+
             if (!ModelState.IsValid)
             {
                 _ogretmenServisi.DoldurDropdownlar(model);
@@ -74,6 +76,23 @@ namespace OBSbbs.Controllers
             return View(model);
         }
 
+        // Canlı (AJAX) müsaitlik kontrolleri — Ekle/Düzenle formu.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult SicilNoMusaitMi(string sicilNo, int? haricId)
+        {
+            var s = _ogretmenServisi.SicilNoMusaitMi(sicilNo, haricId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+        }
+
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult EpostaMusaitMi(string eposta, int? haricId)
+        {
+            var s = _ogretmenServisi.EpostaMusaitMi(eposta, haricId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+        }
+
         // 4. Öğretmen Düzenle Formu (4.4.3)
         [HttpGet]
         public ActionResult Duzenle(int id)
@@ -85,7 +104,15 @@ namespace OBSbbs.Controllers
                 return RedirectToAction("Index");
             }
 
-            return View(sonuc.Veri);
+            // E-posta alanını formda gösterirken uzantıyı kırpıp yalnızca kullanıcı adını veriyoruz
+            // (kayıt anında "@ydcu.edu.tr" serviste yeniden eklenir).
+            var model = sonuc.Veri;
+            if (!string.IsNullOrEmpty(model.Eposta) && model.Eposta.Contains("@"))
+            {
+                model.Eposta = model.Eposta.Split('@')[0];
+            }
+
+            return View(model);
         }
 
         // 5. 4.4.3: Öğretmen Güncelle (Parola boşsa değiştirilmez)
@@ -98,6 +125,8 @@ namespace OBSbbs.Controllers
             {
                 ModelState.Remove("Parola");
             }
+
+            BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
 
             if (!ModelState.IsValid)
             {

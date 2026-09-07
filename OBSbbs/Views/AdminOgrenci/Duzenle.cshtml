@@ -7,7 +7,7 @@
     <div class="ydcu-form-karti">
         <div class="ydcu-form-karti-header amber">Öğrenci Düzenle: @Model.OgrenciNo</div>
 
-        @using (Html.BeginForm("Duzenle", "AdminOgrenci", FormMethod.Post))
+        @using (Html.BeginForm("Duzenle", "AdminOgrenci", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
             @Html.AntiForgeryToken()
             @Html.HiddenFor(m => m.OgrenciID)
@@ -18,18 +18,18 @@
                 <div class="ydcu-form-grid ydcu-grid-3">
                     <div class="form-group">
                         @Html.LabelFor(m => m.OgrenciNo)
-                        @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", id = "OgrenciNo", autocomplete = "off" })
+                        @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", id = "OgrenciNo", autocomplete = "off", maxlength = "9", data_ydcu_kural = "ogrencino", data_ydcu_min = "4", data_ydcu_max = "9", data_ydcu_etiket = "Öğrenci No" })
                         <div class="ydcu-inline-durum" id="ogrenciNoDurum"></div>
                         @Html.ValidationMessageFor(m => m.OgrenciNo, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Ad)
-                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control" })
+                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", maxlength = "50", data_ydcu_kural = "ad", data_ydcu_etiket = "Ad" })
                         @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Soyad)
-                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control" })
+                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", maxlength = "50", data_ydcu_kural = "soyad", data_ydcu_etiket = "Soyad" })
                         @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -37,12 +37,12 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "-- Bölüm Seçiniz --", new { @class = "form-control", id = "BolumID" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "-- Bölüm Seçiniz --", new { @class = "form-control", id = "BolumID", data_ydcu_kural = "secim", data_ydcu_etiket = "Bölüm" })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.DanismanID)
-                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "-- Danışman Seçiniz --", new { @class = "form-control", id = "DanismanID" })
+                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "-- Danışman Seçiniz --", new { @class = "form-control", id = "DanismanID", data_ydcu_kural = "secim", data_ydcu_etiket = "Danışman" })
                         @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -61,7 +61,7 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.KayitYili)
-                        @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number" })
+                        @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number", data_ydcu_kural = "sayi", data_ydcu_min = "1950", data_ydcu_max = "2100", data_ydcu_tamsayi = "true", data_ydcu_etiket = "Kayıt Yılı" })
                         @Html.ValidationMessageFor(m => m.KayitYili, "", new { @class = "text-danger small" })
                     </div>
                     <div></div>
@@ -71,16 +71,17 @@
                     <div class="form-group">
                         @Html.LabelFor(m => m.Eposta)
                         <div class="input-group">
-                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control" })
+                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", maxlength = "30", data_ydcu_kural = "eposta-yerel", data_ydcu_etiket = "E-posta kullanıcı adı" })
                             <div class="input-group-append">
                                 <span class="input-group-text ydcu-eposta-uzanti">@@ogr.ydcu.edu.tr</span>
                             </div>
                         </div>
+                        <div class="ydcu-inline-durum" id="epostaDurum"></div>
                         @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Parola)
-                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password" })
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password", data_ydcu_kural = "sifre", data_ydcu_etiket = "Parola" })
                         @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
                         <small class="ydcu-parola-not">Değiştirmek istemiyorsanız <strong>boş</strong> bırakınız.</small>
                     </div>
@@ -186,14 +187,23 @@
         font-weight: 600;
         margin-top: .3rem;
         min-height: 1rem;
+        line-height: 1.35;
     }
 
+        .ydcu-inline-durum:empty {
+            display: none;
+        }
+
         .ydcu-inline-durum.uygun {
-            color: var(--ydcu-basari-yazi);
+            color: var(--ydcu-basari-yazi, #15803D);
         }
 
         .ydcu-inline-durum.dolu {
-            color: var(--ydcu-hata-yazi);
+            color: var(--ydcu-hata-yazi, #B91C1C);
+        }
+
+        .ydcu-inline-durum.notr {
+            color: var(--ydcu-celik, #64748B);
         }
 
     .ydcu-parola-not {
@@ -267,6 +277,28 @@
                         $durum.html('<span class="text-danger font-weight-bold" style="font-size: 0.82rem;">✗ ' + (res.Mesaj || 'Bu numara kullanımda.') + '</span>');
                     }
                 });
+            });
+
+            // E-posta canlı müsaitlik kontrolü (kaydın kendisi hariç tutulur)
+            var $eposta = $('#Eposta'), $epostaDurum = $('#epostaDurum'), epostaZaman = null;
+            function epostaDurumYaz(sinif, metin) { $epostaDurum.removeClass('uygun dolu notr').addClass(sinif).text(metin); }
+            function epostaKontrol() {
+                var v = ($eposta.val() || '').trim();
+                if (v.length < 2) { epostaDurumYaz('notr', ''); return; }
+                epostaDurumYaz('notr', 'Kontrol ediliyor…');
+                App.ajaxGonder('@Url.Action("EpostaMusaitMi", "AdminOgrenci")', { eposta: v, haricTutulacakOgrenciId: mevcutOgrenciId }, null, function (res) {
+                    if (!res || res.Kontrol === false) { epostaDurumYaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
+                    if (res.Musait) { epostaDurumYaz('uygun', '✓ ' + (res.Mesaj || 'Kullanılabilir.')); }
+                    else { epostaDurumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu e-posta başka bir kullanıcıya ait.')); }
+                });
+            }
+            $eposta.on('input', function () { clearTimeout(epostaZaman); epostaZaman = setTimeout(epostaKontrol, 400); });
+
+            $('form').on('submit', function (e) {
+                if ($epostaDurum.hasClass('dolu')) {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Bu e-posta adresi başka bir kullanıcıya ait. Lütfen farklı bir kullanıcı adı girin.', 'warning'); }
+                }
             });
 
             // 3. Bölüm ve Sınıf Değiştiğinde Danışman Listesini Güncelleme

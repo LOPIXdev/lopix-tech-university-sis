@@ -212,6 +212,33 @@ namespace OBSbbs.Services
             }
         }
 
+        // Canlı (AJAX) müsaitlik: aynı akademik yıl + dönem tipi kombinasyonu başka bir dönemde var mı?
+        // Düzenlemede kaydın kendisi haricId ile dışlanır; asıl doğrulama kayıt anında da yapılır.
+        public SonucModel<bool> KombinasyonMusaitMi(string akademikYil, string donemTipi, int? haricId)
+        {
+            try
+            {
+                string yil = (akademikYil ?? "").Trim();
+                if (yil.Length == 0 || string.IsNullOrWhiteSpace(donemTipi))
+                    return SonucModel<bool>.BasariliSonuc(false, "Önce akademik yıl ve dönem tipini giriniz.");
+
+                byte tipByte = TipToByte(donemTipi);
+                int haric = haricId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool kullaniliyor = db.Donemler.Any(d => d.DonemID != haric && d.AkademikYil == yil && d.DonemTipi == tipByte);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, $"'{yil} - {donemTipi}' dönemi sistemde zaten tanımlı.")
+                        : SonucModel<bool>.BasariliSonuc(true, $"'{yil} - {donemTipi}' dönemi için kayıt uygun.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Helpers.LogHelper.Hata("DonemServisi.KombinasyonMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("Dönem kombinasyonu şu an kontrol edilemedi.");
+            }
+        }
+
         public SonucModel AktifYap(int donemId, int kullaniciId)
         {
             try

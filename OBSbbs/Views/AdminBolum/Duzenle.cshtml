@@ -7,7 +7,7 @@
     <div class="ydcu-form-karti">
         <div class="ydcu-form-karti-header amber">Bölüm Bilgilerini Güncelle</div>
 
-        @using (Html.BeginForm("Duzenle", "AdminBolum", FormMethod.Post))
+        @using (Html.BeginForm("Duzenle", "AdminBolum", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
             @Html.AntiForgeryToken()
             @Html.HiddenFor(m => m.BolumID)
@@ -22,13 +22,14 @@
 
                 <div class="form-group">
                     @Html.LabelFor(m => m.BolumKodu)
-                    @Html.TextBoxFor(m => m.BolumKodu, new { @class = "form-control ydcu-buyuk-harf", autocomplete = "off" })
+                    @Html.TextBoxFor(m => m.BolumKodu, new { @class = "form-control ydcu-buyuk-harf", autocomplete = "off", maxlength = "10", data_ydcu_zorunlu = "true", data_ydcu_min = "2", data_ydcu_etiket = "Bölüm Kodu" })
+                    <div class="ydcu-inline-durum" id="bolumKoduDurum" aria-live="polite"></div>
                     @Html.ValidationMessageFor(m => m.BolumKodu, "", new { @class = "text-danger small" })
                 </div>
 
                 <div class="form-group">
                     @Html.LabelFor(m => m.BolumAd)
-                    @Html.TextBoxFor(m => m.BolumAd, new { @class = "form-control" })
+                    @Html.TextBoxFor(m => m.BolumAd, new { @class = "form-control", maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_min = "3", data_ydcu_etiket = "Bölüm Adı" })
                     @Html.ValidationMessageFor(m => m.BolumAd, "", new { @class = "text-danger small" })
                 </div>
             </div>
@@ -110,6 +111,30 @@
         font-weight: 700;
     }
 
+    .ydcu-inline-durum {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-top: .3rem;
+        min-height: 1rem;
+        line-height: 1.35;
+    }
+
+        .ydcu-inline-durum:empty {
+            display: none;
+        }
+
+        .ydcu-inline-durum.uygun {
+            color: var(--ydcu-basari-yazi, #15803D);
+        }
+
+        .ydcu-inline-durum.dolu {
+            color: var(--ydcu-hata-yazi, #B91C1C);
+        }
+
+        .ydcu-inline-durum.notr {
+            color: var(--ydcu-celik, #64748B);
+        }
+
     .ydcu-form-alt-cubuk {
         display: flex;
         justify-content: space-between;
@@ -127,6 +152,30 @@
                 var imlecKonumu = this.selectionStart;
                 this.value = this.value.toLocaleUpperCase('tr-TR');
                 this.setSelectionRange(imlecKonumu, imlecKonumu);
+            });
+
+            // Canlı bölüm kodu müsaitlik kontrolü (kaydın kendisi hariç tutulur)
+            var mevcutId = @Model.BolumID;
+            var $kod = $('#BolumKodu'), $durum = $('#bolumKoduDurum'), zaman = null;
+            function durumYaz(sinif, metin) { $durum.removeClass('uygun dolu notr').addClass(sinif).text(metin); }
+            function kodKontrol() {
+                var kod = ($kod.val() || '').trim();
+                if (kod.length < 2) { durumYaz('notr', ''); return; }
+                durumYaz('notr', 'Kontrol ediliyor…');
+                App.ajaxGonder('@Url.Action("KoduMusaitMi", "AdminBolum")', { bolumKodu: kod, haricId: mevcutId }, null, function (res) {
+                    if (!res || res.Kontrol === false) { durumYaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
+                    if (res.Musait) { durumYaz('uygun', '✓ ' + (res.Mesaj || 'Kullanılabilir.')); }
+                    else { durumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu kod başka bir bölüme ait.')); }
+                });
+            }
+            $kod.on('input', function () { clearTimeout(zaman); zaman = setTimeout(kodKontrol, 400); });
+
+            $('form').on('submit', function (e) {
+                if ($durum.hasClass('dolu')) {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    $kod.trigger('focus');
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Bu bölüm kodu başka bir bölüme ait. Lütfen farklı bir kod girin.', 'warning'); }
+                }
             });
         });
     </script>

@@ -7,7 +7,7 @@
     <div class="ydcu-form-karti">
         <div class="ydcu-form-karti-header amber">Dönem Bilgilerini Güncelle</div>
 
-        @using (Html.BeginForm("Duzenle", "AdminDonem", FormMethod.Post))
+        @using (Html.BeginForm("Duzenle", "AdminDonem", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
             @Html.AntiForgeryToken()
             @Html.HiddenFor(m => m.DonemID)
@@ -17,7 +17,7 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.AkademikYil)
-                        @Html.TextBoxFor(m => m.AkademikYil, new { @class = "form-control" })
+                        @Html.TextBoxFor(m => m.AkademikYil, new { @class = "form-control", maxlength = "20", data_ydcu_zorunlu = "true", data_ydcu_min = "4", data_ydcu_etiket = "Akademik Yıl" })
                         @Html.ValidationMessageFor(m => m.AkademikYil, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
@@ -27,14 +27,15 @@
                             new SelectListItem { Text = "Güz", Value = "Güz", Selected = Model.DonemTipi == "Güz" },
                             new SelectListItem { Text = "Bahar", Value = "Bahar", Selected = Model.DonemTipi == "Bahar" },
                             new SelectListItem { Text = "Yaz", Value = "Yaz", Selected = Model.DonemTipi == "Yaz" }
-                        }, new { @class = "form-control" })
+                        }, new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Dönem Tipi" })
+                        <div class="ydcu-inline-durum" id="donemKombiDurum" aria-live="polite"></div>
                         @Html.ValidationMessageFor(m => m.DonemTipi, "", new { @class = "text-danger small" })
                     </div>
                 </div>
 
                 <div class="form-group">
                     @Html.LabelFor(m => m.DonemAd)
-                    @Html.TextBoxFor(m => m.DonemAd, new { @class = "form-control" })
+                    @Html.TextBoxFor(m => m.DonemAd, new { @class = "form-control", maxlength = "100", data_ydcu_zorunlu = "true", data_ydcu_min = "3", data_ydcu_etiket = "Dönem Adı" })
                     @Html.ValidationMessageFor(m => m.DonemAd, "", new { @class = "text-danger small" })
                 </div>
 
@@ -48,7 +49,7 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.BitisTarihi)
-                        @Html.TextBoxFor(m => m.BitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.TextBoxFor(m => m.BitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", data_ydcu_sonra = "#BaslangicTarihi", data_ydcu_sonra_mesaj = "Dönem bitiş tarihi, başlangıç tarihinden önce olamaz.", data_ydcu_etiket = "Dönem Bitiş Tarihi" })
                         @Html.ValidationMessageFor(m => m.BitisTarihi, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -61,7 +62,7 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.SecimBitisTarihi)
-                        @Html.TextBoxFor(m => m.SecimBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.TextBoxFor(m => m.SecimBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", data_ydcu_sonra = "#SecimBaslangicTarihi", data_ydcu_sonra_mesaj = "Ders seçimi bitiş tarihi, seçim başlangıç tarihinden önce olamaz.", data_ydcu_etiket = "Ders Seçimi Bitiş Tarihi" })
                         @Html.ValidationMessageFor(m => m.SecimBitisTarihi, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -76,7 +77,7 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.NotGirisBitisTarihi)
-                        @Html.TextBoxFor(m => m.NotGirisBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "NotGirisBitisTarihi" })
+                        @Html.TextBoxFor(m => m.NotGirisBitisTarihi, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "NotGirisBitisTarihi", data_ydcu_sonra = "#NotGirisBaslangicTarihi", data_ydcu_sonra_mesaj = "Not girişi bitiş tarihi, başlangıç tarihinden sonra olmalıdır.", data_ydcu_etiket = "Not Girişi Bitiş" })
                         @Html.ValidationMessageFor(m => m.NotGirisBitisTarihi, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -222,6 +223,30 @@
         background: #FAFBFC;
     }
 
+    .ydcu-inline-durum {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-top: .3rem;
+        min-height: 1rem;
+        line-height: 1.35;
+    }
+
+        .ydcu-inline-durum:empty {
+            display: none;
+        }
+
+        .ydcu-inline-durum.uygun {
+            color: var(--ydcu-basari-yazi, #15803D);
+        }
+
+        .ydcu-inline-durum.dolu {
+            color: var(--ydcu-hata-yazi, #B91C1C);
+        }
+
+        .ydcu-inline-durum.notr {
+            color: var(--ydcu-celik, #64748B);
+        }
+
     @@media (max-width: 600px) {
         .ydcu-form-grid {
             grid-template-columns: 1fr;
@@ -238,6 +263,30 @@
                 if (b && s && new Date(s) <= new Date(b)) {
                     e.preventDefault();
                     App.bildirimGoster('Not girişi bitiş tarihi, başlangıç tarihinden sonra olmalıdır.', 'danger');
+                }
+            });
+
+            // Canlı müsaitlik: akademik yıl + dönem tipi kombinasyonu (kaydın kendisi hariç)
+            var mevcutId = @Model.DonemID;
+            var $yil = $('#AkademikYil'), $tip = $('#DonemTipi'), $durum = $('#donemKombiDurum'), zaman = null;
+            function durumYaz(sinif, metin) { $durum.removeClass('uygun dolu notr').addClass(sinif).text(metin); }
+            function kombiKontrol() {
+                var yil = ($yil.val() || '').trim(), tip = $tip.val();
+                if (yil.length < 4 || !tip) { durumYaz('notr', ''); return; }
+                durumYaz('notr', 'Kontrol ediliyor…');
+                App.ajaxGonder('@Url.Action("KombinasyonMusaitMi", "AdminDonem")', { akademikYil: yil, donemTipi: tip, haricId: mevcutId }, null, function (res) {
+                    if (!res || res.Kontrol === false) { durumYaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
+                    if (res.Musait) { durumYaz('uygun', '✓ ' + (res.Mesaj || 'Bu dönem için kayıt uygun.')); }
+                    else { durumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu dönem zaten tanımlı.')); }
+                });
+            }
+            $yil.on('input', function () { clearTimeout(zaman); zaman = setTimeout(kombiKontrol, 400); });
+            $tip.on('change', kombiKontrol);
+
+            $('form').on('submit', function (e) {
+                if ($durum.hasClass('dolu')) {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Bu akademik yıl ve dönem tipi kombinasyonu başka bir döneme ait.', 'warning'); }
                 }
             });
         });

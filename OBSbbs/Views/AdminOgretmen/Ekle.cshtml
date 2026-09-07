@@ -7,7 +7,7 @@
     <div class="ydcu-form-karti">
         <div class="ydcu-form-karti-header mavi">Yeni Öğretim Görevlisi Tanımla</div>
 
-        @using (Html.BeginForm("Ekle", "AdminOgretmen", FormMethod.Post))
+        @using (Html.BeginForm("Ekle", "AdminOgretmen", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
@@ -16,17 +16,17 @@
                 <div class="ydcu-form-grid ydcu-grid-3">
                     <div class="form-group">
                         @Html.LabelFor(m => m.Unvan)
-                        @Html.DropDownListFor(m => m.Unvan, Model.UnvanlarListesi, "Unvan Seçiniz", new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.Unvan, Model.UnvanlarListesi, "Unvan Seçiniz", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Unvan" })
                         @Html.ValidationMessageFor(m => m.Unvan, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Ad)
-                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Örn: Ahmet" })
+                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Örn: Ahmet", maxlength = "50", data_ydcu_kural = "ad", data_ydcu_etiket = "Ad" })
                         @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Soyad)
-                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Örn: Yılmaz" })
+                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Örn: Yılmaz", maxlength = "50", data_ydcu_kural = "soyad", data_ydcu_etiket = "Soyad" })
                         @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -34,12 +34,13 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.SicilNo)
-                        @Html.TextBoxFor(m => m.SicilNo, new { @class = "form-control", placeholder = "Örn: AKD-1001" })
+                        @Html.TextBoxFor(m => m.SicilNo, new { @class = "form-control", placeholder = "Örn: AKD-1001", maxlength = "20", data_ydcu_zorunlu = "true", data_ydcu_min = "2", data_ydcu_etiket = "Sicil No" })
+                        <div class="ydcu-inline-durum" id="sicilNoDurum" aria-live="polite"></div>
                         @Html.ValidationMessageFor(m => m.SicilNo, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "— Bölüm Seçiniz —", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Bölüm" })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -48,16 +49,17 @@
                     <div class="form-group">
                         @Html.LabelFor(m => m.Eposta)
                         <div class="input-group">
-                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = "Örn: ahmet.yilmaz" })
+                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = "Örn: ahmet.yilmaz", maxlength = "35", data_ydcu_kural = "eposta-yerel", data_ydcu_etiket = "E-posta kullanıcı adı" })
                             <div class="input-group-append">
                                 <span class="input-group-text ydcu-eposta-uzanti">@@ydcu.edu.tr</span>
                             </div>
                         </div>
+                        <div class="ydcu-inline-durum" id="epostaDurum" aria-live="polite"></div>
                         @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Parola)
-                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password" })
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password", data_ydcu_kural = "sifre", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Parola" })
                         @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -142,6 +144,30 @@
         font-size: .82rem;
     }
 
+    .ydcu-inline-durum {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-top: .3rem;
+        min-height: 1rem;
+        line-height: 1.35;
+    }
+
+        .ydcu-inline-durum:empty {
+            display: none;
+        }
+
+        .ydcu-inline-durum.uygun {
+            color: var(--ydcu-basari-yazi, #15803D);
+        }
+
+        .ydcu-inline-durum.dolu {
+            color: var(--ydcu-hata-yazi, #B91C1C);
+        }
+
+        .ydcu-inline-durum.notr {
+            color: var(--ydcu-celik, #64748B);
+        }
+
     .ydcu-form-alt-cubuk {
         display: flex;
         justify-content: space-between;
@@ -167,6 +193,35 @@
                 if (name) {
                     $('span[data-valmsg-for="' + name + '"]').text('').removeClass('field-validation-error').addClass('field-validation-valid');
                     $(this).removeClass('input-validation-error');
+                }
+            });
+
+            function canliMusaitlik(alanSecici, durumSecici, url, veriUret, dolMesaj) {
+                var $alan = $(alanSecici), $durum = $(durumSecici), zaman = null;
+                function yaz(sinif, metin) { $durum.removeClass('uygun dolu notr').addClass(sinif).text(metin); }
+                function calis() {
+                    var deger = ($alan.val() || '').trim();
+                    if (deger.length < 2) { yaz('notr', ''); return; }
+                    yaz('notr', 'Kontrol ediliyor…');
+                    App.ajaxGonder(url, veriUret(deger), null, function (res) {
+                        if (!res || res.Kontrol === false) { yaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
+                        if (res.Musait) { yaz('uygun', '✓ ' + (res.Mesaj || 'Kullanılabilir.')); }
+                        else { yaz('dolu', '✗ ' + (res.Mesaj || dolMesaj)); }
+                    });
+                }
+                $alan.on('input', function () { clearTimeout(zaman); zaman = setTimeout(calis, 400); });
+                return $durum;
+            }
+
+            var $sicilDurum = canliMusaitlik('#SicilNo', '#sicilNoDurum', '@Url.Action("SicilNoMusaitMi", "AdminOgretmen")',
+                function (v) { return { sicilNo: v }; }, 'Bu sicil numarası kullanımda.');
+            var $epostaDurum = canliMusaitlik('#Eposta', '#epostaDurum', '@Url.Action("EpostaMusaitMi", "AdminOgretmen")',
+                function (v) { return { eposta: v }; }, 'Bu e-posta kullanımda.');
+
+            $('form').on('submit', function (e) {
+                if ($sicilDurum.hasClass('dolu') || $epostaDurum.hasClass('dolu')) {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Sicil No veya e-posta kullanımda. Lütfen kontrol edin.', 'warning'); }
                 }
             });
         });

@@ -165,6 +165,32 @@ namespace OBSbbs.Services
             }
         }
 
+        // 4.1 Bölüm kodu müsait mi? — Ekle/Düzenle formunda canlı (AJAX) geri bildirim.
+        // Düzenlemede kaydın kendisi haricId ile dışlanır; asıl doğrulama kayıt anında da yapılır.
+        public SonucModel<bool> KoduMusaitMi(string bolumKodu, int? haricId)
+        {
+            try
+            {
+                string temizKod = (bolumKodu ?? "").Trim().ToUpper();
+                if (temizKod.Length < 2 || temizKod.Length > 10)
+                    return SonucModel<bool>.BasariliSonuc(false, "Bölüm kodu 2 ile 10 karakter arasında olmalıdır.");
+
+                int haric = haricId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool kullaniliyor = db.Bolumler.Any(b => b.BolumID != haric && b.AktifMi && b.BolumKodu == temizKod);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, $"'{temizKod}' kodu başka bir aktif bölüm tarafından kullanılıyor.")
+                        : SonucModel<bool>.BasariliSonuc(true, "Bu bölüm kodu kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("BolumServisi.KoduMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("Bölüm kodu şu an kontrol edilemedi.");
+            }
+        }
+
         // 5. Bölümü Pasife Al (Soft Delete — BR-11 Kuralı)
         public SonucModel Pasiflestir(int id, int kullaniciId)
         {

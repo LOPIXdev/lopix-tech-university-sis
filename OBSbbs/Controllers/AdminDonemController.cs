@@ -64,6 +64,15 @@ namespace OBSbbs.Controllers
             return View(model);
         }
 
+        // Canlı (AJAX) müsaitlik: akademik yıl + dönem tipi kombinasyonu — Ekle/Düzenle formu.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult KombinasyonMusaitMi(string akademikYil, string donemTipi, int? haricId)
+        {
+            var s = _donemServisi.KombinasyonMusaitMi(akademikYil, donemTipi, haricId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+        }
+
         // 4. Dönem Düzenle Formu
         [HttpGet]
         public ActionResult Duzenle(int id)

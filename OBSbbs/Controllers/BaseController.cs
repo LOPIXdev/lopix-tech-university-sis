@@ -87,6 +87,31 @@ namespace OBSbbs.Controllers
         }
 
         /// <summary>
+        /// Boş <select> / hatalı sayısal alan gönderildiğinde MVC model binding'in ürettiği
+        /// İngilizce ("The value '' is invalid.", "is not valid for ...") ModelState hatalarını
+        /// verilen Türkçe mesajla değiştirir. Yalnızca gerçekten bir binding hatası varsa devreye
+        /// girer; alanın kendi Türkçe [Required]/[Range] mesajına dokunmaz.
+        /// </summary>
+        protected void BaglamaHatasiTurkcelestir(string alanAdi, string turkceMesaj)
+        {
+            var girdi = ModelState[alanAdi];
+            if (girdi == null || girdi.Errors.Count == 0) return;
+
+            bool bindingHatasi = girdi.Errors.Any(e =>
+                e.Exception != null
+                || (e.ErrorMessage != null &&
+                    (e.ErrorMessage.StartsWith("The value", StringComparison.OrdinalIgnoreCase)
+                     || e.ErrorMessage.IndexOf("is invalid", StringComparison.OrdinalIgnoreCase) >= 0
+                     || e.ErrorMessage.IndexOf("is not valid", StringComparison.OrdinalIgnoreCase) >= 0
+                     || e.ErrorMessage.IndexOf("A value is required", StringComparison.OrdinalIgnoreCase) >= 0)));
+
+            if (!bindingHatasi) return;
+
+            girdi.Errors.Clear();
+            ModelState.AddModelError(alanAdi, turkceMesaj);
+        }
+
+        /// <summary>
         /// Şifreli auth biletinden KullaniciID'yi çözerek Session'ı doldurur.
         /// </summary>
         private void OturumuCerezdenKurtar()

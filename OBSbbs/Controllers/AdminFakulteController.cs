@@ -67,11 +67,22 @@ namespace OBSbbs.Controllers
             return View(new FakulteViewModel());
         }
 
+        // Canlı (AJAX) fakülte kodu müsaitlik kontrolü — Ekle/Düzenle formu.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult KoduMusaitMi(string fakulteKodu, int? haricId)
+        {
+            var s = _fakulteServisi.KoduMusaitMi(fakulteKodu, haricId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+        }
+
         // 3. Yeni Fakülte Kaydet
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Ekle(FakulteViewModel model)
         {
+            BaglamaHatasiTurkcelestir("FakulteTipi", "Lütfen bir fakülte tipi seçiniz.");
+
             if (!ModelState.IsValid)
             {
                 ViewBag.FakulteTipleri = FakulteTipiSecenekleri(model.FakulteTipi);
@@ -111,6 +122,8 @@ namespace OBSbbs.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Duzenle(FakulteViewModel model)
         {
+            BaglamaHatasiTurkcelestir("FakulteTipi", "Lütfen bir fakülte tipi seçiniz.");
+
             if (!ModelState.IsValid)
             {
                 ViewBag.FakulteTipleri = FakulteTipiSecenekleri(model.FakulteTipi);

@@ -115,6 +115,9 @@ namespace OBSbbs.Controllers
                 ModelState.AddModelError("DanismanID", "Lütfen bir danışman seçiniz.");
             }
 
+            BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
+            BaglamaHatasiTurkcelestir("Sinif", "Lütfen sınıf seviyesini seçiniz.");
+
             if (!ModelState.IsValid)
             {
                 _ogrenciServisi.DoldurDropdownlar(model, model.BolumID > 0 ? (int?)model.BolumID : null);
@@ -203,6 +206,9 @@ namespace OBSbbs.Controllers
             {
                 ModelState.AddModelError("DanismanID", "Lütfen bir danışman seçiniz.");
             }
+
+            BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
+            BaglamaHatasiTurkcelestir("Sinif", "Lütfen sınıf seviyesini seçiniz.");
 
             if (!ModelState.IsValid)
             {
@@ -392,6 +398,15 @@ namespace OBSbbs.Controllers
                     Mesaj = kullaniliyor ? "Bu öğrenci numarası zaten kullanımda." : "Bu numara kullanılabilir."
                 });
             }
+        }
+
+        // Canlı (AJAX) e-posta müsaitlik kontrolü — Ekle/Düzenle formu.
+        [HttpPost]
+        [AjaxValidateAntiForgeryToken]
+        public JsonResult EpostaMusaitMi(string eposta, int? haricTutulacakOgrenciId)
+        {
+            var s = _ogrenciServisi.EpostaMusaitMi(eposta, haricTutulacakOgrenciId);
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
         }
 
         // 7.4.3: Sayfa yenilenmeden Öğrenci Pasifleştirme (AJAX)

@@ -41,6 +41,7 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "Kayıt Yılı")]
         [Required(ErrorMessage = "Kayıt yılı zorunludur.")]
+        [Range(1950, 2100, ErrorMessage = "Kayıt yılı 1950 ile 2100 arasında olmalıdır.")]
         public int KayitYili { get; set; } = DateTime.Now.Year;
 
         [Display(Name = "Sınıf")]
@@ -50,7 +51,9 @@ namespace OBSbbs.Models.ViewModels
 
         [Display(Name = "E-posta")]
         [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
-        [StringLength(100, ErrorMessage = "E-posta en fazla 100 karakter olabilir.")]
+        // DB: Kullanicilar.Eposta nvarchar(50) — sınır şema ile hizalandı. Forma yalnızca "@" öncesi
+        // kullanıcı adı girilir; "@ogr.ydcu.edu.tr" serviste eklenir (16 karakter pay bırakıldı).
+        [StringLength(30, ErrorMessage = "E-posta kullanıcı adı en fazla 30 karakter olabilir.")]
         public string Eposta { get; set; }
 
         // Ekleme anında zorunlu, düzenlemede boş bırakılırsa eski şifre korunur (4.4.3 kuralının aynısı)

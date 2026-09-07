@@ -181,6 +181,9 @@ namespace OBSbbs.Services
                     }
                     string temizEposta = epostaGirdisi + "@ydcu.edu.tr";
 
+                    if (temizEposta.Length > 50)
+                        return SonucModel.HataSonuc("Oluşan e-posta adresi çok uzun (en fazla 50 karakter). Lütfen daha kısa bir kullanıcı adı giriniz.");
+
                     if (db.Kullanicilar.Any(k => k.Eposta.ToLower() == temizEposta))
                     {
                         return SonucModel.HataSonuc($"'{temizEposta}' e-posta adresi sistemde zaten kayıtlı.");
@@ -271,7 +274,14 @@ namespace OBSbbs.Services
                         return SonucModel.HataSonuc("Öğretmene bağlı kullanıcı hesabı bulunamadı.");
                     }
 
-                    string temizEposta = model.Eposta.Trim().ToLower();
+                    string epostaGirdisi = (model.Eposta ?? "").Trim().ToLower();
+                    if (epostaGirdisi.Contains("@"))
+                        epostaGirdisi = epostaGirdisi.Split('@')[0];
+                    string temizEposta = epostaGirdisi + "@ydcu.edu.tr";
+
+                    if (temizEposta.Length > 50)
+                        return SonucModel.HataSonuc("Oluşan e-posta adresi çok uzun (en fazla 50 karakter). Lütfen daha kısa bir kullanıcı adı giriniz.");
+
                     if (db.Kullanicilar.Any(k => k.KullaniciID != kullanici.KullaniciID && k.Eposta.ToLower() == temizEposta))
                     {
                         return SonucModel.HataSonuc($"'{model.Eposta}' e-posta adresi başka bir kullanıcı tarafından kullanılıyor.");
@@ -321,6 +331,64 @@ namespace OBSbbs.Services
             {
                 LogHelper.Hata($"OgretmenServisi.Guncelle genel hata (OgretmenID={model.OgretmenID})", ex);
                 return SonucModel.HataSonuc("İşlem gerçekleştirilemedi.");
+            }
+        }
+
+        // 5.1 Canlı (AJAX) müsaitlik kontrolleri — Ekle/Düzenle formunda anlık geri bildirim.
+        //     Düzenlemede kaydın kendisi haricOgretmenId ile dışlanır; asıl doğrulama kayıt anında yapılır.
+        public SonucModel<bool> SicilNoMusaitMi(string sicilNo, int? haricOgretmenId)
+        {
+            try
+            {
+                string temiz = (sicilNo ?? "").Trim();
+                if (temiz.Length == 0 || temiz.Length > 20)
+                    return SonucModel<bool>.BasariliSonuc(false, "Sicil No boş bırakılamaz ve en fazla 20 karakter olabilir.");
+
+                int haric = haricOgretmenId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    bool kullaniliyor = db.Ogretmenler.Any(o => o.OgretmenID != haric && o.SicilNo == temiz);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, "Bu sicil numarası başka bir öğretim görevlisine ait.")
+                        : SonucModel<bool>.BasariliSonuc(true, "Bu sicil numarası kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgretmenServisi.SicilNoMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("Sicil No şu an kontrol edilemedi.");
+            }
+        }
+
+        public SonucModel<bool> EpostaMusaitMi(string epostaKullaniciAdi, int? haricOgretmenId)
+        {
+            try
+            {
+                string yerel = (epostaKullaniciAdi ?? "").Trim().ToLower();
+                if (yerel.Contains("@")) yerel = yerel.Split('@')[0];
+                if (yerel.Length == 0)
+                    return SonucModel<bool>.BasariliSonuc(false, "E-posta kullanıcı adı boş bırakılamaz.");
+
+                string tamEposta = yerel + "@ydcu.edu.tr";
+                if (tamEposta.Length > 50)
+                    return SonucModel<bool>.BasariliSonuc(false, "E-posta adresi çok uzun (en fazla 50 karakter).");
+
+                int haric = haricOgretmenId ?? 0;
+                using (var db = new DersSecimDBEntities())
+                {
+                    int haricKullaniciId = haric == 0 ? 0
+                        : db.Ogretmenler.Where(o => o.OgretmenID == haric).Select(o => o.KullaniciID).FirstOrDefault();
+
+                    bool kullaniliyor = db.Kullanicilar.Any(k => k.KullaniciID != haricKullaniciId && k.Eposta.ToLower() == tamEposta);
+                    return kullaniliyor
+                        ? SonucModel<bool>.BasariliSonuc(false, $"'{tamEposta}' adresi sistemde zaten kayıtlı.")
+                        : SonucModel<bool>.BasariliSonuc(true, $"'{tamEposta}' adresi kullanılabilir.");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Hata("OgretmenServisi.EpostaMusaitMi hatası", ex);
+                return SonucModel<bool>.HataSonuc("E-posta şu an kontrol edilemedi.");
             }
         }
 
