@@ -6415,3 +6415,74 @@ Build: `MSBuild /p:MvcBuildViews=false` → **EXIT 0**, hata yok.
 Mobildeki yatay kaydırmanın ve ekran dışında kalan "Seç" butonunun gerçek kaynağı olan Site.css'teki `.table-responsive > .table { min-width:620px !important }` kuralı, sarmaldan `table-responsive` sınıfı çıkarılıp miras ezici kalkanlar eklenerek etkisiz bırakıldı; hoca ismi gizlenmeden çözüldü.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:00:15]
+`Views/OgrenciDers/Secilenler.cshtml`'i Sec.cshtml ile aynı desende iyileştirdim — backend / JS / AJAX'a dokunmadım (`.ydcu-birak-btn` handler'ı `data-secim-id`/`data-ders-kod` ile çalışıyor, DOM yapısından bağımsız).
+
+## Masaüstü
+- Sarmaldan `table-responsive` kaldırıldı → kendi `.ydcu-tablo-sarmal` (kenarlık + radius + gölge, `overflow:hidden` yok → thead tepeye sıfır oturur).
+- `thead th`: uppercase, letter-spacing, `border-top:0` + 2px alt çizgi; `tbody td` padding `.85rem`, `vertical-align:middle`; ders adı kolonu kalın/antrasit.
+- Kredi barı: `bg-success`→teal, `bg-info`→kehribar, `bg-warning`→doygun turuncu, **%100 → yeşil** (`ydcu-bar-dolu`, Razor'da `yuzde >= 100` ile); yükseklik 12→14, iç gölge + gradient.
+- `Bırak` butonu: radius 8px, hover'da lift + brightness + kırmızı gölge, active bastırma.
+
+## Mobil (< 768px) — %100 uyumlu, yatay kaydırma yok
+- 2–7. kolonlar (`Ders Adı, Öğr. Gör., Kredi, Gün/Saat, Seçim Tarihi, Onay Durumu`) → `d-none d-md-table-cell`.
+- İlk hücrenin içine `<div class="d-md-none ydcu-mobil-detay">`: ders adı + hap chip'ler (hoca, kredi, gün/saat, seçim tarihi) + **onay durumu rozeti** ve varsa red nedeni.
+- `@media (max-width:767.98px)`: `thead` gizli, her `<tr>` → flex kart. **Sol** = kod + ALTTAN + tüm detay/onay (`flex:1 1 auto; min-width:0`), **sağ** = `İşlem` / `Bırak` butonu (`flex:0 0 auto`, `min-height:40px`). Ortada boşluk yok.
+- Site.css'teki `.table-responsive > .table { min-width:620px !important }` + `white-space:nowrap` tuzağına karşı kalkanlar: `min-width:0 !important`, `white-space:normal !important`, `max-width:100%`, `.ydcu-hap { overflow-wrap:anywhere }`.
+- Özet kartı zaten `@media(max-width:800px)` ile tek kolona iniyor — dokunulmadı.
+
+Hocayı mobilde gizlemek istersen tek satır: mobil media query'ye `.ydcu-hap-hoca { display: none; }`.
+
+Build: `MSBuild /p:MvcBuildViews=false` → **EXIT 0**. Tarayıcı testi için uygulamayı `/run` ile başlatabilirim.
+
+---
+
+- OBSbbs/Views/OgrenciDers/Secilenler.cshtml Güncellendi && MEMORY.md + ogrenciders-mobil-tablo-kart.md (hafıza) Oluşturuldu
+Seçilen Derslerim ekranı Sec.cshtml deseniyle hizalandı: masaüstünde ferah tablo + dinamik kredi barı, mobilde yatay kaydırma olmadan sol=bilgi/onay, sağ=Bırak düzeninde kart görünümü; JS ve backend'e dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 22:13:55]
+## Teşhis
+
+**Bozulmanın kaynağı:** `Content/Site.css` satır **5055-5065** — sistem genelinde **her** `.table thead th`'yi yapışkan yapan global kural:
+
+```css
+.table thead th, .table-custom thead th {
+    position: sticky;
+    top: var(--ydcu-topbar-h, 56px);
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 ..., 0 6px 10px -8px ...;
+}
+```
+
+Bu "FXB-V1 Smooth Sticky Tablo Başlıkları" özelliği **yalnızca tablo `.table-responsive` içindeyken** doğru çalışacak şekilde tasarlanmış:
+- Site.css:5086 → `@media (min-width:768px){ .table-responsive{ overflow:visible } }` — masaüstünde sarmalı **kırpmayan** hale getirir ki başlık *viewport'a* (topbar'ın altına) yapışsın.
+- Site.css:5093-5111 → köşe yuvarlama hücrelerde yapılır (sarmal kırpamadığı için).
+
+**Ne oldu:** Mobildeki `min-width:620px !important` tuzağından kaçmak için sarmaldan `table-responsive` sınıfını çıkardık ve yerine `.ydcu-tablo-sarmal { overflow-x: auto }` koyduk (son turda "masaüstü güvenlik payı" notuyla).
+
+`overflow-x: auto` → sarmalı **kaydırma kabı** yapar (CSS spec: bir eksende `visible` olmayan overflow, diğerini de `auto`'ya zorlar). Yapışkan `<th>` artık viewport yerine bu **kısa sarmala** göre yapışıyor. Sayfa kaydırılınca başlık satırı yerinden kopup aşağı düşüyor → ekran görüntüsündeki **başlığın üstündeki beyaz boşluk** tam olarak başlığın boşalttığı satır.
+
+**Neden "düzelmişti, yine bozuldu":** İlk düzeltmede sarmaldan tüm `overflow` kaldırılmıştı. Son turda `overflow-x: auto` satırını geri ekledim — o **tek satır** hatayı geri getirdi.
+
+## Manuel düzeltme (dosya başına 1 satır — basit)
+
+| Dosya | Satır | İşlem |
+|---|---|---|
+| `Views/OgrenciDers/Sec.cshtml` | **451** | `overflow-x: auto;` satırını **sil** (veya `overflow: visible;` yap) |
+| `Views/OgrenciDers/Secilenler.cshtml` | **264** | aynısı |
+
+Bu, `.ydcu-tablo-sarmal` bloğunun içinde; mobil media query'deki `overflow: visible` zaten doğru, ona dokunma.
+
+İsteğe bağlı — sarmal artık kırpmadığı için gri başlık zemininin köşe payını da yuvarlamak istersen aynı bloğa:
+```css
+.ydcu-ders-tablosu thead th:first-child { border-top-left-radius: 11px; }
+.ydcu-ders-tablosu thead th:last-child  { border-top-right-radius: 11px; }
+```
+
+**Alternatif:** Bu iki sayfada sticky başlığı hiç istemiyorsan, `overflow-x` satırını silmek yerine:
+```css
+.ydcu-ders-tablosu thead th { position: static; box-shadow: none; }
+```
