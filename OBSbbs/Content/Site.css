@@ -709,6 +709,33 @@ body.sidebar-kapali .main-wrapper {
     padding: 1.5rem;
 }
 
+/* ---------------------------------------------------------------------
+   AKICI SAYFA GEÇİŞİ (ortak, merkezi)
+   Her tam sayfa yüklemesinde .page-content içeriği çok hafif bir
+   fade + yukarı kayma ile belirir. Yalnızca opacity/transform kullanır
+   (GPU/compositor), main thread'i yormaz, layout shift / CLS üretmez.
+   Animasyon bitince transform kalmaz → sticky başlıklar etkilenmez.
+   Geri/İleri (bfcache) durumunda _Layout içindeki pageshow reload'u
+   sayfayı yeniden kurduğu için animasyon doğal olarak tekrar oynar.
+   --------------------------------------------------------------------- */
+@keyframes ydcuSayfaGiris {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.page-content {
+    /* will-change bilinçli olarak yok: kalıcı olması .page-content'i
+       containing block yapıp içindeki sticky tablo başlıklarını bozardı.
+       0.32 sn'lik animasyon zaten yalnızca sayfa tepedeyken oynar. */
+    animation: ydcuSayfaGiris .32s cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-content {
+        animation: none;
+    }
+}
+
 .ydcu-footer {
     text-align: center;
     padding: 1rem;

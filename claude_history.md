@@ -5839,3 +5839,21 @@ Sayfalama üstündeki "Göster / Toplam N ders" bileşeni her iki görünümden 
 Masaüstü Not Yönetimi tablosu `table-layout: fixed` + yeniden dengelenmiş sütun genişlikleriyle sabitlendi; İşlem butonları `btn-group` yerine kompakt esnek gruba (dar ekranda dikey, ≥1200px yatay) alınıp küçültülerek her dönemde sağa taşma tamamen giderildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-07 15:52:37]
+Yaptığım değişiklik: uygulamanın tüm sayfaları tek `_Layout` → `<main class="page-content">` üzerinden render edildiği için, geçiş animasyonunu oraya tek merkezde bağladım. Sayfa kopyalama yok.
+
+**Nasıl çalışıyor**
+- Her tam sayfa yüklemesinde `.page-content` içeriği `.32s`'lik çok hafif **fade + 8px yukarı kayma** (`opacity` + `translate3d`) ile beliriyor → premium/akıcı his.
+- Sadece `opacity`/`transform` → GPU/compositor işi, main thread boş, **CLS / layout shift / white flash yok** (zemin renkleri zaten `body`/`main-wrapper`'da sabit).
+- Animasyon bitince `transform` kalmıyor; `will-change` bilinçli olarak eklenmedi — kalıcı olsaydı `.page-content`'i containing block yapıp mevcut **sticky tablo başlıklarını** bozardı.
+- `prefers-reduced-motion: reduce` → animasyon tamamen kapanıyor.
+- Back/Forward: `_Layout`'taki mevcut `pageshow` reload'u sayfayı yeniden kurduğu için animasyon doğal tekrar oynuyor; bfcache bozulmuyor.
+- Form/AJAX/modal/dropdown/`target="_blank"`/external link/scroll davranışlarına hiç dokunulmadı; JS eklenmedi.
+
+Not: seçtiğiniz `HataLog` kaydındaki `NotGiris/Derslerim` Razor `@if` derleme hatası bu görevle ilgisiz, ona müdahale etmedim.
+
+- Content/Site.css Güncellendi && Views/Shared/_Layout.cshtml Güncellendi
+Tüm uygulamaya, tek merkezden (`.page-content`), yalnızca CSS ile compositor-dostu, CLS/flicker üretmeyen ve `prefers-reduced-motion` destekli hafif bir sayfa giriş animasyonu eklendi; `Site.css` cache sürümü v6'ya yükseltildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
