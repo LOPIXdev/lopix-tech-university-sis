@@ -7747,3 +7747,70 @@ Onaylıyor musunuz?
 Öğretim görevlisinin kendi profil sayfası, AdminOgretmen/Detay standardında bir öğretmen portalı akademik yönetim paneline dönüştürüldü: bordo kimlik & ofis kartı + rol-uygun hızlı aksiyonlar, 5 KPI (ders yükü / danışmanlık / mühür / doluluk / ulaşılan), kontenjan-doluluk bar grafiği + danışan sınıf donut'u ve verdiğim dersler / danışanlarım / haftalık takvim sekmeleri; şemaya dokunulmadan yalnızca `FakulteAd` eklendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 14:54:27]
+Keşif tamamlandı. `claudess/` klasörü boş (görseller silinmiş) — mini takvimi açıklamadan tasarlayacağım (pembe/mor halkalı minimalist ay ızgarası).
+
+## Dokunulacak dosyalar
+
+| Dosya | İşlem |
+|---|---|
+| `OBSbbs/Models/ViewModels/OgrenciDashboardViewModel.cs` | Güncellenecek — akademik + takvim alanları (mevcut `OgrenciGnoNoktaViewModel` ve `SecilenDersDetayViewModel` tipleri yeniden kullanılır, yeni tip yok) |
+| `OBSbbs/Services/OgrenciServisi.cs` | Güncellenecek — `GetirDashboardOzet`: `KayitYili` + aktif dönem tarihleri (`Donemler.SecimBaslangic/Bitis`, `Baslangic/Bitis`, `NotGiris*` — zaten okunan `aktifDonem`'den) + haftalık ders günleri (`DersSaatleri.Gun`, `Include("Dersler.DersSaatleri")`). **EDMX'e dokunulmaz.** |
+| `OBSbbs/Controllers/OgrenciController.cs` | Güncellenecek — `Index`: mevcut salt-okunur zenginleştirme desenine 2 blok ekleme (`_transkriptServisi.GetirTranskript` → ANO/GNO trendi + fakülte + kazanılan kredi; `_dersSecimServisi.GetirSecilenDersler` → bu dönem ders listesi). Her ikisi de zaten controller'da field'ı olan servisler. |
+| `OBSbbs/Views/Ogrenci/Index.cshtml` | Güncellenecek — tam yeniden tasarım |
+
+**Notlar:** `OgrenciIndexViewModel` diye tip **yok** — `OgrenciDashboardViewModel` kullanılıyor. `GetirDashboardOzet` imzası değişmez. Şema/EDMX'e dokunulmaz; sınav takvimi/duyuru tablosu olmadığı için "Önemli Tarihler" widget'ı **dönem tarih alanlarından** türetilir (uydurma veri yok).
+
+## Tasarım planı (Admin/Index olgunluğu, öğrenci LMS dili — **mor/menekşe + pembe** aksan)
+
+**1. Hero karşılama şeridi** (mor gradient): saate göre selam ("Günaydın/İyi günler/İyi akşamlar, {Ad Soyad}") + künye çipleri (Öğrenci No · Bölüm · {N}. Sınıf · Aktif Dönem) · sağda **nabız animasyonlu geri sayım rozeti** ("Ders Seçimi Bitişine X gün X saat" — `SecimBitisTarihi`'nden, **JS ile canlı tik**; pencere kapalıysa başlangıç geri sayımı / "kapalı").
+
+**2. 5'li KPI** (soft ikon + mini SVG dalga + rozet): ① Güncel GNO'm (büyük + başarı derecesi rozeti) ② Dönem Kredi Yüküm (`ToplamKredi / EtkinLimit` + mini bar) ③ Mezuniyet Hedefim (`KazanılanAKTS / 240` + yatay % göstergesi) ④ Ders Seçim Statüm ("X onay bekliyor" amber / "Seçimler Onaylandı" yeşil) ⑤ Danışmanım (unvan + ad + `mailto:` ikon).
+
+**3. Hızlı erişim bar:** vurgulu **Ders Seçimi Yap** (`OgrenciDers/Sec`; pencere kapalıysa "Seçilen Derslerim" → `Secilenler`) · Ders Programım (`Ogrenci/Program`) · Transkript (`Ogrenci/Transkript`) · Sınav Notlarım (`Ogrenci/Notlarim`).
+
+**4. 2 sütunlu grid** (`minmax(0,2fr) / minmax(0,1fr)`, <lg dikey):
+- **Sol:** `ANO/GNO Gelişimim` **Chart.js line+area** (mor gradient dolgu, 0–4, baraj 2.00, `typeof Chart` guard'ı, boş durum) · `Bu Dönem Seçtiğim Dersler` ferah tablo (Kod, Ad, Öğr. Gör., Kredi, Gün/Saat, Durum rozeti) + boş durumda CTA.
+- **Sağ:** **Mini Akademik Takvim** (JS ile ay ızgarası + ◀▶ nav; bugün=dolgu mor daire, seçim başlangıç=pembe halka, seçim bitiş=kalın mor halka, ders günleri=alt nokta) · **Danışman İletişim Kartı** (unvan+ad, e-posta butonu) · **Önemli Akademik Tarihler** listesi (seçim başlangıç/bitiş, dönem başlangıç/bitiş, not giriş — ikon + başlık + tarih + "geçti / X gün kaldı" rozet).
+
+**5. Kurallar:** `thead th` → `position: static !important`; tüm CSS view-içi `ydash-`; `typeof Chart === 'undefined'` guard'ı; `.table-responsive` + mobil dikey kırılım (takvim dahil, yatay taşma yok); null-safety; `MSBuild EXITCODE=0` + `razorcompile.ps1`.
+
+Onaylıyor musunuz?
+
+### [2026-09-08 15:04:42]
+İki doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| `razorcompile.ps1` — üretilen Razor C#'ı `bin/*.dll`'e karşı derler | **COMPILE-OK** (7/7 redesign view: Ogrenci/Index + önceki 6 regresyon geçti) |
+| Encoding | View UTF-8 **BOM** (orijinaliyle aynı) |
+
+> `OgrenciIndexViewModel` diye tip **yok** — `OgrenciDashboardViewModel` kullanılıyor. `GetirDashboardOzet` imzası değişmedi. Şema/EDMX'e dokunulmadı; sınav/duyuru tablosu olmadığı için "Önemli Tarihler" widget'ı dönem tarih alanlarından türetildi (uydurma veri yok). `claudess/` klasörü boştu — mini takvimi açıklamadan tasarladım.
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/OgrenciDashboardViewModel.cs`
+Akademik + takvim alanları (**yeni tip yok** — mevcut `OgrenciGnoNoktaViewModel` / `SecilenDersDetayViewModel` yeniden kullanıldı): `KayitYili`, `FakulteAd`, `KazanilanKredi`, dönem tarih alanları (`Donem/Secim/NotGirisBaslangic/Bitis` — hepsi `DateTime?`), `HaftalikDersGunleri` (`List<int>`), `GnoTrend`, `BuDonemDersler`.
+
+### 2. `Services/OgrenciServisi.cs`
+`GetirDashboardOzet`: `model.KayitYili` + `aktifDonem` tarih alanları + `HaftalikDersGunleri` (`Include("Dersler.DersSaatleri")` → seçili derslerin `DersSaatleri.Gun` distinct). Mevcut sorgu/davranış korundu.
+
+### 3. `Controllers/OgrenciController.cs`
+`Index` action — mevcut salt-okunur `sonuc.Veri` zenginleştirme desenine 2 blok: `_transkriptServisi.GetirTranskript` → ANO/GNO trendi + fakülte + kazanılan kredi; `_dersSecimServisi.GetirSecilenDersler` → bu dönem ders listesi. Her ikisi de kendi başarısızlığında sessizce atlanır.
+
+### 4. `Views/Ogrenci/Index.cshtml` — tam yeniden tasarım
+**Palet: mor/menekşe + pembe** (motive edici LMS dili, öğrenci ağzıyla).
+- **Hero şeridi** (mor gradient, radyal pembe parıltı): saate göre selam ("Günaydın/İyi günler/İyi akşamlar, {Ad Soyad}") + baş harf avatarı + künye çipleri (Öğrenci No · Bölüm · {N}. Sınıf · Aktif Dönem) · sağda **JS ile canlı tik eden geri sayım rozeti** (nabız animasyonlu — "Ders Seçimi Bitişine X gün X saat X dk"; pencere kapalıysa başlangıç geri sayımı / "Kapalı").
+- **5 KPI:** ① Güncel GNO'm (büyük + başarı derecesi rozeti) ② Dönem Kredi Yüküm (`ToplamKredi / EtkinLimit` + progress) ③ Mezuniyet Hedefim (`AKTS / 240` + progress) ④ Ders Seçim Statüm ("X Ders Onay Bekliyor" amber / "Seçimler Onaylandı" yeşil) ⑤ Akademik Danışmanım (unvan+ad + `mailto:` ikon — yeni `.ydash-kpi.pembe` tema).
+- **Hızlı erişim bar:** vurgulu **Ders Seçimi Yap** (pencere açıksa; kapalıysa "Seçilen Derslerim") · Ders Programım · Transkript · Sınav Notlarım.
+- **2 sütunlu grid:** Sol — `ANO/GNO Gelişimim` **Chart.js line+area** (mor gradient dolgu, 0–4, baraj 2.00, `typeof Chart` guard'ı, boş durum + motive mesaj) + `Bu Dönem Seçtiğim Dersler` ferah tablo (Kod, Ad, Öğr. Gör., Kredi, Gün/Saat, Durum rozeti; boş durumda "Ders Seçimine Başla" CTA). Sağ — **saf-JS Mini Akademik Takvim** (ay ◀▶ navigasyonlu; bugün = dolgu mor daire, seçim başlangıç = pembe halka, seçim bitiş = kalın mor halka + kalın font, ders günleri = alt yeşil nokta; lejant) + **Danışman İletişim Kartı** (avatar, e-posta butonu, "Onay Geçmişim" linki) + **Önemli Akademik Tarihler** listesi (dönem/seçim/not-giriş tarihleri, ikon + tarih + "Geçti / Bugün / X gün" rozet).
+- **Kurallar:** `thead th` → `position: static !important`; tüm CSS view-içi `ydash-`; Chart.js guard'ı; `.table-responsive` + mobil dikey kırılım (takvim `repeat(7,1fr)` grid, yatay taşma yok); null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/OgrenciDashboardViewModel.cs & OBSbbs/Services/OgrenciServisi.cs & OBSbbs/Controllers/OgrenciController.cs Güncellendi && OBSbbs/Views/Ogrenci/Index.cshtml Güncellendi
+Öğrenci ana sayfası, Admin Dashboard olgunluğunda mor/pembe temalı bir öğrenci yönetim merkezine dönüştürüldü: canlı geri sayımlı hero, 5 akademik KPI, ANO/GNO gelişim grafiği, bu dönem dersleri tablosu ve dönem tarihlerinden türetilen navigasyonlu mini akademik takvim; şemaya dokunulmadan servis+controller salt-okunur projeksiyonla beslendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

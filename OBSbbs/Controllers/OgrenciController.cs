@@ -63,6 +63,28 @@ namespace OBSbbs.Controllers
                 sonuc.Veri.AlttanDersKredi = alttanDurumlar.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
             }
 
+            // FXF — Ana dashboard: dönemsel ANO/GNO trendi + fakülte + kazanılan kredi
+            // (GuncelGno ile AYNI desen: salt-okunur, ana akışa dokunmaz).
+            var dashTr = _transkriptServisi.GetirTranskript(SessionHelper.KullaniciID);
+            if (dashTr.Basarili && dashTr.Veri != null)
+            {
+                var t = dashTr.Veri;
+                sonuc.Veri.FakulteAd = t.FakulteAd;
+                if (sonuc.Veri.KayitYili <= 0) { sonuc.Veri.KayitYili = t.KayitYili; }
+                sonuc.Veri.KazanilanKredi = t.ToplamKazanilanKredi;
+                sonuc.Veri.AkademikVeriVar = !t.HicNotYok;
+                sonuc.Veri.GnoTrend = (t.Donemler ?? new List<DonemNotlariViewModel>())
+                    .Select(d => new OgrenciGnoNoktaViewModel { DonemAd = d.GosterimAdi, Ano = d.Ano, Gno = d.Gno })
+                    .ToList();
+            }
+
+            // FXF — Ana dashboard: aktif dönemde seçilen dersler listesi (salt okuma).
+            var dashSecim = _dersSecimServisi.GetirSecilenDersler(ogrenciId);
+            if (dashSecim.Basarili && dashSecim.Veri != null)
+            {
+                sonuc.Veri.BuDonemDersler = dashSecim.Veri.Dersler ?? new List<SecilenDersDetayViewModel>();
+            }
+
             return View(sonuc.Veri);
         }
 

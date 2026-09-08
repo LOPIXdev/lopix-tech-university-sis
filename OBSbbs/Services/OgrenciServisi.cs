@@ -664,6 +664,7 @@ namespace OBSbbs.Services
                     model.OgrenciNo = ogr.OgrenciNo;
                     model.BolumAd = ogr.Bolumler.BolumAd;
                     model.Sinif = ogr.Sinif;
+                    model.KayitYili = ogr.KayitYili;
 
                     // 5.1.2 Danışman Bilgi Kartı
                     if (ogr.Ogretmenler != null)
@@ -683,6 +684,14 @@ namespace OBSbbs.Services
                     {
                         model.AktifDonemVarMi = true;
                         model.AktifDonemAd = aktifDonem.DonemAd;
+
+                        // FXF — mini takvim + "Önemli Tarihler" widget'ı için (salt okuma).
+                        model.DonemBaslangicTarihi = aktifDonem.BaslangicTarihi;
+                        model.DonemBitisTarihi = aktifDonem.BitisTarihi;
+                        model.SecimBaslangicTarihi = aktifDonem.SecimBaslangicTarihi;
+                        model.SecimBitisTarihi = aktifDonem.SecimBitisTarihi;
+                        model.NotGirisBaslangicTarihi = aktifDonem.NotGirisBaslangicTarihi;
+                        model.NotGirisBitisTarihi = aktifDonem.NotGirisBitisTarihi;
 
                         var simdi = DateTime.Now;
                         bool manuelKapali = aktifDonem.SecimManuelKapali == true;
@@ -716,6 +725,7 @@ namespace OBSbbs.Services
                         byte reddedildi = (byte)SecimDurumu.Reddedildi;
 
                         var secimler = db.DersSecimleri.Include(ds => ds.Dersler)
+                            .Include("Dersler.DersSaatleri")
                             .Where(ds => ds.OgrenciID == ogrenciId && ds.DonemID == aktifDonem.DonemID && ds.AktifMi == true)
                             .ToList();
 
@@ -728,6 +738,15 @@ namespace OBSbbs.Services
                         model.ToplamKredi = secimler
                             .Where(s => s.DurumID == bekliyor || s.DurumID == onaylandi)
                             .Sum(s => (int?)s.Dersler.Kredi) ?? 0;
+
+                        // FXF — mini takvimde tekrarlayan ders günleri (1=Pzt .. 7=Paz).
+                        model.HaftalikDersGunleri = secimler
+                            .Where(s => s.DurumID == bekliyor || s.DurumID == onaylandi)
+                            .Where(s => s.Dersler != null && s.Dersler.DersSaatleri != null)
+                            .SelectMany(s => s.Dersler.DersSaatleri.Select(x => (int)x.Gun))
+                            .Distinct()
+                            .OrderBy(g => g)
+                            .ToList();
                     }
                     else
                     {

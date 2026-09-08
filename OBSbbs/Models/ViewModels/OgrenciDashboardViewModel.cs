@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace OBSbbs.Models.ViewModels
 {
@@ -41,5 +42,32 @@ namespace OBSbbs.Models.ViewModels
         // ek okumayla doldurur). Alttan dersi yoksa 0 kalır; ekran satırı gizler.
         public int AlttanDersSayisi { get; set; }
         public int AlttanDersKredi { get; set; }
+
+        // --------------------------------------------------------
+        // FXF: Öğrenci Ana Dashboard (SaaS) yeniden tasarımı.
+        // Servis + Controller salt-okunur projeksiyonla doldurur; yeni hesaplama
+        // veya DB yazımı YOK. EDMX'e dokunulmadı.
+        // --------------------------------------------------------
+        public int KayitYili { get; set; }
+        public string FakulteAd { get; set; }
+        public bool AkademikVeriVar { get; set; }
+        public int KazanilanKredi { get; set; }
+
+        // Aktif dönemin tarih alanları (mini takvim + "Önemli Tarihler" widget'ı).
+        public DateTime? DonemBaslangicTarihi { get; set; }
+        public DateTime? DonemBitisTarihi { get; set; }
+        public DateTime? SecimBaslangicTarihi { get; set; }
+        public DateTime? SecimBitisTarihi { get; set; }
+        public DateTime? NotGirisBaslangicTarihi { get; set; }
+        public DateTime? NotGirisBitisTarihi { get; set; }
+
+        // Öğrencinin bu dönemki ders günleri (1=Pzt .. 7=Paz) — mini takvimde işaret.
+        public List<int> HaftalikDersGunleri { get; set; } = new List<int>();
+
+        // Grafik — dönemsel ANO/GNO trendi.
+        public List<OgrenciGnoNoktaViewModel> GnoTrend { get; set; } = new List<OgrenciGnoNoktaViewModel>();
+
+        // Aktif dönem seçilen dersler (kod/ad/öğretmen/kredi/gün-saat/durum).
+        public List<SecilenDersDetayViewModel> BuDonemDersler { get; set; } = new List<SecilenDersDetayViewModel>();
     }
 }
