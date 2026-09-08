@@ -19,6 +19,7 @@ namespace OBSbbs.Controllers
         private readonly TranskriptServisi _transkriptServisi = new TranskriptServisi();
         private readonly GnoServisi _gnoServisi = new GnoServisi();
         private readonly MezuniyetServisi _mezuniyetServisi = new MezuniyetServisi();
+        private readonly DersGecmisiServisi _dersGecmisiServisi = new DersGecmisiServisi();
 
         [HttpGet]
         public JsonResult DanismanlariGetir(int bolumId, byte? sinif)
@@ -275,6 +276,15 @@ namespace OBSbbs.Controllers
             // içinde ikinci kez doğrular.
             var mezSonuc = _mezuniyetServisi.DenetleYetkili(id, SessionHelper.KullaniciID, SessionHelper.RolID);
             ViewBag.Mezuniyet = mezSonuc.Basarili ? mezSonuc.Veri : null;
+
+            // FXF — "Tekrar / Alttan Dersler" bölümü için (öğretmen path'i ile parite).
+            // GetirTranskriptYetkili [BR-31] kontrolünden geçildiği için GetirGecmisById
+            // aynı güven sınırında ek yetki kontrolü olmadan çağrılabilir.
+            var gecmisSonuc = _dersGecmisiServisi.GetirGecmisById(id);
+            ViewBag.AlttanDersler = gecmisSonuc.Basarili && gecmisSonuc.Veri != null
+                ? gecmisSonuc.Veri.DersKoduBazliDurum.Values.Where(d => d.AlttanDersMi)
+                    .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal).ToList()
+                : new System.Collections.Generic.List<DersDurumuViewModel>();
 
             return View("~/Views/Ogretmen/OgrenciAkademik.cshtml", sonuc.Veri);
         }

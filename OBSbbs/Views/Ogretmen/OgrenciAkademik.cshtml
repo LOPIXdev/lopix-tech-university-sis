@@ -1,698 +1,1278 @@
 @model OBSbbs.Models.ViewModels.TranskriptViewModel
 @using OBSbbs.Ortak
+@using System.Globalization
 @{
     ViewBag.Title = "Öğrenci Akademik Durumu";
 
-    // Rol farkı YALNIZCA geri dönüş bağlantısındadır; veri ve yetki servistedir.
     string geriUrl = ViewData["GeriUrl"] as string;
     if (string.IsNullOrEmpty(geriUrl)) { geriUrl = Url.Action("Danisanlarim", "Ogretmen"); }
-
     string geriMetin = ViewData["GeriMetin"] as string;
     if (string.IsNullOrEmpty(geriMetin)) { geriMetin = "Danışanlarım"; }
-
     bool adminErisimi = ViewData["AdminErisimi"] is bool && (bool)ViewData["AdminErisimi"];
     int ogrenciId = ViewData["OgrenciID"] is int ? (int)ViewData["OgrenciID"] : 0;
 
-    Func<string, string> harfRozetSinifi = (harf) =>
+    string basHarfler = "ÖĞ";
+    if (!string.IsNullOrWhiteSpace(Model.AdSoyad))
     {
-        switch (harf)
+        var p = Model.AdSoyad.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (p.Length >= 2) { basHarfler = ("" + p[0][0] + p[p.Length - 1][0]).ToUpper(); }
+        else if (p.Length == 1 && p[0].Length > 0) { basHarfler = p[0][0].ToString().ToUpper(); }
+    }
+
+    Func<string, string> harfBadge = h =>
+    {
+        switch ((h ?? "").Trim().ToUpperInvariant())
         {
-            case "AA": case "BA": case "BB": case "CB": case "CC":
-                return "badge badge-success";
-            case "DC": case "DD":
-                return "badge badge-warning";
-            case "FD": case "FF": case "DZ": case "GR":
-                return "badge badge-danger";
-            default:
-                return "badge badge-secondary";
+            case "AA": case "BA": case "BB": case "CB": case "CC": return "soft-emerald";
+            case "DC": case "DD": return "soft-amber";
+            case "FD": case "FF": case "DZ": case "GR": case "W": return "soft-rose";
+            default: return "soft-slate";
         }
     };
 
-    Func<decimal?, string> gnoRozetSinifi = (gno) =>
+    Func<decimal?, string> gnoTon = g =>
     {
-        if (!gno.HasValue) return "ydcu-gno-notr";
-        if (gno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI) return "ydcu-gno-yesil";
-        if (gno.Value >= Sabitler.GNO_UYARI_ESIGI) return "ydcu-gno-sari";
-        return "ydcu-gno-kirmizi";
+        if (!g.HasValue) return "notr";
+        if (g.Value >= Sabitler.USTUN_BASARI_GNO_BARAJI) return "ustun";
+        if (g.Value >= Sabitler.MEZUNIYET_GNO_BARAJI) return "iyi";
+        if (g.Value >= Sabitler.GNO_UYARI_ESIGI) return "uyari";
+        return "riskli";
     };
+    string gnoEtiket = !Model.GuncelGno.HasValue ? "Hesaplanmadı"
+        : (Model.GuncelGno.Value >= Sabitler.USTUN_BASARI_GNO_BARAJI ? "Üstün Başarı"
+        : (Model.GuncelGno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI ? "Başarılı"
+        : (Model.GuncelGno.Value >= Sabitler.GNO_UYARI_ESIGI ? "Sınamalı" : "Akademik Risk")));
 
-    // Chart.js YOK — hızlı bakış ekranıdır. Trend, son 3 dönemin GNO'su
-    // metin olarak özetlenir ("2.85 → 3.01 → 3.12").
-    var gnoluDonemler = (Model.Donemler ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DonemNotlariViewModel>())
-        .Where(d => d.Gno.HasValue)
-        .ToList();
-
-    var sonUcDonem = gnoluDonemler.Skip(Math.Max(0, gnoluDonemler.Count - 3)).ToList();
-    string gnoTrendMetni = sonUcDonem.Count > 0
-        ? string.Join(" → ", sonUcDonem.Select(d => d.Gno.Value.ToString("0.00")))
+    var donemler = Model.Donemler ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DonemNotlariViewModel>();
+    var gnoluDonemler = donemler.Where(d => d.Gno.HasValue).ToList();
+    string gnoTrendMetni = gnoluDonemler.Count > 0
+        ? string.Join("  →  ", gnoluDonemler.Select(d => d.Gno.Value.ToString("0.00")))
         : null;
 
-    // FXB8.4 — "Tekrar Alınması Gereken Dersler" bölümü. Controller ViewBag ile
-    // doldurur (DersGecmisiServisi.GetirGecmisById, [BR-31] SONRASI). Chart.js
-    // EKLENMEZ — bu ekranda halihazırda yok.
+    // GNO sparkline (0–4 ölçek, 220×44 viewBox)
+    string sparkNokta = null;
+    string sparkAlan = null;
+    if (gnoluDonemler.Count >= 2)
+    {
+        var noktalar = new System.Collections.Generic.List<string>();
+        for (int i = 0; i < gnoluDonemler.Count; i++)
+        {
+            double x = (double)i / (gnoluDonemler.Count - 1) * 214 + 3;
+            double y = 40 - ((double)gnoluDonemler[i].Gno.Value / 4.0) * 34;
+            noktalar.Add(x.ToString("0.##", CultureInfo.InvariantCulture) + "," + y.ToString("0.##", CultureInfo.InvariantCulture));
+        }
+        sparkNokta = string.Join(" ", noktalar);
+        sparkAlan = "M3,44 L " + string.Join(" L ", noktalar) + " L 217,44 Z";
+    }
+
     var alttanDersler = (ViewBag.AlttanDersler as System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>)
         ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
     int alttanKredi = alttanDersler.Sum(d => d.SonDeneme != null ? d.SonDeneme.Kredi : 0);
     bool kosulluAlttanVarMi = alttanDersler.Any(d => d.SonHarf == "DC" || d.SonHarf == "DD");
+
+    var mez = ViewBag.Mezuniyet as OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel;
+    var mezKriterler = (mez != null && mez.Kriterler != null)
+        ? mez.Kriterler
+        : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.MezuniyetKriteri>();
+
+    int aktsKazanilan = mez != null ? mez.KazanilanAkts : Model.ToplamKazanilanAkts;
+    int aktsHedef = (mez != null && mez.GerekenAkts > 0) ? mez.GerekenAkts : Sabitler.MEZUNIYET_TOPLAM_AKTS;
+    if (aktsHedef <= 0) { aktsHedef = Sabitler.MEZUNIYET_TOPLAM_AKTS; }
+    int aktsYuzde = aktsHedef > 0 ? (int)Math.Min(100.0, Math.Round((aktsKazanilan * 100.0) / aktsHedef)) : 0;
+
+    Func<bool?, string> kriterTon = s => s == true ? "saglandi" : (s == false ? "eksik" : "belirsiz");
+    Func<bool?, string> kriterMetin = s => s == true ? "SAĞLANDI" : (s == false ? "EKSİK" : "DENETLENEMEDİ");
+
+    string onayPaneliUrl = adminErisimi
+        ? Url.Action("OnayPaneli", "AdminOgrenci", new { ogrenciId = ogrenciId })
+        : Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogrenciId });
 }
 
-<div class="container-fluid">
+<div class="container-fluid px-0 ydash-kok ydash-akademik">
 
-    <div class="ydcu-sayfa-baslik-satir">
-        <h1>Öğrenci Akademik Durumu</h1>
-        <div class="d-inline-flex align-items-center" style="gap:.5rem;">
-            @if (ogrenciId > 0)
+    <!-- ============ ÜST ŞERİT ============ -->
+    <div class="ydash-ust-serit">
+        <div class="ydash-ust-baslik">
+            <h1>Öğrenci Akademik Durumu</h1>
+            <p>Yalnızca ilan edilmiş (mühürlenmiş) notlar ve resmi olmayan ön mezuniyet denetimi</p>
+        </div>
+        <div class="ydash-ust-aksiyon">
+            @if (adminErisimi && ogrenciId > 0)
             {
-                <a href="@(adminErisimi ? Url.Action("OnayPaneli", "AdminOgrenci", new { ogrenciId = ogrenciId }) : Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogrenciId }))"
-                   class="btn btn-outline-primary btn-sm">
-                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                    <span>Onay Paneli</span>
+                <a href="@Url.Action("Detay", "AdminOgrenci", new { id = ogrenciId })" class="ydash-mini-btn">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                    Öğrenci Detayı
                 </a>
             }
-            <a href="@geriUrl" class="btn btn-outline-secondary btn-sm">
+            @if (ogrenciId > 0)
+            {
+                <a href="@onayPaneliUrl" class="ydash-mini-btn">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                    Onay Paneli
+                </a>
+            }
+            <a href="@geriUrl" class="ydash-mini-btn">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-                <span>@geriMetin</span>
+                @geriMetin
             </a>
         </div>
     </div>
 
-    <div class="ydcu-uyari-panel info mb-3">
-        <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-        <div>Bu sayfada yalnızca ilan edilmiş (mühürlenmiş) notlar görüntülenmektedir.</div>
+    <!-- ============ AKADEMİK KİMLİK KARTI ============ -->
+    <div class="ydash-kimlik-serit">
+        <div class="ydash-kimlik-kisi">
+            <div class="ydcu-avatar-cerceve">
+                <div class="ydcu-ogrenci-avatar-modern">@basHarfler</div>
+            </div>
+            <div class="ydash-kimlik-isim">
+                <h2>@Model.AdSoyad</h2>
+                <span class="ydcu-soft-badge soft-indigo">@(Model.Sinif). Sınıf</span>
+            </div>
+        </div>
+
+        <div class="ydash-kimlik-meta">
+            <div class="ydash-meta-hucre">
+                <span class="ydash-meta-etiket">Öğrenci No</span>
+                <span class="ydash-meta-deger font-monospace">@Model.OgrenciNo</span>
+            </div>
+            <div class="ydash-meta-hucre">
+                <span class="ydash-meta-etiket">Fakülte</span>
+                <span class="ydash-meta-deger">@Model.FakulteAd</span>
+            </div>
+            <div class="ydash-meta-hucre">
+                <span class="ydash-meta-etiket">Bölüm</span>
+                <span class="ydash-meta-deger">@Model.BolumAd</span>
+            </div>
+            <div class="ydash-meta-hucre">
+                <span class="ydash-meta-etiket">Kayıt Yılı</span>
+                <span class="ydash-meta-deger">@Model.KayitYili</span>
+            </div>
+            <div class="ydash-meta-hucre ydash-meta-genis">
+                <span class="ydash-meta-etiket">Akademik Danışman</span>
+                <span class="ydash-meta-deger">
+                    @if (adminErisimi && Model.DanismanOgretmenID.HasValue && Model.DanismanOgretmenID.Value > 0
+                         && !string.IsNullOrWhiteSpace(Model.DanismanAdSoyad) && Model.DanismanAdSoyad != "Atanmamış")
+                    {
+                        <a href="@Url.Action("Detay", "AdminOgretmen", new { id = Model.DanismanOgretmenID.Value })" class="ydash-link-ic">@Model.DanismanAdSoyad</a>
+                    }
+                    else
+                    {
+                        <text>@(string.IsNullOrWhiteSpace(Model.DanismanAdSoyad) ? "Atanmamış" : Model.DanismanAdSoyad)</text>
+                    }
+                </span>
+            </div>
+        </div>
+
+        <div class="ydash-gno-skor @gnoTon(Model.GuncelGno)">
+            <span class="deger">@(Model.GuncelGno.HasValue ? Model.GuncelGno.Value.ToString("0.00") : "—")</span>
+            <span class="etiket">Güncel GNO</span>
+            <span class="alt">@gnoEtiket</span>
+        </div>
     </div>
 
-    <!-- ============ ÖĞRENCİ KÜNYESİ ============ -->
-    <div class="ydcu-kunye-karti">
-        <div class="ydcu-kunye-bilgi">
-            <div class="ydcu-kunye-satir"><span>Öğrenci No</span><strong>@Model.OgrenciNo</strong></div>
-            <div class="ydcu-kunye-satir"><span>Ad Soyad</span><strong>@Model.AdSoyad</strong></div>
-            <div class="ydcu-kunye-satir"><span>Fakülte</span><strong>@Model.FakulteAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Bölüm</span><strong>@Model.BolumAd</strong></div>
-            <div class="ydcu-kunye-satir"><span>Sınıf</span><strong>@Model.Sinif</strong></div>
-            <div class="ydcu-kunye-satir"><span>Kayıt Yılı</span><strong>@Model.KayitYili</strong></div>
-            <div class="ydcu-kunye-satir"><span>Danışman</span><strong>@Model.DanismanAdSoyad</strong></div>
-        </div>
-
-        <div class="ydcu-kunye-ozet">
-            <span class="ydcu-ozet-etiket">Güncel GNO</span>
-            @if (Model.GuncelGno.HasValue)
+    <!-- ============ AKADEMİK YETERLİLİK DENETİMİ ============ -->
+    <div class="ydash-panel">
+        <div class="ydash-panel-bas">
+            <h3>
+                <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg>
+                Akademik Yeterlilik Denetimi
+            </h3>
+            @if (mez != null && !string.IsNullOrWhiteSpace(mez.GenelDurum))
             {
-                <span class="ydcu-kunye-gno-deger @gnoRozetSinifi(Model.GuncelGno)">@Model.GuncelGno.Value.ToString("0.00")</span>
-            }
-            else
-            {
-                <span class="ydcu-kunye-gno-deger ydcu-gno-notr">—</span>
-                <small class="text-muted">Ortalama henüz hesaplanmadı.</small>
+                <span class="ydcu-soft-badge @(mez.MezunOlabilirMi ? "soft-emerald" : (mez.DenetlenemeyenVar ? "soft-slate" : "soft-amber"))">@mez.GenelDurum</span>
             }
         </div>
-    </div>
-
-    <!-- ============ FXB: MEZUNİYET DENETİMİ (kompakt özet) ============ -->
-    @{
-        // Tüm C# hesaplama TEK kod bloğunda toplanır; markup içinde iç içe
-        // @{ } açılmaz (Razor v3 kontrol bloğu içinde @{ } geçersizdir).
-        var mez = ViewBag.Mezuniyet as OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel;
-
-        var mezKriterler = (mez != null && mez.Kriterler != null)
-            ? mez.Kriterler
-            : new System.Collections.Generic.List<OBSbbs.Models.ViewModels.MezuniyetKriteri>();
-
-        // AKTS: mez.KazanilanAkts, MezuniyetServisi'nde GnoServisi.GetirAkademikDurum'dan
-        // gelen KÜMÜLATİF (tüm dönemler) kazanılan AKTS'dir — güncel dönem değil.
-        int mezHedef = 0;
-        int mezYuzde = 0;
-        string mezRozetSinifi = "badge-secondary";
-        if (mez != null)
-        {
-            mezHedef = mez.GerekenAkts > 0 ? mez.GerekenAkts : Sabitler.MEZUNIYET_TOPLAM_AKTS;
-            mezYuzde = mezHedef > 0
-                ? (int)Math.Min(100.0, Math.Round((mez.KazanilanAkts * 100.0) / mezHedef))
-                : 0;
-            mezRozetSinifi = mez.MezunOlabilirMi
-                ? "badge-success"
-                : ((mez.Kriterler != null && mez.Kriterler.Any(k => k.Saglandi == false)) ? "badge-warning" : "badge-secondary");
-        }
-
-        Func<bool?, string> mezIkonSinifi = s => s == true ? "ydcu-mez-ok" : (s == false ? "ydcu-mez-eksik" : "ydcu-mez-belirsiz");
-        Func<bool?, string> mezDurumMetni = s => s == true ? "Sağlandı" : (s == false ? "Eksik" : "Denetlenemedi");
-    }
-    <div class="card mb-3 ydcu-mez-karti">
-        <div class="card-header ydcu-donem-header">
-            <span>Mezuniyet Denetimi</span>
-            @if (mez != null)
-            {
-                <span class="badge @mezRozetSinifi">@mez.GenelDurum</span>
-            }
-        </div>
-        <div class="card-body">
+        <div class="ydash-panel-govde">
             @if (mez == null)
             {
-                <p class="text-muted mb-0" style="font-size:.85rem;">Mezuniyet denetimi şu anda yapılamadı.</p>
+                <div class="ydash-bos">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    <p>Mezuniyet denetimi şu anda yapılamadı.</p>
+                </div>
             }
             else
             {
-                <ul class="list-unstyled ydcu-mez-liste mb-3">
+                <div class="ydash-akts-blok">
+                    <div class="ydash-akts-bas">
+                        <span class="ydash-akts-etiket">Mezuniyet İlerlemesi (AKTS)</span>
+                        <span class="ydash-akts-deger">@aktsKazanilan <span class="ydash-akts-hedef">/ @aktsHedef</span> &nbsp;·&nbsp; %@aktsYuzde</span>
+                    </div>
+                    <div class="ydash-akts-bar">
+                        <i style="width:@(aktsYuzde)%"></i>
+                    </div>
+                </div>
+
+                <div class="ydash-kriter-grid">
                     @foreach (var k in mezKriterler)
                     {
-                        <li class="ydcu-mez-satir">
-                            <span class="ydcu-mez-ikon @mezIkonSinifi(k.Saglandi)">
+                        <div class="ydash-kriter-kart @kriterTon(k.Saglandi)">
+                            <span class="ydash-kriter-ikon">
                                 @if (k.Saglandi == true)
                                 {
                                     <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
                                 }
                                 else if (k.Saglandi == false)
                                 {
-                                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+                                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
                                 }
                                 else
                                 {
                                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
                                 }
                             </span>
-                            <span class="ydcu-mez-ad">@k.KriterAd</span>
-                            <span class="ydcu-mez-mevcut">@k.MevcutDurum</span>
-                            <span class="ydcu-mez-hedef text-muted">Hedef: @k.HedefDurum</span>
-                            <span class="ydcu-mez-durum @mezIkonSinifi(k.Saglandi)">@mezDurumMetni(k.Saglandi)</span>
-                        </li>
+                            <div class="ydash-kriter-govde">
+                                <span class="ydash-kriter-ad">@k.KriterAd</span>
+                                <span class="ydash-kriter-kiyas">
+                                    <span class="mevcut">@k.MevcutDurum</span>
+                                    <svg class="ok" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                                    <span class="hedef">@k.HedefDurum</span>
+                                </span>
+                            </div>
+                            <span class="ydash-kriter-hap">@kriterMetin(k.Saglandi)</span>
+                        </div>
                     }
-                </ul>
+                </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:.82rem;">
-                    <strong>AKTS İlerlemesi</strong>
-                    <span>@mez.KazanilanAkts / @mezHedef AKTS (%@mezYuzde)</span>
-                </div>
-                <div class="progress ydcu-mez-bar">
-                    <div class="progress-bar" role="progressbar" style="width:@(mezYuzde)%;"
-                         aria-valuenow="@mez.KazanilanAkts" aria-valuemin="0" aria-valuemax="@mezHedef"></div>
-                </div>
                 if (mez.DenetlenemeyenVar)
                 {
-                    <small class="text-muted d-block mt-2">Bir veya daha fazla kriter denetlenemedi; bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                    <p class="ydash-panel-not">Bir veya daha fazla kriter denetlenemedi; bu bir ön denetimdir, resmi mezuniyet kararı değildir.</p>
                 }
                 else
                 {
-                    <small class="text-muted d-block mt-2">Bu bir ön denetimdir, resmi mezuniyet kararı değildir.</small>
+                    <p class="ydash-panel-not">Bu bir ön denetimdir, resmi mezuniyet kararı değildir.</p>
                 }
             }
         </div>
     </div>
 
+    <!-- ============ KPI SAYAÇLARI ============ -->
+    <div class="ydash-kpi-grid">
+        <div class="ydash-kpi safir">
+            <div class="ydash-kpi-ust">
+                <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20" /><circle cx="12" cy="12" r="9" /></svg></span>
+            </div>
+            <span class="ydash-kpi-deger">@Model.ToplamKazanilanKredi</span>
+            <span class="ydash-kpi-etiket">Kazanılan Kredi</span>
+            <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 30 Q25 12 50 24 T100 20 T150 27 T200 15 V46 H0 Z" fill="currentColor" /></svg>
+        </div>
+        <div class="ydash-kpi indigo">
+            <div class="ydash-kpi-ust">
+                <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg></span>
+            </div>
+            <span class="ydash-kpi-deger">@Model.ToplamKazanilanAkts</span>
+            <span class="ydash-kpi-etiket">Kazanılan AKTS</span>
+            <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 26 Q25 34 50 22 T100 26 T150 16 T200 24 V46 H0 Z" fill="currentColor" /></svg>
+        </div>
+        <div class="ydash-kpi yesil">
+            <div class="ydash-kpi-ust">
+                <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span>
+            </div>
+            <span class="ydash-kpi-deger">@Model.BasariliDersSayisi</span>
+            <span class="ydash-kpi-etiket">Başarılı Ders</span>
+            <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 22 Q25 14 50 24 T100 18 T150 25 T200 12 V46 H0 Z" fill="currentColor" /></svg>
+        </div>
+        <div class="ydash-kpi bordo">
+            <div class="ydash-kpi-ust">
+                <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></span>
+            </div>
+            <span class="ydash-kpi-deger">@Model.BasarisizDersSayisi</span>
+            <span class="ydash-kpi-etiket">Başarısız Ders</span>
+            <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 24 Q25 30 50 20 T100 26 T150 18 T200 26 V46 H0 Z" fill="currentColor" /></svg>
+        </div>
+        <div class="ydash-kpi amber">
+            <div class="ydash-kpi-ust">
+                <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10M6 10h10" /></svg></span>
+            </div>
+            <span class="ydash-kpi-deger">@Model.ToplamDersSayisi</span>
+            <span class="ydash-kpi-etiket">Toplam Alınan Ders</span>
+            <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 28 Q25 18 50 26 T100 22 T150 28 T200 18 V46 H0 Z" fill="currentColor" /></svg>
+        </div>
+    </div>
+
     @if (Model.HicNotYok)
     {
-        <div class="ydcu-bos-durum">
-            <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <p>Bu öğrencinin henüz ilan edilmiş notu bulunmamaktadır.</p>
+        <div class="ydash-panel">
+            <div class="ydash-bos">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                <p>Bu öğrencinin henüz ilan edilmiş (mühürlenmiş) notu bulunmuyor.</p>
+            </div>
         </div>
     }
     else
     {
-        <!-- ============ ÖZET ŞERİDİ ============ -->
-        <div class="ydcu-ozet-grid">
-            <div class="ydcu-ozet-karti">
-                <span class="ydcu-ozet-etiket">Kazanılan Kredi</span>
-                <span class="ydcu-ozet-deger">@Model.ToplamKazanilanKredi</span>
+        <!-- ============ GNO GELİŞİMİ ŞERİDİ ============ -->
+        <div class="ydash-trend-serit">
+            <div class="ydash-trend-sol">
+                <span class="ydash-trend-baslik">GNO Gelişimi</span>
+                @if (gnoTrendMetni != null)
+                {
+                    <span class="ydash-trend-metin">@gnoTrendMetni</span>
+                }
+                else
+                {
+                    <span class="ydash-trend-metin text-muted">Hesaplanmış dönem ortalaması bulunmuyor.</span>
+                }
             </div>
-            <div class="ydcu-ozet-karti">
-                <span class="ydcu-ozet-etiket">Kazanılan AKTS</span>
-                <span class="ydcu-ozet-deger">@Model.ToplamKazanilanAkts</span>
-            </div>
-            <div class="ydcu-ozet-karti">
-                <span class="ydcu-ozet-etiket">Başarılı Ders</span>
-                <span class="ydcu-ozet-deger ydcu-gno-yesil">@Model.BasariliDersSayisi</span>
-            </div>
-            <div class="ydcu-ozet-karti">
-                <span class="ydcu-ozet-etiket">Başarısız Ders</span>
-                <span class="ydcu-ozet-deger ydcu-gno-kirmizi">@Model.BasarisizDersSayisi</span>
-            </div>
-            <div class="ydcu-ozet-karti">
-                <span class="ydcu-ozet-etiket">Toplam Alınan Ders</span>
-                <span class="ydcu-ozet-deger">@Model.ToplamDersSayisi</span>
-            </div>
-        </div>
-
-        <div class="ydcu-trend-satir">
-            @if (gnoTrendMetni != null)
+            @if (sparkNokta != null)
             {
-                <strong>Son @sonUcDonem.Count dönem GNO:</strong>
-                <span class="ydcu-trend-deger">@gnoTrendMetni</span>
-            }
-            else
-            {
-                <strong>GNO gelişimi:</strong>
-                <span class="text-muted">Hesaplanmış dönem ortalaması bulunmuyor.</span>
+                <svg class="ydash-sparkline" viewBox="0 0 220 44" preserveAspectRatio="none">
+                    <line x1="3" y1="27" x2="217" y2="27" class="baraj" />
+                    <path d="@sparkAlan" class="alan" />
+                    <polyline points="@sparkNokta" class="cizgi" />
+                </svg>
             }
             @if (Model.SonGuncelleme.HasValue)
             {
-                <span class="text-muted ml-auto">Son güncelleme: @Model.SonGuncelleme.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                <span class="ydash-trend-tarih">Son güncelleme: @Model.SonGuncelleme.Value.ToString("dd.MM.yyyy HH:mm")</span>
             }
         </div>
 
-        <!-- ============ DÖNEM DÖNEM NOTLAR ============ -->
-        foreach (var donem in Model.Donemler)
+        <!-- ============ DÖNEM DÖNEM NOT DÖKÜMÜ ============ -->
+        foreach (var donem in donemler)
         {
-            <div class="card mb-3">
-                <div class="card-header ydcu-donem-header">
-                    <span>@donem.GosterimAdi Dönemi</span>
-                    <span class="ydcu-donem-ortalama">
-                        ANO: <strong>@(donem.Ano.HasValue ? donem.Ano.Value.ToString("0.00") : "—")</strong>
-                        &nbsp;|&nbsp;
-                        GNO: <strong class="@gnoRozetSinifi(donem.Gno)">@(donem.Gno.HasValue ? donem.Gno.Value.ToString("0.00") : "—")</strong>
+            <div class="ydash-donem-kart">
+                <div class="ydash-donem-bas">
+                    <span class="ydash-donem-ad">@donem.GosterimAdi Dönemi</span>
+                    <span class="ydash-donem-meta">
+                        ANO <strong>@(donem.Ano.HasValue ? donem.Ano.Value.ToString("0.00") : "—")</strong>
+                        &nbsp;·&nbsp; GNO <strong>@(donem.Gno.HasValue ? donem.Gno.Value.ToString("0.00") : "—")</strong>
+                        &nbsp;·&nbsp; @donem.KazanilanKredi / @donem.DonemKredi kredi · @donem.KazanilanAkts / @donem.DonemAkts AKTS
                     </span>
                 </div>
-                <div class="card-body p-0">
-                    @if (donem.Dersler == null || donem.Dersler.Count == 0)
-                    {
-                        <p class="text-center text-muted py-4 mb-0">Bu döneme ait ilan edilmiş not bulunmamaktadır.</p>
-                    }
-                    else
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Ders Kodu</th>
-                                        <th>Ders Adı</th>
-                                        <th class="text-center">Kredi</th>
-                                        <th class="text-center">AKTS</th>
-                                        <th class="text-center">Harf</th>
-                                        <th class="text-center">Katsayı</th>
-                                        <th>Durum</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var ders in donem.Dersler)
-                                    {
-                                        string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
-                                        <tr class="@(ders.TekrarEdildi ? "ydcu-tekrar-edilen" : "")">
-                                            <td><strong class="@(ders.TekrarEdildi ? "ydcu-uzeri-cizili" : "")">@ders.DersKodu</strong></td>
-                                            <td>@ders.DersAd</td>
-                                            <td class="text-center">@ders.Kredi</td>
-                                            <td class="text-center">@ders.Akts</td>
-                                            <td class="text-center"><span class="@harfRozetSinifi(ders.Harf)">@ders.Harf</span></td>
-                                            <td class="text-center">@(ders.Katsayi.HasValue ? ders.Katsayi.Value.ToString("0.00") : "—")</td>
-                                            <td>
-                                                @durumMetni
-                                                @if (ders.TekrarEdildi)
-                                                {
-                                                    <span class="ydcu-tekrar-etiket" data-toggle="tooltip"
-                                                          title="Bu ders daha sonra tekrar alınmıştır; genel ortalamaya son alınan not dahil edilir.">Tekrar edildi</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                                <tfoot>
-                                    <tr class="ydcu-donem-ozet-satiri">
-                                        <td colspan="7">
-                                            Dönem Kredi/AKTS: @donem.DonemKredi / @donem.DonemAkts
-                                            &nbsp;|&nbsp; Kazanılan Kredi/AKTS: @donem.KazanilanKredi / @donem.KazanilanAkts
-                                            @if (!donem.OzetHazirMi)
-                                            {
-                                                <span class="text-muted">&nbsp;|&nbsp; Dönem ortalaması henüz hesaplanmamıştır.</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    }
-                </div>
-            </div>
-        }
-
-        <!-- ============ FXB8.4: TEKRAR ALINMASI GEREKEN DERSLER ============ -->
-        if (alttanDersler.Count == 0)
-        {
-            <div class="ydcu-bos-durum">
-                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                <p>Tekrar alınması gereken dersi bulunmamaktadır.</p>
-            </div>
-        }
-        else
-        {
-            <div class="card mb-3">
-                <div class="card-header ydcu-donem-header">
-                    <span>Tekrar Alınması Gereken Dersler</span>
-                    <span class="ydcu-donem-ortalama">Toplam @alttanDersler.Count ders, @alttanKredi kredi</span>
-                </div>
-                <div class="card-body p-0">
+                @if (donem.Dersler == null || donem.Dersler.Count == 0)
+                {
+                    <p class="ydash-donem-bos">Bu döneme ait ilan edilmiş not bulunmuyor.</p>
+                }
+                else
+                {
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
+                        <table class="table align-middle mb-0 ydcu-cizgisiz-tablo ydash-tablo">
                             <thead>
                                 <tr>
-                                    <th>Ders Kodu</th>
-                                    <th>Ders Adı</th>
-                                    <th class="text-center">Kredi</th>
-                                    <th class="text-center">Son Not</th>
-                                    <th class="text-center">Deneme Sayısı</th>
-                                    <th>Son Alındığı Dönem</th>
+                                    <th style="width:100px;">KOD</th>
+                                    <th>DERS ADI</th>
+                                    <th class="text-center ydash-gizle-sm" style="width:64px;">KREDİ</th>
+                                    <th class="text-center ydash-gizle-sm" style="width:64px;">AKTS</th>
+                                    <th class="text-center" style="width:66px;">HARF</th>
+                                    <th class="text-center ydash-gizle-sm" style="width:80px;">KATSAYI</th>
+                                    <th class="text-center" style="width:140px;">DURUM</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var durum in alttanDersler)
+                                @foreach (var ders in donem.Dersler)
                                 {
-                                    <tr>
-                                        <td><strong>@durum.DersKodu</strong></td>
-                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DersAd : "-")</td>
-                                        <td class="text-center">@(durum.SonDeneme != null ? durum.SonDeneme.Kredi.ToString() : "-")</td>
-                                        <td class="text-center">@durum.SonHarf</td>
-                                        <td class="text-center">@durum.DenemeSayisi</td>
-                                        <td>@(durum.SonDeneme != null ? durum.SonDeneme.DonemAd : "-")</td>
+                                    string hUp = (ders.Harf ?? "").Trim().ToUpperInvariant();
+                                    bool sartli = hUp == "DC" || hUp == "DD";
+                                    <tr class="@(ders.TekrarEdildi ? "ydash-soluk" : "")">
+                                        <td><span class="ydcu-kod-badge @(ders.TekrarEdildi ? "ydash-cizili" : "")">@ders.DersKodu</span></td>
+                                        <td class="ydash-hucre-bas">
+                                            @ders.DersAd
+                                            <div class="ydash-hucre-alt ydash-goster-sm">@ders.Kredi kredi · @ders.Akts AKTS · Katsayı @(ders.Katsayi.HasValue ? ders.Katsayi.Value.ToString("0.00") : "—")</div>
+                                        </td>
+                                        <td class="text-center ydash-gizle-sm">@ders.Kredi</td>
+                                        <td class="text-center ydash-gizle-sm">@ders.Akts</td>
+                                        <td class="text-center"><span class="ydcu-soft-badge @harfBadge(ders.Harf)">@ders.Harf</span></td>
+                                        <td class="text-center ydash-gizle-sm">@(ders.Katsayi.HasValue ? ders.Katsayi.Value.ToString("0.00") : "—")</td>
+                                        <td class="text-center">
+                                            @if (sartli)
+                                            {
+                                                <span class="ydcu-soft-badge soft-amber"><span class="badge-dot dot-amber"></span>Şartlı Geçer</span>
+                                            }
+                                            else if (ders.BasariliMi == true)
+                                            {
+                                                <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span>Başarılı</span>
+                                            }
+                                            else if (ders.BasariliMi == false)
+                                            {
+                                                <span class="ydcu-soft-badge soft-rose"><span class="badge-dot dot-rose"></span>Başarısız</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="ydcu-soft-badge soft-slate">Değerlendirilmedi</span>
+                                            }
+                                            @if (ders.TekrarEdildi)
+                                            {
+                                                <span class="ydash-etiket-mini" data-toggle="tooltip" title="Bu ders sonraki bir dönemde tekrar alınmıştır; ortalamaya son not katılır.">tekrar edildi</span>
+                                            }
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
+                }
+            </div>
+        }
+
+        <!-- ============ TEKRAR / ALTTAN ALINMASI GEREKEN DERSLER ============ -->
+        if (alttanDersler.Count == 0)
+        {
+            <div class="ydash-panel">
+                <div class="ydash-bos ydash-bos-iyi">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+                    <p>Tekrar veya alttan alınması gereken ders bulunmuyor.</p>
                 </div>
             </div>
-            if (kosulluAlttanVarMi)
-            {
-                <div class="text-muted mb-3" style="font-size:.78rem;">
-                    Not: Koşullu geçtiği (DC/DD) dersler, genel not ortalaması 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+        }
+        else
+        {
+            <div class="ydash-panel">
+                <div class="ydash-panel-bas">
+                    <h3>
+                        <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M3 2v6h6M21 12A9 9 0 0 0 6 5.3L3 8" /><path d="M21 22v-6h-6M3 12a9 9 0 0 0 15 6.7l3-2.7" /></svg>
+                        Tekrar / Alttan Alınması Gereken Dersler
+                    </h3>
+                    <span class="ydcu-soft-badge soft-rose">@alttanDersler.Count ders · @alttanKredi kredi</span>
                 </div>
-            }
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 ydcu-cizgisiz-tablo ydash-tablo">
+                        <thead>
+                            <tr>
+                                <th style="width:100px;">KOD</th>
+                                <th>DERS ADI</th>
+                                <th class="text-center ydash-gizle-sm" style="width:64px;">KREDİ</th>
+                                <th class="text-center" style="width:80px;">SON NOT</th>
+                                <th class="text-center ydash-gizle-sm" style="width:100px;">DENEME</th>
+                                <th class="ydash-gizle-sm">SON ALINDIĞI DÖNEM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in alttanDersler)
+                            {
+                                <tr>
+                                    <td><span class="ydcu-kod-badge">@d.DersKodu</span></td>
+                                    <td class="ydash-hucre-bas">
+                                        @(d.SonDeneme != null ? d.SonDeneme.DersAd : "—")
+                                        <div class="ydash-hucre-alt ydash-goster-sm">
+                                            @(d.SonDeneme != null ? d.SonDeneme.DonemAd : "—") · @d.DenemeSayisi deneme
+                                        </div>
+                                    </td>
+                                    <td class="text-center ydash-gizle-sm">@(d.SonDeneme != null ? d.SonDeneme.Kredi.ToString() : "—")</td>
+                                    <td class="text-center"><span class="ydcu-soft-badge @harfBadge(d.SonHarf)">@(string.IsNullOrWhiteSpace(d.SonHarf) ? "—" : d.SonHarf)</span></td>
+                                    <td class="text-center ydash-gizle-sm">@d.DenemeSayisi</td>
+                                    <td class="ydash-gizle-sm ydash-hucre-alt">@(d.SonDeneme != null ? d.SonDeneme.DonemAd : "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (kosulluAlttanVarMi)
+                {
+                    <p class="ydash-panel-not">
+                        Not: Koşullu geçilen (DC/DD) dersler, genel not ortalaması 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                    </p>
+                }
+            </div>
         }
     }
-
 </div>
 
 <style>
-    .ydcu-sayfa-baslik-satir {
+    /* =====================================================================
+       ÖĞRENCİ AKADEMİK DURUMU & MEZUNİYET DENETİMİ — ekrana özel stiller
+       (AdminOgrenci/Detay ile aynı safir/yeşil dil)
+       ===================================================================== */
+    .ydash-kok {
+        --yd-yuzey: #FFFFFF;
+        --yd-cizgi: #E9EDF2;
+        --yd-cizgi-ic: #F1F4F8;
+        --yd-ink: #0F172A;
+        --yd-ink-2: #475569;
+        --yd-mut: #94A3B8;
+        --yd-safir: #2563EB;
+        --yd-golge: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .05);
+    }
+
+    /* th'ler ASLA sabitlenmez (global sticky kuralı ezilir). */
+    .ydash-akademik .table thead th,
+    .ydash-akademik thead th {
+        position: static !important;
+        top: auto !important;
+        z-index: auto !important;
+        box-shadow: none !important;
+    }
+
+    /* ---- Üst şerit ---- */
+    .ydash-ust-serit {
         display: flex;
+        align-items: flex-start;
         justify-content: space-between;
-        align-items: center;
         flex-wrap: wrap;
-        gap: .85rem;
+        gap: 1rem;
         margin-bottom: 1.1rem;
     }
 
-        .ydcu-sayfa-baslik-satir h1 {
-            font-size: 1.35rem;
+    .ydash-ust-baslik h1 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--yd-ink);
+        margin: 0 0 .2rem;
+        letter-spacing: -.01em;
+    }
+
+    .ydash-ust-baslik p {
+        margin: 0;
+        font-size: .8rem;
+        color: var(--yd-mut);
+    }
+
+    .ydash-ust-aksiyon {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .ydash-mini-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .76rem;
+        font-weight: 600;
+        color: var(--yd-ink-2);
+        padding: .45rem .8rem;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        background: #fff;
+        text-decoration: none !important;
+        white-space: nowrap;
+        transition: all .14s ease;
+    }
+
+        .ydash-mini-btn .svg-ikon {
+            width: 14px;
+            height: 14px;
+            stroke-width: 2.1;
+        }
+
+        .ydash-mini-btn:hover {
+            border-color: var(--yd-safir);
+            color: var(--yd-safir);
+            background: #F5F9FF;
+        }
+
+    /* ---- Kimlik şeridi ---- */
+    .ydash-kimlik-serit {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 1.5rem;
+        align-items: center;
+        background: var(--yd-yuzey);
+        border: 1px solid var(--yd-cizgi);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, .05);
+        padding: 1.25rem 1.4rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .ydash-kimlik-kisi {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+    }
+
+    .ydcu-ogrenci-avatar-modern {
+        background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+        box-shadow: 0 8px 16px -4px rgba(37, 99, 235, .32);
+    }
+
+    .ydash-kimlik-isim h2 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--yd-ink);
+        margin: 0 0 .35rem;
+        letter-spacing: -.01em;
+    }
+
+    .ydash-kimlik-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: .6rem 1.4rem;
+        border-left: 1px solid var(--yd-cizgi-ic);
+        padding-left: 1.5rem;
+    }
+
+    .ydash-meta-hucre {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .ydash-meta-genis {
+        grid-column: span 2;
+    }
+
+    .ydash-meta-etiket {
+        font-size: .63rem;
+        font-weight: 700;
+        color: var(--yd-mut);
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .ydash-meta-deger {
+        font-size: .84rem;
+        font-weight: 600;
+        color: #1E293B;
+        word-break: break-word;
+    }
+
+    .ydash-link-ic {
+        color: var(--yd-safir);
+        text-decoration: none;
+    }
+
+        .ydash-link-ic:hover {
+            text-decoration: underline;
+        }
+
+    .ydash-gno-skor {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .1rem;
+        min-width: 128px;
+        padding: .9rem 1.3rem;
+        border-radius: 16px;
+        border: 1px solid transparent;
+    }
+
+        .ydash-gno-skor .deger {
+            font-size: 2.35rem;
             font-weight: 800;
-            color: var(--ydcu-antrasit);
+            line-height: 1;
+            letter-spacing: -.02em;
+        }
+
+        .ydash-gno-skor .etiket {
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .3rem;
+            opacity: .85;
+        }
+
+        .ydash-gno-skor .alt {
+            font-size: .72rem;
+            font-weight: 700;
+            margin-top: .1rem;
+        }
+
+        .ydash-gno-skor.ustun {
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+            color: #065F46;
+        }
+
+        .ydash-gno-skor.iyi {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1E40AF;
+        }
+
+        .ydash-gno-skor.uyari {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        .ydash-gno-skor.riskli {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .ydash-gno-skor.notr {
+            background: #F8FAFC;
+            border-color: #E2E8F0;
+            color: #475569;
+        }
+
+    /* ---- Panel ---- */
+    .ydash-panel {
+        background: var(--yd-yuzey);
+        border: 1px solid var(--yd-cizgi);
+        border-radius: 16px;
+        box-shadow: var(--yd-golge);
+        overflow: hidden;
+        margin-bottom: 1.1rem;
+    }
+
+    .ydash-panel-bas {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        flex-wrap: wrap;
+        padding: .85rem 1.1rem;
+        border-bottom: 1px solid var(--yd-cizgi-ic);
+    }
+
+        .ydash-panel-bas h3 {
+            font-size: .92rem;
+            font-weight: 700;
+            color: var(--yd-ink);
             margin: 0;
-        }
-
-        .ydcu-sayfa-baslik-satir .btn {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: .4rem;
+            gap: .5rem;
         }
 
-    .ydcu-uyari-panel {
+    .ydash-panel-ikon {
+        width: 17px;
+        height: 17px;
+        color: var(--yd-mut);
+        flex-shrink: 0;
+    }
+
+    .ydash-panel-govde {
+        padding: 1.1rem;
+    }
+
+    .ydash-panel-not {
+        margin: .9rem 1.1rem 1rem;
+        font-size: .76rem;
+        color: var(--yd-mut);
+    }
+
+    /* ---- AKTS progress ---- */
+    .ydash-akts-blok {
+        margin-bottom: 1.2rem;
+    }
+
+    .ydash-akts-bas {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .3rem;
+        margin-bottom: .5rem;
+    }
+
+    .ydash-akts-etiket {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--yd-ink);
+    }
+
+    .ydash-akts-deger {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--yd-ink-2);
+    }
+
+    .ydash-akts-hedef {
+        color: var(--yd-mut);
+    }
+
+    .ydash-akts-bar {
+        height: 14px;
+        border-radius: 999px;
+        background: #EEF2F7;
+        overflow: hidden;
+    }
+
+        .ydash-akts-bar i {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563EB, #10B981);
+            transition: width .4s ease;
+        }
+
+    /* ---- Kriter kartları ---- */
+    .ydash-kriter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: .7rem;
+    }
+
+    .ydash-kriter-kart {
         display: flex;
         align-items: flex-start;
         gap: .65rem;
-        border-radius: 10px;
-        padding: .9rem 1.1rem;
-        font-size: .85rem;
-    }
-
-        .ydcu-uyari-panel.info {
-            background: var(--ydcu-bilgi-zemin);
-            border: 1px solid var(--ydcu-bilgi-border);
-            color: var(--ydcu-bilgi-yazi);
-        }
-
-    .ydcu-kunye-karti {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        justify-content: space-between;
-        background: #fff;
-        border: 1px solid var(--ydcu-gumus);
+        padding: .8rem .9rem;
+        border: 1px solid var(--yd-cizgi);
         border-radius: 12px;
-        padding: 1.1rem 1.3rem;
-        margin-bottom: 1rem;
+        background: #FCFDFE;
+        position: relative;
     }
 
-    .ydcu-kunye-bilgi {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(210px, 1fr));
-        gap: .3rem 1.6rem;
-        flex: 1 1 420px;
-    }
-
-    .ydcu-kunye-satir {
+    .ydash-kriter-ikon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        font-size: .84rem;
-        border-bottom: 1px dashed #EEF1F4;
-        padding: .2rem 0;
-    }
-
-        .ydcu-kunye-satir span {
-            color: var(--ydcu-celik);
-        }
-
-        .ydcu-kunye-satir strong {
-            color: var(--ydcu-antrasit);
-            text-align: right;
-        }
-
-    .ydcu-kunye-ozet {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
+        align-items: center;
         justify-content: center;
-        min-width: 170px;
+        flex-shrink: 0;
     }
 
-    .ydcu-kunye-gno-deger {
-        font-size: 2.4rem;
-        font-weight: 800;
-        line-height: 1.1;
+        .ydash-kriter-ikon svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+    .ydash-kriter-kart.saglandi {
+        border-color: #A7F3D0;
+        background: #F0FDF9;
     }
 
-    .ydcu-ozet-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: .8rem;
-        margin-bottom: .9rem;
+        .ydash-kriter-kart.saglandi .ydash-kriter-ikon {
+            background: #D1FAE5;
+        }
+
+            .ydash-kriter-kart.saglandi .ydash-kriter-ikon svg {
+                stroke: #059669;
+            }
+
+        .ydash-kriter-kart.saglandi .ydash-kriter-hap {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+    .ydash-kriter-kart.eksik {
+        border-color: #FECACA;
+        background: #FEF6F6;
     }
 
-    .ydcu-ozet-karti {
-        background: #fff;
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
-        padding: .8rem 1rem;
+        .ydash-kriter-kart.eksik .ydash-kriter-ikon {
+            background: #FEE2E2;
+        }
+
+            .ydash-kriter-kart.eksik .ydash-kriter-ikon svg {
+                stroke: #DC2626;
+            }
+
+        .ydash-kriter-kart.eksik .ydash-kriter-hap {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+    .ydash-kriter-kart.belirsiz .ydash-kriter-ikon {
+        background: #E2E8F0;
+    }
+
+        .ydash-kriter-kart.belirsiz .ydash-kriter-ikon svg {
+            stroke: #64748B;
+        }
+
+    .ydash-kriter-kart.belirsiz .ydash-kriter-hap {
+        background: #E2E8F0;
+        color: #475569;
+    }
+
+    .ydash-kriter-govde {
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: .25rem;
+        gap: .2rem;
+        flex: 1 1 auto;
+        padding-right: 4.6rem;
     }
 
-    .ydcu-ozet-etiket {
-        font-size: .72rem;
-        font-weight: 700;
-        color: var(--ydcu-celik);
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    .ydcu-ozet-deger {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--ydcu-antrasit);
-    }
-
-    .ydcu-trend-satir {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: .5rem;
-        background: #fff;
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 10px;
-        padding: .6rem .95rem;
-        font-size: .84rem;
-        color: var(--ydcu-celik);
-        margin-bottom: 1rem;
-    }
-
-    .ydcu-trend-deger {
-        font-weight: 800;
-        color: var(--ydcu-bordo);
-        letter-spacing: .02em;
-    }
-
-    .ydcu-donem-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: .6rem;
-        font-weight: 700;
-    }
-
-    .ydcu-donem-ortalama {
+    .ydash-kriter-ad {
         font-size: .82rem;
-        font-weight: 500;
-        color: var(--ydcu-celik);
-    }
-
-    .ydcu-gno-yesil {
-        color: var(--ydcu-basari-yazi);
-    }
-
-    .ydcu-gno-sari {
-        color: var(--ydcu-uyari-yazi);
-    }
-
-    .ydcu-gno-kirmizi {
-        color: var(--ydcu-hata-yazi);
-    }
-
-    .ydcu-gno-notr {
-        color: var(--ydcu-celik);
-    }
-
-    /* Tekrar edilen ders SATIRI GİZLENMEZ, yalnızca soluklaştırılır. */
-    .ydcu-tekrar-edilen {
-        opacity: .55;
-    }
-
-    .ydcu-uzeri-cizili {
-        text-decoration: line-through;
-    }
-
-    .ydcu-tekrar-etiket {
-        display: inline-block;
-        margin-left: .4rem;
-        font-size: .68rem;
         font-weight: 700;
-        color: var(--ydcu-celik);
-        background: #F1F5F9;
-        border-radius: 999px;
-        padding: .1rem .5rem;
-        cursor: help;
+        color: var(--yd-ink);
     }
 
-    .ydcu-donem-ozet-satiri {
-        background: #F8FAFC;
-        font-size: .8rem;
-        color: var(--ydcu-celik);
-    }
-
-    .ydcu-bos-durum {
-        display: flex;
-        flex-direction: column;
+    .ydash-kriter-kiyas {
+        display: inline-flex;
         align-items: center;
-        gap: .6rem;
-        background: #fff;
-        border: 1px solid var(--ydcu-gumus);
-        border-radius: 12px;
-        padding: 2.5rem 1.5rem;
-        text-align: center;
-        color: var(--ydcu-celik);
+        gap: .35rem;
+        font-size: .74rem;
+        color: var(--yd-ink-2);
+        flex-wrap: wrap;
     }
 
-        .ydcu-bos-durum .svg-ikon {
-            width: 34px;
-            height: 34px;
+        .ydash-kriter-kiyas .ok {
+            width: 12px;
+            height: 12px;
+            fill: none;
+            stroke: var(--yd-mut);
+            stroke-width: 2;
         }
 
-        .ydcu-bos-durum p {
-            margin: 0;
-            font-size: .88rem;
+        .ydash-kriter-kiyas .hedef {
+            color: var(--yd-mut);
         }
 
-    .ydcu-mez-liste {
+    .ydash-kriter-hap {
+        position: absolute;
+        top: .7rem;
+        right: .7rem;
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        padding: 3px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    /* ---- KPI ---- */
+    .ydash-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: .9rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .ydash-kpi {
+        --k-acc: #2563EB;
+        --k-soft: #EFF6FF;
+        --k-ink: #1E40AF;
+        position: relative;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         gap: .35rem;
+        padding: 1rem 1.05rem .9rem;
+        background: var(--yd-yuzey);
+        border: 1px solid var(--yd-cizgi);
+        border-radius: 15px;
+        box-shadow: var(--yd-golge);
+        transition: transform .2s cubic-bezier(.4, 0, .2, 1), box-shadow .2s ease;
     }
 
-    .ydcu-mez-satir {
-        display: grid;
-        grid-template-columns: 22px 1.4fr 1fr 1fr auto;
+        .ydash-kpi::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: var(--k-acc);
+        }
+
+        .ydash-kpi:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -14px rgba(16, 24, 40, .22);
+        }
+
+        .ydash-kpi.safir { --k-acc: #2563EB; --k-soft: #EFF6FF; --k-ink: #1E40AF; }
+        .ydash-kpi.indigo { --k-acc: #6366F1; --k-soft: #EEF2FF; --k-ink: #4338CA; }
+        .ydash-kpi.yesil { --k-acc: #10B981; --k-soft: #D1FAE5; --k-ink: #047857; }
+        .ydash-kpi.amber { --k-acc: #F59E0B; --k-soft: #FEF3C7; --k-ink: #B45309; }
+        .ydash-kpi.bordo { --k-acc: #E11D48; --k-soft: #FFE4E6; --k-ink: #BE123C; }
+
+    .ydash-kpi-ust {
+        display: flex;
         align-items: center;
-        gap: .6rem;
-        font-size: .84rem;
-        padding: .35rem 0;
-        border-bottom: 1px dashed #EEF1F4;
+        justify-content: space-between;
     }
 
-    .ydcu-mez-ikon svg {
-        width: 18px;
-        height: 18px;
-        fill: none;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        display: block;
+    .ydash-kpi-ikon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--k-soft);
+        color: var(--k-ink);
     }
 
-    .ydcu-mez-ok svg {
-        stroke: #10B981;
+        .ydash-kpi-ikon .svg-ikon {
+            width: 19px;
+            height: 19px;
+            stroke-width: 2;
+        }
+
+    .ydash-kpi-deger {
+        font-size: 1.7rem;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        line-height: 1;
+        color: var(--yd-ink);
+        position: relative;
+        z-index: 1;
     }
 
-    .ydcu-mez-eksik svg {
-        stroke: #EF4444;
+    .ydash-kpi-etiket {
+        font-size: .77rem;
+        font-weight: 600;
+        color: var(--yd-ink-2);
+        position: relative;
+        z-index: 1;
     }
 
-    .ydcu-mez-belirsiz svg {
-        stroke: #94A3B8;
+    .ydash-kpi-dalga {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 38px;
+        color: var(--k-acc);
+        opacity: .1;
+        pointer-events: none;
     }
 
-    .ydcu-mez-ad {
-        font-weight: 700;
-        color: var(--ydcu-antrasit);
+    /* ---- GNO trend şeridi + sparkline ---- */
+    .ydash-trend-serit {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        background: var(--yd-yuzey);
+        border: 1px solid var(--yd-cizgi);
+        border-radius: 14px;
+        box-shadow: var(--yd-golge);
+        padding: .85rem 1.1rem;
+        margin-bottom: 1.1rem;
     }
 
-    .ydcu-mez-durum {
-        font-size: .72rem;
+    .ydash-trend-sol {
+        display: flex;
+        flex-direction: column;
+        gap: .15rem;
+    }
+
+    .ydash-trend-baslik {
+        font-size: .68rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .03em;
-        text-align: right;
+        letter-spacing: .05em;
+        color: var(--yd-mut);
     }
 
-        .ydcu-mez-durum.ydcu-mez-ok {
-            color: var(--ydcu-basari-yazi);
+    .ydash-trend-metin {
+        font-size: .95rem;
+        font-weight: 800;
+        color: var(--yd-safir);
+        letter-spacing: .01em;
+    }
+
+    .ydash-sparkline {
+        flex: 1 1 160px;
+        max-width: 320px;
+        height: 44px;
+    }
+
+        .ydash-sparkline .cizgi {
+            fill: none;
+            stroke: #2563EB;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
-        .ydcu-mez-durum.ydcu-mez-eksik {
-            color: var(--ydcu-hata-yazi);
+        .ydash-sparkline .alan {
+            fill: rgba(37, 99, 235, .12);
+            stroke: none;
         }
 
-        .ydcu-mez-durum.ydcu-mez-belirsiz {
-            color: var(--ydcu-celik);
+        .ydash-sparkline .baraj {
+            stroke: #CBD5E1;
+            stroke-width: 1;
+            stroke-dasharray: 4 3;
         }
 
-    .ydcu-mez-bar {
-        height: 14px;
+    .ydash-trend-tarih {
+        margin-left: auto;
+        font-size: .72rem;
+        color: var(--yd-mut);
+    }
+
+    /* ---- Dönem kartları ---- */
+    .ydash-donem-kart {
+        background: var(--yd-yuzey);
+        border: 1px solid var(--yd-cizgi);
+        border-radius: 14px;
+        box-shadow: var(--yd-golge);
+        overflow: hidden;
+        margin-bottom: .9rem;
+    }
+
+    .ydash-donem-bas {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .4rem;
+        padding: .7rem 1rem;
+        background: #F6F9FD;
+        border-bottom: 1px solid var(--yd-cizgi-ic);
+    }
+
+    .ydash-donem-ad {
+        font-size: .86rem;
+        font-weight: 700;
+        color: var(--yd-ink);
+    }
+
+    .ydash-donem-meta {
+        font-size: .74rem;
+        color: var(--yd-ink-2);
+    }
+
+        .ydash-donem-meta strong {
+            color: var(--yd-ink);
+        }
+
+    .ydash-donem-bos {
+        margin: 0;
+        padding: 1.6rem 1rem;
+        text-align: center;
+        color: var(--yd-mut);
+        font-size: .83rem;
+    }
+
+    /* ---- Tablolar ---- */
+    .ydash-tablo tbody td {
+        padding-top: .7rem !important;
+        padding-bottom: .7rem !important;
+    }
+
+    .ydash-hucre-bas {
+        font-weight: 600;
+        color: var(--yd-ink);
+        font-size: .85rem;
+    }
+
+    .ydash-hucre-alt {
+        font-size: .72rem;
+        color: var(--yd-mut);
+        margin-top: .12rem;
+    }
+
+    .ydash-soluk {
+        opacity: .55;
+    }
+
+    .ydash-cizili {
+        text-decoration: line-through;
+    }
+
+    .ydash-etiket-mini {
+        display: inline-block;
+        margin-left: .35rem;
+        font-size: .62rem;
+        font-weight: 700;
+        color: #64748B;
+        background: #F1F5F9;
         border-radius: 999px;
+        padding: 1px .45rem;
+        cursor: help;
     }
 
-        .ydcu-mez-bar .progress-bar {
-            background: var(--ydcu-bordo);
+    .ydash-goster-sm {
+        display: none;
+    }
+
+    /* ---- Boş durum ---- */
+    .ydash-bos {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        padding: 2.4rem 1rem;
+        text-align: center;
+        color: var(--yd-mut);
+    }
+
+        .ydash-bos .svg-ikon {
+            width: 30px;
+            height: 30px;
+            stroke-width: 1.6;
+            color: #CBD5E1;
         }
 
-    @@media (max-width: 800px) {
-        .ydcu-mez-satir {
-            grid-template-columns: 20px 1fr auto;
+        .ydash-bos p {
+            margin: 0;
+            font-size: .84rem;
         }
 
-            .ydcu-mez-satir .ydcu-mez-mevcut,
-            .ydcu-mez-satir .ydcu-mez-hedef {
-                display: none;
+        .ydash-bos.ydash-bos-iyi .svg-ikon {
+            color: #6EE7B7;
+        }
+
+        .ydash-bos.ydash-bos-iyi p {
+            color: #047857;
+            font-weight: 600;
+        }
+
+    /* ================== RESPONSIVE ================== */
+    @@media (max-width: 991.98px) {
+        .ydash-kimlik-serit {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
+        }
+
+        .ydash-kimlik-meta {
+            border-left: none;
+            padding-left: 0;
+            border-top: 1px solid var(--yd-cizgi-ic);
+            padding-top: 1rem;
+        }
+
+        .ydash-gno-skor {
+            align-self: flex-start;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .ydash-ust-serit {
+            flex-direction: column;
+        }
+
+        .ydash-ust-aksiyon {
+            width: 100%;
+        }
+
+            .ydash-ust-aksiyon .ydash-mini-btn {
+                flex: 1 1 auto;
+                justify-content: center;
             }
-    }
 
-    @@media (max-width: 1100px) {
-        .ydcu-ozet-grid {
-            grid-template-columns: repeat(3, 1fr);
+        .ydash-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .6rem;
+        }
+
+            .ydash-kpi-grid > .ydash-kpi:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+
+        .ydash-kpi-deger {
+            font-size: 1.45rem;
+        }
+
+        .ydash-meta-genis {
+            grid-column: auto;
+        }
+
+        .ydash-kriter-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ydash-gizle-sm {
+            display: none !important;
+        }
+
+        .ydash-goster-sm {
+            display: block;
+        }
+
+        .ydash-trend-tarih {
+            margin-left: 0;
+            width: 100%;
         }
     }
 
-    @@media (max-width: 700px) {
-        .ydcu-ozet-grid {
-            grid-template-columns: repeat(2, 1fr);
+    @@media (prefers-reduced-motion: reduce) {
+        .ydash-kpi {
+            transition: none;
         }
 
-        .ydcu-kunye-bilgi {
-            grid-template-columns: 1fr;
+        .ydash-akts-bar i {
+            transition: none;
         }
     }
 </style>

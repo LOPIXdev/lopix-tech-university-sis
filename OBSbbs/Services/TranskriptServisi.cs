@@ -442,7 +442,8 @@ namespace OBSbbs.Services
                 KayitYili = ogrenci.KayitYili,
                 DanismanAdSoyad = ogrenci.Ogretmenler != null && ogrenci.Ogretmenler.Kullanicilar != null
                     ? ogrenci.Ogretmenler.Unvan + " " + ogrenci.Ogretmenler.Kullanicilar.Ad + " " + ogrenci.Ogretmenler.Kullanicilar.Soyad
-                    : "Atanmamış"
+                    : "Atanmamış",
+                DanismanOgretmenID = ogrenci.DanismanID
             };
 
             // MÜHÜR DUVARI bu metotta AYRICA uygulanır.

@@ -150,6 +150,10 @@ namespace OBSbbs.Models.ViewModels
         [Display(Name = "Danışman")]
         public string DanismanAdSoyad { get; set; }
 
+        // FXF — danışmanın öğretim görevlisi kaydına (AdminOgretmen/Detay) link için.
+        // Öğrencinin danışmanı yoksa null.
+        public int? DanismanOgretmenID { get; set; }
+
         public List<DonemNotlariViewModel> Donemler { get; set; }
 
         [Display(Name = "Güncel GNO")]

@@ -7535,3 +7535,78 @@ Onaylıyor musunuz?
 Öğrenci detay ekranı, öğretmen profilindeki SaaS mimarisi safir/yeşil paletle taşınarak öğrencinin tüm akademik kariyerini (GNO/AKTS/kredi KPI'ları, dönemsel ANO-GNO trend grafiği, başarı dağılımı donut'u, aktif seçimler + geçmiş dönemler + alttan dersler sekmeleri) yöneten dolu bir analitik panele dönüştürüldü; servis şemaya dokunmadan salt-okunur transkript verisiyle zenginleştirildi, proje `Rebuild` EXITCODE=0 ve Razor ayrıştırması hatasız.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 11:52:37]
+Keşif tamamlandı — bir mimari netlik var, onayınızı istiyorum.
+
+## Önemli tespit: hedef dosya ortak bir view
+
+`Views/AdminOgrenci/Akademik.cshtml` **yok**. `AdminOgrenci/Akademik` action'ı `~/Views/Ogretmen/OgrenciAkademik.cshtml`'i render ediyor — bu view **hem admin hem öğretim görevlisi** tarafından paylaşılıyor (öğretmen kendi danışanını görüntülerken de aynı ekran). View zaten `adminErisimi` bayrağıyla rol farkını yönetiyor.
+
+**Yaklaşımım:** Bu ortak view'ı yerinde yeniden tasarlarım — öğretmen de aynı modern ekranı görür (tutarlılık), linkler rol-duyarlı kalır. Alternatif (yeni ayrı `AdminOgrenci/Akademik.cshtml` + controller değişikliği) kod tekrarı ve iki ekranın zamanla ayrışması demek. Ortak view'ı yenilemek daha temiz.
+
+## Dokunulacak dosyalar
+
+| Dosya | İşlem |
+|---|---|
+| `OBSbbs/Views/Ogretmen/OgrenciAkademik.cshtml` | Güncellenecek — tam yeniden tasarım (admin + öğretmen ortak) |
+| `OBSbbs/Models/ViewModels/TranskriptViewModels.cs` | Güncellenecek — `TranskriptViewModel`'e `int? DanismanOgretmenID` (danışman detay linki için) |
+| `OBSbbs/Services/TranskriptServisi.cs` | Güncellenecek — `TranskriptKur` initializer'ına 1 satır (`DanismanOgretmenID = ogrenci.DanismanID`) |
+| `OBSbbs/Controllers/AdminOgrenciController.cs` | Güncellenecek — `DersGecmisiServisi` alanı + `Akademik` action'a `ViewBag.AlttanDersler` (öğretmen path'i ile **parite** — şu an admin path'inde eksik, "Tekrar Dersleri" bölümü admin'de hep boş görünüyor) |
+
+**EDMX'e dokunulmaz.** Chart.js **eklenmeyecek** (bu ekran "hızlı bakış" felsefesinde, prompt da grafik istemiyor) — "sparkline" istekleri saf inline SVG ile karşılanacak (KPI dekoratif dalgası + GNO gelişimi mini sparkline'ı).
+
+## Tasarım planı (`ydash-` dili, AdminOgrenci/Detay ile aynı safir/yeşil palet)
+
+1. **Üst şerit:** "Öğrenci Akademik Durumu" başlığı + rol-duyarlı aksiyonlar (admin: Öğrenci Detayı → `AdminOgrenci/Detay/{id}`, Onay Paneli, Listeye Dön / öğretmen: Onay Paneli, Danışanlarım).
+2. **Akademik Kimlik Kartı** (yatay şerit): avatar + ad-soyad + sınıf rozeti (sol) · metadata grid — Öğrenci No, Fakülte, Bölüm, Kayıt Yılı, **Danışman (admin ise `AdminOgretmen/Detay/{DanismanOgretmenID}` linkli)** (orta) · **büyük renkli GNO skor rozeti** + son güncelleme (sağ).
+3. **Akademik Yeterlilik Denetim Matrisi** (`ydash-panel`): üstte büyük yuvarlatılmış **AKTS ilerleme progress bar**'ı (`kazanılan / 240`, %) · altında kriter kartları grid'i — her kriter: ikon + ad + `mevcut → hedef` + durum hapı (yeşil **SAĞLANDI** / kırmızı **EKSİK** / gri-mavi **DENETLENEMEDİ**) · en altta genel durum banner'ı (`mez.GenelDurum`).
+4. **5'li KPI:** Kazanılan Kredi · Kazanılan AKTS · Başarılı Ders · Başarısız Ders · Toplam Alınan Ders — soft ikonlu, dekoratif SVG sparkline'lı.
+5. **GNO Gelişimi şeridi:** dönem GNO'larından inline SVG sparkline + "2.85 → 3.01 → 3.12" metni + baraj çizgisi.
+6. **Dönem dönem not dökümü:** her dönem `ydash-donem-kart` (başlık: dönem adı · ANO/GNO · kredi/AKTS | ferah tablo: Kod, Ders Adı, Kredi, AKTS, Harf rozeti, Katsayı, Durum rozeti; tekrar edilen satırlar soluk).
+7. **Tekrar / Alttan Dersler:** varsa ferah tablo (Kod, Ad, Kredi, Son Not, Deneme Sayısı, Son Dönem) + koşullu (DC/DD) uyarı notu; yoksa yeşil "Tekrar dersi bulunmuyor".
+
+**Kurallar:** `thead`/`th` → `position: static !important` (global sticky ezilir), tüm CSS view-içi `ydash-`, `.table-responsive` + mobil kolon gizleme, null-safety, `MSBuild EXITCODE=0` + `razorcheck.ps1`.
+
+Onaylıyor musunuz? (Özellikle ortak view yaklaşımını.)
+
+### [2026-09-08 12:03:27]
+İki (aslında üç) doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| Razor parser (`razorcheck.ps1`) | **RAZOR-OK** |
+| **Razor derleyici (yeni)** — üretilen Razor C#'ı `bin/*.dll`'e karşı derler, `@model`/`@using` çözer | **COMPILE-OK** (bu 4 redesign view'ın da hepsi geçti — önceki 3'ün semantik doğrulaması da retroaktif tamamlandı) |
+| Encoding | View UTF-8 **noBOM** (orijinaliyle aynı) |
+
+> Bu ekranı `Views/AdminOgrenci/Akademik.cshtml` yoktu — `AdminOgrenci/Akademik` action'ı `Views/Ogretmen/OgrenciAkademik.cshtml`'i render ediyor (admin + öğretmen **ortak** view). Onayladığınız gibi ortak view yerinde yenilendi; linkler `adminErisimi`'ye göre rol-duyarlı.
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/TranskriptViewModels.cs`
+`TranskriptViewModel`'e `int? DanismanOgretmenID` (danışman öğretim görevlisi detay linki için).
+
+### 2. `Services/TranskriptServisi.cs`
+`TranskriptKur` initializer'ına 1 satır: `DanismanOgretmenID = ogrenci.DanismanID`.
+
+### 3. `Controllers/AdminOgrenciController.cs`
+`DersGecmisiServisi` alanı + `Akademik` action'a `ViewBag.AlttanDersler` — öğretmen path'inde vardı, admin path'inde **eksikti**; "Tekrar Dersleri" bölümü admin görünümünde hep boş çıkıyordu, artık paritede.
+
+### 4. `Views/Ogretmen/OgrenciAkademik.cshtml` — tam yeniden tasarım
+**Palet:** AdminOgrenci/Detay ile aynı safir/lacivert + başarı yeşili `ydash-` dili.
+- **Üst şerit:** başlık + rol-duyarlı aksiyonlar (admin: Öğrenci Detayı → `AdminOgrenci/Detay/{id}`, Onay Paneli, Listeye Dön).
+- **Akademik Kimlik Şeridi:** avatar + ad + sınıf rozeti · metadata grid (Öğrenci No, Fakülte, Bölüm, Kayıt Yılı, **Danışman → admin ise `AdminOgretmen/Detay/{DanismanOgretmenID}` linkli**) · **büyük renkli GNO skor rozeti** (Üstün Başarı / Başarılı / Sınamalı / Risk tonları).
+- **Akademik Yeterlilik Denetim Matrisi:** üstte büyük yuvarlatılmış **AKTS ilerleme bar'ı** (`kazanılan / 240`, %) · `mez.Kriterler` dinamik kriter kartları grid'i — her biri ikon + ad + `mevcut → hedef` kıyası + durum hapı (yeşil **SAĞLANDI** / kırmızı **EKSİK** / gri **DENETLENEMEDİ**) · genel durum banner'ı + ön denetim notu.
+- **5 KPI:** Kazanılan Kredi · Kazanılan AKTS · Başarılı Ders · Başarısız Ders · Toplam Alınan Ders (soft ikonlu, dekoratif SVG dalga).
+- **GNO Gelişimi şeridi:** **saf inline SVG sparkline** (0–4 ölçek, baraj çizgisi, alan dolgusu — Chart.js **eklenmedi**, bu ekran "hızlı bakış") + "2.85 → 3.01 → 3.12" metni + son güncelleme.
+- **Dönem dönem not dökümü:** her dönem `ydash-donem-kart` (ANO/GNO/kredi/AKTS başlığı + ferah tablo: Kod, Ad, Kredi, AKTS, Harf rozeti, Katsayı, Durum rozeti — Şartlı/Başarılı/Başarısız; tekrar edilenler soluk + tooltip).
+- **Tekrar/Alttan Dersler:** varsa tablo (Kod, Ad, Kredi, Son Not, Deneme, Son Dönem) + DC/DD koşullu uyarı notu; yoksa yeşil "Tekrar dersi bulunmuyor".
+- **Kurallar:** `thead th` → `position: static !important` (global sticky ezildi); tüm CSS view-içi `ydash-`; `.table-responsive` + mobil kolon gizleme (`ydash-gizle-sm`/`ydash-goster-sm`); null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/TranskriptViewModels.cs & OBSbbs/Services/TranskriptServisi.cs & OBSbbs/Controllers/AdminOgrenciController.cs Güncellendi && OBSbbs/Views/Ogretmen/OgrenciAkademik.cshtml Güncellendi
+Öğrenci Akademik Durumu ekranı (admin + öğretmen ortak view), AdminOgrenci/Detay'daki SaaS standardına taşınarak modern kimlik kartı, büyük GNO skor rozeti, AKTS progress'li + renkli durum haplı mezuniyet denetim matrisi, KPI sayaçları, saf-SVG GNO sparkline'ı ve ferah dönem/tekrar ders tablolarından oluşan bir akademik denetim merkezine dönüştürüldü; şemaya dokunulmadan danışman linki + admin "alttan ders" paritesi eklendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
