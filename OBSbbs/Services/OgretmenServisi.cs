@@ -94,7 +94,8 @@ namespace OBSbbs.Services
             }
         }
 
-        // 3. 4.4.5: Öğretmen Detay Bilgisi (Danışanlar ve Dersler)
+        // 3. 4.4.5 + FXF: Öğretmen Akademik Profil Detayı (kimlik + KPI + dersler + danışanlar + haftalık program).
+        //    Şemaya dokunulmaz; tüm veriler mevcut ilişkiler üzerinden birkaç toplu sorguyla (N+1 yok) toplanır.
         public SonucModel<OgretmenViewModel> GetirDetay(int ogretmenId)
         {
             try
@@ -106,6 +107,13 @@ namespace OBSbbs.Services
                     {
                         return SonucModel<OgretmenViewModel>.HataSonuc("Öğretim görevlisi bulunamadı.");
                     }
+
+                    var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
+                    int aktifDonemId = aktifDonem != null ? aktifDonem.DonemID : 0;
+
+                    byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                    byte onaylandi = (byte)SecimDurumu.Onaylandi;
+                    byte reddedildi = (byte)SecimDurumu.Reddedildi;
 
                     var model = new OgretmenViewModel
                     {
@@ -119,37 +127,182 @@ namespace OBSbbs.Services
                         BolumAd = ogretmen.Bolumler.BolumAd,
                         Eposta = ogretmen.Kullanicilar.Eposta,
                         AktifMi = ogretmen.AktifMi == true,
-
-                        // Danışan Öğrenciler
-                        DanisanOgrenciler = db.Ogrenciler
-                            .Where(ogr => ogr.DanismanID == ogretmen.OgretmenID)
-                            .Select(ogr => new OgretmenDanisanOgrenciViewModel
-                            {
-                                OgrenciID = ogr.OgrenciID,
-                                OgrenciNo = ogr.OgrenciNo,
-                                AdSoyad = ogr.Kullanicilar.Ad + " " + ogr.Kullanicilar.Soyad,
-                                Sinif = ogr.Sinif.ToString(),
-                                Eposta = ogr.Kullanicilar.Eposta,
-                                AktifMi = ogr.AktifMi == true
-                            }).ToList(),
-
-                        // Verdiği Dersler
-                        VerdigiDersler = db.Dersler
-                            .Where(d => d.OgretmenID == ogretmen.OgretmenID)
-                            .Select(d => new OgretmenDersViewModel
-                            {
-                                DersID = d.DersID,
-                                DersKodu = d.DersKodu,
-                                DersAd = d.DersAd,
-                                Kredi = d.Kredi,
-                                Kontenjan = d.Kontenjan,
-                                DoluKontenjan = d.DoluKontenjan,
-                                AktifMi = d.AktifMi == true
-                            }).ToList()
+                        Telefon = ogretmen.Kullanicilar.Telefon,
+                        SistemeKayitTarihi = ogretmen.Kullanicilar.OlusturmaTarihi,
+                        SonGirisTarihi = ogretmen.Kullanicilar.SonGirisTarihi,
+                        AktifDonemAd = aktifDonem != null ? aktifDonem.DonemAd : null
                     };
+
+                    // ---- Öğretmenin dersleri (tüm dönemler; mevcut davranış korunur) ----
+                    var dersHam = db.Dersler
+                        .Where(d => d.OgretmenID == ogretmen.OgretmenID)
+                        .Select(d => new
+                        {
+                            d.DersID,
+                            d.DersKodu,
+                            d.DersAd,
+                            d.Kredi,
+                            d.Kontenjan,
+                            d.DoluKontenjan,
+                            d.AktifMi,
+                            d.Sinif,
+                            d.DonemID,
+                            DonemAd = d.Donemler.DonemAd,
+                            DonemAktifMi = d.Donemler.AktifMi
+                        })
+                        .OrderBy(d => d.DersKodu)
+                        .ToList();
+
+                    var dersIdListesi = dersHam.Select(x => x.DersID).ToList();
+
+                    // ---- Ders saatleri (program özeti + haftalık program) ----
+                    var saatHam = db.DersSaatleri
+                        .Where(s => dersIdListesi.Contains(s.DersID))
+                        .Select(s => new { s.DersID, s.Gun, s.BaslangicSaati, s.BitisSaati, s.Derslik })
+                        .ToList();
+
+                    // ---- Öğretmenin derslerine yapılmış aktif seçimler ----
+                    var secimHam = db.DersSecimleri
+                        .Where(ds => dersIdListesi.Contains(ds.DersID) && ds.AktifMi == true)
+                        .Select(ds => new { ds.SecimID, ds.DersID, ds.OgrenciID, ds.DurumID })
+                        .ToList();
+
+                    var onayliSecimIdler = secimHam.Where(s => s.DurumID == onaylandi).Select(s => s.SecimID).ToList();
+
+                    var muhurluSecimIdSet = onayliSecimIdler.Count > 0
+                        ? new HashSet<int>(db.DersNotSonuclari
+                            .Where(n => onayliSecimIdler.Contains(n.SecimID) && n.AktifMi && n.IsSealed)
+                            .Select(n => n.SecimID)
+                            .ToList())
+                        : new HashSet<int>();
+
+                    model.ToplamUlasilanOgrenci = secimHam
+                        .Where(s => s.DurumID != reddedildi)
+                        .Select(s => s.OgrenciID)
+                        .Distinct()
+                        .Count();
+                    model.ToplamOnayliSecim = onayliSecimIdler.Count;
+                    model.MuhurlenmisNotSayisi = muhurluSecimIdSet.Count;
+
+                    var saatlerByDers = saatHam
+                        .GroupBy(s => s.DersID)
+                        .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Gun).ThenBy(x => x.BaslangicSaati).ToList());
+
+                    model.VerdigiDersler = dersHam.Select(d =>
+                    {
+                        int onayli = secimHam.Count(s => s.DersID == d.DersID && s.DurumID == onaylandi);
+                        int muhurlu = secimHam.Count(s => s.DersID == d.DersID && s.DurumID == onaylandi && muhurluSecimIdSet.Contains(s.SecimID));
+
+                        string notDurumu;
+                        string ton;
+                        if (onayli == 0) { notDurumu = "Öğrenci Yok"; ton = "slate"; }
+                        else if (muhurlu >= onayli) { notDurumu = "Mühürlü"; ton = "emerald"; }
+                        else if (muhurlu > 0) { notDurumu = "Kısmi Mühür"; ton = "amber"; }
+                        else { notDurumu = "Not Bekliyor"; ton = "blue"; }
+
+                        string programOzeti = null;
+                        if (saatlerByDers.ContainsKey(d.DersID))
+                        {
+                            programOzeti = string.Join("  •  ", saatlerByDers[d.DersID].Select(x =>
+                                GunKisaAdi(x.Gun) + " " + x.BaslangicSaati.ToString(@"hh\:mm") + "–" + x.BitisSaati.ToString(@"hh\:mm")
+                                + (string.IsNullOrWhiteSpace(x.Derslik) ? "" : " (" + x.Derslik.Trim() + ")")));
+                        }
+
+                        return new OgretmenDersViewModel
+                        {
+                            DersID = d.DersID,
+                            DersKodu = d.DersKodu,
+                            DersAd = d.DersAd,
+                            Kredi = d.Kredi,
+                            Kontenjan = d.Kontenjan,
+                            DoluKontenjan = d.DoluKontenjan,
+                            AktifMi = d.AktifMi == true,
+                            Sinif = d.Sinif,
+                            DonemID = d.DonemID,
+                            DonemAd = d.DonemAd,
+                            DonemAktifMi = d.DonemAktifMi == true,
+                            ProgramOzeti = programOzeti,
+                            NotDurumu = notDurumu,
+                            NotDurumuTonu = ton,
+                            OnayliOgrenciSayisi = onayli
+                        };
+                    }).ToList();
+
+                    // ---- Danışan öğrenciler (tüm danışanlar; mevcut davranış korunur) ----
+                    var danisanHam = db.Ogrenciler
+                        .Where(o => o.DanismanID == ogretmen.OgretmenID)
+                        .Select(o => new
+                        {
+                            o.OgrenciID,
+                            o.OgrenciNo,
+                            Ad = o.Kullanicilar.Ad,
+                            Soyad = o.Kullanicilar.Soyad,
+                            o.Sinif,
+                            Eposta = o.Kullanicilar.Eposta,
+                            o.AktifMi,
+                            BolumAd = o.Bolumler.BolumAd
+                        })
+                        .ToList();
+
+                    var danisanIdListesi = danisanHam.Select(x => x.OgrenciID).ToList();
+
+                    var danisanSecimHam = db.DersSecimleri
+                        .Where(ds => danisanIdListesi.Contains(ds.OgrenciID) && ds.DonemID == aktifDonemId && ds.AktifMi == true)
+                        .Select(ds => new { ds.OgrenciID, ds.DurumID })
+                        .ToList();
+
+                    var ozetHam = db.OgrenciDonemOzetleri
+                        .Where(o => danisanIdListesi.Contains(o.OgrenciID) && o.AktifMi && o.Gno != null)
+                        .Select(o => new { o.OgrenciID, o.DonemID, o.Gno })
+                        .ToList();
+
+                    var gnoByOgrenci = ozetHam
+                        .GroupBy(o => o.OgrenciID)
+                        .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.DonemID).First().Gno);
+
+                    model.DanisanOgrenciler = danisanHam.Select(o =>
+                    {
+                        int bekleyen = danisanSecimHam.Count(s => s.OgrenciID == o.OgrenciID && s.DurumID == bekliyor);
+                        int onayliDers = danisanSecimHam.Count(s => s.OgrenciID == o.OgrenciID && s.DurumID == onaylandi);
+                        return new OgretmenDanisanOgrenciViewModel
+                        {
+                            OgrenciID = o.OgrenciID,
+                            OgrenciNo = o.OgrenciNo,
+                            AdSoyad = o.Ad + " " + o.Soyad,
+                            Sinif = o.Sinif.ToString(),
+                            Eposta = o.Eposta,
+                            AktifMi = o.AktifMi == true,
+                            BolumAd = o.BolumAd,
+                            Gno = gnoByOgrenci.ContainsKey(o.OgrenciID) ? gnoByOgrenci[o.OgrenciID] : (decimal?)null,
+                            SecilenDersSayisi = bekleyen + onayliDers,
+                            BekleyenOnaySayisi = bekleyen,
+                            OnaylananDersSayisi = onayliDers
+                        };
+                    }).OrderBy(x => x.OgrenciNo).ToList();
 
                     model.AktifDanisanSayisi = model.DanisanOgrenciler.Count(d => d.AktifMi);
                     model.AktifDersSayisi = model.VerdigiDersler.Count(d => d.AktifMi);
+                    model.DanisanBekleyenOnayToplam = model.DanisanOgrenciler.Sum(d => d.BekleyenOnaySayisi);
+
+                    // ---- Haftalık program (yalnızca aktif dönemin aktif dersleri) ----
+                    var dersBilgiById = dersHam.ToDictionary(x => x.DersID, x => x);
+                    model.HaftalikProgram = saatHam
+                        .Where(s => dersBilgiById.ContainsKey(s.DersID)
+                                    && dersBilgiById[s.DersID].AktifMi == true
+                                    && dersBilgiById[s.DersID].DonemAktifMi == true)
+                        .Select(s => new OgretmenProgramSlotViewModel
+                        {
+                            Gun = s.Gun,
+                            GunAdi = GunTamAdi(s.Gun),
+                            GunKisa = GunKisaAdi(s.Gun),
+                            Baslangic = s.BaslangicSaati,
+                            Bitis = s.BitisSaati,
+                            DersKodu = dersBilgiById[s.DersID].DersKodu,
+                            DersAd = dersBilgiById[s.DersID].DersAd,
+                            Derslik = s.Derslik
+                        })
+                        .OrderBy(x => x.Gun).ThenBy(x => x.Baslangic)
+                        .ToList();
 
                     return SonucModel<OgretmenViewModel>.BasariliSonuc(model);
                 }
@@ -158,6 +311,36 @@ namespace OBSbbs.Services
             {
                 LogHelper.Hata($"OgretmenServisi.GetirDetay(OgretmenID={ogretmenId}) sırasında hata.", ex);
                 return SonucModel<OgretmenViewModel>.HataSonuc("Detay bilgisi yüklenirken hata oluştu.");
+            }
+        }
+
+        private static string GunTamAdi(byte gun)
+        {
+            switch (gun)
+            {
+                case 1: return "Pazartesi";
+                case 2: return "Salı";
+                case 3: return "Çarşamba";
+                case 4: return "Perşembe";
+                case 5: return "Cuma";
+                case 6: return "Cumartesi";
+                case 7: return "Pazar";
+                default: return "-";
+            }
+        }
+
+        private static string GunKisaAdi(byte gun)
+        {
+            switch (gun)
+            {
+                case 1: return "Pzt";
+                case 2: return "Sal";
+                case 3: return "Çar";
+                case 4: return "Per";
+                case 5: return "Cum";
+                case 6: return "Cmt";
+                case 7: return "Paz";
+                default: return "-";
             }
         }
 
