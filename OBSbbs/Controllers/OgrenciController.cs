@@ -3,6 +3,7 @@ using OBSbbs.Helpers;
 using OBSbbs.Models.ViewModels;
 using OBSbbs.Ortak;
 using OBSbbs.Services;
+using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 
@@ -20,6 +21,7 @@ namespace OBSbbs.Controllers
         private readonly DersProgramiServisi _dersProgramiServisi = new DersProgramiServisi();
         private readonly DonemServisi _donemServisi = new DonemServisi();
         private readonly OnayServisi _onayServisi = new OnayServisi();
+        private readonly DersSecimServisi _dersSecimServisi = new DersSecimServisi();
 
         [HttpGet]
         public ActionResult Index()
@@ -204,18 +206,119 @@ namespace OBSbbs.Controllers
         }
 
         // FXB — Öğrencinin kendi profil / hesap bilgileri (salt okuma).
+        // FXF — Profil ekranı, öğrenci portalı akademik özet paneline dönüştürüldü:
+        //       kimlik + KPI + ANO/GNO trendi + harf dağılımı + bu dönem dersleri +
+        //       mezuniyet şartları. TÜM veri salt-okunur servislerden gelir; yeni
+        //       hesaplama / DB yazımı YOK.
         [HttpGet]
         public ActionResult Profilim()
         {
-            var sonuc = _ogrenciServisi.GetirProfil(SessionHelper.KullaniciID);
+            int kullaniciId = SessionHelper.KullaniciID;
+            int ogrenciId = SessionHelper.OgrenciID;
 
+            var sonuc = _ogrenciServisi.GetirProfil(kullaniciId);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;
                 return View(new OgrenciProfilViewModel());
             }
 
-            return View(sonuc.Veri);
+            var model = sonuc.Veri;
+            model.HedefAkts = Sabitler.MEZUNIYET_TOPLAM_AKTS;
+
+            // --- Transkript (mühürlü) : GNO, trend, harf dağılımı, kredi/AKTS, ders sayıları ---
+            var tr = _transkriptServisi.GetirTranskript(kullaniciId);
+            if (tr.Basarili && tr.Veri != null)
+            {
+                var t = tr.Veri;
+                model.FakulteAd = t.FakulteAd;
+                model.GuncelGno = t.GuncelGno;
+                model.KazanilanAkts = t.ToplamKazanilanAkts;
+                model.BasariliDersSayisi = t.BasariliDersSayisi;
+                model.BasarisizDersSayisi = t.BasarisizDersSayisi;
+                model.ToplamDersSayisi = t.ToplamDersSayisi;
+                model.AkademikVeriVar = !t.HicNotYok;
+
+                model.GnoTrend = (t.Donemler ?? new List<DonemNotlariViewModel>())
+                    .Select(d => new OgrenciGnoNoktaViewModel { DonemAd = d.GosterimAdi, Ano = d.Ano, Gno = d.Gno })
+                    .ToList();
+
+                foreach (var kv in (t.HarfDagilimi ?? new Dictionary<string, int>()))
+                {
+                    switch ((kv.Key ?? "").Trim().ToUpperInvariant())
+                    {
+                        case "AA": case "BA": case "BB": case "CB": case "CC": model.HarfBasariliAdet += kv.Value; break;
+                        case "DC": case "DD": model.HarfSartliAdet += kv.Value; break;
+                        case "FD": case "FF": case "DZ": case "GR": case "W": model.HarfBasarisizAdet += kv.Value; break;
+                    }
+                }
+            }
+
+            // --- Mezuniyet ön denetimi ---
+            var mez = _mezuniyetServisi.DenetleKendi(kullaniciId);
+            if (mez.Basarili && mez.Veri != null)
+            {
+                var mz = mez.Veri;
+                model.MezuniyetKriterleri = mz.Kriterler ?? new List<MezuniyetKriteri>();
+                model.MezunOlabilirMi = mz.MezunOlabilirMi;
+                model.MezuniyetDenetlenemeyenVar = mz.DenetlenemeyenVar;
+                model.MezuniyetGenelDurum = mz.GenelDurum;
+                if (mz.KazanilanAkts > 0) { model.KazanilanAkts = mz.KazanilanAkts; }
+                if (mz.GerekenAkts > 0) { model.HedefAkts = mz.GerekenAkts; }
+            }
+
+            // --- Bu dönem seçilen dersler + kredi yükü + seçim penceresi ---
+            var secim = _dersSecimServisi.GetirSecilenDersler(ogrenciId);
+            if (secim.Basarili && secim.Veri != null)
+            {
+                var sc = secim.Veri;
+                model.AktifDonemAd = sc.DonemBilgisi;
+                model.SecimPenceresiAcikMi = sc.SecimAcikMi;
+                model.AktifDonemKredi = sc.ToplamKredi;
+                model.KrediLimiti = sc.EtkinLimit;
+                model.BuDonemDersler = sc.Dersler ?? new List<SecilenDersDetayViewModel>();
+
+                byte bekliyor = (byte)SecimDurumu.Bekliyor;
+                byte reddedildi = (byte)SecimDurumu.Reddedildi;
+                if (model.BuDonemDersler.Count == 0)
+                {
+                    model.SecimDurumMetni = "Ders Seçimi Yapılmadı";
+                    model.SecimDurumTonu = "notr";
+                }
+                else if (model.BuDonemDersler.Any(d => d.DurumID == reddedildi))
+                {
+                    model.SecimDurumMetni = "Reddedilen Ders Var";
+                    model.SecimDurumTonu = "uyari";
+                }
+                else if (model.BuDonemDersler.Any(d => d.DurumID == bekliyor))
+                {
+                    model.SecimDurumMetni = "Danışman Onayı Bekliyor";
+                    model.SecimDurumTonu = "notr";
+                }
+                else
+                {
+                    model.SecimDurumMetni = "Danışman Tarafından Onaylandı";
+                    model.SecimDurumTonu = "iyi";
+                }
+            }
+            else
+            {
+                model.SecimDurumMetni = "Aktif Dönem Yok";
+                model.SecimDurumTonu = "notr";
+            }
+
+            // --- Takip edilmesi gereken dersler (başarısız + DC/DD şartlı) ---
+            var gecmis = _dersGecmisiServisi.GetirGecmisKendi(kullaniciId);
+            if (gecmis.Basarili && gecmis.Veri != null)
+            {
+                model.TakipDersleri = gecmis.Veri.DersKoduBazliDurum.Values
+                    .Where(d => d.AlttanDersMi || d.SonHarf == "DC" || d.SonHarf == "DD")
+                    .OrderBy(d => d.DersKodu, System.StringComparer.Ordinal)
+                    .ToList();
+            }
+            model.TakipDersSayisi = model.TakipDersleri.Count;
+
+            return View(model);
         }
 
         // FXB — Danışman bilgisi + danışmanın öğrencinin seçimlerine verdiği

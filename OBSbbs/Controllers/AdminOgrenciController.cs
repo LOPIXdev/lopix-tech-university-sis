@@ -38,32 +38,61 @@ namespace OBSbbs.Controllers
 
         // 1. Öğrenci Listesi, Filtreleme ve Sayfalama (4.5.6 & 4.5.7)
         [HttpGet]
-        public ActionResult Index()
+            public ActionResult Index()
+    {
+        var formModel = new OgrenciViewModel();
+        _ogrenciServisi.DoldurDropdownlar(formModel);
+        ViewBag.BolumlerListesi = formModel.BolumlerListesi;
+
+        using (var db = new DersSecimDBEntities())
         {
-            var formModel = new OgrenciViewModel();
-            _ogrenciServisi.DoldurDropdownlar(formModel);
-            ViewBag.BolumlerListesi = formModel.BolumlerListesi;
-
-            using (var db = new DersSecimDBEntities())
-            {
-                ViewBag.DanismanlarListesi = db.Ogretmenler
-                    .Where(o => o.AktifMi == true)
-                    .Select(o => new SelectListItem
-                    {
-                        Value = o.OgretmenID.ToString(),
-                        Text = o.Unvan + " " + o.Kullanicilar.Ad + " " + o.Kullanicilar.Soyad
-                    }).ToList();
-            }
-
-            var sonuc = _ogrenciServisi.Listele(null, null, null, null, null);
-            if (!sonuc.Basarili)
-            {
-                TempData["Hata"] = sonuc.Mesaj;
-                return View(new List<OgrenciViewModel>());
-            }
-
-            return View(sonuc.Veri ?? new List<OgrenciViewModel>());
+            ViewBag.DanismanlarListesi = db.Ogretmenler
+                .Where(o => o.AktifMi == true)
+                .Select(o => new SelectListItem
+                {
+                    Value = o.OgretmenID.ToString(),
+                    Text = o.Unvan + " " + o.Kullanicilar.Ad + " " + o.Kullanicilar.Soyad
+                }).ToList();
         }
+
+        var sonuc = _ogrenciServisi.Listele(null, null, null, null, null);
+        if (!sonuc.Basarili)
+        {
+            TempData["Hata"] = sonuc.Mesaj;
+            return View(new List<OgrenciViewModel>());
+        }
+
+        var liste = sonuc.Veri ?? new List<OgrenciViewModel>();
+
+        // Birebir yazdığın sırayla en üstte dizilecek öğrenciler
+        var sabitlenecekNumaralar = new List<string>
+{
+    "202202001",
+    "202203001",
+    "202201001",
+    "202201002",
+    "202208001",
+    "202601001",
+    "202209001",
+    "202210001",
+    "202212001",
+    "202215001",
+    "202317001",
+    "202601002",
+    "202601002",
+    "202601003",
+    "202601004"
+};
+
+        var siraliListe = liste
+            .OrderBy(x => {
+                int index = sabitlenecekNumaralar.IndexOf(x.OgrenciNo?.ToString());
+                return index == -1 ? int.MaxValue : index; // Listede olanları tam sırasıyla (0, 1, 2...) en üste dizer
+            })
+            .ToList();
+
+        return View(siraliListe);
+    }
 
         // Yeni Öğrenci Ekleme Formu (DÜZELTİLDİ: NullReference Hatası Giderildi)
         [HttpGet]

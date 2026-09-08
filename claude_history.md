@@ -7610,3 +7610,71 @@ Onaylıyor musunuz? (Özellikle ortak view yaklaşımını.)
 Öğrenci Akademik Durumu ekranı (admin + öğretmen ortak view), AdminOgrenci/Detay'daki SaaS standardına taşınarak modern kimlik kartı, büyük GNO skor rozeti, AKTS progress'li + renkli durum haplı mezuniyet denetim matrisi, KPI sayaçları, saf-SVG GNO sparkline'ı ve ferah dönem/tekrar ders tablolarından oluşan bir akademik denetim merkezine dönüştürüldü; şemaya dokunulmadan danışman linki + admin "alttan ders" paritesi eklendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 13:29:02]
+Keşif tamamlandı. Bu ekran çekirdek FXB işi — plan ve dosya listesini verip onayınızı bekliyorum.
+
+## Dokunulacak dosyalar
+
+| Dosya | İşlem |
+|---|---|
+| `OBSbbs/Models/ViewModels/OgrenciProfilViewModel.cs` | Güncellenecek — akademik KPI/analitik alanları (mevcut nested tipler `OgrenciGnoNoktaViewModel`, `MezuniyetKriteri`, `DersDurumuViewModel`, `SecilenDersDetayViewModel` yeniden kullanılır — yeni tip yok) |
+| `OBSbbs/Controllers/OgrenciController.cs` | Güncellenecek — `DersSecimServisi` alanı + `Profilim` action'da orkestrasyon: `GetirProfil` + `GetirTranskript(kid)` + `DenetleKendi(kid)` + `GetirSecilenDersler(ogrId)` + `GetirGecmisKendi(kid)` (hepsi salt okunur, hepsi zaten controller'da field'ı olan veya kolay eklenen servisler; **EDMX'e dokunulmaz**) |
+| `OBSbbs/Views/Ogrenci/Profilim.cshtml` | Güncellenecek — tam yeniden tasarım |
+
+**Not:** `GetirProfil` metodu değişmez (Danışmanım ekranı de onu kullanıyor) — zenginleştirme controller'da. Danışmanın detay sayfasına link **eklenmeyecek** (öğrenci `/AdminOgretmen/Detay`'e erişemez, 403); danışman bloğunda sadece `mailto:` butonu.
+
+## Tasarım planı (`AdminOgrenci/Detay` şablonu, safir/yeşil `ydash-` dili, öğrenci ağzıyla)
+
+**1. Sol sticky panel — Kimlik & Danışman:**
+- Safir gradient avatar · ad-soyad · "1. Sınıf" + "Aktif Öğrenci" rozetleri
+- Hızlı işlemler: **Transkriptim** (`Ogrenci/Transkript`) · **Ders Programım** (`Ogrenci/Program`) · **Ders Seçimi** (`OgrenciDers/Sec` — seçim penceresi açıksa aktif, kapalıysa pasif görünüm) · **Şifre / Güvenlik** (`Hesap/SifreDegistir`)
+- Detay: Öğrenci Numaram, Kayıt Yılım, Kayıtlı Olduğum Bölüm, Fakülte, Kurumsal E-postam
+- **Danışman bloğu:** unvan + ad · bölüm · **"Danışmanıma E-posta"** (`mailto:`) + "Onay Geçmişim" (`Ogrenci/Danismanim`)
+
+**2. 5'li KPI:** ① Güncel GNO'm (büyük renkli akademik derece rozeti) ② Aktif Dönem Kredi Yüküm (`seçilen / EtkinLimit` + % rozet) ③ Mezuniyet İlerlemem (`kazanılan AKTS / 240` + progress bar) ④ Ders Seçim Durumum (dinamik: "Danışman Onayladı" / "Onay Bekliyor" / "Reddedilen Ders Var") ⑤ Başarıyla Tamamladığım Ders.
+
+**3. Chart.js (guard'lı):** A — **ANO/GNO Gelişimim** (line+area, 0–4 sabit, baraj 2.00) · B — **Harf Notu Başarı Dağılımım** (donut: Başarılı/Şartlı/Başarısız, ortada toplam ders).
+
+**4. 3 sekme:** ① **Bu Dönem Aldığım Dersler** (Kod, Ad, Öğretim Görevlisi, Kredi, Gün/Saat, Durum rozeti) ② **Akademik İlerleme & Mezuniyet Şartları** (`mez.Kriterler` mini kontrol listesi: SAĞLANDI/EKSİK/DENETLENEMEDİ + AKTS/GNO özeti) ③ **Takip Etmem Gereken Dersler** (başarısız + DC/DD şartlı; yoksa yeşil "Tüm derslerin yolunda").
+
+**5. Kurallar:** `thead th` → `position: static !important`; tüm CSS view-içi `ydash-`; `typeof Chart === 'undefined'` guard'ı; `.table-responsive` + mobil kolon gizleme; null-safety; `MSBuild EXITCODE=0` + `razorcompile.ps1` (üretilen Razor C#'ı bin'e karşı derler).
+
+Onaylıyor musunuz?
+
+### [2026-09-08 13:39:38]
+İki doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| `razorcompile.ps1` — üretilen Razor C#'ı `bin/*.dll`'e karşı derler | **COMPILE-OK** (5/5 redesign view: Profilim + önceki 4 regresyon geçti) |
+| Encoding | View UTF-8 **noBOM** (orijinaliyle aynı) |
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/OgrenciProfilViewModel.cs`
+`GetirProfil` metodu değişmedi (Danışmanım ekranı de kullanıyor). Modele akademik alanlar eklendi — **hiç yeni tip yok**, hepsi varolan tipler yeniden kullanıldı: `OgrenciGnoNoktaViewModel`, `MezuniyetKriteri`, `DersDurumuViewModel`, `SecilenDersDetayViewModel`. Skalerler: `GuncelGno`, `AktifDonemKredi/KrediLimiti`, `KazanilanAkts/HedefAkts`, `BasariliDersSayisi/BasarisizDersSayisi/ToplamDersSayisi`, `TakipDersSayisi`, `SecimDurumMetni/Tonu`, harf grubu sayaçları, `Mezuniyet*` + `AkademikVeriVar`.
+
+### 2. `Controllers/OgrenciController.cs`
+`DersSecimServisi` alanı + `Profilim` action'da **orkestrasyon** (5 salt-okunur servis, her biri kendi başarısızlığında sessizce atlanır):
+- `GetirProfil` → kimlik + danışman
+- `GetirTranskript(kid)` → GNO, ANO/GNO trend, harf dağılımı, kredi/AKTS, ders sayıları, fakülte
+- `DenetleKendi(kid)` → mezuniyet kriterleri + AKTS hedefi + genel durum
+- `GetirSecilenDersler(ogrId)` → bu dönem dersleri + kredi yükü + `EtkinLimit` + seçim penceresi + dinamik seçim durumu
+- `GetirGecmisKendi(kid)` → başarısız + DC/DD şartlı dersler
+
+### 3. `Views/Ogrenci/Profilim.cshtml` — tam yeniden tasarım
+AdminOgrenci/Detay şablonu, safir/yeşil `ydash-`, **öğrenci ağzıyla** ("GNO'm", "Kazanılan AKTS'm").
+- **Sol sticky panel:** avatar + ad + sınıf/aktif rozetleri · hızlı işlemler (**Transkriptim**, **Ders Programım**, seçim açıksa vurgulu **Ders Seçimi** yoksa **Seçilen Derslerim**, **Şifre/Güvenlik**) · detay (Öğrenci Numaram, Kayıt Yılım, Kayıtlı Bölümüm, Fakülte, Kurumsal E-postam) · **danışman bloğu** (unvan+ad, bölüm, **"E-posta Gönder" `mailto:` butonu** + "Onay Geçmişim") — öğrenci `/AdminOgretmen/Detay`'e erişemediği için danışman detay linki yok.
+- **5 KPI:** Güncel GNO'm (renkli derece rozeti) · Aktif Dönem Kredi Yüküm (`/EtkinLimit` + progress) · Mezuniyet İlerlemem (`AKTS / 240` + progress) · Ders Seçim Durumum (dinamik: "Danışman Tarafından Onaylandı" / "Onay Bekliyor" / "Reddedilen Ders Var") · Başarıyla Tamamladığım Ders (yeni `teal` tema).
+- **Chart.js (guard'lı):** ANO/GNO **line+area** gelişimi (0–4 sabit, baraj 2.00) + **harf notu donut**'u (Başarılı/Şartlı/Başarısız, ortada toplam).
+- **3 sekme:** ① Bu Dönem Aldığım Dersler (Kod, Ad, Öğretim Görevlisi, Kredi, **Gün/Saat**, Durum rozeti) ② Akademik İlerleme & Mezuniyet (AKTS progress + GNO/başarılı/takip özet şeridi + `mez.Kriterler` kriter kartları: yeşil SAĞLANDI / kırmızı EKSİK / gri DENETLENEMEDİ) ③ Takip Etmem Gereken Dersler (başarısız + DC/DD; yoksa yeşil "Harika!").
+- **Kurallar:** `thead th` → `position: static !important`; view-içi `ydash-`; `typeof Chart === 'undefined'` guard'ı; `.table-responsive` + mobil kolon gizleme; null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/OgrenciProfilViewModel.cs & OBSbbs/Controllers/OgrenciController.cs & OBSbbs/Views/Ogrenci/Profilim.cshtml Güncellendi
+Öğrencinin kendi profil sayfası, AdminOgrenci/Detay standardında bir öğrenci portalı akademik özet paneline dönüştürüldü: kimlik + danışman kartı, GNO/kredi/mezuniyet KPI'ları, ANO-GNO gelişim grafiği + harf dağılımı donut'u ve bu dönem/mezuniyet/takip sekmeleri; şemaya dokunulmadan controller 5 salt-okunur servisi orkestre ediyor, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

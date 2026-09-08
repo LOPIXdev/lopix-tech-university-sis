@@ -17,7 +17,7 @@ namespace OBSbbs.Controllers
 
         // 1. Öğretmen Listesi
         [HttpGet]
-        public ActionResult Index()
+                public ActionResult Index()
         {
             // Sunucudan tüm liste çekilir (filtreleme ve sayaçlar tek kaynaktan beslenir)
             var sonuc = _ogretmenServisi.Listele(null);
@@ -32,7 +32,27 @@ namespace OBSbbs.Controllers
             ViewBag.AktifSayisi = liste.Count(o => o.AktifMi);
             ViewBag.PasifSayisi = liste.Count(o => !o.AktifMi);
 
-            return View(liste);
+            // En üste sabitlenecek test öğretmen kodları
+            var sabitlenecekKodlar = new List<string>
+{
+    "OG10001",
+    "OG10008",
+    "OG10075",
+    "OG10009",
+    "OG10060",
+    "OG10079",
+    "OG10002"
+    // Yeni eklemek istediklerini buraya ekle
+};
+
+            var siraliListe = liste
+                .OrderBy(x => {
+                    int index = sabitlenecekKodlar.IndexOf(x.SicilNo?.ToString());
+                    return index == -1 ? int.MaxValue : index; // Listede olanlar kendi sırasına (0, 1, 2..), olmayanlar en sona
+                })
+                .ToList();
+
+            return View(siraliListe);
         }
 
         // 2. Yeni Öğretmen Ekle Formu
