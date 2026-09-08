@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
     string donus = ViewBag.Donus as string;
     string hata = ViewBag.Hata as string;
@@ -8,7 +8,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YEDA — Okuyucu Paneli</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title>YEDA — Okuyucu Paneli · Erişim</title>
     <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
 
     @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
@@ -18,30 +19,66 @@
 <body class="yeda-body">
     @* Tum YEDA yuzeyi tek bir izolasyon kabugunun altindadir. *@
     <div id="yeda-root">
-        <div class="yeda-kapi-sayfa">
-            <div class="yeda-kapi-kutu">
-                <div class="yeda-kart">
+        <div class="yeda-gate">
+            <div class="yeda-gate-kart">
 
-                    <div class="yeda-kapi-ikon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            <circle cx="12" cy="16.5" r="1.2"></circle>
-                        </svg>
+                @* ---------------- SOL: MARKA ---------------- *@
+                <aside class="yeda-gate-marka">
+                    <div class="yeda-marka-ust">
+                        <span class="yeda-logo-nokta" aria-hidden="true"></span>
+                        <span>Yıldız Demir Çelik Üniversitesi · OBS</span>
                     </div>
 
-                    <h1 class="yeda-kapi-baslik">YEDA — Okuyucu Paneli</h1>
-                    <p class="yeda-kapi-altbaslik">
-                        Yıldız Demir Çelik Üniversitesi OBS · Faz 12 Telemetri Konsolu
+                    <div class="yeda-avatar-cerceve">
+                        <span class="yeda-avatar-halo" aria-hidden="true"></span>
+                        <span class="yeda-avatar-disk" aria-hidden="true"></span>
+                        <video class="yeda-avatar-img" aria-hidden="true" tabindex="-1"
+                               autoplay muted loop playsinline preload="auto"
+                               poster="@Url.Content("~/Yeda/Content/yeda-avatar.png")">
+                            <source src="@Url.Content("~/images/yedalogoanimation.webm")" type="video/webm" />
+                            <img src="@Url.Content("~/Yeda/Content/yeda-avatar.png")" alt="YEDA asistan avatarı" />
+                        </video>
+                    </div>
+
+                    <h1 class="yeda-marka-ad">YEDA</h1>
+                    <p class="yeda-marka-tanim">
+                        Yıldız Eğitim ve Danışman Asistanı — OBS'nin yanında çalışan
+                        bağımsız gözlem katmanı. Arka planda olan biteni yakalar,
+                        sade ve teknik dille yorumlar, eğitim notlarıyla öğretir.
+                    </p>
+
+                    <ul class="yeda-cip-liste">
+                        <li class="yeda-cip">Canlı ağ telemetrisi</li>
+                        <li class="yeda-cip">Çift kanallı AI analizi</li>
+                        <li class="yeda-cip">RAG kaynak referansı</li>
+                    </ul>
+
+                    <p class="yeda-marka-faz">Faz 12 · Telemetri Konsolu</p>
+                </aside>
+
+                @* ---------------- SAG: GIRIS ---------------- *@
+                <div class="yeda-gate-giris">
+                    <p class="yeda-giris-etiket-ust">Okuyucu Paneli</p>
+                    <h2 class="yeda-giris-baslik">Panele giriş</h2>
+                    <p class="yeda-giris-altmetin">
+                        Bu panel sunum amaçlı bir demo arayüzüdür. Devam etmek için
+                        erişim şifresini girin.
                     </p>
 
                     @if (!string.IsNullOrEmpty(hata))
                     {
-                        <div class="yeda-uyari" role="alert" style="margin-top:18px;">@hata</div>
+                        <div class="yeda-uyari" role="alert">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 9v4"></path>
+                                <path d="M12 17h.01"></path>
+                                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+                            </svg>
+                            <span>@hata</span>
+                        </div>
                     }
 
                     @* Standart POST (AJAX degil) — Kapi action'ina gider. *@
-                    @using (Html.BeginForm("Kapi", "YedaGateway", FormMethod.Post, new { @class = "yeda-kapi-form" }))
+                    @using (Html.BeginForm("Kapi", "YedaGateway", FormMethod.Post, new { @class = "yeda-giris-form" }))
                     {
                         @Html.AntiForgeryToken()
 
@@ -51,26 +88,76 @@
                         }
 
                         <label class="yeda-etiket" for="yeda-sifre">Erişim şifresi</label>
-                        <input type="password"
-                               id="yeda-sifre"
-                               name="sifre"
-                               class="yeda-girdi"
-                               placeholder="Erişim şifresi"
-                               autocomplete="current-password"
-                               autofocus />
+                        <div class="yeda-sifre-sar">
+                            <input type="password"
+                                   id="yeda-sifre"
+                                   name="sifre"
+                                   class="yeda-girdi"
+                                   placeholder="••••••••"
+                                   autocomplete="current-password"
+                                   autofocus />
+                            <button type="button" class="yeda-goster-btn" id="yeda-goster"
+                                    aria-label="Şifreyi göster" aria-pressed="false">
+                                <svg class="yeda-goz-ac" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="yeda-goz-kapa" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M9.9 5.2A9.5 9.5 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-3.3 4.2"></path>
+                                    <path d="M6.3 6.3A17.5 17.5 0 0 0 2 12s3.5 7 10 7a9.5 9.5 0 0 0 4.2-1"></path>
+                                    <line x1="3" y1="3" x2="21" y2="21"></line>
+                                </svg>
+                            </button>
+                        </div>
 
-                        <button type="submit" class="yeda-btn">Panele Gir</button>
+                        <p class="yeda-capslock" id="yeda-capslock" hidden>Caps Lock açık.</p>
+
+                        <button type="submit" class="yeda-btn">
+                            <span>Panele Gir</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 12h14"></path>
+                                <path d="M13 6l6 6-6 6"></path>
+                            </svg>
+                        </button>
                     }
+
+                    <p class="yeda-dipnot">
+                        Bu panel gerçek öğrenci verisi içermez. Şifre kontrolü bir demo
+                        kapısıdır, gerçek bir yetki sınırı değildir; YEDA salt okuyucudur
+                        ve OBS üzerinde hiçbir değişiklik yapmaz.
+                    </p>
                 </div>
 
-                <p class="yeda-dipnot">
-                    Bu panel bir demo/sunum arayüzüdür. Gerçek öğrenci verisi içermez.
-                </p>
             </div>
         </div>
     </div>
 
-    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
-    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var inp = document.getElementById('yeda-sifre');
+            var tgl = document.getElementById('yeda-goster');
+            var caps = document.getElementById('yeda-capslock');
+
+            if (tgl && inp) {
+                tgl.addEventListener('click', function () {
+                    var goster = inp.type === 'password';
+                    inp.type = goster ? 'text' : 'password';
+                    tgl.setAttribute('aria-pressed', String(goster));
+                    tgl.setAttribute('aria-label', goster ? 'Şifreyi gizle' : 'Şifreyi göster');
+                    tgl.className = goster ? 'yeda-goster-btn yeda-goster--acik' : 'yeda-goster-btn';
+                    inp.focus();
+                });
+            }
+
+            if (inp && caps) {
+                var kontrol = function (e) {
+                    if (!e.getModifierState) { return; }
+                    caps.hidden = !e.getModifierState('CapsLock');
+                };
+                inp.addEventListener('keyup', kontrol);
+                inp.addEventListener('keydown', kontrol);
+            }
+        })();
+    </script>
 </body>
 </html>

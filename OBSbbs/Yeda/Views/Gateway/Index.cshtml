@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
     string aktifRol = ViewBag.AktifRol as string;
     string aktifSeans = ViewBag.AktifSeans as string;
@@ -14,7 +14,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YEDA — Rol Seçimi</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title>YEDA — Panele Yönlendirme</title>
     <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
 
     @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
@@ -23,57 +24,123 @@
 </head>
 <body class="yeda-body">
     <div id="yeda-root">
-        <div class="yeda-sayfa">
+        <div class="yeda-panel-sayfa">
+
+            @* ---------------- UST BAR ---------------- *@
+            <header class="yeda-panel-ust">
+                <div class="yeda-panel-marka">
+                    <video class="yeda-panel-avatar" aria-hidden="true" tabindex="-1"
+                           autoplay muted loop playsinline preload="auto"
+                           poster="@Url.Content("~/Yeda/Content/yeda-avatar.png")">
+                        <source src="@Url.Content("~/images/yedalogoanimation.webm")" type="video/webm" />
+                        <img src="@Url.Content("~/Yeda/Content/yeda-avatar.png")" alt="" />
+                    </video>
+                    <div>
+                        <span class="yeda-panel-ad">YEDA</span>
+                        <span class="yeda-panel-kunye">Yıldız Demir Çelik Üniversitesi · OBS</span>
+                    </div>
+                </div>
+
+                <a href="@cikisUrl" class="yeda-cikis-link">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <path d="M16 17l5-5-5-5"></path>
+                        <path d="M21 12H9"></path>
+                    </svg>
+                    <span>Çıkış</span>
+                </a>
+            </header>
 
             @* ---------------- HERO ---------------- *@
-            <div class="yeda-hero">
-                <a href="@cikisUrl" class="yeda-cikis-link">Çıkış</a>
-
-                <h1 class="yeda-hero-baslik">YEDA</h1>
+            <section class="yeda-hero">
+                <h1 class="yeda-hero-baslik">Panele hoş geldiniz</h1>
                 <p class="yeda-hero-metin">
                     YEDA, OBS'nin yanında çalışan bağımsız bir gözlem katmanıdır.
-                    Seçtiğiniz rolle gezdiğiniz sayfaların HTTP trafiğini canlı olarak
-                    yakalar ve çift kanallı AI gözlemciliğiyle yorumlar.
-                    Ana sisteme dokunmaz; kapatıldığında OBS aynen çalışmaya devam eder.
+                    Gezdiğiniz sayfaların HTTP trafiğini canlı olarak yakalar ve
+                    çift kanallı AI gözlemciliğiyle aynı isteği hem teknik hem de
+                    sade dille yorumlar. Ana sisteme dokunmaz; kapatıldığında OBS
+                    aynen çalışmaya devam eder.
                 </p>
 
                 @if (!string.IsNullOrEmpty(aktifRol))
                 {
                     <div class="yeda-serit">
-                        <span>
-                            Aktif simülasyon:
-                            <span class="yeda-serit-rol">@aktifRol</span>
-                            · Seans: <span class="yeda-mono">@aktifSeans</span>
+                        <span class="yeda-serit-nokta" aria-hidden="true"></span>
+                        <span class="yeda-serit-metin">
+                            Aktif simülasyon: <strong>@aktifRol</strong>
+                            <span class="yeda-serit-ayrac" aria-hidden="true">·</span>
+                            Seans <span class="yeda-mono">@aktifSeans</span>
                         </span>
-                        <a href="@cikisUrl">Seansı sonlandır</a>
+                        <a href="@cikisUrl" class="yeda-serit-link">Seansı sonlandır</a>
                     </div>
                 }
-            </div>
+            </section>
 
-            @* ---------------- DEVAM / GIRIS UYARISI ---------------- *@
-            @* YEDA rol SECIMI sunmaz. Kullanicinin ana OBS'deki gercek rolu
+            @* ---------------- DEVAM / GIRIS UYARISI ----------------
+               YEDA rol SECIMI sunmaz. Kullanicinin ana OBS'deki gercek rolu
                varsa tek bir "Devam et" karti; yoksa giris uyarisi gosterilir. *@
 
             @if (gercekRolVar)
             {
                 <p class="yeda-bolum-baslik">Devam</p>
 
-                <div class="yeda-izgara yeda-izgara--tek">
-                    @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-rol-form" }))
+                <div class="yeda-devam-sar">
+                    @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-devam-form" }))
                     {
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="rol" value="@gercekRol" />
-                        <button type="submit" class="yeda-rol-kart">
-                            <span class="yeda-rol-ikon" aria-hidden="true">
+
+                        <button type="submit" class="yeda-devam-kart">
+                            <span class="yeda-devam-ikon" aria-hidden="true">
+                                @if (gercekRol == "Ogrenci")
+                                {
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M22 10 12 5 2 10l10 5 10-5z"></path>
+                                        <path d="M6 12v5c0 1.3 2.7 3 6 3s6-1.7 6-3v-5"></path>
+                                        <path d="M22 10v6"></path>
+                                    </svg>
+                                }
+                                else if (gercekRol == "OgretimGorevlisi")
+                                {
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M3 4h18"></path>
+                                        <path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"></path>
+                                        <path d="M12 16v4"></path>
+                                        <path d="M9 20h6"></path>
+                                        <path d="M8 11l3-3 2 2 3-4"></path>
+                                    </svg>
+                                }
+                                else if (gercekRol == "Admin")
+                                {
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3z"></path>
+                                        <path d="M9.2 12l1.9 1.9 3.7-4"></path>
+                                    </svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M5 12h14"></path>
+                                        <path d="M13 6l6 6-6 6"></path>
+                                    </svg>
+                                }
+                            </span>
+
+                            <span class="yeda-devam-govde">
+                                <span class="yeda-devam-ust">Oturumundaki rol</span>
+                                <span class="yeda-devam-ad">Devam et: @gercekRolAdi</span>
+                                <span class="yeda-devam-aciklama">
+                                    YEDA panelini ana OBS'deki gerçek rolünle açar. Rol seçimi
+                                    yapılmaz, kimlik doğrulama simüle edilmez; yalnızca hangi
+                                    panelin gösterileceği yönlendirilir.
+                                </span>
+                            </span>
+
+                            <span class="yeda-devam-git" aria-hidden="true">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M5 12h14"></path>
                                     <path d="M13 6l6 6-6 6"></path>
                                 </svg>
-                            </span>
-                            <span class="yeda-rol-ad">Devam et: @gercekRolAdi</span>
-                            <span class="yeda-rol-aciklama">
-                                YEDA panelini oturumundaki gerçek rolünle aç. Rol seçimi
-                                yapılmaz; ana OBS'deki rolün kullanılır.
                             </span>
                         </button>
                     }
@@ -84,52 +151,88 @@
                 <p class="yeda-bolum-baslik">Giriş Gerekli</p>
 
                 <div class="yeda-giris-uyari">
-                    <p class="yeda-giris-uyari-baslik">Önce giriş yapmalısın</p>
-                    <p class="yeda-giris-uyari-metin">
-                        YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez.
-                        Panele geçmeden önce ana OBS'ye kendi hesabınla giriş yap;
-                        YEDA yalnızca oturumundaki gerçek rolü kullanır.
-                    </p>
-                    <a class="yeda-giris-link" href="@girisUrl">Giriş sayfasına git</a>
+                    <span class="yeda-giris-uyari-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="yeda-giris-uyari-baslik">Önce ana OBS'ye giriş yapın</p>
+                        <p class="yeda-giris-uyari-metin">
+                            YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez.
+                            Panele geçmeden önce kendi hesabınızla giriş yapın; YEDA
+                            yalnızca oturumdaki gerçek rolü kullanır.
+                        </p>
+                        <a class="yeda-giris-link" href="@girisUrl">
+                            <span>Giriş sayfasına git</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 12h14"></path>
+                                <path d="M13 6l6 6-6 6"></path>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
             }
 
-            @* ---------------- DEKORATIF BILGI KUTULARI ---------------- *@
+            @* ---------------- MODUL YETENEKLERI ---------------- *@
             <p class="yeda-bolum-baslik">Modül Yetenekleri</p>
 
             <div class="yeda-bilgi-izgara">
                 <div class="yeda-bilgi-kutu">
+                    <span class="yeda-bilgi-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"></path></svg>
+                    </span>
                     <div class="yeda-bilgi-baslik">Canlı Ağ Telemetrisi</div>
                     <div class="yeda-bilgi-metin">
-                        Her isteğin rotası, süresi ve maskelenmiş parametreleri RAM'deki
-                        halka tampona yazılır.
+                        Her isteğin rotası, süresi ve maskelenmiş parametreleri seans
+                        başına RAM'deki halka tampona (son 20 istek) yazılır; disk
+                        veya veritabanı kullanılmaz.
                     </div>
                 </div>
 
                 <div class="yeda-bilgi-kutu">
+                    <span class="yeda-bilgi-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </span>
                     <div class="yeda-bilgi-baslik">Çift Kanallı AI Analizi</div>
                     <div class="yeda-bilgi-metin">
-                        Aynı istek hem teknik hem de kullanıcı diliyle ayrı ayrı yorumlanır.
+                        Aynı istek hem teknik (route, süre, iş kuralı) hem de jüriye
+                        anlatır gibi sade dille ayrı ayrı yorumlanır.
                     </div>
                 </div>
 
                 <div class="yeda-bilgi-kutu">
-                    <div class="yeda-bilgi-baslik">RAG Destekli Kaynak Referansı</div>
+                    <span class="yeda-bilgi-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M19 3v18"></path></svg>
+                    </span>
+                    <div class="yeda-bilgi-baslik">RAG Kaynak Referansı</div>
                     <div class="yeda-bilgi-metin">
-                        Yorumlar, proje dokümanlarından alınan ilgili bölümlerle
-                        gerekçelendirilir.
+                        Kaynak açıkça istendiğinde yorumlar, staj eğitim setinden
+                        alınan ilgili faz ve başlıkla gerekçelendirilir.
                     </div>
                 </div>
             </div>
 
+            @* ---------------- BILGILENDIRME NOTLARI ---------------- *@
+            <div class="yeda-not-serit">
+                <span class="yeda-not-baslik">Bilgilendirme</span>
+                <ul class="yeda-not-liste">
+                    <li>Bu panel bir demo/sunum arayüzüdür ve gerçek öğrenci verisi içermez.</li>
+                    <li>YEDA salt okuyucudur; OBS üzerinde hiçbir kayıt oluşturmaz, güncellemez veya silmez.</li>
+                    <li>Modül devre dışı bırakıldığında OBS'nin davranışı birebir aynı kalır.</li>
+                    <li>Şifre, token gibi hassas alanlar telemetride otomatik olarak maskelenir.</li>
+                    <li class="yeda-not-gecici">[GEÇİCİ NOT: Erişim şifresi jüri sunumundan önce yetkiliden alınır. — manuel doğrula]</li>
+                </ul>
+            </div>
+
             <p class="yeda-alt-not">
-                Bu panel bir demo/sunum arayüzüdür. Gerçek öğrenci verisi içermez.
+                YEDA · Yıldız Eğitim ve Danışman Asistanı — OBS sidecar gözlem katmanı.
+                Çıkış yapıldığında seansın telemetri tamponu bellekten temizlenir;
+                ana OBS oturumu düşürülmez.
             </p>
 
         </div>
     </div>
-
-    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
-    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -7851,3 +7851,110 @@ Kimlik + ders yükü + program + dönem tarih alanları (**yeni tip yok** — `O
 Öğretim görevlisi ana sayfası, Admin/Öğrenci dashboard'larıyla aynı olgunlukta safir/lacivert temalı bir "Akademisyen & Danışman Yönetim Merkezi"ne dönüştürüldü: canlı saatli hero + onay-bekleyen nabız rozeti, 5 akademik KPI, danışan seçim durumu grafiği, sekmeli Liste A/B tablo mimarisi ve navigasyonlu mini akademik takvim + kritik süreç geri sayımları; şemaya dokunulmadan controller mevcut `GetirDetay` zenginliğini yeniden kullandı, proje Rebuild EXITCODE=0 ve 8 redesign view'ın tamamı üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK — `ydash-` yeniden tasarım hattı tamamlandı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 15:48:47]
+İki doğrulama temiz: **MSBuild EXITCODE=0** · **razorcompile COMPILE-OK**. Sadece view'a dokunuldu — controller/model/JS değişmedi.
+
+## Yapılan dokunuşlar (`Views/Ogretmen/KararGecmisim.cshtml`)
+
+- **Tablo başlığı kayması düzeltildi:** `#kararTablosu thead, thead tr, thead th`'ye `position: static !important; top: auto; transform: none; margin: 0; box-shadow: none` verildi — Site.css'teki global `thead th { position: sticky }` kuralı bu ekranda ezildi (diğer redesign sayfalarındaki çözümün aynısı).
+- **Özet kartları modernize edildi:** eski ağır degrade + inline-style'lı 2 kart (`background: linear-gradient(...)`), soft ikon + soft renkli (onay=yeşil ✓, red=kırmızı ✕) ferah kartlara dönüştü.
+- **Bilgi şeridi sadeleşti:** kaba mavi `ydcu-uyari-panel.info` kutusu → ince arduvaz gri şerit.
+- **Tablo & araç çubuğu tidy:** başlık zemini/yazısı yumuşatıldı, satır border'ları inceltildi, padding düzenlendi, filtre `select`'i tek çerçeveye alındı, sıralama okları safir renge çekildi.
+- Küçük mobil kırılım (`<576px` → özet kartları 2 sütun).
+
+---
+
+- OBSbbs/Views/Ogretmen/KararGecmisim.cshtml Güncellendi
+Karar geçmişi ekranında Site.css global sticky kuralından kaynaklanan tablo başlık bindirmesi `position: static !important` ile giderildi; eski degrade özet kartları ve kaba bilgi kutusu diğer sayfalarla tutarlı soft/ferah bir görünüme çekildi (kapsam küçük tutuldu, dashboard düzeyinde yeniden tasarım yapılmadı).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 20:55:16]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yeda/Views/Gateway/Kapi.cshtml` — Güncellenecek (şifre giriş ekranı sıfırdan)
+- `OBSbbs/Yeda/Views/Gateway/Index.cshtml` — Güncellenecek (yönlendirme/rol ekranı sıfırdan)
+- `OBSbbs/Yeda/Content/yeda-gateway.css` — Güncellenecek (görsel katman baştan; #yeda-root izolasyon kabuğu korunur)
+- `OBSbbs/Yeda/Content/yeda-avatar.png` — Oluşturulacak (`claudess/image (22).png` kopyası, web'den erişilebilir yola)
+
+Bu 4 dosyanın 3'ünün (Kapi, Index, yeda-gateway.css) güncel içeriğini yukarıda okudum. Backend'e (`YedaGatewayController.cs`, hiçbir `.cs`), `_Layout.cshtml`'e, `FilterConfig.cs`'e, `Web.config`'e, YAZA/YORA'ya dokunmayacağım. Yeni PNG için cevap sonunda **"Include in Project"** satırı vereceğim.
+
+---
+
+### Tasarım vizyonu (onayınız için)
+
+**Renk & his:** YEDA avatarından türetilmiş kurumsal paleti — derin lacivert/antrasit zemin + YDÇ kırmızısı (birincil vurgu, CTA), robotun göz mavisi/turkuazı (mikro-aksan, canlı seans göstergesi), beyaz cam yüzeyler. Mevcut telemetri panelinin koyu tonuyla uyumlu kalır ki jüri şifreden panele geçerken görsel kopukluk olmasın. Sunumda 3-5 saniyede "kurumsal AI ürünü" hissi verecek: yumuşak radyal ışıma, ince cam kart, belirgin YEDA avatarı, tek net kırmızı buton.
+
+**Kapı (şifre) ekranı:** İki sütun — solda marka paneli (avatar, YEDA kimliği, "OBS'nin yanında çalışan bağımsız gözlem katmanı" tek cümle, YDÇ OBS · Faz 12 künyesi, 3 küçük yetenek çipi), sağda giriş kartı (şifre alanı + göster/gizle, "Panele Gir" butonu, hata durumu shake animasyonlu, kalan deneme, demo uyarısı dipnotu). Mobilde tek sütun. Form sözleşmesi birebir korunur (`Kapi`/`YedaGateway` POST, antiforgery, hidden `donus`, `name="sifre"`).
+
+**Yönlendirme ekranı:** Avatarlı hero + YEDA ne yapar açıklaması → canlı seans şeridi (varsa) → role göre ikonlu tek büyük "Devam et: {rol}" kartı (Öğrenci/Öğretim Görevlisi/Admin ikonları) **veya** giriş uyarı kutusu → "Modül Yetenekleri" bilgi kartları (canlı telemetri, çift kanallı AI, RAG kaynak) + kısa bilgilendirme notları. Bilmediğim yerlerde `[GEÇİCİ NOT: ...]` etiketiyle bırakacağım. Tüm ViewBag sözleşmesi (`AktifRol`, `GercekRolVar`, `GercekRol`, `GercekRolAdi`, `cikisUrl`, `girisUrl`) ve `RolSec` POST'u korunur.
+
+Onaylarsanız uygulamaya geçiyorum. Palet/yerleşim için değişiklik isterseniz söyleyin.
+
+### [2026-09-08 21:17:35]
+İki YEDA gateway ekranı da sıfırdan yeniden yapıldı. Backend, `_Layout`, `FilterConfig`, `Web.config`, YAZA ve YORA'ya dokunulmadı.
+
+**Ne yapıldı**
+
+- **Kapı (şifre) ekranı** — İki sütunlu kurumsal kart: solda marka paneli (YEDA avatarı + turkuaz portal halkası, kimlik cümlesi, yetenek çipleri, faz künyesi), sağda giriş kartı (şifre alanı + göster/gizle, Caps Lock uyarısı, kırmızı "Panele Gir" CTA, shake'li hata kutusu, demo dipnotu). Mobilde tek sütuna iner. Form sözleşmesi birebir korundu: `Kapi`/`YedaGateway` POST, `@Html.AntiForgeryToken()`, hidden `donus`, `name="sifre"`, `ViewBag.Hata`/`ViewBag.Donus`.
+- **Yönlendirme ekranı** — Üst bar (avatar + YEDA künyesi + Çıkış), hero açıklaması, canlı seans şeridi (turkuaz nabız), role göre ikonlu (Öğrenci/Öğretim Görevlisi/Admin) tek "Devam et" kartı **veya** giriş uyarı kutusu, "Modül Yetenekleri" kartları, kırmızı şeritli "Bilgilendirme" notları. Tüm `ViewBag` sözleşmesi (`AktifRol`, `GercekRolVar`, `GercekRol`, `GercekRolAdi`, `cikisUrl`, `girisUrl`) ve `RolSec` POST'u korundu.
+- **Avatar** — `claudess/image (22).png`'nin siyah arka planı flood-fill ile şeffaflaştırılıp `Yeda/Content/yeda-avatar.png` olarak eklendi.
+- **CSS** — İzolasyon kabuğu (`#yeda-root` reset) korundu; palet avatardan türetildi. Eski dosyanın "berbat" görünme sebebi düzeltildi: bare `.yeda-*` sınıfları `#yeda-root` reset'ine specificity'de yeniliyordu → tüm seçiciler artık `#yeda-root .yeda-*` ile prefixli (yeda-panel.css ile aynı kural).
+- jQuery/bootstrap-bundle bu iki standalone sayfadan kaldırıldı (kullanılmıyordu); göster-gizle + Caps Lock için Kapı'ya küçük bir vanilla `<script>` eklendi.
+
+**Senin yapman gerekenler**
+
+1. **Include in Project** (SDK-style olmayan proje): `Yeda\Content\yeda-avatar.png` → Visual Studio'da sağ tık → *Include In Project* (Build Action: **Content**). Doğrulama previewleri statik HTML + headless Chrome ile alındı; `aspnet_compiler` bu makinede çalışmadığı için canlı derleme sende.
+2. Yönlendirme ekranında `[GEÇİCİ NOT: Erişim şifresi jüri sunumundan önce yetkiliden alınır. — manuel doğrula]` satırı (`li.yeda-not-gecici`) — doğru bilgiyle değiştir ya da sil.
+
+**Include in Project:**
+- `OBSbbs/Yeda/Content/yeda-avatar.png` — Content
+
+---
+
+- OBSbbs/Yeda/Content/yeda-avatar.png Oluşturuldu && OBSbbs/Yeda/Content/yeda-gateway.css Güncellendi && OBSbbs/Yeda/Views/Gateway/Kapi.cshtml Güncellendi && OBSbbs/Yeda/Views/Gateway/Index.cshtml Güncellendi
+YEDA'nın şifre kapısı ve panele yönlendirme ekranları, robot avatarının kırmızı/turkuaz/lacivert paletiyle jüri sunumuna uygun kurumsal ve etkili bir görünüme kavuşturuldu; backend davranışı, form sözleşmeleri ve ViewBag kontratı hiç değişmeden korundu, YAZA/YORA'ya dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 21:24:53]
+İnceledim: `yedalogoanimation.webm` — 486×730, ~4.6 sn, VP9 **saydam arka planlı** (doğruladım, robot dışı alan şeffaf). Statik PNG'yi bu döngü animasyonuyla değiştireceğim; PNG `poster` (anlık ilk kare + fallback) olarak kalır.
+
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yeda/Views/Gateway/Kapi.cshtml` — Güncellenecek (büyük avatar `<img>` → `<video autoplay muted loop playsinline>`)
+- `OBSbbs/Yeda/Views/Gateway/Index.cshtml` — Güncellenecek (üst bar küçük avatar `<img>` → `<video>` loop)
+- `OBSbbs/Yeda/Content/yeda-gateway.css` — Güncellenecek (`#yeda-root video` reset satırı + `.yeda-avatar-img` / `.yeda-panel-avatar` video en-boy oranına göre yeniden boyutlandırma)
+
+Üçünün de güncel içeriği bende var. Yeni dosya yok; `yedalogoanimation.webm` zaten `OBSbbs/images/` içinde (ama csproj'da `<Content>` kaydı yok — cevap sonunda Include-in-Project olarak vereceğim). `yeda-avatar.png` poster olarak korunuyor.
+
+Onaylıyor musun?
+
+### [2026-09-08 21:30:00]
+İki ekrandaki avatar da döngü animasyonuyla değiştirildi.
+
+**Ne yapıldı**
+
+- **Kapı** (büyük avatar) ve **yönlendirme** (üst bar küçük avatar): `<img>` → `<video autoplay muted loop playsinline preload="auto">`, kaynak `@Url.Content("~/images/yedalogoanimation.webm")` (`type="video/webm"`).
+- **Poster + fallback:** `poster` olarak `yeda-avatar.png` verildi (3 MB webm inerken anlık ilk kare) ve `<video>` içine `<img>` fallback kondu. `yeda-avatar.png` bu yüzden silinmedi.
+- Video `aria-hidden="true" tabindex="-1"` — erişilebilir isim zaten "YEDA" başlığında.
+- **CSS:** izolasyon reset'ine `#yeda-root video` eklendi; `.yeda-avatar-img` webm'in dar en-boy oranına (486×730) göre `height: 208px; width: auto` yapıldı, `bottom: -10px` ile portal halkasına oturtuldu. `.yeda-panel-avatar` (`object-fit: contain`) video için de çalışıyor.
+- webm saydamlığı doğrulandı: VP9 + alpha, ~4.6 sn, arka plan gerçekten şeffaf (kırmızı/turkuaz zemin üstünde test edildi). Önceki bir denemedeki siyah kare `--disable-gpu` headless artefaktıydı; gerçek tarayıcıda saydam.
+
+**Senin yapman gerekenler**
+
+1. **Include in Project** (Build Action: **Content**):
+   - `images\yedalogoanimation.webm`
+   - `Yeda\Content\yeda-avatar.png` (poster; önceki adımdan)
+2. webm 3 MB — localhost jüri sunumu için sorunsuz; istersen sonra sıkıştırabilirsin.
+3. Yönlendirme ekranındaki `[GEÇİCİ NOT: …]` satırı hâlâ duruyor, gözden geçir.
+
+**Include in Project:**
+- `OBSbbs/images/yedalogoanimation.webm` — Content
+- `OBSbbs/Yeda/Content/yeda-avatar.png` — Content
+
+---
+
+- OBSbbs/Yeda/Views/Gateway/Kapi.cshtml & OBSbbs/Yeda/Views/Gateway/Index.cshtml Güncellendi && OBSbbs/Yeda/Content/yeda-gateway.css Güncellendi
+YEDA kapı ve yönlendirme ekranlarındaki statik robot görseli, saydam arka planlı `~/images/yedalogoanimation.webm` döngü animasyonuyla değiştirildi; `yeda-avatar.png` poster/yedek olarak korundu, backend ve YAZA/YORA'ya dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

@@ -1,33 +1,56 @@
 /* ============================================================================
    YEDA Sidecar - Gateway Gorsel Katmani
    ----------------------------------------------------------------------------
-   Kapsam: yalnizca #yeda-root altindaki elemanlar.
-   Ana OBS'nin Site.css / bootstrap.min.css dosyalarina DOKUNMAZ ve
-   onlardan etkilenmemek icin kalitsal ozellikleri acikca sabitler.
+   Kapsam: yalnizca #yeda-root altindaki elemanlar. TUM seciciler #yeda-root
+   ile kapsanir (yeda-panel.css ile ayni kural) - boylece hem ana OBS'nin
+   Site.css / bootstrap.min.css dosyalarina sizmaz, hem de asagidaki izolasyon
+   reset'i (#yeda-root button/input/p/h1... ) bilesen siniflarini EZMEZ.
 
    KURAL: Bu dosyada hicbir Bootstrap sinif adi (.btn, .card, .row, .col-*,
    .d-flex ...) tanimlanmaz ve view'larda kullanilmaz. Tum YEDA elemanlari
    .yeda- onekiyle adlandirilir.
+
+   TASARIM: Palet YEDA avatarindan turetilmistir - derin lacivert/antrasit
+   zemin, YDC kirmizisi (birincil vurgu / CTA), robot gozu turkuazi (ikincil
+   aksan), kalkan lacivardi. Canli telemetri paneliyle (yeda-panel.css)
+   ayni koyu aile icinde kalir; jurinin sifreden panele gecisi kopuk olmaz.
    ========================================================================= */
 
-/* --- 1. Tasarim belirtecleri (sonraki adimlarda da yeniden kullanilacak) --- */
+/* --- 1. Tasarim belirtecleri --- */
 :root {
-    --yeda-bg: #0d1117;
-    --yeda-panel: #161b22;
-    --yeda-border: #30363d;
-    --yeda-text: #e6edf3;
-    --yeda-muted: #7d8590;
-    --yeda-accent: #58a6ff;
-    --yeda-success: #3fb950;
-    --yeda-error: #f85149;
-    --yeda-warn: #d29922;
+    --yeda-bg: #0a0e1a;
+    --yeda-bg-2: #10152a;
+    --yeda-panel: #141b30;
+    --yeda-panel-2: #1a2340;
+    --yeda-cam: rgba(255, 255, 255, .045);
+    --yeda-border: rgba(255, 255, 255, .12);
+    --yeda-border-ince: rgba(255, 255, 255, .07);
 
-    --yeda-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --yeda-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-    --yeda-radius: 8px;
+    --yeda-text: #eef1f9;
+    --yeda-muted: #9aa6c4;
+    --yeda-faint: #6b7699;
+
+    --yeda-accent: #e5352b;          /* YDC kirmizisi - birincil */
+    --yeda-accent-koyu: #bf2a22;
+    --yeda-accent-yumusak: rgba(229, 53, 43, .14);
+    --yeda-cyan: #4fd1e0;            /* robot gozu turkuazi - ikincil aksan */
+    --yeda-cyan-yumusak: rgba(79, 209, 224, .13);
+    --yeda-navy: #1c2e6e;            /* kalkan lacivardi */
+
+    --yeda-success: #35d07f;
+    --yeda-error: #ff6a60;
+    --yeda-warn: #f2b13d;
+
+    --yeda-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --yeda-font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+
+    --yeda-radius: 12px;
+    --yeda-radius-sm: 8px;
+    --yeda-radius-lg: 20px;
+    --yeda-golge: 0 24px 70px rgba(0, 0, 0, .55);
 }
 
-/* --- 2. Sayfa zemini ---------------------------------------------------- */
+/* --- 2. Sayfa zemini --- */
 html.yeda-html,
 body.yeda-body {
     margin: 0;
@@ -38,8 +61,8 @@ body.yeda-body {
 
 /* --- 3. Izolasyon kabugu ------------------------------------------------
    Kalitsal ozellikler ACIKCA sabitlenir; Bootstrap'in body/html tanimlari
-   #yeda-root icine sizamaz. box-sizing kokten kalitilmadigi icin alt
-   elemanlara ayrica verilir. */
+   #yeda-root icine sizamaz. Zemin degradesi izolasyon sinirinin uzerinde
+   boyanir. */
 #yeda-root {
     font-family: var(--yeda-font);
     font-size: 14px;
@@ -58,6 +81,12 @@ body.yeda-body {
     visibility: visible;
     list-style: none;
     background-color: var(--yeda-bg);
+    background-image:
+        radial-gradient(1100px 620px at 80% -10%, rgba(79, 209, 224, .10), transparent 60%),
+        radial-gradient(900px 640px at 8% 112%, rgba(229, 53, 43, .12), transparent 58%),
+        radial-gradient(1200px 820px at 50% 36%, rgba(28, 46, 110, .24), transparent 72%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     min-height: 100vh;
 }
 
@@ -97,15 +126,16 @@ body.yeda-body {
     font-family: var(--yeda-font-mono);
 }
 
-#yeda-root a {
-    color: var(--yeda-accent);
-    text-decoration: none;
+#yeda-root img,
+#yeda-root video {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
-#yeda-root a:hover,
-#yeda-root a:focus {
-    color: var(--yeda-accent);
-    text-decoration: underline;
+#yeda-root a {
+    color: var(--yeda-cyan);
+    text-decoration: none;
 }
 
 /* Form elemanlari font'u KALITMAZ; tarayici varsayilanina duserler. */
@@ -135,125 +165,342 @@ body.yeda-body {
     stroke-linejoin: round;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    #yeda-root * {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
 /* ========================================================================
-   4. KAPI EKRANI
+   4. KAPI EKRANI (sifre gecidi)
    ===================================================================== */
-.yeda-kapi-sayfa {
+#yeda-root .yeda-gate {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 24px;
+    padding: 32px 24px;
 }
 
-.yeda-kapi-kutu {
+#yeda-root .yeda-gate-kart {
     width: 100%;
-    max-width: 400px;
-}
-
-.yeda-kart {
-    padding: 28px 24px;
-    background-color: var(--yeda-panel);
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
     border: 1px solid var(--yeda-border);
-    border-radius: var(--yeda-radius);
+    border-radius: var(--yeda-radius-lg);
+    overflow: hidden;
+    background: rgba(16, 21, 42, .72);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--yeda-golge);
+    animation: yeda-yuksel .5s cubic-bezier(.2, .7, .3, 1) both;
 }
 
-.yeda-kapi-ikon {
-    width: 44px;
-    height: 44px;
-    margin: 0 auto 16px auto;
-    color: var(--yeda-accent);
+@keyframes yeda-yuksel {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-.yeda-kapi-ikon svg {
-    width: 100%;
-    height: 100%;
+/* --- Sol: marka paneli --- */
+#yeda-root .yeda-gate-marka {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 40px;
+    background:
+        radial-gradient(420px 300px at 20% 0%, rgba(79, 209, 224, .16), transparent 70%),
+        linear-gradient(160deg, rgba(28, 46, 110, .55), rgba(20, 27, 48, .30) 60%, rgba(229, 53, 43, .12));
+    border-right: 1px solid var(--yeda-border-ince);
 }
 
-.yeda-kapi-baslik {
-    font-size: 18px;
+#yeda-root .yeda-marka-ust {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11.5px;
     font-weight: 600;
-    text-align: center;
-    color: var(--yeda-text);
-}
-
-.yeda-kapi-altbaslik {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.6;
-    text-align: center;
+    letter-spacing: .5px;
+    text-transform: uppercase;
     color: var(--yeda-muted);
 }
 
-.yeda-kapi-form {
+#yeda-root .yeda-logo-nokta {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--yeda-accent);
+    box-shadow: 0 0 0 4px var(--yeda-accent-yumusak), 0 0 12px rgba(229, 53, 43, .6);
+    flex: none;
+}
+
+#yeda-root .yeda-avatar-cerceve {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 26px 0 20px;
+}
+
+#yeda-root .yeda-avatar-disk {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(79, 209, 224, .28), rgba(28, 46, 110, .20) 52%, transparent 74%);
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+
+#yeda-root .yeda-avatar-halo {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(79, 209, 224, .32);
+    animation: yeda-nabiz 3.4s ease-in-out infinite;
+}
+
+@keyframes yeda-nabiz {
+    0%, 100% { transform: scale(1); opacity: .5; }
+    50%      { transform: scale(1.045); opacity: .85; }
+}
+
+#yeda-root .yeda-avatar-img {
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    transform: translateX(-50%);
+    height: 208px;
+    width: auto;
+    max-width: none;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .5));
+}
+
+#yeda-root .yeda-marka-ad {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    line-height: 1.1;
+    color: #fff;
+}
+
+#yeda-root .yeda-marka-tanim {
+    max-width: 340px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-cip-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 22px;
 }
 
-.yeda-etiket {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: 500;
+#yeda-root .yeda-cip {
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--yeda-cyan);
+    background: var(--yeda-cyan-yumusak);
+    border: 1px solid rgba(79, 209, 224, .28);
+    border-radius: 999px;
+}
+
+#yeda-root .yeda-marka-faz {
+    margin-top: 26px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yeda-faint);
+}
+
+/* --- Sag: giris paneli --- */
+#yeda-root .yeda-gate-giris {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 40px;
+    background: linear-gradient(180deg, var(--yeda-panel), var(--yeda-bg-2));
+}
+
+#yeda-root .yeda-giris-etiket-ust {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-giris-baslik {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+}
+
+#yeda-root .yeda-giris-altmetin {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.65;
     color: var(--yeda-muted);
 }
 
-.yeda-girdi {
+#yeda-root .yeda-giris-form {
+    margin-top: 22px;
+}
+
+#yeda-root .yeda-etiket {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-sifre-sar {
+    position: relative;
+}
+
+#yeda-root .yeda-girdi {
     display: block;
     width: 100%;
-    padding: 9px 12px;
-    background-color: var(--yeda-bg);
+    padding: 11px 44px 11px 13px;
+    background-color: #080b16;
     border: 1px solid var(--yeda-border);
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-text);
+    font-size: 14px;
+    letter-spacing: .5px;
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.yeda-girdi::placeholder {
-    color: var(--yeda-muted);
+#yeda-root .yeda-girdi::placeholder {
+    color: var(--yeda-faint);
     opacity: 1;
+    letter-spacing: 2px;
 }
 
-.yeda-girdi:focus {
-    border-color: var(--yeda-accent);
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, .25);
+#yeda-root .yeda-girdi:focus {
+    border-color: var(--yeda-cyan);
+    box-shadow: 0 0 0 3px var(--yeda-cyan-yumusak);
 }
 
-.yeda-btn {
-    display: block;
-    width: 100%;
-    margin-top: 16px;
-    padding: 10px 14px;
-    background-color: var(--yeda-accent);
-    border: 1px solid var(--yeda-accent);
+#yeda-root .yeda-goster-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--yeda-faint);
     border-radius: 6px;
-    color: #0d1117;
-    font-weight: 600;
-    text-align: center;
     cursor: pointer;
-    transition: filter .15s ease;
+    transition: color .15s ease, background-color .15s ease;
 }
 
-.yeda-btn:hover {
-    filter: brightness(1.12);
+#yeda-root .yeda-goster-btn:hover {
+    color: var(--yeda-cyan);
+    background-color: var(--yeda-cyan-yumusak);
 }
 
-.yeda-btn:active {
-    filter: brightness(.94);
+#yeda-root .yeda-goster-btn svg {
+    width: 17px;
+    height: 17px;
 }
 
-.yeda-btn:focus-visible {
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, .35);
+#yeda-root .yeda-goster-btn .yeda-goz-kapa {
+    display: none;
 }
 
-.yeda-uyari {
-    margin-bottom: 18px;
-    padding: 10px 12px;
-    background-color: rgba(248, 81, 73, .12);
-    border: 1px solid var(--yeda-error);
-    border-radius: 6px;
+#yeda-root .yeda-goster-btn.yeda-goster--acik .yeda-goz-ac {
+    display: none;
+}
+
+#yeda-root .yeda-goster-btn.yeda-goster--acik .yeda-goz-kapa {
+    display: block;
+}
+
+#yeda-root .yeda-capslock {
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--yeda-warn);
+}
+
+#yeda-root .yeda-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: linear-gradient(180deg, #ec4b40, var(--yeda-accent-koyu));
+    border: 1px solid var(--yeda-accent-koyu);
+    border-radius: var(--yeda-radius-sm);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: .4px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(229, 53, 43, .3);
+    transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+
+#yeda-root .yeda-btn svg {
+    width: 16px;
+    height: 16px;
+    transition: transform .14s ease;
+}
+
+#yeda-root .yeda-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 30px rgba(229, 53, 43, .4);
+}
+
+#yeda-root .yeda-btn:hover svg {
+    transform: translateX(3px);
+}
+
+#yeda-root .yeda-btn:active {
+    transform: translateY(0);
+    filter: brightness(.96);
+}
+
+#yeda-root .yeda-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .3), 0 10px 24px rgba(229, 53, 43, .3);
+}
+
+#yeda-root .yeda-uyari {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 18px;
+    padding: 11px 13px;
+    background-color: rgba(255, 106, 96, .12);
+    border: 1px solid rgba(255, 106, 96, .5);
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-error);
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
     animation: yeda-shake .32s ease;
+}
+
+#yeda-root .yeda-uyari svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 1px;
 }
 
 @keyframes yeda-shake {
@@ -264,259 +511,512 @@ body.yeda-body {
     80% { transform: translateX(3px); }
 }
 
-.yeda-dipnot {
-    margin-top: 14px;
+#yeda-root .yeda-dipnot {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--yeda-border-ince);
     font-size: 11px;
-    line-height: 1.6;
-    text-align: center;
-    color: var(--yeda-muted);
+    line-height: 1.65;
+    color: var(--yeda-faint);
+}
+
+@media (max-width: 860px) {
+    #yeda-root .yeda-gate-kart {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 440px;
+    }
+
+    #yeda-root .yeda-gate-marka {
+        padding: 34px 30px 30px;
+        text-align: center;
+        border-right: none;
+        border-bottom: 1px solid var(--yeda-border-ince);
+    }
+
+    #yeda-root .yeda-marka-ust {
+        justify-content: center;
+    }
+
+    #yeda-root .yeda-avatar-cerceve {
+        margin: 20px auto 16px;
+    }
+
+    #yeda-root .yeda-marka-tanim {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #yeda-root .yeda-cip-liste {
+        justify-content: center;
+    }
+
+    #yeda-root .yeda-gate-giris {
+        padding: 32px 30px;
+    }
 }
 
 /* ========================================================================
-   5. PANEL (Index) EKRANI
+   5. YONLENDIRME EKRANI (Index - kapi gecildikten sonra)
    ===================================================================== */
-.yeda-sayfa {
-    max-width: 1080px;
+#yeda-root .yeda-panel-sayfa {
+    max-width: 960px;
     margin: 0 auto;
-    padding: 40px 24px 56px 24px;
+    padding: 30px 24px 60px;
 }
 
-.yeda-hero {
-    position: relative;
-    padding-right: 90px;
+#yeda-root .yeda-panel-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--yeda-border-ince);
 }
 
-.yeda-hero-baslik {
-    font-size: 40px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: var(--yeda-text);
+#yeda-root .yeda-panel-marka {
+    display: flex;
+    align-items: center;
+    gap: 13px;
 }
 
-.yeda-hero-metin {
-    max-width: 640px;
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--yeda-muted);
-}
-
-.yeda-cikis-link {
-    position: absolute;
-    top: 4px;
-    right: 0;
-    padding: 5px 10px;
+#yeda-root .yeda-panel-avatar {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    object-position: center bottom;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 32%, rgba(79, 209, 224, .3), rgba(28, 46, 110, .22) 58%, transparent 80%);
     border: 1px solid var(--yeda-border);
-    border-radius: 6px;
-    font-size: 12px;
-    color: var(--yeda-muted);
+    flex: none;
 }
 
-.yeda-cikis-link:hover {
-    border-color: var(--yeda-error);
-    color: var(--yeda-error);
+#yeda-root .yeda-panel-ad {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1.2;
+    color: #fff;
+}
+
+#yeda-root .yeda-panel-kunye {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    letter-spacing: .3px;
+    color: var(--yeda-faint);
+}
+
+#yeda-root .yeda-cikis-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border: 1px solid var(--yeda-border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--yeda-muted);
+    flex: none;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+
+#yeda-root .yeda-cikis-link svg {
+    width: 14px;
+    height: 14px;
+}
+
+#yeda-root .yeda-cikis-link:hover {
+    border-color: var(--yeda-accent);
+    color: var(--yeda-accent);
+    background-color: var(--yeda-accent-yumusak);
     text-decoration: none;
 }
 
-.yeda-serit {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-top: 20px;
-    padding: 8px 12px;
-    background-color: var(--yeda-panel);
-    border: 1px solid var(--yeda-border);
-    border-left: 3px solid var(--yeda-success);
-    border-radius: 6px;
-    font-size: 12px;
+#yeda-root .yeda-hero {
+    padding: 30px 0 4px;
+}
+
+#yeda-root .yeda-hero-baslik {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    line-height: 1.2;
+    color: #fff;
+}
+
+#yeda-root .yeda-hero-metin {
+    max-width: 680px;
+    margin-top: 11px;
+    font-size: 13.5px;
+    line-height: 1.75;
     color: var(--yeda-muted);
 }
 
-.yeda-serit-rol {
-    font-weight: 600;
-    color: var(--yeda-success);
+#yeda-root .yeda-serit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 22px;
+    padding: 11px 15px;
+    background: linear-gradient(180deg, var(--yeda-panel), var(--yeda-bg-2));
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-cyan);
+    border-radius: var(--yeda-radius-sm);
+    font-size: 12.5px;
+    color: var(--yeda-muted);
 }
 
-.yeda-mono {
+#yeda-root .yeda-serit-nokta {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--yeda-cyan);
+    box-shadow: 0 0 0 4px var(--yeda-cyan-yumusak);
+    flex: none;
+    animation: yeda-nabiz 2.6s ease-in-out infinite;
+}
+
+#yeda-root .yeda-serit-metin strong {
+    font-weight: 700;
+    color: var(--yeda-cyan);
+}
+
+#yeda-root .yeda-serit-ayrac {
+    margin: 0 6px;
+    color: var(--yeda-faint);
+}
+
+#yeda-root .yeda-serit-link {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-serit-link:hover {
+    color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-mono {
     font-family: var(--yeda-font-mono);
     font-size: 12px;
     color: var(--yeda-text);
 }
 
-.yeda-bolum-baslik {
-    margin-top: 34px;
-    margin-bottom: 14px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 1px;
+#yeda-root .yeda-bolum-baslik {
+    margin: 34px 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
-    color: var(--yeda-muted);
+    color: var(--yeda-faint);
 }
 
-/* --- Rol karti izgarasi: masaustu 4 / tablet 2 / mobil 1 --- */
-.yeda-izgara {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+/* --- Devam et karti --- */
+#yeda-root .yeda-devam-sar {
+    max-width: 620px;
 }
 
-@media (max-width: 991px) {
-    .yeda-izgara {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 575px) {
-    .yeda-izgara {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .yeda-hero-baslik {
-        font-size: 30px;
-    }
-}
-
-.yeda-rol-form {
+#yeda-root .yeda-devam-form {
     display: block;
-    height: 100%;
 }
 
-.yeda-rol-kart {
-    display: block;
+#yeda-root .yeda-devam-kart {
+    display: flex;
+    align-items: center;
+    gap: 18px;
     width: 100%;
-    height: 100%;
-    padding: 18px 16px;
-    background-color: var(--yeda-panel);
+    padding: 20px;
+    text-align: left;
+    background: linear-gradient(180deg, var(--yeda-panel-2), var(--yeda-panel));
     border: 1px solid var(--yeda-border);
     border-radius: var(--yeda-radius);
-    text-align: left;
     cursor: pointer;
     transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
-.yeda-rol-kart:hover {
-    transform: translateY(-3px);
+#yeda-root .yeda-devam-kart:hover {
+    transform: translateY(-2px);
     border-color: var(--yeda-accent);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .38);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .45), 0 0 0 1px var(--yeda-accent-yumusak);
 }
 
-.yeda-rol-kart:focus-visible {
-    border-color: var(--yeda-accent);
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, .3);
+#yeda-root .yeda-devam-kart:focus-visible {
+    border-color: var(--yeda-cyan);
+    box-shadow: 0 0 0 3px var(--yeda-cyan-yumusak);
 }
 
-.yeda-rol-ikon {
-    width: 26px;
-    height: 26px;
-    margin-bottom: 12px;
+#yeda-root .yeda-devam-ikon {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
     color: var(--yeda-accent);
+    background: var(--yeda-accent-yumusak);
+    border: 1px solid rgba(229, 53, 43, .3);
 }
 
-.yeda-rol-ikon svg {
-    width: 100%;
-    height: 100%;
+#yeda-root .yeda-devam-ikon svg {
+    width: 25px;
+    height: 25px;
 }
 
-.yeda-rol-ad {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--yeda-text);
+#yeda-root .yeda-devam-govde {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-.yeda-rol-aciklama {
+#yeda-root .yeda-devam-ust {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yeda-faint);
+}
+
+#yeda-root .yeda-devam-ad {
+    display: block;
+    margin-top: 3px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+#yeda-root .yeda-devam-aciklama {
+    display: block;
     margin-top: 5px;
     font-size: 12px;
     line-height: 1.55;
     color: var(--yeda-muted);
 }
 
-/* --- Dekoratif ozellik kutulari (tiklanabilir degil) --- */
-.yeda-bilgi-izgara {
+#yeda-root .yeda-devam-git {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--yeda-faint);
+    transition: transform .16s ease, color .16s ease;
+}
+
+#yeda-root .yeda-devam-git svg {
+    width: 18px;
+    height: 18px;
+}
+
+#yeda-root .yeda-devam-kart:hover .yeda-devam-git {
+    color: var(--yeda-accent);
+    transform: translateX(4px);
+}
+
+/* --- Giris gerekli uyari kutusu --- */
+#yeda-root .yeda-giris-uyari {
+    display: flex;
+    gap: 16px;
+    max-width: 620px;
+    padding: 20px;
+    background: linear-gradient(180deg, var(--yeda-panel), var(--yeda-bg-2));
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-cyan);
+    border-radius: var(--yeda-radius);
+}
+
+#yeda-root .yeda-giris-uyari-ikon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: var(--yeda-cyan);
+    background: var(--yeda-cyan-yumusak);
+    border: 1px solid rgba(79, 209, 224, .28);
+}
+
+#yeda-root .yeda-giris-uyari-ikon svg {
+    width: 22px;
+    height: 22px;
+}
+
+#yeda-root .yeda-giris-uyari-baslik {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
+}
+
+#yeda-root .yeda-giris-uyari-metin {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-giris-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 9px 16px;
+    background: linear-gradient(180deg, #ec4b40, var(--yeda-accent-koyu));
+    border-radius: var(--yeda-radius-sm);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(229, 53, 43, .28);
+    transition: transform .14s ease, filter .14s ease;
+}
+
+#yeda-root .yeda-giris-link svg {
+    width: 14px;
+    height: 14px;
+}
+
+#yeda-root .yeda-giris-link:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    text-decoration: none;
+    color: #fff;
+}
+
+/* --- Modul yetenekleri --- */
+#yeda-root .yeda-bilgi-izgara {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
+}
+
+#yeda-root .yeda-bilgi-kutu {
+    padding: 18px 16px;
+    background: var(--yeda-cam);
+    border: 1px solid var(--yeda-border-ince);
+    border-radius: var(--yeda-radius);
+}
+
+#yeda-root .yeda-bilgi-ikon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--yeda-cyan);
+    background: var(--yeda-cyan-yumusak);
+}
+
+#yeda-root .yeda-bilgi-ikon svg {
+    width: 17px;
+    height: 17px;
+}
+
+#yeda-root .yeda-bilgi-baslik {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yeda-text);
+}
+
+#yeda-root .yeda-bilgi-metin {
+    margin-top: 5px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--yeda-muted);
+}
+
+/* --- Bilgilendirme notlari --- */
+#yeda-root .yeda-not-serit {
+    margin-top: 26px;
+    padding: 18px 20px;
+    background: var(--yeda-cam);
+    border: 1px solid var(--yeda-border-ince);
+    border-left: 3px solid var(--yeda-accent);
+    border-radius: var(--yeda-radius-sm);
+}
+
+#yeda-root .yeda-not-baslik {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--yeda-accent);
+}
+
+#yeda-root .yeda-not-liste {
+    display: grid;
+    gap: 8px;
+}
+
+#yeda-root .yeda-not-liste li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-not-liste li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--yeda-cyan);
+}
+
+#yeda-root .yeda-not-liste li.yeda-not-gecici {
+    color: var(--yeda-warn);
+}
+
+#yeda-root .yeda-not-liste li.yeda-not-gecici::before {
+    background: var(--yeda-warn);
+}
+
+#yeda-root .yeda-alt-not {
+    margin-top: 26px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--yeda-faint);
 }
 
 @media (max-width: 767px) {
-    .yeda-bilgi-izgara {
+    #yeda-root .yeda-bilgi-izgara {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    #yeda-root .yeda-hero-baslik {
+        font-size: 23px;
+    }
+
+    #yeda-root .yeda-serit-link {
+        margin-left: 0;
     }
 }
 
-.yeda-bilgi-kutu {
-    padding: 14px 16px;
-    background-color: var(--yeda-panel);
-    border: 1px solid var(--yeda-border);
-    border-radius: var(--yeda-radius);
-}
-
-.yeda-bilgi-baslik {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--yeda-text);
-}
-
-.yeda-bilgi-metin {
-    margin-top: 4px;
-    font-size: 12px;
-    line-height: 1.55;
-    color: var(--yeda-muted);
-}
-
-.yeda-alt-not {
-    margin-top: 30px;
-    font-size: 11px;
-    line-height: 1.6;
-    color: var(--yeda-muted);
-}
-
-/* --- Tek "Devam et" karti: izgara kolonlarina yayilmasin, dar kalsin --- */
-.yeda-izgara--tek {
-    grid-template-columns: minmax(0, 420px);
-}
-
-@media (max-width: 575px) {
-    .yeda-izgara--tek {
-        grid-template-columns: minmax(0, 1fr);
+@media (max-width: 520px) {
+    #yeda-root .yeda-devam-kart {
+        flex-wrap: wrap;
+        gap: 14px;
     }
-}
 
-/* --- Giris yapilmamis kullaniciya gosterilen uyari kutusu --- */
-.yeda-giris-uyari {
-    max-width: 520px;
-    padding: 18px 18px 20px;
-    background-color: var(--yeda-panel);
-    border: 1px solid var(--yeda-border);
-    border-left: 3px solid var(--yeda-accent);
-    border-radius: var(--yeda-radius);
-}
+    #yeda-root .yeda-devam-git {
+        display: none;
+    }
 
-.yeda-giris-uyari-baslik {
-    margin: 0 0 6px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--yeda-text);
-}
-
-.yeda-giris-uyari-metin {
-    margin: 0 0 14px;
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--yeda-muted);
-}
-
-.yeda-giris-link {
-    display: inline-block;
-    padding: 8px 16px;
-    background-color: var(--yeda-accent);
-    border-radius: 6px;
-    color: #0d1117;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.yeda-giris-link:hover {
-    filter: brightness(1.08);
+    #yeda-root .yeda-giris-uyari {
+        flex-direction: column;
+        gap: 12px;
+    }
 }

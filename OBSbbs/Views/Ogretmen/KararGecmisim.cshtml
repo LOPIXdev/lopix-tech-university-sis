@@ -4,33 +4,43 @@
     var kararlar = Model.Kararlar ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.KararSatiriViewModel>();
 }
 
-<div class="container-fluid">
+<div class="container-fluid px-0 ydash-karar-gecmis">
 
     <div class="ydcu-sayfa-baslik-satir">
         <h1>Onay / Red Karar Geçmişim</h1>
-        <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary">
+        <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary btn-sm">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
             <span>Panele Dön</span>
         </a>
     </div>
 
-    <div class="ydcu-uyari-panel info mb-3">
+    <div class="ydash-not-serit">
         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
         <div>Yalnızca <strong>sizin</strong> verdiğiniz onay ve red kararları listelenir; tüm dönemleri kapsar. Bu ekran salt-okunurdur.</div>
     </div>
 
-    <div class="ydcu-istatistik-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.25rem; display:grid;">
-        <div class="ydcu-istatistik-karti yesil" style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#059669,#047857);">
-            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Toplam Onay</div>
-            <div style="font-size:2rem; font-weight:800; line-height:1;">@Model.ToplamOnay</div>
+    <div class="ydash-ozet-grid">
+        <div class="ydash-ozet-kart onay">
+            <div class="ydash-ozet-ust">
+                <span class="ydash-ozet-ikon">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <span class="ydash-ozet-etiket">Toplam Onay</span>
+            </div>
+            <span class="ydash-ozet-deger">@Model.ToplamOnay</span>
         </div>
-        <div class="ydcu-istatistik-karti kirmizi" style="border-radius:12px; padding:1.1rem 1.3rem; color:#fff; background:linear-gradient(135deg,#E11D48,#9F1239);">
-            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; margin-bottom:.35rem;">Toplam Red</div>
-            <div style="font-size:2rem; font-weight:800; line-height:1;">@Model.ToplamRed</div>
+        <div class="ydash-ozet-kart red">
+            <div class="ydash-ozet-ust">
+                <span class="ydash-ozet-ikon">
+                    <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </span>
+                <span class="ydash-ozet-etiket">Toplam Red</span>
+            </div>
+            <span class="ydash-ozet-deger">@Model.ToplamRed</span>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card ydash-tablo-kart">
         <div class="card-header ydcu-danisanlar-header">
             <span class="ydcu-danisanlar-baslik">Kararlar</span>
         </div>
@@ -120,33 +130,64 @@
 </div>
 
 <style>
-    .ydcu-sayfa-baslik-satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem; margin-bottom: 1.1rem; }
-    .ydcu-sayfa-baslik-satir h1 { font-size: 1.35rem; font-weight: 800; color: var(--ydcu-antrasit); margin: 0; }
+    .ydcu-sayfa-baslik-satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem; margin-bottom: 1rem; }
+    .ydcu-sayfa-baslik-satir h1 { font-size: 1.3rem; font-weight: 800; color: var(--ydcu-antrasit); margin: 0; }
     .ydcu-sayfa-baslik-satir .btn { display: inline-flex; align-items: center; gap: .4rem; }
 
-    .ydcu-uyari-panel { display: flex; align-items: flex-start; gap: .65rem; border-radius: 10px; padding: .9rem 1.1rem; font-size: .85rem; }
-    .ydcu-uyari-panel.info { background: var(--ydcu-bilgi-zemin); border: 1px solid var(--ydcu-bilgi-border); color: var(--ydcu-bilgi-yazi); }
+    /* Bilgi şeridi (eski kaba .ydcu-uyari-panel.info yerine sade) */
+    .ydash-not-serit { display: flex; align-items: flex-start; gap: .55rem; background: #F1F5F9; border: 1px solid #E2E8F0; color: #475569; border-radius: 10px; padding: .7rem .9rem; font-size: .8rem; margin-bottom: 1.1rem; }
+    .ydash-not-serit .svg-ikon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: #94A3B8; }
+
+    /* Özet kartları (eski ağır degrade yerine soft) */
+    .ydash-ozet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; margin-bottom: 1.1rem; }
+    .ydash-ozet-kart { display: flex; flex-direction: column; gap: .45rem; background: #fff; border: 1px solid #E7EAF0; border-radius: 14px; padding: 1rem 1.15rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+    .ydash-ozet-ust { display: flex; align-items: center; gap: .55rem; }
+    .ydash-ozet-ikon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ydash-ozet-ikon .svg-ikon { width: 17px; height: 17px; stroke-width: 2.4; }
+    .ydash-ozet-kart.onay .ydash-ozet-ikon { background: #D1FAE5; color: #047857; }
+    .ydash-ozet-kart.red .ydash-ozet-ikon { background: #FEE2E2; color: #B91C1C; }
+    .ydash-ozet-etiket { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748B; }
+    .ydash-ozet-deger { font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--ydcu-antrasit); }
+    .ydash-ozet-kart.onay .ydash-ozet-deger { color: #047857; }
+    .ydash-ozet-kart.red .ydash-ozet-deger { color: #B91C1C; }
+
+    .ydash-tablo-kart { border: 1px solid #E7EAF0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+    .ydash-tablo-kart .card-header { background: #fff; border-bottom: 1px solid #F1F3F7; }
 
     .ydcu-danisanlar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
-    .ydcu-danisanlar-baslik { font-weight: 700; color: var(--ydcu-antrasit); }
+    .ydcu-danisanlar-baslik { font-weight: 700; color: var(--ydcu-antrasit); font-size: .95rem; }
 
     .ydcu-tablo-arac-cubugu { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .85rem 1.1rem; margin-bottom: 1rem; }
     .ydcu-arac-sol { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
     .ydcu-sayfa-uzunluk, .ydcu-arama-kutusu { display: flex; align-items: center; gap: .5rem; font-size: .82rem; color: var(--ydcu-celik); }
-    .ydcu-sayfa-uzunluk select, .ydcu-arama-kutusu input { border: 1px solid var(--ydcu-gumus); border-radius: 8px; padding: .35rem .6rem; font-size: .82rem; }
+    .ydcu-sayfa-uzunluk select, .ydcu-arama-kutusu input, .ydcu-bekleyen-filtre select { border: 1px solid var(--ydcu-gumus); border-radius: 8px; padding: .35rem .6rem; font-size: .82rem; }
+    .ydcu-sayfa-uzunluk select:focus, .ydcu-arama-kutusu input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 .15rem rgba(37, 99, 235, .14); }
 
-    .ydcu-bekleyen-filtre { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .32rem .7rem; border: 1px solid var(--ydcu-gumus); border-radius: 999px; background: #fff; }
+    .ydcu-bekleyen-filtre { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: 0; border: 1px solid var(--ydcu-gumus); border-radius: 8px; background: #fff; overflow: hidden; }
+    .ydcu-bekleyen-filtre select { border: 0 !important; background: transparent; font-weight: 600; }
 
-    #kararTablosu thead th { background: #F1F5F9; color: var(--ydcu-antrasit); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; border-bottom: 1px solid var(--ydcu-gumus); }
+    /* KRİTİK: tablo başlığı SABİTLENMEZ (Site.css global sticky kuralını ezer). */
+    #kararTablosu thead, #kararTablosu thead tr, #kararTablosu thead th, .ydash-karar-gecmis thead th {
+        position: static !important; top: auto !important; transform: none !important; margin: 0 !important; z-index: auto !important; box-shadow: none !important;
+    }
+
+    #kararTablosu thead th { background: #F8FAFC; color: #475569; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; border-top: 0; border-bottom: 1px solid #E2E8F0; padding: .6rem .75rem; }
+    #kararTablosu tbody td { vertical-align: middle; border-top: 0; border-bottom: 1px solid #F1F3F7; padding: .6rem .75rem; }
+    #kararTablosu tbody tr:last-child td { border-bottom: 0; }
+
     .ydcu-veri-tablosu thead th[data-sort] { cursor: pointer; user-select: none; position: relative; padding-right: 1.1rem; }
     .ydcu-veri-tablosu thead th[data-sort]:after { content: "\2195"; position: absolute; right: .4rem; opacity: .4; font-size: .7rem; }
-    .ydcu-veri-tablosu thead th[data-sort][data-yon="asc"]:after { content: "\2191"; opacity: 1; color: var(--ydcu-bordo); }
-    .ydcu-veri-tablosu thead th[data-sort][data-yon="desc"]:after { content: "\2193"; opacity: 1; color: var(--ydcu-bordo); }
-    #kararTablosu tbody td { vertical-align: middle; }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="asc"]:after { content: "\2191"; opacity: 1; color: #2563EB; }
+    .ydcu-veri-tablosu thead th[data-sort][data-yon="desc"]:after { content: "\2193"; opacity: 1; color: #2563EB; }
 
     .ydcu-tablo-alt-cubuk { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: .9rem; font-size: .8rem; }
     .ydcu-sayfalama { display: flex; align-items: center; gap: .6rem; }
     .ydcu-sayfa-no { font-weight: 700; color: var(--ydcu-antrasit); font-size: .8rem; }
+
+    @@media (max-width: 575.98px) {
+        .ydash-ozet-grid { grid-template-columns: 1fr 1fr; }
+        .ydash-ozet-deger { font-size: 1.5rem; }
+    }
 </style>
 
 @section Scripts {

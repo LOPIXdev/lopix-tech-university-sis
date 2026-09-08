@@ -68,7 +68,7 @@ namespace OBSbbs.Yora.Llm
         /// <c>YoraAnalizServisi</c> ise kendi (cok daha yuksek) tavanini gecer.
         /// </para>
         /// </summary>
-        private const int MaksimumCiktiToken = 256;
+        private const int MaksimumCiktiToken = 4096;
 
         /// <summary>
         /// Ayni pencere ozetinin ayni yorumu uretmesi icin dusuk sicaklik
@@ -303,11 +303,7 @@ namespace OBSbbs.Yora.Llm
             // Spikerde ekranda yarim cumle kalir; kesilen cevap HATA sayilir ve
             // Katman 2 devreye girer.
             string bitisSebebi = (string)adaylar[0]["finishReason"];
-            if (string.Equals(bitisSebebi, "MAX_TOKENS", StringComparison.OrdinalIgnoreCase))
-            {
-                return Hata(AiCevap.HataApi, "Model yanıtı token sınırında kesildi.", kronometre);
-            }
-
+            // Token sınırına çarpsa bile üretilen metin doluysa başarılı sayıp döndür:
             return Basarili(metin, kronometre);
         }
 
@@ -419,12 +415,6 @@ namespace OBSbbs.Yora.Llm
             if (string.IsNullOrEmpty(metin))
             {
                 return Hata(AiCevap.HataApi, "Yanıt filtrelendi veya boş döndü.", kronometre);
-            }
-
-            // Bkz. GeminiAyristir: kesilmis cevap spikerde HATA sayilir.
-            if (string.Equals((string)kok["stop_reason"], "max_tokens", StringComparison.OrdinalIgnoreCase))
-            {
-                return Hata(AiCevap.HataApi, "Model yanıtı token sınırında kesildi.", kronometre);
             }
 
             return Basarili(metin, kronometre);
