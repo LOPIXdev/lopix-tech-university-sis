@@ -374,10 +374,17 @@
                 adet = window.yedaTelemetry.kayitlar().length;
             }
 
-            window.yedaAsistan.mesajEkle(
-                "sistem",
-                "YEDA hazır. Bu seansta " + adet + " istek izleniyor."
-            );
+            // Yeni yuzey: karsilama ayri bir "bos durum" hero'su olarak cizilir
+            // (sohbet gecmisine mesaj olarak EKLENMEZ). Eski surumle uyum icin
+            // karsilama() yoksa onceki davranisa (sistem mesaji) duselir.
+            if (typeof window.yedaAsistan.karsilama === "function") {
+                window.yedaAsistan.karsilama(adet);
+            } else {
+                window.yedaAsistan.mesajEkle(
+                    "sistem",
+                    "YEDA hazır. Bu seansta " + adet + " istek izleniyor."
+                );
+            }
         } catch (e) {
             hataLog(e);
         }

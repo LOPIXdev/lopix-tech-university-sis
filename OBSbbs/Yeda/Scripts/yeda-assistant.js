@@ -44,6 +44,21 @@
     var textareaEl = null;
     var gonderBtnEl = null;
 
+    // --- Bos durum (karsilama hero'su) + mikrofon ---
+    var bosEl = null;            // .yeda-asistan-bos kapsayici
+    var bosMetinEl = null;       // seans ozeti satiri
+    var bosVideoEl = null;       // yedachatanimation.webm (lazy)
+    var chatAnimUrl = "";        // #yeda-root[data-chat-anim-url]
+    var chatAnimYuklendi = false;
+    var gecmisYukleniyor = false; // gecmis render'i sirasinda giris animasyonu kapali
+
+    var mikBtnEl = null;
+    var mikDurumEl = null;
+    var taniyici = null;         // SpeechRecognition ornegi (webkit dahil)
+    var mikDinliyor = false;
+    var mikBaslangicMetni = "";
+    var mikDurumZamanlayici = null;
+
     // Sayfa yenilenirse sohbet gecmisi sessionStorage'dan geri yuklenir.
     // gecmisYukleHam bir "function" bildirimidir (hoisting sayesinde asagida
     // tanimlanmis olsa da burada guvenle cagrilabilir); okunamazsa (ozel
@@ -205,15 +220,22 @@
     function gecmisiRenderEt() {
         try {
             if (mesajlar.length === 0) {
+                bosGuncelle();
                 return;
             }
 
+            // Toplu geri yukleme: her baloncuk tek tek "giris" animasyonuyla
+            // akmasin (sarsintili gorunur); bayrakla kapatilir.
+            gecmisYukleniyor = true;
             for (var i = 0; i < mesajlar.length; i++) {
                 baloncukCiz(mesajlar[i]);
             }
+            gecmisYukleniyor = false;
 
+            bosGuncelle();
             dibeKay();
         } catch (e) {
+            gecmisYukleniyor = false;
             hataLog(e);
         }
     }
@@ -319,9 +341,60 @@
         if (okunmamis > 0) {
             balonRozetEl.hidden = false;
             balonRozetEl.textContent = okunmamis > 99 ? "99+" : String(okunmamis);
+            if (balonEl) { balonEl.classList.add("yeda-balon--uyari"); }
         } else {
             balonRozetEl.hidden = true;
             balonRozetEl.textContent = "0";
+            if (balonEl) { balonEl.classList.remove("yeda-balon--uyari"); }
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Bos durum (karsilama hero'su)
+    // ---------------------------------------------------------------
+    function bosGuncelle() {
+        try {
+            if (!bosEl) { return; }
+            bosEl.hidden = (mesajlar.length !== 0);
+        } catch (e) {
+            hataLog(e);
+        }
+    }
+
+    /// <summary>
+    /// yeda-engine.js karsilamaBas() tarafindan cagrilir. Karsilama artik
+    /// sohbet gecmisine bir "sistem" mesaji olarak EKLENMEZ; bunun yerine
+    /// mesaj listesi bosken gorunen hero'nun alt satiri guncellenir.
+    /// </summary>
+    function karsilama(adet) {
+        try {
+            var n = (typeof adet === "number" && adet >= 0) ? adet : 0;
+            if (bosMetinEl) {
+                bosMetinEl.textContent = n === 0
+                    ? "Bu seansta henüz istek yok. Sistemde gez, sonra bana sor."
+                    : ("Bu seansta " + n + " istek izleniyor. Yaz ya da mikrofona bas.");
+            }
+            bosGuncelle();
+        } catch (e) {
+            hataLog(e);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // yedachatanimation.webm — panel ilk acildiginda yuklenir (lazy).
+    // ---------------------------------------------------------------
+    function chatAnimYukle() {
+        try {
+            if (chatAnimYuklendi || !bosVideoEl || !chatAnimUrl) { return; }
+            chatAnimYuklendi = true;
+            bosVideoEl.setAttribute("src", chatAnimUrl);
+            try { bosVideoEl.load(); } catch (e) { /* yoksay */ }
+            var oyn = bosVideoEl.play();
+            if (oyn && typeof oyn.catch === "function") {
+                oyn.catch(function () { /* autoplay engellenmis olabilir; sorun degil */ });
+            }
+        } catch (e) {
+            hataLog(e);
         }
     }
 
@@ -401,6 +474,11 @@
 
         var sar = document.createElement("div");
         sar.className = "yeda-msj yeda-msj--" + kayit.kimden;
+        // Tek tek gelen mesajlar yumusak bir "giris" animasyonuyla akar;
+        // toplu gecmis geri yuklemesinde (gecmisYukleniyor) kapalidir.
+        if (!gecmisYukleniyor) {
+            sar.className += " yeda-msj--gir";
+        }
 
         var govde = document.createElement("div");
         govde.className = "yeda-msj-govde";
@@ -463,6 +541,7 @@
 
             mesajlar.push(kayit);
             baloncukCiz(kayit);
+            bosGuncelle();
             gecmisKaydet();
 
             if (tur === "yeda" && !panelAcik) {
@@ -481,13 +560,23 @@
     function temizle() {
         try {
             mesajlar = [];
-            bosalt(mesajlarEl);
+            // Yalnizca mesaj baloncuklarini kaldir; bos-durum hero'su ve
+            // "yeni mesaj" dugmesi mesajlarEl'in kalici cocuklaridir.
+            if (mesajlarEl) {
+                var baloncuklar = mesajlarEl.querySelectorAll(".yeda-msj");
+                for (var i = baloncuklar.length - 1; i >= 0; i--) {
+                    if (baloncuklar[i].parentNode) {
+                        baloncuklar[i].parentNode.removeChild(baloncuklar[i]);
+                    }
+                }
+            }
             okunmamis = 0;
             rozetGuncelle();
             kullaniciYukariKaydirdi = false;
             yeniMesajOkGoster(false);
             yaziyorGizle();
             gecmisSil();
+            bosGuncelle();
         } catch (e) {
             hataLog(e);
         }
@@ -513,6 +602,7 @@
     // ---------------------------------------------------------------
     function gonder() {
         try {
+            if (mikDinliyor) { mikDur(); }
             if (!textareaEl) { return; }
             var metin = (textareaEl.value || "").trim();
             if (!metin) { return; }
@@ -571,6 +661,7 @@
             okunmamis = 0;
             rozetGuncelle();
             telemetriDurumUygula();
+            chatAnimYukle();
             window.setTimeout(function () {
                 try { if (textareaEl) { textareaEl.focus(); } } catch (e) { /* yoksay */ }
             }, 0);
@@ -582,6 +673,7 @@
 
     function kapat() {
         try {
+            if (mikDinliyor) { mikDur(); }
             if (!panelEl || !balonEl) { return; }
             panelEl.hidden = true;
             balonEl.hidden = false;
@@ -613,6 +705,168 @@
     }
 
     // ---------------------------------------------------------------
+    // Mikrofon — tarayicinin YERLI Web Speech API'si (webkitSpeechRecognition).
+    // Harici servis / API anahtari YOKTUR. Taninan metin mesaj kutusuna
+    // yazilir; kullanici gozden gecirip kendisi gonderir (otomatik gonderim
+    // yok). HTTPS ya da localhost + mikrofon izni gerekir.
+    // ---------------------------------------------------------------
+    function mikDestekli() {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    }
+
+    function mikDurumGoster(metin, sure) {
+        try {
+            if (!mikDurumEl) { return; }
+            if (mikDurumZamanlayici) {
+                window.clearTimeout(mikDurumZamanlayici);
+                mikDurumZamanlayici = null;
+            }
+            if (!metin) {
+                mikDurumEl.hidden = true;
+                mikDurumEl.textContent = "";
+                mikDurumEl.classList.remove("yeda-asistan-mik-durum--canli");
+                return;
+            }
+            mikDurumEl.textContent = metin;
+            mikDurumEl.hidden = false;
+            mikDurumEl.classList.toggle("yeda-asistan-mik-durum--canli", !sure);
+            if (sure) {
+                mikDurumZamanlayici = window.setTimeout(function () {
+                    if (mikDurumEl) {
+                        mikDurumEl.hidden = true;
+                        mikDurumEl.textContent = "";
+                    }
+                    mikDurumZamanlayici = null;
+                }, sure);
+            }
+        } catch (e) {
+            hataLog(e);
+        }
+    }
+
+    function mikKur() {
+        try {
+            var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { return; }
+
+            taniyici = new SR();
+            taniyici.lang = "tr-TR";
+            taniyici.continuous = false;
+            taniyici.interimResults = true;
+            taniyici.maxAlternatives = 1;
+
+            taniyici.onstart = function () {
+                mikDinliyor = true;
+                if (mikBtnEl) {
+                    mikBtnEl.classList.add("yeda-asistan-mik--dinliyor");
+                    mikBtnEl.setAttribute("aria-pressed", "true");
+                    mikBtnEl.title = "Dinlemeyi durdur";
+                }
+                mikBaslangicMetni = textareaEl ? (textareaEl.value || "") : "";
+                mikDurumGoster("Dinleniyor… konuşabilirsin", 0);
+            };
+
+            taniyici.onresult = function (olay) {
+                try {
+                    var arali = "";
+                    var kesin = "";
+                    for (var i = olay.resultIndex; i < olay.results.length; i++) {
+                        var r = olay.results[i];
+                        if (!r || !r[0]) { continue; }
+                        if (r.isFinal) {
+                            kesin += r[0].transcript;
+                        } else {
+                            arali += r[0].transcript;
+                        }
+                    }
+
+                    var ek = (kesin || arali || "").replace(/^\s+/, "");
+                    if (!textareaEl) { return; }
+
+                    var taban = mikBaslangicMetni || "";
+                    var ayirac = (taban && !/\s$/.test(taban)) ? " " : "";
+                    textareaEl.value = taban + ayirac + ek;
+                    textareaBoyutla();
+
+                    if (kesin) {
+                        // Kesinlesen parcayi tabana isle ki sonraki interim
+                        // sonuclar onu ezmesin.
+                        mikBaslangicMetni = textareaEl.value;
+                    }
+                } catch (e) {
+                    hataLog(e);
+                }
+            };
+
+            taniyici.onerror = function (olay) {
+                var kod = olay && olay.error;
+                if (kod === "no-speech") {
+                    mikDurumGoster("Ses algılanmadı, tekrar dene.", 2600);
+                } else if (kod === "not-allowed" || kod === "service-not-allowed") {
+                    mikDurumGoster("Mikrofon izni verilmedi.", 3800);
+                } else if (kod === "audio-capture") {
+                    mikDurumGoster("Mikrofon bulunamadı.", 3800);
+                } else if (kod === "network") {
+                    mikDurumGoster("Ses tanıma için internet bağlantısı gerekiyor.", 3800);
+                } else if (kod === "aborted") {
+                    /* kullanici durdurdu — sessiz */
+                } else {
+                    mikDurumGoster("Ses tanıma şu an kullanılamıyor.", 3000);
+                }
+            };
+
+            taniyici.onend = function () {
+                mikDinliyor = false;
+                if (mikBtnEl) {
+                    mikBtnEl.classList.remove("yeda-asistan-mik--dinliyor");
+                    mikBtnEl.setAttribute("aria-pressed", "false");
+                    mikBtnEl.title = "Sesli mesaj (Türkçe)";
+                }
+                // "Dinleniyor…" canli mesajini kaldir (zamanli bir hata mesaji
+                // varsa ona dokunma).
+                if (mikDurumEl && !mikDurumZamanlayici) {
+                    mikDurumGoster("", 0);
+                }
+                try { if (textareaEl) { textareaEl.focus(); } } catch (e) { /* yoksay */ }
+            };
+        } catch (e) {
+            hataLog(e);
+            taniyici = null;
+        }
+    }
+
+    function mikDur() {
+        if (!taniyici || !mikDinliyor) { return; }
+        try {
+            taniyici.abort();
+        } catch (e) {
+            try { taniyici.stop(); } catch (e2) { hataLog(e2); }
+        }
+    }
+
+    function mikToggle() {
+        try {
+            if (!taniyici) {
+                mikDurumGoster("Bu tarayıcı sesli girişi desteklemiyor.", 3400);
+                return;
+            }
+            if (mikDinliyor) {
+                try { taniyici.stop(); } catch (e) { hataLog(e); }
+                return;
+            }
+            try {
+                taniyici.start();
+            } catch (e) {
+                // Genellikle "already started" — durumu normale cek.
+                hataLog(e);
+                try { taniyici.abort(); } catch (e2) { /* yoksay */ }
+            }
+        } catch (e) {
+            hataLog(e);
+        }
+    }
+
+    // ---------------------------------------------------------------
     // DOM kurulumu
     // ---------------------------------------------------------------
     function balonuKur(hedef) {
@@ -621,10 +875,18 @@
         balonEl.className = "yeda-balon";
         balonEl.setAttribute("role", "button");
         balonEl.setAttribute("aria-label", "YEDA asistanını aç");
+        // Ic yapi: iki genisleyen nabiz halkasi (::before/::after CSS'te),
+        // ikon govdesi (sohbet balonu + 3 nokta) ve "canli" noktasi.
         balonEl.innerHTML =
-            "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" +
+            "<span class=\"yeda-balon-ic\" aria-hidden=\"true\">" +
+            "<svg viewBox=\"0 0 24 24\">" +
             "<path d=\"M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z\"></path>" +
-            "</svg>";
+            "<circle class=\"yeda-balon-nokta\" cx=\"8.5\" cy=\"11.5\" r=\"1.15\"></circle>" +
+            "<circle class=\"yeda-balon-nokta\" cx=\"12\" cy=\"11.5\" r=\"1.15\"></circle>" +
+            "<circle class=\"yeda-balon-nokta\" cx=\"15.5\" cy=\"11.5\" r=\"1.15\"></circle>" +
+            "</svg>" +
+            "</span>" +
+            "<span class=\"yeda-balon-canli\" aria-hidden=\"true\"></span>";
 
         balonRozetEl = document.createElement("span");
         balonRozetEl.className = "yeda-balon-rozet";
@@ -686,10 +948,29 @@
         var baslik = document.createElement("div");
         baslik.className = "yeda-asistan-baslik";
 
+        // Canli hisli avatar (CSS ile animasyonlu — video degil, hafif).
+        var avatar = document.createElement("span");
+        avatar.className = "yeda-asistan-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.innerHTML =
+            "<span class=\"yeda-asistan-avatar-goz\"></span>" +
+            "<span class=\"yeda-asistan-avatar-goz\"></span>";
+        baslik.appendChild(avatar);
+
+        var kimlik = document.createElement("div");
+        kimlik.className = "yeda-asistan-kimlik";
+
         var ad = document.createElement("span");
         ad.className = "yeda-asistan-ad";
         ad.textContent = "YEDA";
-        baslik.appendChild(ad);
+        kimlik.appendChild(ad);
+
+        var durum = document.createElement("span");
+        durum.className = "yeda-asistan-durum";
+        durum.innerHTML = "<span class=\"yeda-asistan-durum-nokta\"></span><span>çevrim içi</span>";
+        kimlik.appendChild(durum);
+
+        baslik.appendChild(kimlik);
 
         rolRozetEl = document.createElement("span");
         rolRozetEl.className = "yeda-asistan-rol-rozet";
@@ -731,6 +1012,37 @@
         mesajlarEl.className = "yeda-asistan-mesajlar";
         mesajlarEl.addEventListener("scroll", kaydirmaOlayi);
 
+        // Bos durum hero'su: sohbet bosken gorunur. yedachatanimation.webm
+        // panel ILK ACILDIGINDA yuklenir (chatAnimYukle), sayfa yukunu
+        // sismesin diye burada src verilmez.
+        bosEl = document.createElement("div");
+        bosEl.className = "yeda-asistan-bos";
+        bosEl.hidden = true;
+
+        bosVideoEl = document.createElement("video");
+        bosVideoEl.className = "yeda-asistan-bos-video";
+        bosVideoEl.muted = true;
+        bosVideoEl.loop = true;
+        bosVideoEl.autoplay = true;
+        bosVideoEl.setAttribute("muted", "");
+        bosVideoEl.setAttribute("playsinline", "");
+        bosVideoEl.setAttribute("preload", "none");
+        bosVideoEl.setAttribute("aria-hidden", "true");
+        bosVideoEl.setAttribute("tabindex", "-1");
+        bosEl.appendChild(bosVideoEl);
+
+        var bosBaslik = document.createElement("div");
+        bosBaslik.className = "yeda-asistan-bos-baslik";
+        bosBaslik.textContent = "YEDA hazır";
+        bosEl.appendChild(bosBaslik);
+
+        bosMetinEl = document.createElement("div");
+        bosMetinEl.className = "yeda-asistan-bos-metin";
+        bosMetinEl.textContent = "Bu seansta olan biteni sor ya da mikrofona bas.";
+        bosEl.appendChild(bosMetinEl);
+
+        mesajlarEl.appendChild(bosEl);
+
         yeniMesajOkEl = document.createElement("button");
         yeniMesajOkEl.type = "button";
         yeniMesajOkEl.className = "yeda-asistan-yeni-mesaj";
@@ -741,12 +1053,33 @@
 
         panelEl.appendChild(mesajlarEl);
 
-        // --- Yaziyor gostergesi ---
+        // --- Yaziyor gostergesi (3 animasyonlu nokta) ---
         yaziyorEl = document.createElement("div");
         yaziyorEl.className = "yeda-asistan-yaziyor";
-        yaziyorEl.textContent = "YEDA yazıyor…";
         yaziyorEl.hidden = true;
+
+        var yzBalon = document.createElement("span");
+        yzBalon.className = "yeda-yaziyor-balon";
+        for (var yd = 0; yd < 3; yd++) {
+            var nk = document.createElement("span");
+            nk.className = "yeda-yaziyor-nokta";
+            yzBalon.appendChild(nk);
+        }
+        yaziyorEl.appendChild(yzBalon);
+
+        var yzEtiket = document.createElement("span");
+        yzEtiket.className = "yeda-yaziyor-etiket";
+        yzEtiket.textContent = "YEDA yazıyor";
+        yaziyorEl.appendChild(yzEtiket);
+
         panelEl.appendChild(yaziyorEl);
+
+        // --- Mikrofon durum satiri (dinleniyor / hata) ---
+        mikDurumEl = document.createElement("div");
+        mikDurumEl.className = "yeda-asistan-mik-durum";
+        mikDurumEl.hidden = true;
+        mikDurumEl.setAttribute("aria-live", "polite");
+        panelEl.appendChild(mikDurumEl);
 
         // --- Girdi alani ---
         var girdi = document.createElement("div");
@@ -765,6 +1098,29 @@
             }
         });
         girdi.appendChild(textareaEl);
+
+        // Mikrofon butonu — mesaj kutusunun hemen yaninda.
+        mikBtnEl = document.createElement("button");
+        mikBtnEl.type = "button";
+        mikBtnEl.className = "yeda-asistan-mik";
+        mikBtnEl.setAttribute("aria-label", "Sesli mesaj");
+        mikBtnEl.setAttribute("aria-pressed", "false");
+        mikBtnEl.title = "Sesli mesaj (Türkçe)";
+        mikBtnEl.innerHTML =
+            "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">" +
+            "<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"></rect>" +
+            "<path d=\"M5 11a7 7 0 0 0 14 0\"></path>" +
+            "<line x1=\"12\" y1=\"18\" x2=\"12\" y2=\"21.5\"></line>" +
+            "<line x1=\"8\" y1=\"21.5\" x2=\"16\" y2=\"21.5\"></line>" +
+            "</svg>" +
+            "<span class=\"yeda-asistan-mik-dalga\" aria-hidden=\"true\">" +
+            "<i></i><i></i><i></i><i></i>" +
+            "</span>";
+        mikBtnEl.addEventListener("click", mikToggle);
+        if (!mikDestekli()) {
+            mikBtnEl.hidden = true;
+        }
+        girdi.appendChild(mikBtnEl);
 
         gonderBtnEl = document.createElement("button");
         gonderBtnEl.type = "button";
@@ -792,11 +1148,16 @@
             kokEl = document.getElementById("yeda-root");
             if (!kokEl) { return; }
 
+            chatAnimUrl = kokEl.getAttribute("data-chat-anim-url") || "";
+
             balonKapEl = document.getElementById("yeda-balon") || kokEl;
             panelKapEl = document.getElementById("yeda-sohbet-panel") || kokEl;
 
             balonuKur(balonKapEl);
             paneliKur(panelKapEl);
+
+            // Tarayicinin yerli ses tanima motorunu bagla (varsa).
+            mikKur();
 
             // Sayfa yenilenmeden once birikmis sohbet gecmisini DOM'a ciz.
             gecmisiRenderEt();
@@ -816,8 +1177,10 @@
             document.addEventListener("yeda:telemetri-toggle", telemetriToggleDinle);
 
             document.addEventListener("keydown", function (olay) {
-                if ((olay.key === "Escape" || olay.key === "Esc") && panelAcik) {
-                    kapat();
+                if (olay.key === "Escape" || olay.key === "Esc") {
+                    // Once mikrofonu durdur; panel yine acik kalir.
+                    if (mikDinliyor) { mikDur(); return; }
+                    if (panelAcik) { kapat(); }
                 }
             });
         } catch (e) {
@@ -834,7 +1197,8 @@
         yaziyorGizle: yaziyorGizle,
         gonderHandler: gonderHandler,
         temizle: temizle,
-        gecmis: gecmis
+        gecmis: gecmis,
+        karsilama: karsilama
     };
 
     if (document.readyState === "loading") {

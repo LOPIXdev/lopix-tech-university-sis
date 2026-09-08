@@ -7958,3 +7958,51 @@ Onaylıyor musun?
 YEDA kapı ve yönlendirme ekranlarındaki statik robot görseli, saydam arka planlı `~/images/yedalogoanimation.webm` döngü animasyonuyla değiştirildi; `yeda-avatar.png` poster/yedek olarak korundu, backend ve YAZA/YORA'ya dokunulmadı.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 22:32:58]
+İnceledim. Mevcut yapı:
+- **Telemetri panel + tutamak**: `yeda-panel.css` içinde, tamamen CSS. Markup `_YedaHost.cshtml`'de, JS `yeda-telemetry.js`.
+- **Chat**: FAB balon + panel `yeda-assistant.js` ile kuruluyor, motor köprüsü `yeda-engine.js`, stiller `yeda-panel.css`.
+- `yedachatanimation.webm`: 854×480, ~7.8 sn, saydam. `yeda-gateway.css`/YAZA/YORA/hiçbir `.cs`'e dokunmayacağım.
+
+**Dokunulacak dosyalar:**
+- `OBSbbs/Yeda/Content/yeda-panel.css` — Güncellenecek (telemetri panel + tutamak "kurumsal" görünüm — sadece CSS; chat balon/panel/"yazıyor"/mikrofon/boş-durum stilleri; palet YEDA ailesine — lacivert/kırmızı/turkuaz — hizalanır)
+- `OBSbbs/Yeda/Scripts/yeda-assistant.js` — Güncellenecek (animasyonlu FAB durumları, "YEDA yazıyor" 3-nokta animasyon yapısı, **mikrofon butonu + tarayıcı Web Speech API `webkitSpeechRecognition` lang=`tr-TR`** → input'a yazar, dinlerken animasyon; boş-durum hero + `yedachatanimation.webm` lazy-load; `karsilama` API; panel/mesaj giriş animasyon kancaları)
+- `OBSbbs/Yeda/Scripts/yeda-engine.js` — Güncellenecek (yalnızca `karsilamaBas()` içinde ~5 satır: varsa `yedaAsistan.karsilama(adet)` çağır, yoksa eski davranış — geriye dönük uyumlu)
+- `OBSbbs/Yeda/Views/Shared/_YedaHost.cshtml` — Güncellenecek (`#yeda-root`'a `data-chat-anim-url="@Url.Content("~/images/yedachatanimation.webm")"` — 1 öznitelik; JS'te URL hardcode etmemek için, mevcut `data-*-url` deseniyle aynı)
+
+Backend / controller / DB / `_Layout` / `FilterConfig` / `Web.config` / `AiLogDispatcher.cs` / `yeda-json-view.js`'e dokunulmaz. Sonda `images\yedachatanimation.webm` için Include-in-Project satırı vereceğim.
+
+Dördünün de güncel içeriği bende var. Onaylıyor musun?
+
+### [2026-09-08 22:59:52]
+Tümü bitti. Backend, YAZA, YORA, `_Layout`, `FilterConfig`, `Web.config`, `AiLogDispatcher.cs`, `yeda-json-view.js` — hiçbirine dokunulmadı.
+
+## Telemetri paneli + tutamak (yalnızca CSS)
+- Panel: lacivert degrade zemin, sol kenarda ince turkuaz ışık şeridi, başlıkta nabız atan "canlı" noktası, daha güçlü gölge.
+- Satırlar: pill metod rozetleri, orta-kalın route, belirgin süre (yeşil/amber/kırmızı), yeni kayıtta turkuaz "sweep", ince kaydırma çubuğu.
+- Tutamak: yuvarlatılmış koyu pill, üstte kavrama noktaları, `TELEMETRİ` harf aralıklı, turkuaz sayaç rozeti hafifçe "nefes alıyor".
+
+## Chat (görsel + etkileşim)
+- **Animasyonlu FAB**: kırmızı degrade daire, iki genişleyen nabız halkası, hafif süzülme (bob), sohbet ikonunda yanıp sönen 3 nokta, köşede yeşil "canlı" noktası. Okunmamış mesaj varsa daha belirgin kırmızı dalga + rozet. Sürüklenebilir (mevcut davranış korundu).
+- **"YEDA yazıyor"**: artık düz yazı değil — sol hizalı bir baloncuk içinde zıplayan 3 turkuaz nokta + etiket.
+- **Canlı hissi**: panel açılışta scale/fade ile girer, her mesaj yumuşak yukarı-kayışla belirir (toplu geçmiş yüklemesinde kapalı), başlıkta kirpan turkuaz gözlü avatar + "çevrim içi" göstergesi, çipler hover'da kalkar.
+- **Boş-durum hero**: sohbet boşken `yedachatanimation.webm` loop olarak oynar ("YEDA hazır" + seans özeti). Panel **ilk açıldığında** yüklenir (sayfa yükünü şişirmez), ilk mesajda gizlenir.
+- **Mikrofon butonu**: mesaj kutusunun hemen yanında. Tarayıcının yerel `webkitSpeechRecognition`/`SpeechRecognition`'ı, `lang='tr-TR'`, `interimResults` açık — konuşmayı canlı olarak input'a yazar, **otomatik göndermez** (jüri önünde metni görüp Enter'a basarsın). Dinlerken: kırmızı buton + ekolayzer dalga animasyonu + genişleyen halka + "Dinleniyor… konuşabilirsin". Hata kodlarına göre Türkçe uyarı (izin yok / mikrofon yok / bağlantı yok). Firefox gibi desteklemeyen tarayıcıda buton gizlenir. Harici servis/API anahtarı yok.
+
+Fonksiyonel test (stub SpeechRecognition + stub fetch, gerçek JS ile): panel kuruldu, mesaj gönderimi çalıştı, `SR.start lang=tr-TR` → tanınan metin input'a yazıldı, dinleme bitince sınıf normale döndü, hiçbir hata yok.
+
+## Senin yapman gerekenler
+1. **Include in Project** (Build Action: **Content**): `images\yedachatanimation.webm`.
+2. **Mikrofonu demo makinesinde önceden dene**: ilk tıklamada tarayıcı mikrofon izni ister — jüriden önce bir kez "İzin ver" de. `https://` veya `localhost` şart (Web Speech API `http://` uzak adreste çalışmaz). Chrome/Edge kullan.
+3. Tanıma internet ister (tarayıcının kendi motoru Google'a gider) — sunum ağının açık olduğundan emin ol.
+
+**Include in Project:**
+- `OBSbbs/images/yedachatanimation.webm` — Content
+
+---
+
+- OBSbbs/Yeda/Content/yeda-panel.css & OBSbbs/Yeda/Scripts/yeda-assistant.js & OBSbbs/Yeda/Scripts/yeda-engine.js Güncellendi && OBSbbs/Yeda/Views/Shared/_YedaHost.cshtml Güncellendi
+YEDA telemetri paneli ve tutamağı kurumsal bir görünüme kavuşturuldu; sohbet arayüzü animasyonlu FAB, 3-nokta "yazıyor" göstergesi, canlı mesaj animasyonları ve `yedachatanimation.webm` boş-durum hero'suyla yeniden tasarlandı; mesaj kutusuna tarayıcının yerel Web Speech API'siyle (`tr-TR`) çalışan animasyonlu bir mikrofon butonu eklendi — backend'e ve YAZA/YORA'ya dokunulmadan.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

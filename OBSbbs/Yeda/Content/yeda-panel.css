@@ -1,39 +1,56 @@
 /* ============================================================================
-   YEDA Sidecar — Canli Telemetri Paneli
+   YEDA Sidecar — Canli Telemetri Paneli + AI Asistan Yuzeyi
    ----------------------------------------------------------------------------
    Bu dosya ana OBS sayfalarinin UZERINE enjekte edilen overlay'i stiller
    (Views/Shared/_Layout.cshtml -> _YedaHost.cshtml). Sidecar ilkesi geregi
    yeda-gateway.css OLMADAN da tek basina calisabilmelidir; bu yuzden
    :root degiskenleri burada da TEKRAR TANIMLANIR.
 
-   KURAL: Tum secicileri #yeda-root altinda kapsanir. Ana OBS'nin
+   KURAL: Tum seciciler #yeda-root altinda kapsanir. Ana OBS'nin
    Content/Site.css / bootstrap.min.css dosyalariyla CAKISMAMASI icin
    global etiket secicisi (body, a, div ...) KULLANILMAZ ve hicbir
    Bootstrap sinif adi (.btn, .card, .badge, .modal ...) tanimlanmaz.
+
+   TASARIM: Palet YEDA kimligiyle (gateway ekranlariyla) hizalidir —
+   derin lacivert zemin, turkuaz birincil aksan (bilgi/telemetri),
+   YDC kirmizisi eylem rengi (gonder, mikrofon, okunmamis), yesil/amber
+   HTTP durum hizi renkleri.
    ========================================================================= */
 
-/* --- 1. Tasarim belirtecleri (Faz 3.1 ile birebir ayni degerler) --- */
+/* --- 1. Tasarim belirtecleri --- */
 :root {
-    --yeda-bg: #0d1117;
-    --yeda-panel: #161b22;
-    --yeda-border: #30363d;
-    --yeda-text: #e6edf3;
-    --yeda-muted: #7d8590;
-    --yeda-accent: #58a6ff;
-    --yeda-success: #3fb950;
-    --yeda-error: #f85149;
-    --yeda-warn: #d29922;
+    --yeda-bg: #0a0e1a;
+    --yeda-bg-2: #0d1428;
+    --yeda-panel: #121a2e;
+    --yeda-panel-2: #18213b;
+    --yeda-border: #2b3a5c;
+    --yeda-border-ince: rgba(255, 255, 255, .06);
 
-    --yeda-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --yeda-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-    --yeda-radius: 8px;
+    --yeda-text: #eef1f9;
+    --yeda-muted: #98a5c4;
+    --yeda-faint: #6a7699;
+
+    --yeda-accent: #4fd1e0;          /* turkuaz — birincil (bilgi/telemetri) */
+    --yeda-accent-koyu: #2bb6c7;
+    --yeda-kirmizi: #e5352b;         /* YDC kirmizisi — eylem (gonder/mikrofon) */
+    --yeda-kirmizi-koyu: #bf2a22;
+
+    --yeda-success: #35d07f;
+    --yeda-warn: #f2b13d;
+    --yeda-error: #ff5f57;
+
+    --yeda-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --yeda-font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+    --yeda-radius: 10px;
+    --yeda-radius-sm: 6px;
+    --yeda-radius-lg: 16px;
 }
 
 /* --- 2. Izolasyon kabugu ------------------------------------------------
    Bu overlay gercek OBS sayfalarinin (agir Bootstrap kullanimi olan)
-   UZERINE binecegi icin izolasyon Gateway sayfalarindan bile daha
-   kritiktir. Kalitsal ozellikler ACIKCA sabitlenir; box-sizing kokten
-   kalitilmadigi icin alt elemanlara ayrica verilir. */
+   UZERINE binecegi icin izolasyon kritiktir. Kalitsal ozellikler ACIKCA
+   sabitlenir; box-sizing kokten kalitilmadigi icin alt elemanlara ayrica
+   verilir. */
 #yeda-root {
     font-family: var(--yeda-font);
     font-size: 14px;
@@ -118,6 +135,40 @@
     stroke-linejoin: round;
 }
 
+#yeda-root video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Ince, kurumsal kaydirma cubugu — panel ve sohbet listelerinde. */
+#yeda-root .yeda-panel-liste,
+#yeda-root .yeda-asistan-mesajlar,
+#yeda-root .yeda-modal-govde {
+    scrollbar-width: thin;
+    scrollbar-color: var(--yeda-border) transparent;
+}
+
+#yeda-root .yeda-panel-liste::-webkit-scrollbar,
+#yeda-root .yeda-asistan-mesajlar::-webkit-scrollbar,
+#yeda-root .yeda-modal-govde::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#yeda-root .yeda-panel-liste::-webkit-scrollbar-thumb,
+#yeda-root .yeda-asistan-mesajlar::-webkit-scrollbar-thumb,
+#yeda-root .yeda-modal-govde::-webkit-scrollbar-thumb {
+    background-color: var(--yeda-border);
+    border-radius: 999px;
+}
+
+#yeda-root .yeda-panel-liste::-webkit-scrollbar-track,
+#yeda-root .yeda-asistan-mesajlar::-webkit-scrollbar-track,
+#yeda-root .yeda-modal-govde::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 /* ========================================================================
    3. TELEMETRI PANELI — kabuk
    ===================================================================== */
@@ -125,11 +176,8 @@
 /*
    z-index: 2147483000
    GEREKCE: Views/Shared/_OnayModal.cshtml Bootstrap'in kendi .modal
-   sinifini kullanir ve ozel bir z-index override'i tanimlamaz; bu yuzden
-   Bootstrap 5'in varsayilan modal katmanindadir (Content/Site.css
-   icindeki en yuksek ozel deger de 1080'de kaliyor). Panel, olasi her
-   modal/backdrop/dropdown'in KESINLIKLE ustunde kalsin diye pratik
-   maksimum z-index'e yakin bir deger secildi.
+   sinifini kullanir; panel her modal/backdrop/dropdown'in KESINLIKLE
+   ustunde kalsin diye pratik maksimum z-index'e yakin bir deger secildi.
 */
 #yeda-root #yeda-telemetri-panel {
     position: fixed;
@@ -140,65 +188,99 @@
     z-index: 2147483000;
     display: flex;
     flex-direction: column;
-    background-color: var(--yeda-panel);
+    background: linear-gradient(180deg, var(--yeda-panel), var(--yeda-bg-2));
     border-left: 1px solid var(--yeda-border);
-    box-shadow: -12px 0 32px rgba(0, 0, 0, .45);
+    box-shadow: -18px 0 48px rgba(0, 0, 0, .5);
     transform: translateX(100%);
-    transition: transform .22s ease;
+    transition: transform .24s cubic-bezier(.3, .8, .3, 1);
 }
 
 #yeda-root #yeda-telemetri-panel.yeda-panel-acik {
     transform: translateX(0);
 }
 
-/* --- Kapali durumda gorunen dikey tutamak ---
-   Panele gore position: absolute; left: -36px ile konumlanir, boylece
-   panel translateX(100%) ile ekran disina cikinca tutamak panelle
-   birlikte hareket edip ekranin sag kenarinda 36px genisliginde
-   gorunur kalir. */
+/* Panelin sol kenarinda ince turkuaz isik seridi (kurumsal detay). */
+#yeda-root #yeda-telemetri-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--yeda-accent), transparent 40%, transparent 60%, var(--yeda-accent));
+    opacity: .5;
+    pointer-events: none;
+}
+
+/* --- Kapali durumda gorunen dikey tutamak --- */
 #yeda-root .yeda-tutamak {
     position: absolute;
     top: 50%;
-    left: -36px;
+    left: -40px;
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    width: 36px;
-    padding: 14px 0;
-    background-color: var(--yeda-panel);
+    gap: 9px;
+    width: 40px;
+    padding: 16px 0;
+    background: linear-gradient(180deg, var(--yeda-panel-2), var(--yeda-panel));
     border: 1px solid var(--yeda-border);
     border-right: none;
-    border-radius: 6px 0 0 6px;
+    border-radius: 12px 0 0 12px;
+    box-shadow: -6px 0 20px rgba(0, 0, 0, .32);
     cursor: pointer;
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+#yeda-root .yeda-tutamak::before {
+    /* kavrama noktalari */
+    content: "";
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, var(--yeda-faint) 0 2px, transparent 2px 4px);
+    opacity: .7;
 }
 
 #yeda-root .yeda-tutamak:hover {
-    background-color: #1c2330;
+    background: linear-gradient(180deg, #202b49, var(--yeda-panel-2));
+    box-shadow: -6px 0 24px rgba(0, 0, 0, .42);
 }
 
 #yeda-root .yeda-tutamak-metin {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
     color: var(--yeda-muted);
 }
 
+#yeda-root .yeda-tutamak:hover .yeda-tutamak-metin {
+    color: var(--yeda-text);
+}
+
 #yeda-root .yeda-tutamak-rozet {
-    min-width: 18px;
-    padding: 1px 4px;
+    min-width: 20px;
+    padding: 1px 5px;
     background-color: var(--yeda-accent);
-    border-radius: 9px;
-    color: #0d1117;
+    border-radius: 999px;
+    color: #06131a;
     font-family: var(--yeda-font-mono);
     font-size: 10px;
     font-weight: 700;
     text-align: center;
-    line-height: 1.5;
+    line-height: 1.6;
+    box-shadow: 0 0 0 0 rgba(79, 209, 224, .5);
+    animation: yeda-rozet-nefes 2.8s ease-in-out infinite;
+}
+
+@keyframes yeda-rozet-nefes {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 209, 224, .45); }
+    50% { box-shadow: 0 0 0 5px rgba(79, 209, 224, 0); }
 }
 
 /* ========================================================================
@@ -210,20 +292,39 @@
     justify-content: space-between;
     gap: 8px;
     flex: 0 0 auto;
-    padding: 12px 14px;
+    padding: 13px 14px;
+    background: var(--yeda-panel-2);
     border-bottom: 1px solid var(--yeda-border);
 }
 
 #yeda-root .yeda-panel-ad {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: .3px;
     color: var(--yeda-text);
+}
+
+#yeda-root .yeda-panel-ad::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--yeda-accent);
+    box-shadow: 0 0 8px var(--yeda-accent);
+    animation: yeda-nokta-nabiz 2s ease-in-out infinite;
+}
+
+@keyframes yeda-nokta-nabiz {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
 }
 
 #yeda-root .yeda-panel-meta {
     display: block;
-    margin-top: 3px;
+    margin-top: 4px;
     font-family: var(--yeda-font-mono);
     font-size: 11px;
     color: var(--yeda-muted);
@@ -244,9 +345,9 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 5px 6px;
+    padding: 6px 7px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-muted);
     cursor: pointer;
     transition: background-color .12s ease, color .12s ease, border-color .12s ease;
@@ -263,8 +364,13 @@
     color: var(--yeda-text);
 }
 
+#yeda-root .yeda-icon-btn:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
 #yeda-root .yeda-icon-btn[aria-pressed="true"] {
-    background-color: rgba(210, 153, 34, .15);
+    background-color: rgba(242, 177, 61, .15);
     border-color: var(--yeda-warn);
     color: var(--yeda-warn);
 }
@@ -289,10 +395,11 @@
     flex: 1 1 auto;
     overflow-y: auto;
     overflow-x: hidden;
+    padding: 4px 0;
 }
 
 #yeda-root .yeda-panel-bos {
-    padding: 24px 14px;
+    padding: 34px 20px;
     font-size: 12px;
     text-align: center;
     color: var(--yeda-muted);
@@ -301,20 +408,21 @@
 #yeda-root .yeda-oturum-bitti {
     margin: 10px 14px;
     padding: 10px 12px;
-    background-color: rgba(248, 81, 73, .12);
+    background-color: rgba(255, 95, 87, .12);
     border: 1px solid var(--yeda-error);
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-error);
     font-size: 12px;
     text-align: center;
 }
 
 #yeda-root .yeda-satir {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-bottom: 1px solid var(--yeda-border);
+    gap: 9px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--yeda-border-ince);
     border-left: 3px solid transparent;
     font-family: var(--yeda-font-mono);
     font-size: 12px;
@@ -324,7 +432,7 @@
 
 #yeda-root .yeda-satir:hover,
 #yeda-root .yeda-satir:focus-visible {
-    background-color: rgba(255, 255, 255, .05);
+    background-color: var(--yeda-panel-2);
 }
 
 #yeda-root .yeda-satir:focus-visible {
@@ -338,40 +446,40 @@
 #yeda-root .yeda-satir--istemciHatasi { border-left-color: var(--yeda-warn); }
 #yeda-root .yeda-satir--sunucuHatasi { border-left-color: var(--yeda-error); }
 
-/* Yeni gelen satir icin kisa bir "flash" arka plan animasyonu */
+/* Yeni gelen satir icin turkuaz bir "sweep" animasyonu */
 #yeda-root .yeda-satir--yeni {
-    animation: yeda-satir-flash 600ms ease-out;
+    animation: yeda-satir-flash 700ms ease-out;
 }
 
 @keyframes yeda-satir-flash {
-    0% { background-color: rgba(88, 166, 255, .28); }
+    0% { background-color: rgba(79, 209, 224, .26); }
     100% { background-color: transparent; }
 }
 
 /* HTTP metodu rozeti */
 #yeda-root .yeda-metod {
     flex: 0 0 auto;
-    min-width: 34px;
-    padding: 1px 5px;
-    border-radius: 4px;
+    min-width: 40px;
+    padding: 2px 6px;
+    border-radius: 5px;
     font-size: 10px;
     font-weight: 700;
     text-align: center;
-    letter-spacing: .3px;
+    letter-spacing: .5px;
 }
 
 #yeda-root .yeda-metod--get {
-    background-color: rgba(63, 185, 80, .16);
+    background-color: rgba(53, 208, 127, .15);
     color: var(--yeda-success);
 }
 
 #yeda-root .yeda-metod--post {
-    background-color: rgba(88, 166, 255, .16);
+    background-color: rgba(79, 209, 224, .15);
     color: var(--yeda-accent);
 }
 
 #yeda-root .yeda-metod--diger {
-    background-color: rgba(125, 133, 144, .18);
+    background-color: rgba(152, 165, 196, .16);
     color: var(--yeda-muted);
 }
 
@@ -381,20 +489,23 @@
     min-width: 0;
     overflow: hidden;
     color: var(--yeda-text);
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* Durum kodu rozeti */
+/* Durum kodu */
 #yeda-root .yeda-durum {
     flex: 0 0 auto;
-    color: var(--yeda-muted);
+    font-size: 11px;
+    color: var(--yeda-faint);
 }
 
 /* Sure: hiz sinifina gore renk */
 #yeda-root .yeda-sure {
     flex: 0 0 auto;
-    min-width: 46px;
+    min-width: 48px;
+    font-weight: 700;
     text-align: right;
 }
 
@@ -402,23 +513,6 @@
 #yeda-root .yeda-sure--normal { color: var(--yeda-text); }
 #yeda-root .yeda-sure--yavas { color: var(--yeda-warn); }
 #yeda-root .yeda-sure--kritik { color: var(--yeda-error); }
-
-/* --- Erisilebilirlik: hareket azaltma tercihi tum animasyonlari kapatir --- */
-@media (prefers-reduced-motion: reduce) {
-    #yeda-root #yeda-telemetri-panel {
-        transition: none;
-    }
-
-    #yeda-root .yeda-satir,
-    #yeda-root .yeda-icon-btn,
-    #yeda-root .yeda-tutamak {
-        transition: none;
-    }
-
-    #yeda-root .yeda-satir--yeni {
-        animation: none;
-    }
-}
 
 /* --- Kucuk ekranlarda panel tam genislik olsun --- */
 @media (max-width: 480px) {
@@ -429,32 +523,16 @@
 
 /* ========================================================================
    6. Panel acikken ana OBS icerigini sagdan itele
-   ------------------------------------------------------------------------
-   #yeda-root disinda tek kural: <body>. yeda-telemetry.js panelAc()/
-   panelKapat() icinde body'ye "yeda-panel-acik" class'ini toggle eder.
-   Yalnizca masaustunde (>=768px) padding verilir; daha dar ekranlarda
-   panel tam ekran/overlay davrandigi icin itme uygulanmaz.
    ===================================================================== */
 @media (min-width: 768px) {
     body.yeda-panel-acik {
         padding-right: 380px;
-        transition: padding-right 220ms ease;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body.yeda-panel-acik {
-        transition: none;
+        transition: padding-right 240ms ease;
     }
 }
 
 /* ========================================================================
    7. TELEMETRI DETAY MODALI (yeda-json-view.js tarafindan doldurulur)
-   ------------------------------------------------------------------------
-   Bootstrap .modal KULLANILMAZ; hafif kendi overlay'imiz. Tum sec, ler
-   #yeda-root altinda kapsanir.
-   z-index: telemetri panelinden (2147483000) tam 10 fazla -> panel acikken
-   bile modal onun ustunde kalir.
    ===================================================================== */
 #yeda-root .yeda-modal-overlay {
     position: fixed;
@@ -467,7 +545,9 @@
     align-items: flex-start;
     justify-content: center;
     padding: 40px 16px;
-    background-color: rgba(1, 4, 9, .68);
+    background-color: rgba(4, 7, 16, .72);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
     overflow-y: auto;
 }
 
@@ -484,7 +564,13 @@
     background-color: var(--yeda-panel);
     border: 1px solid var(--yeda-border);
     border-radius: var(--yeda-radius);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, .62);
+    animation: yeda-modal-gir .2s ease;
+}
+
+@keyframes yeda-modal-gir {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: none; }
 }
 
 #yeda-root .yeda-modal:focus {
@@ -498,12 +584,14 @@
     gap: 8px;
     flex: 0 0 auto;
     padding: 12px 14px;
+    background: var(--yeda-panel-2);
     border-bottom: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius) var(--yeda-radius) 0 0;
 }
 
 #yeda-root .yeda-modal-baslik {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--yeda-text);
 }
 
@@ -514,18 +602,19 @@
 }
 
 #yeda-root .yeda-modal-kopyala {
-    padding: 4px 10px;
+    padding: 5px 11px;
     border: 1px solid var(--yeda-border);
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-text);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color .12s ease;
+    transition: background-color .12s ease, border-color .12s ease;
 }
 
 #yeda-root .yeda-modal-kopyala:hover {
     background-color: rgba(255, 255, 255, .06);
+    border-color: var(--yeda-accent);
 }
 
 #yeda-root .yeda-modal-kapat {
@@ -534,7 +623,7 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-muted);
     font-size: 18px;
     line-height: 1;
@@ -571,7 +660,7 @@
 
 #yeda-root .yeda-modal-ozet th,
 #yeda-root .yeda-modal-ozet td {
-    padding: 5px 8px;
+    padding: 6px 9px;
     border: 1px solid var(--yeda-border);
     text-align: left;
     vertical-align: top;
@@ -592,9 +681,9 @@
 #yeda-root .yeda-modal-hata {
     margin-bottom: 14px;
     padding: 10px 12px;
-    background-color: rgba(248, 81, 73, .12);
+    background-color: rgba(255, 95, 87, .12);
     border: 1px solid var(--yeda-error);
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-error);
     font-size: 12px;
     white-space: pre-wrap;
@@ -607,7 +696,7 @@
     padding: 12px;
     background-color: var(--yeda-bg);
     border: 1px solid var(--yeda-border);
-    border-radius: 6px;
+    border-radius: var(--yeda-radius-sm);
     font-family: var(--yeda-font-mono);
     font-size: 12px;
     line-height: 1.55;
@@ -631,13 +720,6 @@
     font-weight: 700;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #yeda-root .yeda-modal-kopyala,
-    #yeda-root .yeda-modal-kapat {
-        transition: none;
-    }
-}
-
 @media (max-width: 480px) {
     #yeda-root .yeda-modal-overlay {
         padding: 16px 8px;
@@ -651,9 +733,8 @@
 
 /* ========================================================================
    8. ASISTAN YUZEYI — BALON + SOHBET PANELI (yeda-assistant.js)
-   ------------------------------------------------------------------------
-   z-index: balon/panel = telemetri panelinden (2147483000) 5 FAZLA,
-   detay modalindan (2147483010) 5 AZ -> 2147483005.
+   z-index: balon/panel = 2147483005 (telemetri panelinden 5 fazla,
+   detay modalindan 5 az).
    ===================================================================== */
 
 /* Surukleme sirasinda metin secilmesin, imlec grabbing olsun. */
@@ -664,13 +745,21 @@
     cursor: grabbing !important;
 }
 
+#yeda-root.yeda-suruklaniyor .yeda-balon {
+    animation: none;
+}
+
 /* display:flex, [hidden]'i ezdigi icin acik override sart. */
 #yeda-root .yeda-balon[hidden],
-#yeda-root .yeda-asistan-panel[hidden] {
+#yeda-root .yeda-asistan-panel[hidden],
+#yeda-root .yeda-asistan-bos[hidden],
+#yeda-root .yeda-asistan-yaziyor[hidden],
+#yeda-root .yeda-asistan-mik-durum[hidden],
+#yeda-root .yeda-asistan-mik[hidden] {
     display: none;
 }
 
-/* --- Balon --- */
+/* --- Balon (yuzen sohbet dugmesi) --- */
 #yeda-root .yeda-balon {
     position: fixed;
     right: 24px;
@@ -681,22 +770,98 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--yeda-accent);
+    background: linear-gradient(145deg, #ff5b4f, var(--yeda-kirmizi-koyu));
     border-radius: 50%;
-    color: #0d1117;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(229, 53, 43, .42), 0 2px 8px rgba(0, 0, 0, .4);
     cursor: pointer;
     touch-action: none;
+    animation: yeda-balon-suzul 4s ease-in-out infinite;
+}
+
+@keyframes yeda-balon-suzul {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+/* Iki genisleyen nabiz halkasi */
+#yeda-root .yeda-balon::before,
+#yeda-root .yeda-balon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--yeda-kirmizi);
+    opacity: 0;
+    pointer-events: none;
+    animation: yeda-balon-nabiz 3.4s ease-out infinite;
+}
+
+#yeda-root .yeda-balon::after {
+    animation-delay: 1.7s;
+}
+
+@keyframes yeda-balon-nabiz {
+    0% { opacity: .5; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.85); }
 }
 
 #yeda-root .yeda-balon:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.08);
+    box-shadow: 0 16px 34px rgba(229, 53, 43, .5), 0 2px 8px rgba(0, 0, 0, .4);
 }
 
-#yeda-root .yeda-balon svg {
-    width: 24px;
-    height: 24px;
+#yeda-root .yeda-balon-ic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#yeda-root .yeda-balon-ic svg {
+    width: 25px;
+    height: 25px;
     stroke: currentColor;
+}
+
+#yeda-root .yeda-balon-nokta {
+    fill: currentColor;
+    stroke: none;
+    animation: yeda-balon-nokta-blink 1.7s ease-in-out infinite;
+}
+
+#yeda-root .yeda-balon-nokta:nth-of-type(2) { animation-delay: .18s; }
+#yeda-root .yeda-balon-nokta:nth-of-type(3) { animation-delay: .36s; }
+
+@keyframes yeda-balon-nokta-blink {
+    0%, 100% { opacity: .3; }
+    50% { opacity: 1; }
+}
+
+#yeda-root .yeda-balon-canli {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--yeda-success);
+    border: 2px solid var(--yeda-kirmizi-koyu);
+    animation: yeda-canli-nabiz 2.4s ease-out infinite;
+}
+
+@keyframes yeda-canli-nabiz {
+    0% { box-shadow: 0 0 0 0 rgba(53, 208, 127, .55); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(53, 208, 127, 0); }
+}
+
+/* Okunmamis mesaj varsa: daha belirgin, kirmizi dalga */
+#yeda-root .yeda-balon--uyari {
+    animation: yeda-balon-suzul 4s ease-in-out infinite, yeda-balon-uyari 1.5s ease-out infinite;
+}
+
+@keyframes yeda-balon-uyari {
+    0% { box-shadow: 0 12px 28px rgba(229, 53, 43, .55), 0 0 0 0 rgba(229, 53, 43, .5); }
+    100% { box-shadow: 0 12px 28px rgba(229, 53, 43, .55), 0 0 0 18px rgba(229, 53, 43, 0); }
 }
 
 #yeda-root .yeda-balon-rozet {
@@ -706,13 +871,14 @@
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
-    background-color: var(--yeda-error);
+    background-color: var(--yeda-kirmizi);
+    border: 2px solid var(--yeda-panel);
     border-radius: 9px;
     color: #fff;
     font-family: var(--yeda-font-mono);
     font-size: 10px;
     font-weight: 700;
-    line-height: 18px;
+    line-height: 15px;
     text-align: center;
 }
 
@@ -721,44 +887,122 @@
     position: fixed;
     right: 24px;
     bottom: 24px;
-    width: 380px;
-    height: 520px;
+    width: 384px;
+    height: 544px;
     max-height: calc(100vh - 32px);
     z-index: 2147483005;
     display: flex;
     flex-direction: column;
-    background-color: var(--yeda-panel);
+    overflow: hidden;
+    background: var(--yeda-panel);
     border: 1px solid var(--yeda-border);
-    border-radius: var(--yeda-radius);
-    box-shadow: -12px 12px 40px rgba(0, 0, 0, .5);
+    border-radius: var(--yeda-radius-lg);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    transform-origin: bottom right;
     transition: right .2s ease;
+    animation: yeda-panel-gir .26s cubic-bezier(.2, .85, .3, 1);
 }
 
-/* Telemetri paneli acikken sola kay (380 + 20 pay). */
+@keyframes yeda-panel-gir {
+    from { opacity: 0; transform: translateY(14px) scale(.95); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Telemetri paneli acikken sola kay (380 + 24 pay). */
 #yeda-root .yeda-asistan-panel--telemetri-acik {
-    right: 400px;
+    right: 404px;
 }
 
 /* --- Baslik --- */
 #yeda-root .yeda-asistan-baslik {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     flex: 0 0 auto;
     padding: 10px 12px;
+    background: linear-gradient(180deg, var(--yeda-panel-2), var(--yeda-panel));
     border-bottom: 1px solid var(--yeda-border);
+}
+
+/* Canli hisli avatar — CSS ile (video degil). Beyaz kask + koyu visor +
+   iki turkuaz goz; gozler ara ara kirpar. */
+#yeda-root .yeda-asistan-avatar {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(160deg, #eef2fb, #b7c2db);
+    box-shadow: inset 0 -3px 5px rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .32);
+}
+
+#yeda-root .yeda-asistan-avatar::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 7px;
+    height: 13px;
+    border-radius: 6px;
+    background: #0a1022;
+}
+
+#yeda-root .yeda-asistan-avatar-goz {
+    position: relative;
+    z-index: 1;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--yeda-accent);
+    box-shadow: 0 0 6px var(--yeda-accent);
+    animation: yeda-goz-kirp 4.6s ease-in-out infinite;
+}
+
+@keyframes yeda-goz-kirp {
+    0%, 91%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(.12); }
+}
+
+#yeda-root .yeda-asistan-kimlik {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
 }
 
 #yeda-root .yeda-asistan-ad {
     font-size: 13px;
     font-weight: 700;
+    letter-spacing: .6px;
     color: var(--yeda-text);
 }
 
+#yeda-root .yeda-asistan-durum {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-asistan-durum-nokta {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--yeda-success);
+    box-shadow: 0 0 5px var(--yeda-success);
+    animation: yeda-nokta-nabiz 2s ease-in-out infinite;
+}
+
 #yeda-root .yeda-asistan-rol-rozet {
-    padding: 1px 7px;
-    background-color: rgba(88, 166, 255, .16);
-    border-radius: 9px;
+    padding: 2px 8px;
+    background-color: rgba(79, 209, 224, .15);
+    border: 1px solid rgba(79, 209, 224, .3);
+    border-radius: 999px;
     color: var(--yeda-accent);
     font-family: var(--yeda-font-mono);
     font-size: 10px;
@@ -776,24 +1020,26 @@
     flex-wrap: wrap;
     gap: 6px;
     flex: 0 0 auto;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--yeda-border);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--yeda-border-ince);
 }
 
 #yeda-root .yeda-cip {
-    padding: 4px 10px;
+    padding: 5px 11px;
     background-color: var(--yeda-bg);
     border: 1px solid var(--yeda-border);
     border-radius: 999px;
     color: var(--yeda-muted);
     font-size: 11px;
     cursor: pointer;
-    transition: color .12s ease, border-color .12s ease;
+    transition: color .12s ease, border-color .12s ease, background-color .12s ease, transform .12s ease;
 }
 
 #yeda-root .yeda-cip:hover {
     color: var(--yeda-text);
     border-color: var(--yeda-accent);
+    background-color: rgba(79, 209, 224, .08);
+    transform: translateY(-1px);
 }
 
 /* --- Mesaj alani --- */
@@ -803,7 +1049,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px;
+    padding: 14px 12px;
     overflow-y: auto;
     overflow-x: hidden;
 }
@@ -813,14 +1059,45 @@
     left: 50%;
     bottom: 10px;
     transform: translateX(-50%);
-    padding: 4px 12px;
+    padding: 5px 13px;
     background-color: var(--yeda-accent);
     border-radius: 999px;
-    color: #0d1117;
+    color: #06131a;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}
+
+/* --- Bos durum hero'su (karsilama) --- */
+#yeda-root .yeda-asistan-bos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 7px;
+    margin: auto 0;
+    padding: 10px 8px;
+}
+
+#yeda-root .yeda-asistan-bos-video {
+    width: 100%;
+    max-width: 290px;
+    max-height: 158px;
+    object-fit: contain;
+}
+
+#yeda-root .yeda-asistan-bos-baslik {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--yeda-text);
+}
+
+#yeda-root .yeda-asistan-bos-metin {
+    max-width: 260px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--yeda-muted);
 }
 
 /* --- Mesaj baloncuklari --- */
@@ -828,12 +1105,21 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    max-width: 85%;
+    max-width: 86%;
+}
+
+#yeda-root .yeda-msj--gir {
+    animation: yeda-msj-gir .26s ease both;
+}
+
+@keyframes yeda-msj-gir {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
 }
 
 #yeda-root .yeda-msj-govde {
-    padding: 7px 10px;
-    border-radius: 10px;
+    padding: 8px 11px;
+    border-radius: 12px;
     font-size: 12.5px;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -843,7 +1129,7 @@
 #yeda-root .yeda-msj-zaman {
     font-family: var(--yeda-font-mono);
     font-size: 10px;
-    color: var(--yeda-muted);
+    color: var(--yeda-faint);
 }
 
 #yeda-root .yeda-msj-kaynak {
@@ -852,18 +1138,19 @@
     color: var(--yeda-accent);
 }
 
-/* kullanici: saga hizali, vurgu arka plan */
+/* kullanici: saga hizali, turkuaz balon */
 #yeda-root .yeda-msj--kullanici {
     align-self: flex-end;
     align-items: flex-end;
 }
 
 #yeda-root .yeda-msj--kullanici .yeda-msj-govde {
-    background-color: var(--yeda-accent);
-    color: #0d1117;
+    background: linear-gradient(160deg, #5bd8e6, var(--yeda-accent-koyu));
+    color: #06131a;
+    border-bottom-right-radius: 4px;
 }
 
-/* yeda: sola hizali, panel rengi, sol kenarlik vurgu */
+/* yeda: sola hizali, panel rengi, sol turkuaz kenarlik */
 #yeda-root .yeda-msj--yeda {
     align-self: flex-start;
     align-items: flex-start;
@@ -874,6 +1161,7 @@
     border: 1px solid var(--yeda-border);
     border-left: 3px solid var(--yeda-accent);
     color: var(--yeda-text);
+    border-bottom-left-radius: 4px;
 }
 
 /* sistem: ortali, kucuk, italik, muted */
@@ -892,56 +1180,190 @@
     text-align: center;
 }
 
-/* --- Yaziyor gostergesi --- */
+/* --- Yaziyor gostergesi (3 animasyonlu nokta) --- */
 #yeda-root .yeda-asistan-yaziyor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex: 0 0 auto;
-    padding: 2px 12px 6px;
+    padding: 0 12px 8px;
+}
+
+#yeda-root .yeda-yaziyor-balon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 12px;
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-left: 3px solid var(--yeda-accent);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+}
+
+#yeda-root .yeda-yaziyor-nokta {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--yeda-accent);
+    animation: yeda-yaziyor-zipla 1.2s ease-in-out infinite;
+}
+
+#yeda-root .yeda-yaziyor-nokta:nth-child(2) { animation-delay: .18s; }
+#yeda-root .yeda-yaziyor-nokta:nth-child(3) { animation-delay: .36s; }
+
+@keyframes yeda-yaziyor-zipla {
+    0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+
+#yeda-root .yeda-yaziyor-etiket {
     font-size: 11px;
     font-style: italic;
     color: var(--yeda-muted);
+}
+
+/* --- Mikrofon durum satiri --- */
+#yeda-root .yeda-asistan-mik-durum {
+    flex: 0 0 auto;
+    padding: 0 12px 7px;
+    font-size: 11px;
+    color: var(--yeda-muted);
+}
+
+#yeda-root .yeda-asistan-mik-durum--canli {
+    color: var(--yeda-kirmizi);
+    font-weight: 600;
 }
 
 /* --- Girdi alani --- */
 #yeda-root .yeda-asistan-girdi {
     display: flex;
     align-items: flex-end;
-    gap: 8px;
+    gap: 7px;
     flex: 0 0 auto;
     padding: 10px 12px;
+    background: var(--yeda-panel-2);
     border-top: 1px solid var(--yeda-border);
 }
 
 #yeda-root .yeda-asistan-textarea {
     flex: 1 1 auto;
-    min-height: 34px;
+    min-height: 36px;
     max-height: 120px;
-    padding: 7px 10px;
+    padding: 8px 11px;
     background-color: var(--yeda-bg);
     border: 1px solid var(--yeda-border);
-    border-radius: 8px;
+    border-radius: var(--yeda-radius-sm);
     color: var(--yeda-text);
     font-family: var(--yeda-font);
     font-size: 12.5px;
     line-height: 1.4;
     resize: none;
     overflow-y: hidden;
+    transition: border-color .14s ease, box-shadow .14s ease;
 }
 
 #yeda-root .yeda-asistan-textarea:focus {
     border-color: var(--yeda-accent);
+    box-shadow: 0 0 0 3px rgba(79, 209, 224, .16);
 }
 
-#yeda-root .yeda-asistan-gonder {
-    flex: 0 0 auto;
+/* --- Mikrofon butonu --- */
+#yeda-root .yeda-asistan-mik {
+    position: relative;
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    background-color: var(--yeda-accent);
-    border-radius: 8px;
-    color: #0d1117;
+    width: 36px;
+    height: 36px;
+    background-color: var(--yeda-bg);
+    border: 1px solid var(--yeda-border);
+    border-radius: var(--yeda-radius-sm);
+    color: var(--yeda-muted);
     cursor: pointer;
+    transition: color .14s ease, border-color .14s ease, background-color .14s ease;
+}
+
+#yeda-root .yeda-asistan-mik svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+}
+
+#yeda-root .yeda-asistan-mik:hover {
+    color: var(--yeda-text);
+    border-color: var(--yeda-accent);
+}
+
+/* Dinlerken: kirmizi zemin, genisleyen halka, ekolayzer dalga */
+#yeda-root .yeda-asistan-mik--dinliyor {
+    color: #fff;
+    background: var(--yeda-kirmizi);
+    border-color: var(--yeda-kirmizi);
+}
+
+#yeda-root .yeda-asistan-mik--dinliyor::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9px;
+    border: 2px solid var(--yeda-kirmizi);
+    animation: yeda-mik-halka 1.3s ease-out infinite;
+}
+
+@keyframes yeda-mik-halka {
+    0% { opacity: .6; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.4); }
+}
+
+#yeda-root .yeda-asistan-mik--dinliyor svg {
+    display: none;
+}
+
+#yeda-root .yeda-asistan-mik-dalga {
+    display: none;
+}
+
+#yeda-root .yeda-asistan-mik--dinliyor .yeda-asistan-mik-dalga {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 16px;
+}
+
+#yeda-root .yeda-asistan-mik-dalga i {
+    width: 2.5px;
+    height: 5px;
+    border-radius: 2px;
+    background: #fff;
+    animation: yeda-mik-dalga .9s ease-in-out infinite;
+}
+
+#yeda-root .yeda-asistan-mik-dalga i:nth-child(2) { animation-delay: .15s; }
+#yeda-root .yeda-asistan-mik-dalga i:nth-child(3) { animation-delay: .3s; }
+#yeda-root .yeda-asistan-mik-dalga i:nth-child(4) { animation-delay: .45s; }
+
+@keyframes yeda-mik-dalga {
+    0%, 100% { height: 5px; }
+    50% { height: 15px; }
+}
+
+/* --- Gonder butonu --- */
+#yeda-root .yeda-asistan-gonder {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(160deg, #ff5b4f, var(--yeda-kirmizi-koyu));
+    border-radius: var(--yeda-radius-sm);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(229, 53, 43, .3);
+    transition: transform .12s ease, filter .12s ease;
 }
 
 #yeda-root .yeda-asistan-gonder svg {
@@ -950,11 +1372,13 @@
     stroke: currentColor;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #yeda-root .yeda-asistan-panel,
-    #yeda-root .yeda-cip {
-        transition: none;
-    }
+#yeda-root .yeda-asistan-gonder:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+#yeda-root .yeda-asistan-gonder:active {
+    transform: translateY(0);
 }
 
 /* Dar ekran: panel neredeyse tam genislik, telemetri kaymasi devre disi. */
@@ -965,5 +1389,52 @@
         left: 8px;
         bottom: 8px;
         width: auto;
+        height: calc(100vh - 16px);
+    }
+}
+
+/* ========================================================================
+   9. Erisilebilirlik — hareket azaltma tercihi tum animasyonlari kapatir
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    body.yeda-panel-acik {
+        transition: none;
+    }
+
+    #yeda-root #yeda-telemetri-panel,
+    #yeda-root .yeda-satir,
+    #yeda-root .yeda-icon-btn,
+    #yeda-root .yeda-tutamak,
+    #yeda-root .yeda-asistan-panel,
+    #yeda-root .yeda-cip,
+    #yeda-root .yeda-asistan-textarea,
+    #yeda-root .yeda-asistan-gonder,
+    #yeda-root .yeda-asistan-mik {
+        transition: none;
+    }
+
+    #yeda-root .yeda-satir--yeni,
+    #yeda-root .yeda-tutamak-rozet,
+    #yeda-root .yeda-panel-ad::before,
+    #yeda-root .yeda-modal,
+    #yeda-root .yeda-balon,
+    #yeda-root .yeda-balon::before,
+    #yeda-root .yeda-balon::after,
+    #yeda-root .yeda-balon-nokta,
+    #yeda-root .yeda-balon-canli,
+    #yeda-root .yeda-balon--uyari,
+    #yeda-root .yeda-asistan-panel,
+    #yeda-root .yeda-asistan-avatar-goz,
+    #yeda-root .yeda-asistan-durum-nokta,
+    #yeda-root .yeda-msj--gir,
+    #yeda-root .yeda-yaziyor-nokta,
+    #yeda-root .yeda-asistan-mik--dinliyor::before,
+    #yeda-root .yeda-asistan-mik-dalga i {
+        animation: none;
+    }
+
+    /* Dinleme geri bildirimi animasyon olmadan da gorunsun. */
+    #yeda-root .yeda-asistan-mik--dinliyor .yeda-asistan-mik-dalga i {
+        height: 11px;
     }
 }
