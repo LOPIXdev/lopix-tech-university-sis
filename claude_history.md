@@ -7303,3 +7303,123 @@ Onaylarsanız uygulayayım.
 Öğrenci panelindeki "Danışmanım" ve "Ders Geçmişim" sayfalarının ön yüzü backend'e dokunulmadan iyileştirildi: kayan tablo başlığı düzeltildi, dağınık bilgi paneli kompakt künyeye indirildi, parlak degrade kutular ve tablo rozetleri kurumsal mat tona çekildi, iki sayfa da mobil uyumlu hale getirildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 09:53:17]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Models/ViewModels/AdminDashboardViewModel.cs` — Güncellenecek
+- `OBSbbs/Services/AdminServisi.cs` — Güncellenecek
+- `OBSbbs/Controllers/AdminController.cs` — Güncellenecek (muhtemelen dokunulmayacak; `Index` zaten servisi çağırıyor, controller katmanına ek iş gerekmiyor. Yine de listeye ekliyorum — gerekmezse dokunmam.)
+
+Keşiften çıkan gerçekler (kod bunlara göre yazılacak):
+
+| İhtiyaç | Projedeki karşılığı |
+|---|---|
+| Sınav sayısı | `db.Sinavlar` — `SinavID, DersID, AktifMi...`. `db.Sinavlar.Count()` |
+| Fakülte→öğrenci yoğunluğu | `Ogrenciler.Bolumler.Fakulteler.FakulteAd` üzerinden `GroupBy`. `Bolumler.FakulteID` nullable → fakültesizler "Tanımsız" |
+| Seçim durum dağılımı | `SecimDurumu` enum (byte): `Bekliyor=1, Onaylandi=2, Reddedildi=3`. Aktif dönem `DersSecimleri` (`DonemID == aktifDonem.DonemID`, `AktifMi==true`) |
+| Son 10 sistem logu | `IslemLoglari` (`IslemID, KullaniciID, IslemTipi, TabloAdi, Aciklama, Tarih`) + `Kullanicilar`'a manuel LEFT JOIN (EDMX'te nav yok — `DenetimLogServisi` desenini birebir izleyeceğim), `OrderByDescending(l.IslemID).Take(10)` |
+
+**Planlanan eklemeler:**
+
+*ViewModel:*
+- `int ToplamSinavSayisi`
+- `int OnaylananSecimSayisi`, `int ReddedilenSecimSayisi` (`OnayBekleyenSecimSayisi` zaten var, korunur)
+- `List<FakulteOgrenciDagilimViewModel> FakulteOgrenciDagilimi` (yeni DTO: `string FakulteAd`, `int OgrenciSayisi`) — grafik için `.Select(x=>x.FakulteAd)` / `.Select(x=>x.OgrenciSayisi)` ile ayrıştırılabilir
+- `List<SistemLogOzetViewModel> SonSistemLoglari` (yeni DTO: `int LogID`, `DateTime IslemTarihi`, `string KullaniciAdSoyad`, `string IslemTipi`, `string ModulTabloAdi`, `string Aciklama`)
+- Mevcut alanların hiçbiri silinmez/yeniden adlandırılmaz.
+
+*Servis:* `GetirDashboardOzet` içine, aynı `using(db)` bloğunda yukarıdaki 4 sorgu; hepsi null-güvenli (`FakulteAd ?? "Tanımsız"`, boş liste garantili). EDMX'e dokunulmaz, şema değişmez.
+
+Bu liste onayınızı bekliyorum — onaylarsanız kodu yazıp `MSBuild EXITCODE=0` doğrulaması ile kapanış özetini veririm.
+
+### [2026-09-08 09:54:53]
+Derleme temiz: **MSBuild EXITCODE=0**.
+
+`AdminController.cs`'e dokunulmadı — `Index` zaten servisi çağırıp modeli view'a veriyor, controller katmanında ek iş gerekmedi.
+
+**Yapılan eklemeler:**
+
+*ViewModel (`AdminDashboardViewModel.cs`):*
+- `ToplamSinavSayisi` (int) — 5. KPI
+- `OnaylananSecimSayisi`, `ReddedilenSecimSayisi` (int) — Doughnut için; mevcut `OnayBekleyenSecimSayisi` korundu
+- `FakulteOgrenciDagilimi` — yeni `FakulteOgrenciDagilimViewModel` DTO listesi (`FakulteAd`, `OgrenciSayisi`)
+- `SonSistemLoglari` — yeni `SistemLogOzetViewModel` DTO listesi (`LogID`, `IslemTarihi`, `KullaniciAdSoyad`, `IslemTipi`, `ModulTabloAdi`, `Aciklama`)
+- Mevcut çalışan alanların tümü aynen duruyor.
+
+*Servis (`AdminServisi.cs`):*
+- `db.Sinavlar.Count()` → `ToplamSinavSayisi`
+- Aktif öğrenciler `Bolumler.Fakulteler.FakulteAd` üzerinden `GroupBy`; boş/null fakülte "Tanımsız", öğrenci sayısına göre azalan sıralı
+- Aktif dönem `DersSecimleri` (`AktifMi && DonemID == aktifDonem.DonemID`) üzerinden `SecimDurumu.Onaylandi`/`Reddedildi` sayıları; aktif dönem yoksa 0
+- `IslemLoglari` + `Kullanicilar` manuel LEFT JOIN, `IslemID` azalan, `Take(10)`; kullanıcı adı için `AdSoyadCoz` yardımcı metodu eklendi (silinmiş/anonim kullanıcı güvenli)
+- EDMX/şema/SQL'e dokunulmadı; tüm sorgular null-güvenli, listeler default `new List<>()` ile başlatılı.
+
+---
+
+- Models/ViewModels/AdminDashboardViewModel.cs & Services/AdminServisi.cs Güncellendi
+Admin ana sayfasını analitik panele dönüştürmenin ilk adımı olarak; 5. KPI (sınav sayısı), iki Chart.js veri yapısı (fakülte-öğrenci yoğunluğu, ders seçim onay durumu dağılımı) ve son 10 sistem logu, mevcut alanlar bozulmadan ViewModel ve servis katmanına null-güvenli LINQ sorgularıyla enjekte edildi; proje EXITCODE=0 ile derleniyor.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 10:02:50]
+## Keşif tamamlandı — Dokunulacak dosyalar
+
+**Ana hedef:**
+- `OBSbbs/Views/Admin/Index.cshtml` — Güncellenecek (tam yeniden tasarım + Chart.js entegrasyonu, tüm yeni CSS view içi `<style>` bloğunda)
+
+**Küçük backend sapması (onayınıza sunuyorum):**
+- `OBSbbs/Models/ViewModels/AdminDashboardViewModel.cs` — `BekleyenSecimOzetViewModel`'e `int OgrenciID` eklenmesi
+- `OBSbbs/Services/AdminServisi.cs` — mevcut `BekleyenSecimler` projeksiyonuna `OgrenciID = s.OgrenciID` satırı
+
+**Neden bu 2 dosya:** Sol alt panelde ("Son Onay Bekleyen Ders Seçimleri") her satırdaki **"İncele"** butonu, gerçek onay ekranı olan `AdminOgrenci/OnayPaneli?ogrenciId=X`'e gitmeli. Mevcut `BekleyenSecimOzetViewModel` yalnızca `OgrenciNo` taşıyor, `OgrenciID` yok — bu deep-link için gerekli. 1 alan + 1 satır, mevcut binding'i ve Adım 1'de eklenen alanları bozmaz.
+
+İsterseniz bu 2 dosyaya hiç dokunmadan "İncele" butonunu `AdminOgrenci/Index` (öğrenci listesi) genel linkine bağlayabilirim — ama satır-bazlı doğru hedef `OnayPaneli`.
+
+---
+
+### Uygulama planı (onaylanınca)
+
+| Bölüm | İçerik |
+|---|---|
+| **1. Karşılama şeridi** | "Yönetim Paneli" + aktif dönem rozeti + ders seçim durumu mini-rozeti (sol); tarih künyesi `dd MMMM yyyy / dddd` tr-TR (sağ) |
+| **2. Uyarı bildirimleri** | Mevcut "Aktif Dönem Yok" / "Seçim Penceresi Kapalı" panelleri korunur |
+| **3. 5'li KPI grid** | Öğrenci (mor) · Öğretmen (mavi) · Ders (yeşil) · Sınav `ToplamSinavSayisi` (amber) · Onay Bekleyen (bordo); her kartta ikon kutusu + trend/durum rozeti + yönlendirme linki + dekoratif mini SVG dalga. Grid `auto-fit minmax(190px)` → mobilde `2×`, aksiyon linkleri mobilde gizli |
+| **4. Hızlı işlemler** | Mevcut `btn-hizli-aksiyon` çubuğu korunur (zaten spec'e uygun) |
+| **5. Grafik alanı** | `col-lg-7/xl-8`: Fakülte-Öğrenci **Bar** (`borderRadius:6`, grid `rgba(0,0,0,.04)`, tek seri legend gizli) · `col-lg-5/xl-4`: **Doughnut** (Onaylanan yeşil / Bekleyen amber / Reddedilen kırmızı, `cutout 68%`, ortada toplam seçim sayısı overlay, legend alt). İkisi de `responsive:true, maintainAspectRatio:false`, sabit yükseklik konteyner |
+| **6. 50/50 çift panel** | Sol: bekleyen seçimler tablosu (Öğr No, Ad Soyad, Bölüm, Ders Kodu, Durum rozeti, İncele→OnayPaneli) · Sağ: son 10 sistem logu (Zaman, Kullanıcı, Modül/İşlem + renkli durum noktası, Açıklama), başlıkta "Tüm Loglar"→`AdminLog/Index`. Her ikisinde boş-durum ikonu |
+| **Teknik** | Chart.js `~/Scripts/chart.min.js` yalnızca `@section Scripts`'te; `typeof Chart === 'undefined'` guard'ı (sunumda çökme yok); veri aktarımı `@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(...))`; tablolar `.table-responsive`; BS 4.6.2 grid |
+
+Onaylıyor musunuz? (Ana hedef + 2 backend satırı / yoksa sadece `Index.cshtml`)
+
+### [2026-09-08 10:18:00]
+İki doğrulama da temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild (`OBSbbs.csproj` /t:Build) | **EXITCODE=0** |
+| Razor parser (`System.Web.Razor` ile `Index.cshtml` ayrıştırma) | **0 hata** (validator bilinçli bozuk view'da hata veriyor, yani gerçek test) |
+
+### Ne yapıldı
+
+**Backend (2 satır — onaylandığı gibi):**
+- `AdminDashboardViewModel.cs`: `BekleyenSecimOzetViewModel`'e `int OgrenciID`
+- `AdminServisi.cs`: mevcut `BekleyenSecimler` projeksiyonuna `OgrenciID = s.OgrenciID` — satır-bazlı "İncele" butonu artık `AdminOgrenci/OnayPaneli?ogrenciId=X` gerçek onay ekranına gidiyor
+
+**Frontend — `Views/Admin/Index.cshtml` tam yeniden tasarım (tüm CSS view içi `<style>`, `ydash-` öneki, eski `.ydcu-saas-kart*` sınıflarına dokunulmadı):**
+
+1. **Karşılama şeridi** — başlık + aktif dönem künyesi + "Ders Seçimi Açık/Kapalı" durum hapı (sol); nabız animasyonlu "Sistem Çevrimiçi" + tr-TR tarih kartı `08 Eylül 2026 · Pazartesi · 14:30` (sağ)
+2. **5'li KPI grid** — Öğrenci / Öğretim Görevlisi / Ders Kataloğu / **Tanımlı Sınav** (`ToplamSinavSayisi`) / Onay Bekleyen. Her kart: soft ikon kutusu + trend rozeti (1-4 istediğiniz statik %'ler, 5. dinamik "Aksiyon Gerekli / Kuyruk Temiz") + yönlendirme linki + dekoratif SVG dalga. `5 → 3 → 2` kolon; mobilde 5. kart tam genişlik bant
+3. **Hızlı işlemler** — mevcut `btn-hizli-aksiyon` çubuğu korundu
+4. **Grafikler** (`minmax(0,2fr) / minmax(0,1fr)` CSS grid, BS `.row` yok → gutter taşması yok):
+   - **Bar** — Fakülte Öğrenci Dağılımı, `borderRadius:6`, dikey gradient, grid `rgba(0,0,0,.04)`, koyu tooltip
+   - **Doughnut** — Ders Seçim Dağılımı (Onaylanan yeşil / Bekleyen amber / Reddedilen kırmızı), `cutout %68`, ortada toplam seçim overlay + özel HTML legend (renk + ad + adet)
+5. **50/50 çift panel** — Sol: bekleyen seçimler (öğrenci/ders/tarih/rozet + İncele→OnayPaneli, "Tümünü İncele"→AdminOgrenci) · Sağ: son 10 sistem logu (işlem tipine göre renkli durum noktası, modül etiketi, 2 satır kırpılmış açıklama, "Tüm Loglar"→AdminLog). Her ikisinde şık boş-durum ikonu
+6. **Dayanıklılık** — Chart.js (`~/Scripts/chart.min.js`) yalnızca `@section Scripts`'te, `typeof Chart === 'undefined'` guard'ı → grafik yüklenmezse sayfa çökmez, uyarı bandı + KPI/tablolar aynen çalışır. Veri aktarımı `@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(...))`, tüm listeler null-güvenli
+
+İsterseniz IIS Express + DB ile canlı çalıştırıp ekran görüntüsü alabilirim (admin oturumu gerekir).
+
+---
+
+- Models/ViewModels/AdminDashboardViewModel.cs & Services/AdminServisi.cs Güncellendi && Views/Admin/Index.cshtml Güncellendi
+Admin ana sayfası, Adım 1'de eklenen analitik verileri (sınav sayısı, fakülte/seçim dağılımı, son sistem logları) kullanarak modern SaaS standardında bir analitik panele dönüştürüldü: 5'li KPI kartları, Chart.js bar + doughnut grafikleri ve 50/50 çift tablo paneli; tüm stiller view içinde, Chart.js sunum-güvenli guard'lı, proje EXITCODE=0 derleniyor ve Razor ayrıştırması hatasız.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
