@@ -5,6 +5,57 @@
     Func<string, bool> aktifMi = (ctrl) => string.Equals(aktifController, ctrl, StringComparison.OrdinalIgnoreCase);
 }
 
+<style>
+    /* Admin sidebar — yapay zeka modül eklentileri (YEDA / YAZA / YORA).
+       Diğer linklerle aynı yapı (svg-ikon); tek fark: dinlenme halinde bile
+       renklerine göre çok hafif saydam bir zemin, hover/aktif halinde koyulaşır. */
+    .sidebar-eklenti .svg-ikon {
+        transition: stroke var(--gecis-hizli);
+    }
+
+    /* --- YEDA (dijital yeşil) --- */
+    .sidebar-eklenti-yeda {
+        background-color: rgba(62, 156, 122, 0.07);
+    }
+        .sidebar-eklenti-yeda .svg-ikon { stroke: #64C3A0; }
+        .sidebar-eklenti-yeda:hover,
+        .sidebar-eklenti-yeda.aktif {
+            background-color: rgba(62, 156, 122, 0.20);
+            color: #FFFFFF;
+            box-shadow: inset 3px 0 0 #3E9C7A;
+        }
+            .sidebar-eklenti-yeda:hover .svg-ikon,
+            .sidebar-eklenti-yeda.aktif .svg-ikon { stroke: #86D8BB; }
+
+    /* --- YAZA (safir mavi) --- */
+    .sidebar-eklenti-yaza {
+        background-color: rgba(59, 125, 216, 0.07);
+    }
+        .sidebar-eklenti-yaza .svg-ikon { stroke: #6FA3E6; }
+        .sidebar-eklenti-yaza:hover,
+        .sidebar-eklenti-yaza.aktif {
+            background-color: rgba(59, 125, 216, 0.20);
+            color: #FFFFFF;
+            box-shadow: inset 3px 0 0 #3B7DD8;
+        }
+            .sidebar-eklenti-yaza:hover .svg-ikon,
+            .sidebar-eklenti-yaza.aktif .svg-ikon { stroke: #9BC1F0; }
+
+    /* --- YORA (mat kiremit kırmızısı) --- */
+    .sidebar-eklenti-yora {
+        background-color: rgba(198, 85, 92, 0.07);
+    }
+        .sidebar-eklenti-yora .svg-ikon { stroke: #D98087; }
+        .sidebar-eklenti-yora:hover,
+        .sidebar-eklenti-yora.aktif {
+            background-color: rgba(198, 85, 92, 0.20);
+            color: #FFFFFF;
+            box-shadow: inset 3px 0 0 #C6555C;
+        }
+            .sidebar-eklenti-yora:hover .svg-ikon,
+            .sidebar-eklenti-yora.aktif .svg-ikon { stroke: #E9AAAF; }
+</style>
+
 <!-- ============ LOGO VE DİNAMİK METİN ALANI ============ -->
 <div class="sidebar-marka">
     <!-- Menüyü Daraltma Butonu -->
@@ -196,6 +247,23 @@
             <a class="sidebar-link @(aktifMi("AdminNot") ? "aktif" : "")" href="@Url.Action("Index", "AdminNot")" title="Not Yönetimi">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h2" /><path d="M8 17h2" /><path d="M14 13h2" /><path d="M14 17h2" /></svg>
                 <span>Not Yönetimi</span>
+            </a>
+
+            <div class="sidebar-baslik">Yapay Zeka Modülleri</div>
+
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yeda @(aktifMi("YedaGateway") ? "aktif" : "")" href="/YedaGateway/Kapi" target="_blank" rel="noopener" title="YEDA — LLM tabanlı eğitici ek sistem (yeni sekme)">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
+                <span>YEDA</span>
+            </a>
+
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yaza @(aktifMi("YazaKonsol") ? "aktif" : "")" href="/yaza-konsol" target="_blank" rel="noopener" title="YAZA — Yöneticinin kaynak koduna komutla müdahale eder (yeni sekme)">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M7 9l3 3-3 3" /><line x1="13" y1="15" x2="17" y2="15" /></svg>
+                <span>YAZA</span>
+            </a>
+
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yora @(aktifMi("Yora") ? "aktif" : "")" href="/Yora/Gecis" target="_blank" rel="noopener" title="YORA — Risk analisti (yeni sekme)">
+                <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="12" y1="8" x2="12" y2="13" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                <span>YORA</span>
             </a>
         }
     }

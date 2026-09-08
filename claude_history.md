@@ -8006,3 +8006,56 @@ Fonksiyonel test (stub SpeechRecognition + stub fetch, gerçek JS ile): panel ku
 YEDA telemetri paneli ve tutamağı kurumsal bir görünüme kavuşturuldu; sohbet arayüzü animasyonlu FAB, 3-nokta "yazıyor" göstergesi, canlı mesaj animasyonları ve `yedachatanimation.webm` boş-durum hero'suyla yeniden tasarlandı; mesaj kutusuna tarayıcının yerel Web Speech API'siyle (`tr-TR`) çalışan animasyonlu bir mikrofon butonu eklendi — backend'e ve YAZA/YORA'ya dokunulmadan.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 23:10:39]
+Evet, yapabilirim — hiçbir proje dosyasına dokunmadan.
+
+Sidebar ikonları `_NavbarPartial.cshtml` içinde **inline SVG** (Feather/Lucide tarzı, `class="svg-ikon"`). Üç panelde toplam ~20 benzersiz ikon var (bazıları rollerde tekrar ediyor: Genel Bakış, Profilim, Ders Programım vb.).
+
+Yapabileceğim: her SVG'yi tek tek çıkarıp PNG'ye rasterize ederek `claudess/` klasörüne anlamlı adlarla (`ogrenci_ders-secimi.png`, `admin_donem-ayarlari.png` …) kaydetmek. Bunun için makinede bir SVG→PNG dönüştürücü (ImageMagick/Inkscape/Node) gerekiyor; kurulu değilse şeffaf zeminli PNG üretmek için küçük bir script çalıştırmam gerekir. Onay verirsen başlarım.
+
+### [2026-09-08 23:12:48]
+`claudess/` klasörüne **31 PNG** yazıldı (256×256, şeffaf zemin, koyu slate `#1E293B` çizgi). Hiçbir proje dosyası değiştirilmedi — sadece bu klasöre yeni dosyalar eklendi.
+
+- **23 benzersiz ikon** `_NavbarPartial.cshtml` içindeki inline SVG'lerden rasterize edildi (`resvg`, `.svg-ikon` stiliyle: stroke-width 1.8, yuvarlak uçlar).
+- **8 kopya** paneller arası tekrar eden ikonlar için ayrı adlarla eklendi (ör. `admin_genel-bakis.png`, `ogretmen_ders-programim.png`, `admin_dersler.png`).
+- Adlandırma: `panel_islev.png` → `ogrenci_ders-secimi.png`, `admin_donem-ayarlari.png`, `ogretmen_karar-gecmisim.png`, `giris_giris-yap.png`, `sidebar_menu-daralt.png` vb.
+
+- [claudess/*.png (31 dosya) Oluşturuldu]
+Admin, öğretmen ve öğrenci sidebar menülerindeki tüm inline SVG ikonlar 256px şeffaf PNG olarak `claudess/` klasörüne aktarıldı; kaynak `.cshtml`/`.css` dosyalarına dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 00:26:08]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Shared/_NavbarPartial.cshtml` — Güncellenecek (yalnızca Admin bloğunun en altı: 1 ayraç başlık + 3 link)
+- `OBSbbs/images/yedaicon.png` — Oluşturulacak (`claudess/yedaicon.png` kopyası)
+- `OBSbbs/images/yazaicon.png` — Oluşturulacak (`claudess/yazaicon.png` kopyası)
+- `OBSbbs/images/yoraicon.png` — Oluşturulacak (`claudess/yoraicon.png` kopyası)
+
+Notlar / onay gereken sapmalar:
+1. YORA temas noktası (f) `_NavbarPartial.cshtml` için "1 link" diyor; senin isteğin 1 başlık + 3 link. Onayınla bu genişletmeyi yapacağım.
+2. Renklendirme için `_NavbarPartial.cshtml` içine küçük bir scoped `<style>` bloğu ekleyeceğim (Site.css'e dokunmadan). Palet önerim: YEDA `#3E9C7A` (dijital yeşil), YAZA `#3B7DD8` (safir mavi), YORA `#C6555C` (mat kiremit kırmızısı) — hover'da hafif zemin + sol renkli şerit, ikon PNG'leri yuvarlak rozet içinde. Mini (daraltılmış) modda diğer linklerle aynı davranır.
+
+Onaylıyor musun? (Renk paletini değiştirmek istersen söyle.)
+
+### [2026-09-09 00:28:20]
+`OBSbbs/images/yedaicon.png`, `OBSbbs/images/yazaicon.png`, `OBSbbs/images/yoraicon.png` kopyalandı && `OBSbbs/Views/Shared/_NavbarPartial.cshtml` Güncellendi
+
+Admin sidebar'ının en altına, diğer gruplarla aynı `sidebar-baslik` ayracıyla ("Yapay Zeka Modülleri") ayrılmış 3 yeni satır eklendi: YEDA → `/YedaGateway/Kapi`, YAZA → `/yaza-konsol`, YORA → `/Yora/Gecis`. Her satır kendi PNG ikonunu yuvarlak rozet içinde gösterir; şık ve düşük doygunluklu renk kodlaması (YEDA yeşil `#3E9C7A`, YAZA mavi `#3B7DD8`, YORA kırmızı `#C6555C`) hover/aktif durumda sol renkli şerit + hafif zemin + parlayan durum noktası olarak uygulanır. Stiller yalnızca partial içindeki scoped `<style>` bloğunda; Site.css ve diğer çekirdek dosyalara dokunulmadı. Mini modda nokta göstergesi gizlenir, kısa açıklamalar `title` ipucu olarak verildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 00:35:15]
+`OBSbbs/Views/Shared/_NavbarPartial.cshtml` Güncellendi && `OBSbbs/images/yedaicon.png`, `yazaicon.png`, `yoraicon.png` Silindi
+
+Kopuk görünen PNG ikonlar kaldırıldı; YEDA/YAZA/YORA satırları artık diğer menü öğeleriyle birebir aynı yapıda (`svg-ikon` çizgi ikonları, aynı boyut/hiza): YEDA = mezuniyet kepi (eğitici sistem), YAZA = kod-parantezli terminal (koda müdahale), YORA = uyarılı kalkan (risk analisti). Renk düzeni: her satır dinlenme halinde bile kendi renginde çok hafif saydam bir zemin (%7) ve renkli ikonla diğerlerinden ayrışır; fare üzerine gelince zemin koyulaşır (%20), sol renkli şerit belirir ve ikon tonu parlar (YEDA yeşil, YAZA safir mavi, YORA kiremit kırmızısı). Tüm stiller yalnızca partial içindeki scoped `<style>` bloğunda; çekirdek dosyalara dokunulmadı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 00:38:14]
+`OBSbbs/Views/Shared/_NavbarPartial.cshtml` Güncellendi
+
+YEDA, YAZA ve YORA sidebar linklerine `target="_blank" rel="noopener"` eklendi; artık üçü de tıklanınca mevcut OBS sekmesini değiştirmeden yeni sekmede açılır (tooltip'lere "(yeni sekme)" notu eklendi). Diğer menü linkleri aynı sekmede açılmaya devam eder.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

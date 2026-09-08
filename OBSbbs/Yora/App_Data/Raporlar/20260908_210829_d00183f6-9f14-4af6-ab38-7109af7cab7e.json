@@ -1,0 +1,261 @@
+{
+  "KosuID": "d00183f6-9f14-4af6-ab38-7109af7cab7e",
+  "BaslangicUtc": "2026-09-08T20:42:23.253",
+  "BitisUtc": "2026-09-08T20:43:41.293",
+  "ToplamSureSn": 78.0,
+  "SenaryoAdi": "YORA Sahne Akisi",
+  "OperatorKullaniciID": 1,
+  "MakineAdi": "BERK",
+  "YoraSurumu": "FFB-6.1",
+  "MaksEszamanli": 225,
+  "OrtalamaEszamanli": 84.56,
+  "ToplamIslem": 8374,
+  "BasariliIslem": 359,
+  "HataliIslem": 8015,
+  "BasariOrani": 0.0429,
+  "MaksTps": 326.00,
+  "OrtalamaTps": 113.61,
+  "MinGecikmeMs": 5,
+  "OrtalamaGecikmeMs": 12,
+  "MaksGecikmeMs": 205,
+  "P95GecikmeMs": 25,
+  "P99GecikmeMs": 35,
+  "MaksKuyrukDerinligi": null,
+  "ToplamDeadlock": 0,
+  "MaksCpuYuzde": 92.47,
+  "ZamanSerisiOzeti": [
+    {
+      "Sira": 1,
+      "BaslangicUtc": "2026-09-08T20:42:23.253",
+      "BitisUtc": "2026-09-08T20:42:29.756",
+      "OrtalamaEszamanli": null,
+      "OrtalamaTps": null,
+      "OrtalamaGecikmeMs": null,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 0
+    },
+    {
+      "Sira": 2,
+      "BaslangicUtc": "2026-09-08T20:42:29.756",
+      "BitisUtc": "2026-09-08T20:42:36.26",
+      "OrtalamaEszamanli": 38.57,
+      "OrtalamaTps": 45.71,
+      "OrtalamaGecikmeMs": 13.9,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 7
+    },
+    {
+      "Sira": 3,
+      "BaslangicUtc": "2026-09-08T20:42:36.26",
+      "BitisUtc": "2026-09-08T20:42:42.763",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 70.00,
+      "OrtalamaGecikmeMs": 10.2,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    },
+    {
+      "Sira": 4,
+      "BaslangicUtc": "2026-09-08T20:42:42.763",
+      "BitisUtc": "2026-09-08T20:42:49.266",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 67.86,
+      "OrtalamaGecikmeMs": 11.3,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 7
+    },
+    {
+      "Sira": 5,
+      "BaslangicUtc": "2026-09-08T20:42:49.266",
+      "BitisUtc": "2026-09-08T20:42:55.77",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 71.00,
+      "OrtalamaGecikmeMs": 8.5,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    },
+    {
+      "Sira": 6,
+      "BaslangicUtc": "2026-09-08T20:42:55.77",
+      "BitisUtc": "2026-09-08T20:43:02.273",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 70.86,
+      "OrtalamaGecikmeMs": 15.7,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 7
+    },
+    {
+      "Sira": 7,
+      "BaslangicUtc": "2026-09-08T20:43:02.273",
+      "BitisUtc": "2026-09-08T20:43:08.776",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 67.50,
+      "OrtalamaGecikmeMs": 13.3,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    },
+    {
+      "Sira": 8,
+      "BaslangicUtc": "2026-09-08T20:43:08.776",
+      "BitisUtc": "2026-09-08T20:43:15.28",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 70.67,
+      "OrtalamaGecikmeMs": 9.5,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    },
+    {
+      "Sira": 9,
+      "BaslangicUtc": "2026-09-08T20:43:15.28",
+      "BitisUtc": "2026-09-08T20:43:21.783",
+      "OrtalamaEszamanli": 50.0,
+      "OrtalamaTps": 71.00,
+      "OrtalamaGecikmeMs": 10.3,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 7
+    },
+    {
+      "Sira": 10,
+      "BaslangicUtc": "2026-09-08T20:43:21.783",
+      "BitisUtc": "2026-09-08T20:43:28.286",
+      "OrtalamaEszamanli": 100.17,
+      "OrtalamaTps": 116.00,
+      "OrtalamaGecikmeMs": 12.0,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    },
+    {
+      "Sira": 11,
+      "BaslangicUtc": "2026-09-08T20:43:28.286",
+      "BitisUtc": "2026-09-08T20:43:34.79",
+      "OrtalamaEszamanli": 219.0,
+      "OrtalamaTps": 291.57,
+      "OrtalamaGecikmeMs": 12.4,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 7
+    },
+    {
+      "Sira": 12,
+      "BaslangicUtc": "2026-09-08T20:43:34.79",
+      "BitisUtc": "2026-09-08T20:43:41.293",
+      "OrtalamaEszamanli": 225.0,
+      "OrtalamaTps": 311.00,
+      "OrtalamaGecikmeMs": 14.0,
+      "OrtalamaKuyruk": null,
+      "OrnekSayisi": 6
+    }
+  ],
+  "HataBrDagilimi": {
+    "BR-05": 7952,
+    "SQLI": 32,
+    "BR-07": 30,
+    "BR-04": 7,
+    "BR-08": 2,
+    "BR-06": 2,
+    "BR-31": 1,
+    "BR-30": 1,
+    "BR-21": 1
+  },
+  "HataSeviyeDagilimi": {
+    "1": 372,
+    "2": 8029,
+    "3": 11,
+    "4": 1
+  },
+  "EnSikHatalar": [
+    {
+      "Mesaj": "[BR-05] 'MAK407' dersi ogrencinin bolumune ait degil.",
+      "Sayi": 45,
+      "Seviye": 2
+    },
+    {
+      "Mesaj": "[BR-05] 'OKO207' dersi ogrencinin bolumune ait degil.",
+      "Sayi": 43,
+      "Seviye": 2
+    },
+    {
+      "Mesaj": "[BR-05] 'ICM203' dersi ogrencinin bolumune ait degil.",
+      "Sayi": 41,
+      "Seviye": 2
+    },
+    {
+      "Mesaj": "[BR-05] 'ELK207' dersi ogrencinin bolumune ait degil.",
+      "Sayi": 40,
+      "Seviye": 2
+    },
+    {
+      "Mesaj": "[BR-05] 'RPD203' dersi ogrencinin bolumune ait degil.",
+      "Sayi": 40,
+      "Seviye": 2
+    }
+  ],
+  "SenaryoSonuclari": [],
+  "ReddedilenDenemeSayisi": 35,
+  "ReddedilenTipDagilimi": {
+    "SQL_ENJEKSIYON": 32,
+    "IDOR_DENEMESI": 3
+  },
+  "UretilenIslemLoglariKaydi": null,
+  "DogrulamaTabani": {
+    "DersSecimleriSatirSayisi": 9070,
+    "DerslerDoluKontenjanToplami": 8543,
+    "IslemLoglariSatirSayisi": 1571,
+    "GolgeTabloSatirSayilari": {
+      "YoraSimSecimleri": 0,
+      "YoraSimDersler": 301,
+      "YoraSimOgrenciler": 550,
+      "YoraSimDersSaatleri": 390,
+      "YoraMetrikOrnekleri": 0,
+      "YoraKosuLoglari": 0,
+      "YoraKosulari": 1
+    }
+  },
+  "DogrulamaAnlik": {
+    "DersSecimleriSatirSayisi": 9070,
+    "DerslerDoluKontenjanToplami": 8543,
+    "IslemLoglariSatirSayisi": 1583,
+    "GolgeTabloSatirSayilari": {
+      "YoraSimSecimleri": 376,
+      "YoraSimDersler": 301,
+      "YoraSimOgrenciler": 550,
+      "YoraSimDersSaatleri": 390,
+      "YoraMetrikOrnekleri": 71,
+      "YoraKosuLoglari": 8413,
+      "YoraKosulari": 1
+    }
+  },
+  "DogrulamaSonrasi": {
+    "DersSecimleriSatirSayisi": 9070,
+    "DerslerDoluKontenjanToplami": 8543,
+    "IslemLoglariSatirSayisi": 1583,
+    "GolgeTabloSatirSayilari": {
+      "YoraSimSecimleri": 0,
+      "YoraSimDersler": 0,
+      "YoraSimOgrenciler": 0,
+      "YoraSimDersSaatleri": 0,
+      "YoraMetrikOrnekleri": 0,
+      "YoraKosuLoglari": 0,
+      "YoraKosulari": 0
+    }
+  },
+  "GercekTabloFarki": {
+    "DersSecimleriSatirSayisi": 0,
+    "DerslerDoluKontenjanToplami": 0,
+    "IslemLoglariSatirSayisi": 12
+  },
+  "Ortam": {
+    "MaksimumEszamanli": 550,
+    "MaksimumDbEszamanli": 120,
+    "KumandaTavani": 600,
+    "MaxPoolSize": null,
+    "TickHz": 8
+  },
+  "DusurulenLogKaydiSayisi": 0,
+  "UretimUtc": "2026-09-08T21:08:29.4246413Z",
+  "DiskDosyaAdi": "20260908_210829_d00183f6-9f14-4af6-ab38-7109af7cab7e.json",
+  "UretimNotlari": [
+    "MaksKuyrukDerinligi ve zaman-dilimi kuyruk ortalamasi NULL: kuyruk derinligi YoraMetrikOrnekleri semasinda tutulmuyor (yalnizca RAM/SignalR anlik goruntusu), kapanis serisine girmiyor.",
+    "MinGecikmeMs/OrtalamaGecikmeMs/P95/P99 yalnizca trafikli (IslemSaniyede>0) saniyelik ortalamalar uzerinden hesaplandi; ham islem sureleri kalici tutulmadigi icin bunlar saniyelik ortalama dagilimidir, tekil islem degeri degildir.",
+    "Guvenlik bolumu YoraKosuLoglari'ndan ve senaryo OlcumlerJson'undan turetildi; tam guvenlik ayristirmasi FFB 6.2 AI raporunda yapilacak."
+  ]
+}
