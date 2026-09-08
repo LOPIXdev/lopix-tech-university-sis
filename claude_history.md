@@ -7259,3 +7259,47 @@ Kök neden: `.main-wrapper { margin-left: 256px }` kuralı, CSS konsolidasyonund
 Masaüstü mini sidebar'daki buton/logo çakışması flex düzenle giderildi; mobil görünümdeki asıl bozukluk (`.main-wrapper` margin'inin mobil override'ı ezmesi) kaynak sırası düzeltilerek çözüldü; sidebar açıkken görünen sert kırmızı odak çerçevesi yalnızca-klavye yumuşak halkaya indirildi.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 07:16:27]
+## Dokunulacak dosyalar
+
+- `OBSbbs/Views/Ogrenci/Danismanim.cshtml` — Güncellenecek
+- `OBSbbs/Views/Ogrenci/DersGecmisim.cshtml` — Güncellenecek
+
+Backend'e (controller/servis/model) dokunulmaz. Yeni dosya yok.
+
+## Tespitler ve planlanan değişiklikler
+
+**1. Kaymış tablo başlığı (kök neden bulundu)**
+`Site.css`'te tüm `.table thead th` global olarak `position: sticky`. Ancak bu iki sayfanın kendi `<style>` bloğundaki `.ydcu-veri-tablosu thead th[data-sort]` kuralı sıralama okunu konumlamak için `position: relative` veriyor ve daha yüksek specificity ile sticky'yi eziyor. Sonuç: `data-sort` olan 6 başlık normal kayıyor, `data-sort` **olmayan** son sütun ("Red Nedeni" / "Açıklama") tek başına yukarıda sabit kalıyor → sağ tarafta karttan taşan, satırların üstüne binen gri şerit.
+→ Düzeltme: yerel stilde tüm `thead th`'yi tutarlı şekilde sticky yapıp oku `position: absolute` ile bırakmak (sticky de containing block kurar).
+
+**2. Danışmanım üst bilgi paneli**
+Geniş boş "Danışman Bilgileri" kartı sıkıştırılacak: tek satır kompakt bir künye (ad soyad · bölüm · e-posta) hâline getirilip fazla dikey boşluk kaldırılacak.
+
+**3. Parlak yeşil/kırmızı "onay–ret" kutuları**
+Her iki sayfadaki degrade (`linear-gradient`) renkli büyük kutular, `Notlarım` sayfasındaki `ydcu-notlar-ozet-karti` desenine geçirilecek: beyaz kart, ince kenarlık, küçük sol renk aksanı, rakam kurumsal renk tonunda.
+
+**4. Tablo içi durum rozetleri**
+`badge bg-success` / `bg-danger` / `bg-secondary` (Bootstrap parlak) → `Site.css`'in mat paleti olan `badge badge-success` / `badge badge-warning` / `badge badge-danger` / `badge badge-secondary`. DersGecmisim'de "Alttan" için `badge-warning` tonu kullanılacak.
+
+**5. Mobil uyum**
+Özet kart grid'i `Notlarım`'daki gibi `@@media (max-width: 800px)` ile 1–2 kolona düşecek; `table-responsive` yatay kaydırma korunacak; araç çubuğu (filtre + arama) zaten `flex-wrap`.
+
+Onaylarsanız uygulayayım.
+
+### [2026-09-08 07:22:31]
+İki dosyada da backend'e dokunmadan yalnızca görünüm katmanı düzenlendi.
+
+**Yapılanlar:**
+
+1. **Kaymış tablo başlığı** – Kök neden: yerel stildeki `thead th[data-sort] { position: relative }` kuralı, `Site.css`'in global sticky başlık kuralını eziyordu; `data-sort` içermeyen son sütun ("Red Nedeni" / "Açıklama") tek başına sabit kalıp taşıyordu. Artık tüm `thead th` tutarlı biçimde `position: sticky; top: var(--ydcu-topbar-h)` ile topbar altına sabitleniyor; sıralama oku `:after` sticky hücre içinde `absolute` olarak sorunsuz konumlanıyor.
+2. **Danışmanım üst panel** – Geniş boş "Danışman Bilgileri" kartı, baş harf rozetli tek satırlık kompakt künyeye (ad · bölüm · e-posta, ikonlu) dönüştürüldü; danışman atanmamışsa sade kurumsal uyarı şeridi.
+3. **Parlak onay/ret kutuları** – Her iki sayfadaki degrade dolgulu büyük renkli kutular, `Notlarım` desenindeki beyaz `ydcu-ozet-karti`'lere geçirildi: ince kenarlık + 3px sol renk aksanı + değer kurumsal yeşil/bordo tonunda.
+4. **Tablo durum rozetleri** – Bootstrap'in parlak `badge bg-success/bg-danger/bg-secondary` sınıfları, `Site.css`'in mat paletiyle (`badge badge-success/badge-warning/badge-danger/badge-secondary`) değiştirildi; "Alttan" için sarı ton.
+5. **Mobil** – Özet grid'i `@media (max-width:800px)` 2 kolona, `480px` altında tek kolona düşüyor; künye küçük ekranda üstten hizalanıyor; tablolar `table-responsive` ile yatay kaydırılabilir.
+
+- Views/Ogrenci/Danismanim.cshtml Güncellendi && Views/Ogrenci/DersGecmisim.cshtml Güncellendi
+Öğrenci panelindeki "Danışmanım" ve "Ders Geçmişim" sayfalarının ön yüzü backend'e dokunulmadan iyileştirildi: kayan tablo başlığı düzeltildi, dağınık bilgi paneli kompakt künyeye indirildi, parlak degrade kutular ve tablo rozetleri kurumsal mat tona çekildi, iki sayfa da mobil uyumlu hale getirildi.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
