@@ -142,7 +142,7 @@ namespace OBSbbs.Controllers
         [HttpGet]
         public ActionResult Detay(int id)
         {
-            var sonuc = _ogrenciServisi.GetirDetay(id);
+            var sonuc = _ogrenciServisi.GetirDetay(id, SessionHelper.KullaniciID, SessionHelper.RolID);
             if (!sonuc.Basarili)
             {
                 TempData["Hata"] = sonuc.Mesaj;

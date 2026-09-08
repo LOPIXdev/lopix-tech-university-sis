@@ -7467,3 +7467,71 @@ Not: Bu adımda ÖN BİLDİRİM listesi verip durmam gerekiyordu — atladım. �
 Öğretim görevlisi detay ekranı, Admin anasayfasındaki SaaS standardına taşınarak akademisyenin tüm ders yükünü, doluluk/danışmanlık/mühürleme metriklerini, iki analitik grafiği ve sekmeli ders/danışan/program yönetimini tek bakışta veren bir akademik profil dashboard'una dönüştürüldü; şemaya dokunulmadan servis N+1'siz yeniden yazıldı, proje EXITCODE=0 derleniyor ve Razor ayrıştırması hatasız.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 11:24:58]
+Keşif tamamlandı. Bu ekran çekirdek FXB işi — ÖN BİLDİRİM protokolü gereği plan ve dosya listesini verip onayınızı bekliyorum.
+
+## Dokunulacak dosyalar
+
+| Dosya | İşlem |
+|---|---|
+| `OBSbbs/Models/ViewModels/OgrenciViewModel.cs` | Güncellenecek — akademik KPI/analitik alanları + `OgrenciDersDetayViewModel`'e `OgretmenID` |
+| `OBSbbs/Services/OgrenciServisi.cs` | Güncellenecek — `GetirDetay` imzası `(id, kullaniciId, rolId)` olur; `TranskriptServisi.GetirTranskriptYetkili` ile zenginleştirilir; `DanismanID` + ders `OgretmenID` projeksiyona eklenir. **EDMX'e dokunulmaz.** |
+| `OBSbbs/Controllers/AdminOgrenciController.cs` | Güncellenecek — `Detay` action yeni imzayı çağırır (1-2 satır) |
+| `OBSbbs/Views/AdminOgrenci/Detay.cshtml` | Güncellenecek — tam yeniden tasarım |
+
+`MezuniyetServisi` / `DersGecmisiServisi` **çağrılmayacak** — ihtiyaç duyulan her şey (dönemsel ANO/GNO, harf dağılımı, kazanılan kredi/AKTS, geçmiş dönem tabloları, başarılı/başarısız sayıları, fakülte adı) tek `TranskriptViewModel`'de mevcut; alttan/şartlı ders listesi transkript dönem verisinden türetilir, AKTS hedefi `Sabitler.MEZUNIYET_TOPLAM_AKTS (240)`.
+
+## Tasarım planı
+
+**Palet farklılaştırması:** öğretmen ekranı bordo aksanlıydı; öğrenci ekranı **safir/lacivert (`#2563EB`/`#1E40AF`) + başarı yeşili** aksanlı olacak (`ydash-` dili aynı, tema token'ları değişik).
+
+**1. Sol sticky kimlik kartı:** gradient avatar (safir) · ad-soyad · "1. Sınıf" + "Aktif Öğrenci" rozetleri · aksiyonlar: **Öğrenciyi Düzenle** (ana) + **Transkripti İncele** (`AdminOgrenci/Akademik?id`) + **Ders Seçimini Yönet** (`AdminOgrenci/OnayPaneli?ogrenciId`) · ikonlu metadata: Öğrenci No, Bölüm, **Fakülte**, **Akademik Danışman → `/AdminOgretmen/Detay/{DanismanID}` tıklanabilir**, Kayıt Yılı, Sınıf, E-posta. *(T.C. Kimlik alanı şemada yok — eklenmeyecek, uydurulmayacak.)*
+
+**2. 5'li KPI:** ① Güncel GNO (büyük punto + renkli başarı rozeti) ② Aktif Dönem Yükü (`seçilenKredi / Ayarlar.MaksimumKredi` + % rozet) ③ Mezuniyet İlerlemesi (`kazanılanAKTS / 240` + mini progress bar) ④ Ders Seçim Durumu (dinamik rozet — "Tüm Seçimler Onaylandı" / "Onay Bekliyor" / "Reddedilmiş Var") ⑤ Alttan/Şartlı Ders (sayı + uyarı rozeti; 0 ise yeşil "Temiz").
+
+**3. Chart.js (guard'lı):** A — Dönemsel **ANO/GNO trendi** (yumuşak gradient dolgulu area/line, 0–4 sabit ölçek, baraj çizgisi 2.00) · B — **Ders Başarı Dağılımı** donut (Başarılı / Şartlı / Başarısız — harf notu gruplaması).
+
+**4. 3 sekme:** ① Aktif Dönem Ders Seçimleri (Ders Kodu, Ad, **Öğretim Görevlisi → öğretmen detay linki**, Kredi, Onay Durumu rozeti, İşlem) ② Geçmiş Dönemler & Not Özeti (dönem dönem alt-kartlar: ANO/GNO/kredi başlığı + ders tablosu harf rozetleriyle) + "Detaylı Transkript" butonu ③ Tekrar/Alttan Dersler (FF/FD/GR/DZ + DC/DD listesi; yoksa yeşil "Tekrar dersi bulunmuyor").
+
+**5. Kurallar:** `thead`/`th` → `position: static` (sticky YOK), tüm CSS view-içi `ydash-` öneki, `typeof Chart === 'undefined'` guard'ı, `.table-responsive` + mobil kolon gizleme, null-safety (`?.` / `?? new List`), `MSBuild EXITCODE=0` + `razorcheck.ps1` doğrulaması.
+
+Onaylıyor musunuz?
+
+### [2026-09-08 11:37:20]
+İki doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| Razor parser (`razorcheck.ps1`, `Detay.cshtml`) | **RAZOR-OK** (bir `@foreach`→`foreach` hatası yakalanıp düzeltildi) |
+| Encoding | View UTF-8 **BOM** ile geri yazıldı (orijinaliyle tutarlı) |
+
+> Not: `AdminDers/Sinavlar.cshtml` ve `claude_history.md`'deki değişiklikler bana ait değil (siz/IDE). Benim dokunduğum 4 dosya aşağıda.
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/OgrenciViewModel.cs`
+- Akademik alanlar: `FakulteAd`, `GuncelGno`, `ToplamKazanilanKredi/Akts`, `HedefAkts`, `BasariliDersSayisi`, `BasarisizDersSayisi`, `AlttanSartliDersSayisi`, `AkademikVeriVar`, harf grubu sayaçları, `GnoTrend` (yeni DTO), `GecmisDonemler` = `List<DonemNotlariViewModel>` (transkript dönemleri olduğu gibi), `TekrarDersleri` (yeni DTO)
+- `OgrenciDersDetayViewModel`'e `OgretmenID` (öğretmen detay deep-link'i için). `DanismanID` zaten vardı — servis artık dolduruyor.
+
+### 2. `Services/OgrenciServisi.cs`
+`GetirDetay` imzası `(id, kullaniciId, rolId)` oldu. Temel kimlik + aktif dönem seçimleri aynı `using` bloğunda; ardından **`TranskriptServisi.GetirTranskriptYetkili`** (admin bypass, salt okunur, sadece mühürlü sonuçlar) ile zenginleştirme — `try/catch` içinde, transkript alınamazsa temel detay yine gösterilir. Harf dağılımı 3 gruba (Başarılı/Şartlı/Başarısız) indirgenir; alttan/şartlı liste transkript dönem satırlarından (`!TekrarEdildi` + FF/FD/GR/DZ/DC/DD) türetilir. **EDMX'e dokunulmadı.**
+
+### 3. `Controllers/AdminOgrenciController.cs`
+`Detay` action yeni imzayı çağırır (`SessionHelper.KullaniciID/RolID` iletilir) — 1 satır.
+
+### 4. `Views/AdminOgrenci/Detay.cshtml` — tam yeniden tasarım
+**Palet:** öğretmen ekranının bordosuna karşı **safir/lacivert (`#2563EB`) + başarı yeşili**.
+- **Sol sticky kimlik kartı:** safir gradient avatar · sınıf + aktiflik rozetleri · Öğrenciyi Düzenle + Transkript + Seçim Yönet · ikonlu metadata (Öğrenci No, Bölüm, **Fakülte**, **Danışman → `/AdminOgretmen/Detay/{DanismanID}` linkli**, Kayıt Yılı, E-posta). *(T.C. Kimlik şemada yok → eklenmedi.)*
+- **5 KPI:** Güncel GNO (Üstün Başarı/Başarılı/Sınamalı rozeti) · Aktif Dönem Kredi Yükü (`/maxKredi` + progress) · Mezuniyet İlerlemesi (`AKTS / 240` + progress) · Ders Seçim Durumu (dinamik rozet) · Alttan/Şartlı Ders (0 ise yeşil "Temiz").
+- **Chart.js (guard'lı):** ANO/GNO **line+area trendi** (0–4 sabit ölçek, kesikli baraj 2.00, safir alan dolgusu) + **Ders Başarı Dağılımı donut** (Başarılı yeşil / Şartlı amber / Başarısız kırmızı, ortada toplam + HTML legend).
+- **3 sekme:** Aktif Dönem Seçimleri (ders · **öğretim görevlisi linkli** · kredi · onay rozeti · İncele) — Geçmiş Dönemler (dönem dönem alt-kartlar: ANO/GNO/kredi başlığı + harf rozetli ders tablosu, tekrar edilenler soluk) + "Detaylı Transkript" linki — Tekrar/Alttan Dersler (yoksa yeşil onay mesajı).
+- **Kurallar:** `thead th` global sticky kuralı bu ekranda `position: static !important` ile ezildi; tüm CSS view-içi `ydash-` öneki; `.table-responsive` + mobil kolon gizleme; null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/OgrenciViewModel.cs & OBSbbs/Services/OgrenciServisi.cs & OBSbbs/Controllers/AdminOgrenciController.cs Güncellendi && OBSbbs/Views/AdminOgrenci/Detay.cshtml Güncellendi
+Öğrenci detay ekranı, öğretmen profilindeki SaaS mimarisi safir/yeşil paletle taşınarak öğrencinin tüm akademik kariyerini (GNO/AKTS/kredi KPI'ları, dönemsel ANO-GNO trend grafiği, başarı dağılımı donut'u, aktif seçimler + geçmiş dönemler + alttan dersler sekmeleri) yöneten dolu bir analitik panele dönüştürüldü; servis şemaya dokunmadan salt-okunur transkript verisiyle zenginleştirildi, proje `Rebuild` EXITCODE=0 ve Razor ayrıştırması hatasız.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

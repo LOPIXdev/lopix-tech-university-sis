@@ -466,11 +466,15 @@ namespace OBSbbs.Services
             }
         }
 
-        // 4.5.5: Öğrenci Detay ve Aktif Dönem Dersleri
-        public SonucModel<OgrenciViewModel> GetirDetay(int ogrenciId)
+        // 4.5.5 + FXF: Öğrenci Detay, Aktif Dönem Dersleri ve Akademik Analitik Paneli.
+        //   islemYapanKullaniciId / rolId, salt-okunur TranskriptServisi çağrısının yetki
+        //   zinciri için gereklidir (admin herkesi görür). Şemaya dokunulmaz.
+        public SonucModel<OgrenciViewModel> GetirDetay(int ogrenciId, int islemYapanKullaniciId, int rolId)
         {
             try
             {
+                OgrenciViewModel model;
+
                 using (var db = new DersSecimDBEntities())
                 {
                     var ogr = db.Ogrenciler
@@ -484,7 +488,7 @@ namespace OBSbbs.Services
                         return SonucModel<OgrenciViewModel>.HataSonuc("Öğrenci bulunamadı.");
                     }
 
-                    var model = new OgrenciViewModel
+                    model = new OgrenciViewModel
                     {
                         OgrenciID = ogr.OgrenciID,
                         KullaniciID = ogr.KullaniciID,
@@ -492,13 +496,15 @@ namespace OBSbbs.Services
                         Ad = ogr.Kullanicilar?.Ad,
                         Soyad = ogr.Kullanicilar?.Soyad,
                         BolumAd = ogr.Bolumler?.BolumAd,
+                        DanismanID = ogr.DanismanID ?? 0,
                         DanismanAdSoyad = ogr.Ogretmenler != null
                             ? $"{ogr.Ogretmenler.Unvan} {ogr.Ogretmenler.Kullanicilar?.Ad} {ogr.Ogretmenler.Kullanicilar?.Soyad}"
                             : "Atanmamış",
                         Sinif = ogr.Sinif,
                         KayitYili = ogr.KayitYili,
                         Eposta = ogr.Kullanicilar?.Eposta,
-                        AktifMi = ogr.AktifMi == true
+                        AktifMi = ogr.AktifMi == true,
+                        HedefAkts = Sabitler.MEZUNIYET_TOPLAM_AKTS
                     };
 
                     var aktifDonem = db.Donemler.FirstOrDefault(d => d.AktifMi == true);
@@ -518,6 +524,7 @@ namespace OBSbbs.Services
                             model.SecilenDersler.Add(new OgrenciDersDetayViewModel
                             {
                                 DersID = secim.DersID,
+                                OgretmenID = secim.Dersler.OgretmenID,
                                 DersKodu = secim.Dersler.DersKodu,
                                 DersAd = secim.Dersler.DersAd,
                                 Kredi = secim.Dersler.Kredi,
@@ -546,9 +553,87 @@ namespace OBSbbs.Services
                     {
                         model.AktifDonemOnayDurumu = "Sistemde Aktif Dönem Bulunmamaktadır";
                     }
-
-                    return SonucModel<OgrenciViewModel>.BasariliSonuc(model);
                 }
+
+                // ---- FXF: Akademik analitik (salt okunur, mühürlü transkript verisi) ----
+                // Opsiyoneldir: transkript alınamazsa temel detay yine gösterilir.
+                try
+                {
+                    var trSonuc = new TranskriptServisi().GetirTranskriptYetkili(ogrenciId, islemYapanKullaniciId, rolId);
+                    if (trSonuc.Basarili && trSonuc.Veri != null)
+                    {
+                        var t = trSonuc.Veri;
+
+                        model.FakulteAd = t.FakulteAd;
+                        model.GuncelGno = t.GuncelGno;
+                        model.ToplamKazanilanKredi = t.ToplamKazanilanKredi;
+                        model.ToplamKazanilanAkts = t.ToplamKazanilanAkts;
+                        model.BasariliDersSayisi = t.BasariliDersSayisi;
+                        model.BasarisizDersSayisi = t.BasarisizDersSayisi;
+                        model.AkademikVeriVar = !t.HicNotYok;
+                        model.GecmisDonemler = t.Donemler ?? new List<DonemNotlariViewModel>();
+
+                        model.GnoTrend = model.GecmisDonemler
+                            .Select(d => new OgrenciGnoNoktaViewModel { DonemAd = d.GosterimAdi, Ano = d.Ano, Gno = d.Gno })
+                            .ToList();
+
+                        foreach (var kv in (t.HarfDagilimi ?? new Dictionary<string, int>()))
+                        {
+                            switch ((kv.Key ?? "").Trim().ToUpperInvariant())
+                            {
+                                case "AA":
+                                case "BA":
+                                case "BB":
+                                case "CB":
+                                case "CC":
+                                    model.HarfBasariliAdet += kv.Value;
+                                    break;
+                                case "DC":
+                                case "DD":
+                                    model.HarfSartliAdet += kv.Value;
+                                    break;
+                                case "FD":
+                                case "FF":
+                                case "DZ":
+                                case "GR":
+                                case "W":
+                                    model.HarfBasarisizAdet += kv.Value;
+                                    break;
+                            }
+                        }
+
+                        var tekrar = new List<OgrenciTekrarDersViewModel>();
+                        foreach (var don in model.GecmisDonemler)
+                        {
+                            foreach (var ders in (don.Dersler ?? new List<NotSatiriViewModel>()))
+                            {
+                                if (ders.TekrarEdildi) continue;   // sonraki dönemde tekrar alınmış eski deneme
+                                string h = (ders.Harf ?? "").Trim().ToUpperInvariant();
+                                bool sartli = h == "DC" || h == "DD";
+                                bool basarisiz = h == "FD" || h == "FF" || h == "DZ" || h == "GR" || h == "W";
+                                if (!sartli && !basarisiz) continue;
+
+                                tekrar.Add(new OgrenciTekrarDersViewModel
+                                {
+                                    DersKodu = ders.DersKodu,
+                                    DersAd = ders.DersAd,
+                                    DonemAd = ders.DonemAd,
+                                    Harf = ders.Harf,
+                                    Kredi = ders.Kredi,
+                                    SartliMi = sartli
+                                });
+                            }
+                        }
+                        model.TekrarDersleri = tekrar;
+                        model.AlttanSartliDersSayisi = tekrar.Count;
+                    }
+                }
+                catch (Exception exTr)
+                {
+                    LogHelper.Hata($"OgrenciServisi.GetirDetay akademik zenginleştirme hatası (OgrenciID={ogrenciId}).", exTr);
+                }
+
+                return SonucModel<OgrenciViewModel>.BasariliSonuc(model);
             }
             catch (Exception ex)
             {

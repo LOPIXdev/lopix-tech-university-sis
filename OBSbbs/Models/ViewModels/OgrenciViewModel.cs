@@ -77,15 +77,65 @@ namespace OBSbbs.Models.ViewModels
         public int AktifDonemToplamKredi { get; set; }
         public string AktifDonemOnayDurumu { get; set; }
         public List<OgrenciDersDetayViewModel> SecilenDersler { get; set; } = new List<OgrenciDersDetayViewModel>();
+
+        // --------------------------------------------------------
+        // FXF: Öğrenci Akademik Analitik Paneli (Detay ekranı).
+        // Şemaya dokunulmadan, TranskriptServisi (salt okunur, mühürlü sonuçlar)
+        // çıktısından serviste projeksiyona alınır. (DanismanID yukarıda mevcut alandır;
+        // detay servisi artık onu da doldurur.)
+        // --------------------------------------------------------
+        public string FakulteAd { get; set; }
+
+        // KPI beslemeleri
+        public decimal? GuncelGno { get; set; }
+        public int ToplamKazanilanKredi { get; set; }
+        public int ToplamKazanilanAkts { get; set; }
+        public int HedefAkts { get; set; }
+        public int BasariliDersSayisi { get; set; }
+        public int BasarisizDersSayisi { get; set; }
+        public int AlttanSartliDersSayisi { get; set; }
+        public bool AkademikVeriVar { get; set; }     // en az bir mühürlü not var mı
+
+        // Grafik A — dönemsel ANO/GNO trendi
+        public List<OgrenciGnoNoktaViewModel> GnoTrend { get; set; } = new List<OgrenciGnoNoktaViewModel>();
+
+        // Grafik B — harf notu başarı dağılımı (3 grup)
+        public int HarfBasariliAdet { get; set; }
+        public int HarfSartliAdet { get; set; }
+        public int HarfBasarisizAdet { get; set; }
+
+        // Sekme 2 — geçmiş dönem not özeti (transkript dönemleri, olduğu gibi)
+        public List<DonemNotlariViewModel> GecmisDonemler { get; set; } = new List<DonemNotlariViewModel>();
+
+        // Sekme 3 — tekrar / alttan alınması gereken dersler
+        public List<OgrenciTekrarDersViewModel> TekrarDersleri { get; set; } = new List<OgrenciTekrarDersViewModel>();
     }
 
     public class OgrenciDersDetayViewModel
     {
         public int DersID { get; set; }
+        public int OgretmenID { get; set; }
         public string DersKodu { get; set; }
         public string DersAd { get; set; }
         public int Kredi { get; set; }
         public string OgretmenAdSoyad { get; set; }
         public string Durum { get; set; } // Örn: Onaylandı, Reddedildi, Onay Bekliyor
+    }
+
+    public class OgrenciGnoNoktaViewModel
+    {
+        public string DonemAd { get; set; }
+        public decimal? Ano { get; set; }
+        public decimal? Gno { get; set; }
+    }
+
+    public class OgrenciTekrarDersViewModel
+    {
+        public string DersKodu { get; set; }
+        public string DersAd { get; set; }
+        public string DonemAd { get; set; }
+        public string Harf { get; set; }
+        public int Kredi { get; set; }
+        public bool SartliMi { get; set; }   // DC/DD => şartlı, aksi halde başarısız (FF/FD/GR/DZ)
     }
 }
