@@ -735,6 +735,19 @@ namespace OBSbbs.Services
 
                     var model = new OgretmenDashboardViewModel();
 
+                    // FXF — Ana dashboard mini takvimi / geri sayımı için dönem tarihleri (salt okuma).
+                    model.AktifDonemVarMi = aktifDonem != null;
+                    if (aktifDonem != null)
+                    {
+                        model.AktifDonemAd = aktifDonem.DonemAd;
+                        model.DonemBaslangicTarihi = aktifDonem.BaslangicTarihi;
+                        model.DonemBitisTarihi = aktifDonem.BitisTarihi;
+                        model.SecimBaslangicTarihi = aktifDonem.SecimBaslangicTarihi;
+                        model.SecimBitisTarihi = aktifDonem.SecimBitisTarihi;
+                        model.NotGirisBaslangicTarihi = aktifDonem.NotGirisBaslangicTarihi;
+                        model.NotGirisBitisTarihi = aktifDonem.NotGirisBitisTarihi;
+                    }
+
                     // Danışan İstatistikleri
                     var danisanlar = db.Ogrenciler.Where(o => o.DanismanID == ogretmen.OgretmenID && o.AktifMi == true).ToList();
                     var danisanIdListesi = danisanlar.Select(o => o.OgrenciID).ToList();

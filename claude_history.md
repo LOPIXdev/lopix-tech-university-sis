@@ -7814,3 +7814,40 @@ Akademik + takvim alanları (**yeni tip yok** — mevcut `OgrenciGnoNoktaViewMod
 Öğrenci ana sayfası, Admin Dashboard olgunluğunda mor/pembe temalı bir öğrenci yönetim merkezine dönüştürüldü: canlı geri sayımlı hero, 5 akademik KPI, ANO/GNO gelişim grafiği, bu dönem dersleri tablosu ve dönem tarihlerinden türetilen navigasyonlu mini akademik takvim; şemaya dokunulmadan servis+controller salt-okunur projeksiyonla beslendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 15:31:51]
+İki doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| `razorcompile.ps1` — üretilen Razor C#'ı `bin/*.dll`'e karşı derler | **COMPILE-OK** (8/8 redesign view: Ogretmen/Index + önceki 7 regresyon geçti — bir `@if`→`if` parse hatası yakalanıp düzeltildi) |
+| Encoding | View UTF-8 **BOM** (orijinaliyle aynı) |
+
+> `OgretmenDashboardViewModel` çok küçüktü (4 danışan seçim sayacı). `GetirDashboard` imzası değişmedi. "Ders Sınav Bileşenleri" `AdminDers/Sinavlar` öğretmene kapalı (`[RolYetki(Admin)]`) olduğundan aksiyon barında yerine **Karar Geçmişim** kondu.
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/OgretmenDashboardViewModel.cs`
+Kimlik + ders yükü + program + dönem tarih alanları (**yeni tip yok** — `OgretmenDersViewModel` / `OgretmenDanisanOgrenciViewModel` yeniden kullanıldı): `UnvanAdSoyad/BolumAd/FakulteAd/SicilNo/AktifDonemAd/AktifDonemVarMi`, `AktifDersSayisi/HaftalikKredi/ToplamUlasilanOgrenci/ToplamOnayliSecim/MuhurlenmisNotSayisi/ToplamKontenjan/DoluKontenjanToplam`, 6 dönem tarihi (`DateTime?`), `HaftalikDersGunleri`, `VerdigiDersler`, `DanisanOgrenciler`.
+
+### 2. `Services/OgretmenServisi.cs`
+`GetirDashboard`: zaten okuduğu `aktifDonem`'den dönem tarih alanları + `AktifDonemVarMi`. Mevcut sayaç mantığı korundu.
+
+### 3. `Controllers/OgretmenController.cs`
+`Index` action — mevcut akışa `_ogretmenServisi.GetirDetay(ogretmenId)` çağrısı (task 3'te yeniden yazılan zengin model) eklendi: kimlik, ders yükü toplamları, `HaftalikProgram`→`HaftalikDersGunleri`, danışan detay projeksiyonu. `ViewBag.ListeA` korundu.
+
+### 4. `Views/Ogretmen/Index.cshtml` — tam yeniden tasarım
+**Palet: safir/lacivert + arduvaz + zümrüt + amber** ("Akademisyen / Danışman Yönetim Merkezi" hissi).
+- **Hero** (lacivert→safir gradient): saygın selam + künye çipleri (Bölüm · Fakülte · Sicil · Aktif Dönem) · **JS canlı saat/tarih** künyesi · varsa **"X Danışan Onayı Bekliyor · Y ders" nabız animasyonlu aksiyon rozeti** → Danışanlarım.
+- **5 KPI:** ① Toplam Danışanım ② Bekleyen Onay (**tıklanabilir kart** → Danışanlarım, "Aksiyon Gerekli" amber rozet) ③ Onayladığım Ders Seçimi (yeşil) ④ Aktif Ders Yüküm (+haftalık kredi, arduvaz) ⑤ Not Mühürleme Oranım (lacivert, progress bar).
+- **Aksiyon bar:** vurgulu **Danışan Onay Paneli** · Not Girişi (`NotGiris/Derslerim`) · Haftalık Ders Programım (`NotGiris/Program`) · Karar Geçmişim (`Ogretmen/KararGecmisim`).
+- **2 sütunlu grid:** Sol — **danışan seçim durumu donut**'u (Onaylanan/Bekleyen/Reddedilen, ortada toplam; danışanı yoksa **ders kontenjan/doluluk bar**'ı; `typeof Chart` guard'ı) + **sekmeli tablo mimarisi** (mavi bilgi kutusu kaldırıldı): *Liste A — Dersimi Seçen Öğrenciler* (bağımsız arama + sayfalama + tıklanabilir sıralama `ydashTabloKur` JS; A/B ayrımı için slim not) · *Liste B — Danışanlarım özeti* (No, Ad, Bölüm/Sınıf, GNO renkli rozet, "X ders onay bekliyor", per-satır **Onay Paneli** linki — bekleyen varsa vurgulu). Sağ — **mini akademik takvim** (◀▶ nav; bugün dolgu safir, seçim bitiş safir halka, **not girişi amber halka**, ders günleri alt yeşil nokta) + **Kritik Akademik Süreçler** (seçim/not-giriş/dönem tarihleri, "Geçti / Bugün / X gün" rozet) + **Onay Bekleyen Danışanlar** mini avatar listesi (baş harf + ad + "X ders bekliyor" + hızlı git).
+- **Kurallar:** `thead, thead tr, thead th` → `position: static !important; transform: none; margin: 0` (görseldeki bindirme hatası için explicit); tüm CSS view-içi `ydash-`; Chart.js guard'ı; `.table-responsive` + mobil dikey kırılım (takvim `repeat(7,1fr)`, yatay taşma yok); null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/OgretmenDashboardViewModel.cs & OBSbbs/Services/OgretmenServisi.cs & OBSbbs/Controllers/OgretmenController.cs Güncellendi && OBSbbs/Views/Ogretmen/Index.cshtml Güncellendi
+Öğretim görevlisi ana sayfası, Admin/Öğrenci dashboard'larıyla aynı olgunlukta safir/lacivert temalı bir "Akademisyen & Danışman Yönetim Merkezi"ne dönüştürüldü: canlı saatli hero + onay-bekleyen nabız rozeti, 5 akademik KPI, danışan seçim durumu grafiği, sekmeli Liste A/B tablo mimarisi ve navigasyonlu mini akademik takvim + kritik süreç geri sayımları; şemaya dokunulmadan controller mevcut `GetirDetay` zenginliğini yeniden kullandı, proje Rebuild EXITCODE=0 ve 8 redesign view'ın tamamı üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK — `ydash-` yeniden tasarım hattı tamamlandı.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

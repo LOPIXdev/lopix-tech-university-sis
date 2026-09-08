@@ -26,6 +26,7 @@ namespace OBSbbs.Controllers
         public ActionResult Index()
         {
             int kullaniciId = SessionHelper.KullaniciID;
+            int ogretmenId = SessionHelper.OgretmenID;
 
             var dashboardSonuc = _ogretmenServisi.GetirDashboard(kullaniciId);
             var listeASonuc = _ogretmenServisi.GetirDersimiSecenler(kullaniciId);
@@ -36,8 +37,40 @@ namespace OBSbbs.Controllers
                 return View(new OgretmenDashboardViewModel());
             }
 
+            var model = dashboardSonuc.Veri;
+
+            // FXF — Ana dashboard: kimlik + ders yükü + haftalık program + danışan detay.
+            // GetirDetay zaten zengin (task 3'te yeniden yazıldı); salt-okunur, ana akışa dokunmaz.
+            var detaySonuc = _ogretmenServisi.GetirDetay(ogretmenId);
+            if (detaySonuc.Basarili && detaySonuc.Veri != null)
+            {
+                var d = detaySonuc.Veri;
+                model.UnvanAdSoyad = d.UnvanAdSoyad;
+                model.BolumAd = d.BolumAd;
+                model.FakulteAd = d.FakulteAd;
+                model.SicilNo = d.SicilNo;
+                if (string.IsNullOrWhiteSpace(model.AktifDonemAd)) { model.AktifDonemAd = d.AktifDonemAd; }
+                model.AktifDersSayisi = d.AktifDersSayisi;
+                model.ToplamUlasilanOgrenci = d.ToplamUlasilanOgrenci;
+                model.ToplamOnayliSecim = d.ToplamOnayliSecim;
+                model.MuhurlenmisNotSayisi = d.MuhurlenmisNotSayisi;
+                model.VerdigiDersler = d.VerdigiDersler ?? new List<OgretmenDersViewModel>();
+                model.DanisanOgrenciler = d.DanisanOgrenciler ?? new List<OgretmenDanisanOgrenciViewModel>();
+
+                var aktifDersler = model.VerdigiDersler.Where(x => x.AktifMi).ToList();
+                model.HaftalikKredi = aktifDersler.Sum(x => x.Kredi);
+                model.ToplamKontenjan = aktifDersler.Sum(x => x.Kontenjan);
+                model.DoluKontenjanToplam = aktifDersler.Sum(x => x.DoluKontenjan);
+
+                model.HaftalikDersGunleri = (d.HaftalikProgram ?? new List<OgretmenProgramSlotViewModel>())
+                    .Select(p => (int)p.Gun)
+                    .Distinct()
+                    .OrderBy(g => g)
+                    .ToList();
+            }
+
             ViewBag.ListeA = listeASonuc.Veri;
-            return View(dashboardSonuc.Veri);
+            return View(model);
         }
 
         // 6.2: Danışan Listesi Ekranı (Liste B)
