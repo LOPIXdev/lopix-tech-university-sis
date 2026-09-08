@@ -37,6 +37,9 @@ namespace OBSbbs.Models.ViewModels
         [Display(Name = "Bölüm Adı")]
         public string BolumAd { get; set; }
 
+        // FXF — Detay/Profil ekranında gösterim için (serviste projeksiyona alınır).
+        public string FakulteAd { get; set; }
+
         [Display(Name = "E-posta")]
         [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
         // DB: Kullanicilar.Eposta nvarchar(50) — sınır şema ile hizalandı (truncation riski sıfır).

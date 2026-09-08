@@ -7678,3 +7678,72 @@ AdminOgrenci/Detay şablonu, safir/yeşil `ydash-`, **öğrenci ağzıyla** ("GN
 Öğrencinin kendi profil sayfası, AdminOgrenci/Detay standardında bir öğrenci portalı akademik özet paneline dönüştürüldü: kimlik + danışman kartı, GNO/kredi/mezuniyet KPI'ları, ANO-GNO gelişim grafiği + harf dağılımı donut'u ve bu dönem/mezuniyet/takip sekmeleri; şemaya dokunulmadan controller 5 salt-okunur servisi orkestre ediyor, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-08 14:20:44]
+Keşif tamamlandı. Bu ekran çekirdek FXB işi — plan + dosya listesi:
+
+## Dokunulacak dosyalar
+
+| Dosya | İşlem |
+|---|---|
+| `OBSbbs/Models/ViewModels/OgretmenViewModel.cs` | Güncellenecek — `string FakulteAd` (Fakülte metadata için; task 3'te eklenen diğer alanların yanına) |
+| `OBSbbs/Services/OgretmenServisi.cs` | Güncellenecek — `GetirDetay` initializer'ına 1 satır: `FakulteAd = ogretmen.Bolumler?.Fakulteler?.FakulteAd` (lazy-load, EDMX'e dokunulmaz) |
+| `OBSbbs/Views/Ogretmen/Profilim.cshtml` | Güncellenecek — tam yeniden tasarım |
+
+**Notlar:**
+- `OgretmenProfilViewModel` diye bir tip **yok** — öğretmen profili `OgretmenViewModel` kullanıyor (AdminOgretmen/Detay ile **ortak** model; task 3'te `GetirDetay`'i zaten zenginleştirmiştim: `Telefon`, `SistemeKayitTarihi`, `SonGirisTarihi`, `AktifDonemAd`, `DanisanBekleyenOnayToplam`, `ToplamUlasilanOgrenci`, `ToplamOnayliSecim`, `MuhurlenmisNotSayisi`, `HaftalikProgram`, zengin `VerdigiDersler`/`DanisanOgrenciler`). **Yani tüm veri hazır**, sadece `FakulteAd` eksik.
+- `OgretmenController.Profilim` **değişmez** — zaten `_ogretmenServisi.GetirDetay(SessionHelper.OgretmenID)` çağırıyor.
+- `FakulteAd` eklemesi additive → `AdminOgretmen/Detay` de sağlam kalır.
+
+## Tasarım planı (`AdminOgretmen/Detay.cshtml` şablonu, öğretmen portalı ağzıyla)
+
+**1. Sol sticky panel — Kimlik & Ofis:**
+- Bordo gradient avatar (unvan+ad baş harfleri) · unvan · ad-soyad · "● Aktif Görevde" rozeti
+- Hızlı işlemler (2×2): **Not Girişine Git** (`NotGiris/Derslerim`) · **Danışanlarım** (`Ogretmen/Danisanlarim`) · **Ders Programım** (`NotGiris/Program`) · **Şifre / Güvenlik** (`Hesap/SifreDegistir`)
+- Akademik metadata (ikonlu): Bağlı Olduğum Bölüm · **Fakülte** · Sicil No · Kurumsal E-posta (`mailto:`) · İletişim / Telefon · Aktif Dönem · Toplam Hizmet (Sisteme Kayıt yılından) · Son Giriş
+
+**2. 5'li KPI** (AdminOgretmen/Detay ile birebir): ① Aktif Ders Yüküm (+haftalık kredi) ② Danışmanlık Yüküm ("X onay bekliyor" amber rozet) ③ Not Mühürleme Oranım (progress) ④ Ortalama Kontenjan Doluluğu (progress) ⑤ Ulaştığım Öğrenci.
+
+**3. Chart.js (guard'lı):** A — Ders Kontenjan & Doluluk (yatay grouped bar, `borderRadius:6`) · B — Danışan Sınıf Dağılımı (doughnut, ortada toplam).
+
+**4. 3 sekme:** ① **Verdiğim Dersler** (Kod, Ad, Sınıf/Dönem, Kredi, Kontenjan/Doluluk progress, Program özeti, Not Durumu rozeti — Mühürlü/Not Bekliyor, **"Not Girişi" butonu** → `NotGiris/Index?dersId`) ② **Danışmanlık Yaptığım Öğrenciler** (No, Ad, Bölüm/Sınıf, GNO renkli rozet, "X ders onay bekliyor", **"Onay Paneli"** → `Ogretmen/OnayPaneli?ogrenciId` + **"Akademik"** → `Ogretmen/OgrenciAkademik?ogrenciId`) ③ **Haftalık Ders Takvimim** (`HaftalikProgram` gün-kartları + "Tam Programı Aç" → `NotGiris/Program`).
+
+**5. Kurallar:** `thead th` → `position: static !important`; view-içi `ydash-`; `typeof Chart === 'undefined'` guard'ı; `.table-responsive` + mobil kolon gizleme; null-safety; `MSBuild EXITCODE=0` + `razorcompile.ps1`.
+
+Onaylıyor musunuz?
+
+### [2026-09-08 14:27:55]
+İki doğrulama temiz:
+
+| Kontrol | Sonuç |
+|---|---|
+| MSBuild `/t:Rebuild` | **EXITCODE=0** |
+| `razorcompile.ps1` — üretilen Razor C#'ı `bin/*.dll`'e karşı derler | **COMPILE-OK** (6/6 redesign view: Ogretmen/Profilim + önceki 5 regresyon geçti) |
+| Encoding | View UTF-8 **noBOM** (orijinaliyle aynı) |
+
+> `OgretmenProfilViewModel` diye bir tip **yok** — öğretmen profili `OgretmenViewModel` kullanıyor (`AdminOgretmen/Detay` ile **ortak**; task 3'te `GetirDetay`'i zaten zenginleştirdiğim için tüm veri hazırdı). `OgretmenController.Profilim` **değişmedi**.
+>
+> Not: `AdminOgrenciController.Index` diskte değişmiş (siz elle sabit öğrenci sıralaması eklemişsiniz) — benim `Detay` değişikliğim sağlam, dokunmadım.
+
+## Yapılan eklemeler
+
+### 1. `Models/ViewModels/OgretmenViewModel.cs`
+`string FakulteAd` — Fakülte metadata satırı için.
+
+### 2. `Services/OgretmenServisi.cs`
+`GetirDetay` model initializer'ına 1 satır: `FakulteAd = ogretmen.Bolumler?.Fakulteler?.FakulteAd` (lazy-load, EDMX'e dokunulmadı). `GetirById`'deki benzer initializer'a dokunulmadı. Additive → `AdminOgretmen/Detay` sağlam.
+
+### 3. `Views/Ogretmen/Profilim.cshtml` — tam yeniden tasarım
+`AdminOgretmen/Detay.cshtml` şablonunun öğretmen portalı uyarlaması (aynı `ydash-` dili, bordo aksan).
+- **Sol sticky panel:** bordo gradient avatar (ŞT) · unvan · ad-soyad · "● Aktif Görevde" · **4'lü hızlı aksiyon** (vurgulu **Not Girişi** → `NotGiris/Derslerim` · **Danışan Onayları** → `Ogretmen/Danisanlarim` + bekleyen sayısı kırmızı rozeti · **Ders Programım** → `NotGiris/Program` · **Şifre/Güvenlik** → `Hesap/SifreDegistir`) · metadata (Kurumsal E-posta `mailto:`, Bölüm, **Fakülte**, Sicil No, İletişim/Telefon, **Toplam Hizmet** "X yıl · YYYY'ten beri", Son Giriş) · salt-görüntüleme notu.
+- **5 KPI** (1. tekil dil): ① Aktif Ders Yüküm (+haftalık kredi) ② Danışmanlık Yüküm ("X onay bekliyor" amber) ③ Not Mühürleme Oranım (progress) ④ Ortalama Kontenjan Doluluğu (progress) ⑤ Ulaştığım Öğrenci.
+- **Chart.js (guard'lı):** A — Ders Kontenjan & Doluluk (yatay grouped bar, Kontenjan gri vs Kayıtlı bordo, `borderRadius`) · B — Danışan Sınıf Dağılımı (doughnut, ortada toplam + HTML legend).
+- **3 sekme:** ① **Verdiğim Dersler** (Kod/Ad/Sınıf-Dönem, Kredi, Doluluk progress, Gün/Saat/Derslik, Not Durumu rozeti, **"Not Girişi"** → `NotGiris/Index?dersId`) ② **Danışmanlık Yaptığım Öğrenciler** (No, Ad, Bölüm/Sınıf, GNO renkli rozet, "X ders onay bekliyor", **"Onay Paneli"** → `Ogretmen/OnayPaneli?ogrenciId` + **"Akademik"** → `Ogretmen/OgrenciAkademik?ogrenciId`) ③ **Haftalık Ders Takvimim** (gün-kartları + "Tam Programı Aç" → `NotGiris/Program`).
+- **Kurallar:** `thead th` → `position: static !important`; view-içi `ydash-`; `typeof Chart === 'undefined'` guard'ı; `.table-responsive` + mobil kolon gizleme; null-safety.
+
+---
+
+- OBSbbs/Models/ViewModels/OgretmenViewModel.cs & OBSbbs/Services/OgretmenServisi.cs & OBSbbs/Views/Ogretmen/Profilim.cshtml Güncellendi
+Öğretim görevlisinin kendi profil sayfası, AdminOgretmen/Detay standardında bir öğretmen portalı akademik yönetim paneline dönüştürüldü: bordo kimlik & ofis kartı + rol-uygun hızlı aksiyonlar, 5 KPI (ders yükü / danışmanlık / mühür / doluluk / ulaşılan), kontenjan-doluluk bar grafiği + danışan sınıf donut'u ve verdiğim dersler / danışanlarım / haftalık takvim sekmeleri; şemaya dokunulmadan yalnızca `FakulteAd` eklendi, proje Rebuild EXITCODE=0 ve üretilen Razor C# gerçek assembly'lere karşı COMPILE-OK.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

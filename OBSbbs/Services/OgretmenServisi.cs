@@ -125,6 +125,9 @@ namespace OBSbbs.Services
                         SicilNo = ogretmen.SicilNo,
                         BolumID = ogretmen.BolumID,
                         BolumAd = ogretmen.Bolumler.BolumAd,
+                        FakulteAd = ogretmen.Bolumler != null && ogretmen.Bolumler.Fakulteler != null
+                            ? ogretmen.Bolumler.Fakulteler.FakulteAd
+                            : null,
                         Eposta = ogretmen.Kullanicilar.Eposta,
                         AktifMi = ogretmen.AktifMi == true,
                         Telefon = ogretmen.Kullanicilar.Telefon,
