@@ -8132,3 +8132,65 @@ Yeni dosya yok, Include-in-Project gerekmez.
 YEDA sohbet paneli ve telemetri paneli, jürinin projeksiyondan uzaktan rahat okuyabilmesi için font boyutları ~%20 büyütülerek ve chat paneli 432×616'ya genişletilerek yeniden ölçeklendi; renkler, animasyonlar, yerleşim ve tüm davranış (JS/backend/YAZA/YORA) aynen korundu.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 08:46:26]
+**Dokunulacak dosyalar:**
+- `OBSbbs/Views/Hesap/Giris.cshtml` — Güncellenecek
+- `OBSbbs/Views/Shared/_Layout.cshtml` — Güncellenecek
+- `OBSbbs/Views/Ogrenci/Profilim.cshtml` — Güncellenecek
+- `OBSbbs/Views/Ogretmen/Profilim.cshtml` — Güncellenecek
+
+Hepsi salt View (.cshtml). Backend / controller / .cs / DB / Site.css **hiç dokunulmayacak.** Dosyaları okudum, planlanan cerrahi değişiklikler:
+
+**1. `Giris.cshtml`** (satır ~499–506): `<a href="#" class="forgot-password-link">Şifremi Unuttum?</a>` satırı ve yalnızca bu öğeye ait yerel `.forgot-password-link` CSS bloğu (satır ~334–344) kaldırılır. `beni-hatirla-satir` yapısı bozulmadan kalır (tek çocuk olarak "Beni Hatırla" sola hizalanır).
+
+**2. `_Layout.cshtml`** (satır 74–79): topbar sağ bloğundaki `<!-- 1. DİL SEÇİCİ -->` `div.topbar-dil-kutu` (Türkçe + ok ikonu) kaldırılır, alt yorum numaraları kaydırılır (Çıkış → 1, Profil → 2). `Site.css`'teki `.topbar-dil-kutu` kuralları ölü kalır ama dosyaya dokunulmaz (risk azaltma).
+
+**3. `Ogrenci/Profilim.cshtml`** (satır 129–132): "Şifre / Güvenlik" `<a>` etiketi `<span class="ydash-mini-btn pasif" aria-disabled="true" title="Bu bölüm şu anda kullanılamıyor">` haline getirilir (href yok → tıklanamaz). Aynı dosyanın kendi `<style>` bloğuna `.ydash-mini-btn.pasif` kuralı eklenir: gri zemin/soluk metin, `cursor: not-allowed`, hover efekti iptal.
+
+**4. `Ogretmen/Profilim.cshtml`** (satır 135–138): 3. maddenin birebir aynısı (kendi `<style>` bloğuna `.pasif` kuralı).
+
+Onay verirseniz uygularım.
+
+### [2026-09-09 08:47:58]
+Tüm değişiklikler uygulandı. Hiçbir backend / controller / .cs / DB / `Site.css` dosyasına dokunulmadı; yalnızca 4 View dosyası düzenlendi.
+
+**Yapılanlar:**
+
+1. **`Giris.cshtml`** — `href="#"` olan "Şifremi Unuttum?" bağlantısı ve yalnızca ona ait `.forgot-password-link` yerel CSS bloğu tamamen kaldırıldı. "Beni Hatırla" satırı tek öğe olarak sola hizalı kalıyor.
+
+2. **`_Layout.cshtml`** — Global topbar'daki `<div class="topbar-dil-kutu">` (Türkçe + açılır ok) dil seçici bloğu kaldırıldı; kalan öğelerin yorum numaraları (Çıkış Yap → 1, Profil Toggle → 2) güncellendi. Tüm rollerde geçerli.
+
+3. **`Ogrenci/Profilim.cshtml`** — Hızlı aksiyon alanındaki "Şifre / Güvenlik" `<a>` etiketi `href`'siz `<span class="ydash-mini-btn pasif" aria-disabled="true">` haline getirildi (tıklanamaz). Dosyanın kendi `<style>` bloğuna `.ydash-mini-btn.pasif` eklendi: gri zemin (#F1F5F9), soluk metin (#94A3B8), `cursor: not-allowed`, hover efekti iptal.
+
+4. **`Ogretmen/Profilim.cshtml`** — 3. maddenin birebir aynısı uygulandı.
+
+---
+
+- Views/Hesap/Giris.cshtml & Views/Shared/_Layout.cshtml & Views/Ogrenci/Profilim.cshtml && Views/Ogretmen/Profilim.cshtml Güncellendi
+
+Giriş ekranındaki işlevsiz "Şifremi Unuttum?" bağlantısı ve her roldeki global topbar'daki dil seçici kaldırıldı; öğrenci ve öğretmen profil ekranlarındaki "Şifre / Güvenlik" butonu görsel olarak gri, tıklanamaz bir pasif duruma alındı (buton yerinde duruyor, yalnızca devre dışı).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 08:53:08]
+Yalnızca `_Layout.cshtml` içindeki sağ üst profil dropdown menüsüne dokunuldu. Backend / controller / `Site.css` / başka hiçbir dosya değişmedi — mevcut `gh-*` CSS sınıfları yeniden kullanıldı.
+
+**Yapılanlar:**
+- **"Şifre Değiştir"** bağlantısı ve ikonu tüm roller için dropdown'dan tamamen kaldırıldı (`SifreDegistir` referansı da gitti).
+- Boş kalan menü, sadece oturumdaki verilerle ve **var olan sayfalara** yönlendiren rol-duyarlı kısayollarla dolduruldu:
+  - **Öğrenci:** Panelim (`Ogrenci/Index`) · Profilim (`Ogrenci/Profilim`)
+  - **Öğretmen:** Panelim (`Ogretmen/Index`) · Profilim (`Ogretmen/Profilim`)
+  - **Admin:** Yönetim Paneli (`Admin/Index`)
+- Alt bölümde ayraçla ayrılmış **"Çıkış Yap"** öğesi eklendi (zaten tanımlı olan `gh-cikis` kırmızı stiliyle; `Hesap/Cikis`).
+- Üstteki kullanıcı adı + rol başlık alanı korundu.
+
+Tüm `Url.Action` hedeflerinin var olan action'lar olduğu doğrulandı.
+
+---
+
+- Views/Shared/_Layout.cshtml Güncellendi
+
+Her roldeki sağ üst profil dropdown'ından işlevsiz "Şifre Değiştir" bağlantısı kaldırıldı; menü, mevcut sayfalara giden rol bazlı "Panelim / Profilim / Yönetim Paneli" kısayolları ve ayrık bir "Çıkış Yap" öğesiyle yeniden dolduruldu (yalnızca layout view'ı, backend'e dokunulmadı).
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>

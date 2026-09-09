@@ -331,18 +331,6 @@
             line-height: 1.3;
         }
 
-        .forgot-password-link {
-            font-size: 12.5px;
-            text-decoration: none;
-            color: var(--ydcu-celik);
-            font-weight: 600;
-            transition: color .2s;
-        }
-
-            .forgot-password-link:hover {
-                color: var(--ydcu-bordo);
-            }
-
         .beni-hatirla-satir {
             display: flex;
             justify-content: space-between;
@@ -496,13 +484,12 @@
                     </div>
                 </div>
 
-                <!-- 4. Beni Hatırla & Şifremi Unuttum -->
+                <!-- 4. Beni Hatırla -->
                 <div class="beni-hatirla-satir">
                     <label for="beniHatirla">
                         @Html.CheckBoxFor(m => m.BeniHatirla, new { id = "beniHatirla" })
                         <span>Beni Hatırla</span>
                     </label>
-                    <a href="#" class="forgot-password-link">Şifremi Unuttum?</a>
                 </div>
 
                 <!-- Kurumsal Logolar -->
