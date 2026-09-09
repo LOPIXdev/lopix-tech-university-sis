@@ -8059,3 +8059,76 @@ Kopuk görünen PNG ikonlar kaldırıldı; YEDA/YAZA/YORA satırları artık di�
 YEDA, YAZA ve YORA sidebar linklerine `target="_blank" rel="noopener"` eklendi; artık üçü de tıklanınca mevcut OBS sekmesini değiştirmeden yeni sekmede açılır (tooltip'lere "(yeni sekme)" notu eklendi). Diğer menü linkleri aynı sekmede açılmaya devam eder.
 
 <span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
+
+### [2026-09-09 08:06:19]
+Evet, tam olarak biliyorum. Sohbet deneyiminin her parçası şu dosyalarda:
+
+## Nereden yükleniyor
+`Views/Shared/_Layout.cshtml` → tek satır `Html.Partial("~/Yeda/Views/Shared/_YedaHost.cshtml")` → `_YedaHost.cshtml` (`YedaGorunum.YuzeyGosterilsinMi()` doğruysa) şunları basar:
+- `<link>` **`Yeda/Content/yeda-panel.css`** (tüm stiller)
+- `<div id="yeda-root" data-sor-url=... data-ozetle-url=... data-chat-anim-url=...>`
+- boş kaplar: **`<div id="yeda-balon">`** ve **`<div id="yeda-sohbet-panel">`** (`_YedaHost.cshtml:77-78`)
+- script'ler: `yeda-telemetry.js`, `yeda-json-view.js`, **`yeda-assistant.js`**, **`yeda-engine.js`**
+
+## Sohbet ikonu (yüzen buton / FAB)
+`yeda-assistant.js` → **`balonuKur()` (satır 872)**. `.yeda-balon` butonunu `#yeda-balon` içine kurar. Tıklama → **`ac()` (satır 655)**.
+
+## Tıklayınca çıkan ekranın kendisi (panel)
+`yeda-assistant.js` → **`paneliKur()` (satır 940)**. Tüm paneli (`.yeda-asistan-panel`: başlık + çipler + mesaj alanı + "yazıyor" + mikrofon + input) JS ile DOM'da kurup `#yeda-sohbet-panel` içine ekler. `ac()`/`kapat()` (655/674) gösterip gizler.
+
+## Akan yazılar (mesaj baloncukları)
+- Mesaj alanı: `.yeda-asistan-mesajlar` (`yeda-assistant.js:1012`)
+- Her baloncuğu çizen: **`baloncukCiz(kayit)` (satır 472)** → `.yeda-msj yeda-msj--{kullanici|yeda|sistem}`
+- Genel giriş noktası: **`mesajEkle(kimden, metin, meta)` (satır 529)**
+
+## Cevaplar (YEDA'nın yanıtları) — asıl akış
+`yeda-engine.js`:
+- **`handler(soru)` (satır 274)**: `#yeda-root[data-sor-url]` = `Url.Action("Sor","Yeda")` adresine `fetch` POST atar → dönen `veri.mesaj`'ı **`mesajEkle("yeda", veri.mesaj, {kaynaklar, sure})` (satır 315)** ile basar.
+- Sunucu: **`YedaController.Sor(string soru)` (`YedaController.cs:73`, `[HttpPost]`)** → **`YedaAiService.SorAsync(soru)` (satır 87)** → sağlayıcı (Anthropic/Gemini) → JSON `{ basarili, mesaj, kaynaklar, sureMs }`.
+- "Özetle / not al" ayrı yoldan gider: **`ozetiIste()` (`yeda-engine.js:220`)** → `data-ozetle-url` = `Url.Action("Ozetle","Yeda")` → **`YedaController.Ozetle` (satır 155)** → **`SeansOzetServisi.NotUretAsync`** → **`notuBas()` (satır 153)**.
+
+## "YEDA yazıyor" göstergesi
+`yeda-assistant.js` → **`yaziyorGoster()` (509) / `yaziyorGizle()` (518)** — `.yeda-asistan-yaziyor` elementini (3 animasyonlu nokta + etiket) açıp kapatır. `yeda-engine.js` istekten hemen önce `yaziyorGoster()`, `.then(...)` içinde `yaziyorGizle()` çağırır (satır 229/267 ve 295/330/335).
+
+## Stiller
+`Yeda/Content/yeda-panel.css` **bölüm 8** — `.yeda-balon*`, `.yeda-asistan-panel`, `.yeda-asistan-baslik/avatar`, `.yeda-asistan-cipler/.yeda-cip`, `.yeda-msj*`, `.yeda-asistan-yaziyor/.yeda-yaziyor-*`, `.yeda-asistan-bos*` (boş-durum hero + webm), `.yeda-asistan-girdi/.yeda-asistan-textarea/.yeda-asistan-mik*/.yeda-asistan-gonder`.
+
+## Geçmiş / durum
+`sessionStorage` anahtarı `yeda_sohbet_gecmisi` — `gecmisKaydet()` / `gecmisYukleHam()` / `gecmisiRenderEt()`. Balon konumu: `yeda_asistan_balon_konum`.
+
+Ne yapmamı istiyorsun?
+
+### [2026-09-09 08:19:26]
+Sadece `yeda-panel.css`'e dokunuldu — hiçbir `.cs`, JS, view, YAZA/YORA, renk, animasyon veya yapı değişmedi. Yalnızca font boyutları + boşluklar + chat panel ölçüsü.
+
+## Ne değişti — projeksiyonda okunabilirlik
+
+**Chat paneli:**
+- Panel **384×544 → 432×616** (font büyüdüğü için orantılı genişledi)
+- Mesaj metni **12,5 → 15px** (asıl okunabilirlik kazancı), satır aralığı 1,55
+- Başlık "YEDA" 13 → **16px**, "çevrim içi" 10 → **12px**, rol rozeti 10 → **12px**, avatar 30 → **34px**
+- Hızlı komut çipleri 11 → **13px**
+- "YEDA yazıyor" etiketi 11 → **13px**, noktalar 6 → **7px**
+- Kaynak satırı / saat 10 → **11,5px**
+- Boş-durum başlığı 15 → **18px**, alt metin 11,5 → **13,5px** (artık tek satır)
+- Girdi kutusu 12,5 → **15px**, yüksekliği 36 → **44px**
+- Mikrofon / gönder butonları 36 → **44px**, ikonlar 16 → **19px**, ekolayzer çubukları büyüdü
+- Başlık ikon butonları (temizle/küçült) 15 → **19px**
+
+**Telemetri paneli** (genişlik 380 aynı — body-push kuplajına dokunulmadı):
+- Başlık "YEDA Telemetri" 13 → **14,5px**, seans/kayıt satırı 11 → **12,5px**
+- Satırlar (route/süre) 12 → **13px** — en uzun route (`/OgrenciDers/Secilenler`) hâlâ kesilmeden sığıyor
+- Metod rozeti 10 → **11px**, süre kalın 13px renkli, durum kodu 11 → **12px**
+- Tutamak "TELEMETRİ" 10 → **11px**, sayaç rozeti 10 → **12px**
+- Detay modalı (özet tablo, JSON) ~+1px
+
+Doğrulama: gerçek JS ile canlı test tekrar geçti (panel kuruldu, mesaj gönderimi, `SR.start lang=tr-TR` → mikrofon metni input'a yazıldı, hata yok). Statik önizlemeler ~1180px pencerede alındı; projeksiyonda (genelde daha büyük) daha da rahat okunur.
+
+Yeni dosya yok, Include-in-Project gerekmez.
+
+---
+
+- OBSbbs/Yeda/Content/yeda-panel.css Güncellendi
+YEDA sohbet paneli ve telemetri paneli, jürinin projeksiyondan uzaktan rahat okuyabilmesi için font boyutları ~%20 büyütülerek ve chat paneli 432×616'ya genişletilerek yeniden ölçeklendi; renkler, animasyonlar, yerleşim ve tüm davranış (JS/backend/YAZA/YORA) aynen korundu.
+
+<span style="color:green">✔ ADIM BAŞARILI - SONRAKİ ADIMA GEÇEBİLİRSİNİZ</span>
