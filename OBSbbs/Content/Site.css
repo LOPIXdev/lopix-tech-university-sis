@@ -1,7 +1,7 @@
 ﻿/* Fontlar: sistem yigini (Segoe UI / system-ui). Harici font/ikon paketi yok. */
 
 /* =====================================================================
-   YDÇÜ OBS (OBSbbs) — KURUMSAL STİL SİSTEMİ (PAKET 1)
+   LTU SIS — KURUMSAL STİL SİSTEMİ (PAKET 1)
    İTÜ Kepler / Tabler.io standardında ERP mimarisi.
    Performans notu: Harici font/ikon paketi yok, tüm ikonlar inline SVG.
    ===================================================================== */
@@ -195,7 +195,7 @@ a {
 
 .sidebar-logo-img {
     display: block;
-    width: 96px;
+    width: 82px;
     height: auto;
     max-width: 100%;
     margin: 0 auto 0.6rem;
@@ -539,7 +539,7 @@ body.sidebar-mini .sidebar-link {
     }
 
     body.sidebar-mini .sidebar-logo-img {
-        width: 96px;
+        width: 82px;
         margin: 0 auto 0.6rem;
     }
 

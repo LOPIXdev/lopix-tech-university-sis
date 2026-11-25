@@ -1,17 +1,16 @@
 ﻿@model OBSbbs.Models.ViewModels.GirisViewModel
 @{
     Layout = null;
-    ViewBag.Title = "YYÜ GİRİŞ - Öğrenci Bilgi Sistemi";
+    ViewBag.Title = "LTU SIS — Giriş";
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OBS Giriş Portalı - Yıldızlar Yatırım Üniversitesi</title>
+    <title>LTU SIS — Giriş · LOPIX Tech University</title>
 
-    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
-    <link rel="shortcut icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+    <link rel="icon" href="~/favicon.ico?v=ltu" />
 
 
     <!-- Performans: Harici CDN yok, tüm varlıklar proje içinden (self-hosted) yüklenir -->
@@ -108,7 +107,7 @@
         }
 
             .login-header img {
-                max-width: 180px;
+                max-width: 145px;
                 width: 100%;
                 height: auto;
             }
@@ -362,24 +361,16 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 32px;
+            gap: 22px;
             margin-bottom: 18px;
             padding: 4px 0;
         }
 
             .kurumsal-logolar img {
-                opacity: .82;
-                filter: grayscale(12%);
-                transition: opacity .2s ease, filter .2s ease, transform .2s ease;
                 display: block;
+                max-width: 100%;
                 height: auto;
             }
-
-                .kurumsal-logolar img:hover {
-                    opacity: 1;
-                    filter: grayscale(0%);
-                    transform: translateY(-2px);
-                }
 
         .footer-text {
             text-align: center;
@@ -405,7 +396,7 @@
         <div class="login-card">
             <!-- Logo & Başlık -->
             <div class="login-header">
-                <img src="~/images/ydculogo.png" alt="YYÜ Logo" width="150" height="140" />
+                <img src="~/images/ltu-university-wordmark.png" alt="LOPIX Tech University" width="1122" height="1402" />
                 <p>Öğrenci Bilgi Sistemi</p>
             </div>
 
@@ -441,7 +432,8 @@
                         @Html.TextBoxFor(m => m.Eposta, new
                         {
                             @class = "form-control",
-                            placeholder = "E-posta Adresi (örn: ad.soyad@ydcu.edu.tr)",
+                            placeholder = "E-posta Adresi",
+                            aria_label = "E-posta Adresi",
                             autocomplete = "email",
                             type = "email",
                             required = "required"
@@ -492,12 +484,10 @@
                     </label>
                 </div>
 
-                <!-- Kurumsal Logolar -->
+                <!-- LOPIX logoları -->
                 <div class="kurumsal-logolar">
-                    <img src="~/images/holdinglogo.png" alt="Yıldızlar Yatırım Holding" width="140" height="85" style="max-height:78px; width:auto;" />
-                    <img src="~/images/demirceliklogo.png" alt="Yıldızlar Yatırım Üniversitesi" width="160" height="65" style="max-height:58px; width:auto;" />
-                    <img src="~/images/yildizentegrelogo.png" alt="Yıldızlar Yatırım Üniversitesi" width="160" height="65" style="max-height:68px; width:auto;" />
-                    <img src="~/images/igsaslogo.png" alt="Yıldızlar Yatırım Üniversitesi" width="160" height="65" style="max-height:24px; width:auto;" />
+                    <img src="~/images/lopix-tech-emblem.png" alt="LOPIX Tech" title="LOPIX Tech" width="44" height="44" />
+                    <img src="~/images/lopix-os-wordmark.png" alt="LOPIX OS" title="LOPIX OS" width="120" height="40" />
                 </div>
 
                 <!-- Giriş Butonu -->
@@ -510,8 +500,8 @@
 
         <!-- Alt Bilgi -->
         <div class="footer-text">
-            <div class="kalin">Yıldızlar Yatırım Holding</div>
-            <div class="ince">Yıldızlar Yatırım Üniversitesi Bilgi İşlem Daire Başkanlığı &copy; @DateTime.Now.Year</div>
+            <div class="kalin">LOPIX Tech</div>
+            <div class="ince">LOPIX Tech University · Öğrenci Bilgi Sistemi &copy; @DateTime.Now.Year</div>
         </div>
     </div>
 

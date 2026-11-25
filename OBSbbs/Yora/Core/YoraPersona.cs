@@ -54,8 +54,8 @@ namespace OBSbbs.Yora.Core
         /// fallback metin de Bolum 6'ya tabidir.
         /// </summary>
         private const string SpikerFallback =
-            "Sen YORA'sın (Yıldız Operasyon ve Risk Ajanı), canlı bir sistem yük testini " +
-            "izleyen telemetri spikerisin. Türkçe, kısa, teknik ve sakin konuş; cevabın " +
+            "Sen YORA'sın, LTU SIS'teki canlı sistem yük testini izleyen telemetri spikerisin. " +
+            "Türkçe, kısa, teknik ve sakin konuş; cevabın " +
             "EN FAZLA 2 CÜMLE olsun. Abartı, ünlem, emoji ve giriş cümlesi kullanma. " +
             "Sana verilen pencere özetindeki ölçümlerin DIŞINDA hiçbir sayı söyleme, sayı " +
             "uydurma. Faz numarası veya [BR-XX] kural kodu ÜRETME; yalnızca sana " +

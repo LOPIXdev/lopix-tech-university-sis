@@ -16,7 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>YEDA — Panele Yönlendirme</title>
-    <link rel="icon" type="image/png" href="~/images/ydculogoyazisiz.png?v=1" />
+    <link rel="icon" href="~/favicon.ico?v=ltu" />
 
     @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
@@ -37,7 +37,7 @@
                     </video>
                     <div>
                         <span class="yeda-panel-ad">YEDA</span>
-                        <span class="yeda-panel-kunye">Yıldız Demir Çelik Üniversitesi · OBS</span>
+                        <span class="yeda-panel-kunye">LOPIX Tech University · LTU SIS</span>
                     </div>
                 </div>
 
@@ -55,10 +55,10 @@
             <section class="yeda-hero">
                 <h1 class="yeda-hero-baslik">Panele hoş geldiniz</h1>
                 <p class="yeda-hero-metin">
-                    YEDA, OBS'nin yanında çalışan bağımsız bir gözlem katmanıdır.
+                    YEDA, LTU SIS için çalışan bağımsız bir gözlem katmanıdır.
                     Gezdiğiniz sayfaların HTTP trafiğini canlı olarak yakalar ve
                     çift kanallı AI gözlemciliğiyle aynı isteği hem teknik hem de
-                    sade dille yorumlar. Ana sisteme dokunmaz; kapatıldığında OBS
+                    sade dille yorumlar. Ana sisteme dokunmaz; kapatıldığında LTU SIS
                     aynen çalışmaya devam eder.
                 </p>
 
@@ -130,7 +130,7 @@
                                 <span class="yeda-devam-ust">Oturumundaki rol</span>
                                 <span class="yeda-devam-ad">Devam et: @gercekRolAdi</span>
                                 <span class="yeda-devam-aciklama">
-                                    YEDA panelini ana OBS'deki gerçek rolünle açar. Rol seçimi
+                                    YEDA panelini LTU SIS'teki mevcut rolünle açar. Rol seçimi
                                     yapılmaz, kimlik doğrulama simüle edilmez; yalnızca hangi
                                     panelin gösterileceği yönlendirilir.
                                 </span>
@@ -158,7 +158,7 @@
                         </svg>
                     </span>
                     <div>
-                        <p class="yeda-giris-uyari-baslik">Önce ana OBS'ye giriş yapın</p>
+                        <p class="yeda-giris-uyari-baslik">Önce LTU SIS'e giriş yapın</p>
                         <p class="yeda-giris-uyari-metin">
                             YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez.
                             Panele geçmeden önce kendi hesabınızla giriş yapın; YEDA
@@ -197,8 +197,8 @@
                     </span>
                     <div class="yeda-bilgi-baslik">Çift Kanallı AI Analizi</div>
                     <div class="yeda-bilgi-metin">
-                        Aynı istek hem teknik (route, süre, iş kuralı) hem de jüriye
-                        anlatır gibi sade dille ayrı ayrı yorumlanır.
+                        Aynı istek hem teknik ayrıntılarıyla (rota, süre, iş kuralı)
+                        hem de sade dille yorumlanır.
                     </div>
                 </div>
 
@@ -208,8 +208,8 @@
                     </span>
                     <div class="yeda-bilgi-baslik">RAG Kaynak Referansı</div>
                     <div class="yeda-bilgi-metin">
-                        Kaynak açıkça istendiğinde yorumlar, staj eğitim setinden
-                        alınan ilgili faz ve başlıkla gerekçelendirilir.
+                        Kaynak açıkça istendiğinde ilgili teknik doküman ve bölüm
+                        belirtilir.
                     </div>
                 </div>
             </div>
@@ -218,18 +218,17 @@
             <div class="yeda-not-serit">
                 <span class="yeda-not-baslik">Bilgilendirme</span>
                 <ul class="yeda-not-liste">
-                    <li>Bu panel bir demo/sunum arayüzüdür ve gerçek öğrenci verisi içermez.</li>
-                    <li>YEDA salt okuyucudur; OBS üzerinde hiçbir kayıt oluşturmaz, güncellemez veya silmez.</li>
-                    <li>Modül devre dışı bırakıldığında OBS'nin davranışı birebir aynı kalır.</li>
+                    <li>Panel, mevcut oturumda toplanan telemetriyi gösterir.</li>
+                    <li>YEDA salt okuyucudur; LTU SIS üzerinde hiçbir kayıt oluşturmaz, güncellemez veya silmez.</li>
+                    <li>Modül devre dışı bırakıldığında LTU SIS'in davranışı birebir aynı kalır.</li>
                     <li>Şifre, token gibi hassas alanlar telemetride otomatik olarak maskelenir.</li>
-                    <li class="yeda-not-gecici">[GEÇİCİ NOT: Erişim şifresi jüri sunumundan önce yetkiliden alınır. — manuel doğrula]</li>
                 </ul>
             </div>
 
             <p class="yeda-alt-not">
-                YEDA · Yıldız Eğitim ve Danışman Asistanı — OBS sidecar gözlem katmanı.
+                YEDA · LTU SIS sistem gözlem ve analiz asistanı.
                 Çıkış yapıldığında seansın telemetri tamponu bellekten temizlenir;
-                ana OBS oturumu düşürülmez.
+                LTU SIS oturumu açık kalır.
             </p>
 
         </div>

@@ -1,5 +1,5 @@
 ﻿// =====================================================================
-// YDÇÜ OBS (OBSbbs) — ORTAK AJAX, TOAST, MODAL VE TABLO SIRALAMA MOTORU
+// LTU SIS — ORTAK AJAX, TOAST, MODAL VE TABLO SIRALAMA MOTORU
 // =====================================================================
 var App = {
 

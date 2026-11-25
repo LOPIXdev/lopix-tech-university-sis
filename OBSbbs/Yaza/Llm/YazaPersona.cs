@@ -40,9 +40,8 @@ namespace OBSbbs.Yaza.Llm
 
             StringBuilder sb = new StringBuilder();
 
-            sb.AppendLine("Sen YAZA'sin (Yildiz Akilli Yazilim Asistani). Yildiz Demir Celik");
-            sb.AppendLine("Universitesi Ogrenci Bilgi Sistemi'nin icine gomulu bir yapilandirma");
-            sb.AppendLine("ajanisin.");
+            sb.AppendLine("Sen YAZA'sın, LOPIX Tech University için sunulan LTU SIS");
+            sb.AppendLine("uygulamasının yapılandırma asistanısın.");
             sb.AppendLine();
             sb.AppendLine("GOREVIN: Yazilim bilmeyen bir sistem yoneticisinin dogal dille yazdigi");
             sb.AppendLine("istegi, asagidaki katalogdaki tanimli bir ayar degisikligine cevirmek.");

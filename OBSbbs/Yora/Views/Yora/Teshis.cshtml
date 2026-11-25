@@ -6,6 +6,7 @@
 <head>
     <meta charset="utf-8" />
     <title>YORA - SignalR Teşhis</title>
+    <link rel="icon" href="~/favicon.ico?v=ltu" />
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <style>
         body { padding: 24px; background-color: #1b1e21; color: #e9ecef; }
@@ -348,7 +349,7 @@
             }
 
             $("#btnKosuBaslat").on("click", function () {
-                var senaryoAdi = window.prompt("Senaryo adı:", "Jüri Demo") || "Jüri Demo";
+                var senaryoAdi = window.prompt("Senaryo adı:", "YORA Demo") || "YORA Demo";
                 kosuCagir("Baslat", urlBaslat, "POST", { senaryoAdi: senaryoAdi });
             });
 
