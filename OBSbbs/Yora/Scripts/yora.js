@@ -275,10 +275,24 @@ var Yora = (function ($) {
         durum = durum || {};
 
         var $rozet = $("#yoraDurumRozet");
-        var metin = durum.kosuDurumu || durum.durum || "Hazır";
-        $("#yoraDurumMetin").text(metin);
-
-        var norm = String(metin).toLowerCase();
+        var metin = durum.kosuDurumu || durum.durum || "Bosta";
+        var norm = String(metin).trim().toLowerCase();
+        var labels = window.YoraMessages;
+        var states = {
+            bosta: labels.RunReady,
+            hazir: labels.RunReady,
+            "hazır": labels.RunReady,
+            hazirlaniyor: labels.RunPreparing,
+            "hazırlanıyor": labels.RunPreparing,
+            calisiyor: labels.RunRunning,
+            "çalışıyor": labels.RunRunning,
+            durduruluyor: labels.RunStopping,
+            durduruldu: labels.RunStopped,
+            tamamlandi: labels.RunComplete,
+            "tamamlandı": labels.RunComplete,
+            hata: labels.RunError
+        };
+        $("#yoraDurumMetin").attr("data-run-state", norm).text(states[norm] || metin);
         var sinif = "durum-hazir";
         switch (norm) {
             case "calisiyor":
@@ -349,8 +363,8 @@ var Yora = (function ($) {
     function _alarmDegerlendir(veri) {
         var sinyaller = [
             { ad: "CPU", deger: _grafikDeger(veri.cpuYuzde), birim: "%", esik: ALARM_YUZDE_ESIK },
-            { ad: "İşlem Kapısı Doluluğu", deger: _grafikDeger(veri.havuzKullanimYuzde), birim: "%", esik: ALARM_YUZDE_ESIK },
-            { ad: "P95 gecikme", deger: _grafikDeger(veri.p95GecikmeMs), birim: " ms", esik: ALARM_P95_ESIK }
+            { ad: window.YoraMessages.OperationGateUtilization, deger: _grafikDeger(veri.havuzKullanimYuzde), birim: "%", esik: ALARM_YUZDE_ESIK },
+            { ad: window.YoraMessages.PeakP95, deger: _grafikDeger(veri.p95GecikmeMs), birim: " ms", esik: ALARM_P95_ESIK }
         ];
 
         var ham = 0, tutma = 0;
@@ -380,7 +394,7 @@ var Yora = (function ($) {
             if (oran > enOran) { enOran = oran; enStresli = s; }
         }
 
-        var baslik = yeni === 1 ? "YÜK ARTIYOR" : (yeni === 2 ? "SİSTEM BASKI ALTINDA" : "KRİTİK BASKI");
+        var baslik = yeni === 1 ? window.YoraMessages.LOADRISING : (yeni === 2 ? window.YoraMessages.SYSTEMUNDERPRESSURE : window.YoraMessages.CRITICALPRESSURE);
         if (enStresli) {
             _alarmMetin = baslik + " — " + enStresli.ad + " " + Math.round(enStresli.deger) + enStresli.birim;
         } else {
@@ -415,7 +429,7 @@ var Yora = (function ($) {
         if (kalan === null || kalan === undefined) {
             katman.hidden = false;
             if (rakam) { rakam.textContent = "—"; }
-            if (not) { not.textContent = "Sistem hazırlanıyor…"; }
+            if (not) { not.textContent = window.YoraMessages.PreparingSystem; }
             return;
         }
 
@@ -423,7 +437,7 @@ var Yora = (function ($) {
 
         katman.hidden = false;
         if (rakam) { rakam.textContent = String(kalan); }
-        if (not) { not.textContent = veri.mesaj ? String(veri.mesaj) : "Sahne başlıyor"; }
+        if (not) { not.textContent = veri.mesaj ? String(veri.mesaj) : window.YoraMessages.StartingScene; }
     }
 
     // =================================================================
@@ -509,7 +523,7 @@ var Yora = (function ($) {
 
         if (kaynakEl) {
             if (veri.kaynak === "ai" || veri.kaynak === "yerel") {
-                kaynakEl.textContent = veri.kaynak === "ai" ? "AI" : "yerel";
+                kaynakEl.textContent = veri.kaynak === "ai" ? "AI" : window.YoraMessages.SourceLocal;
                 kaynakEl.className = "yora-spiker-kaynak yora-spiker-kaynak--" + veri.kaynak;
                 kaynakEl.hidden = false;
             } else {
@@ -570,7 +584,7 @@ var Yora = (function ($) {
     function _spikerPaneliSifirla() {
         var cumleEl = document.getElementById("yoraSpikerCumle");
         if (cumleEl) {
-            cumleEl.textContent = "Koşu başlayınca burada canlı yorum akacak.";
+            cumleEl.textContent = window.YoraMessages.LiveCommentaryAppearsWhenARunStarts;
             cumleEl.className = "yora-spiker-cumle yora-spiker-cumle--bos";
         }
 
@@ -605,7 +619,7 @@ var Yora = (function ($) {
 
         var parcalar = [];
         parcalar.push(yuzde === null ? "—" : ("%" + Math.round(yuzde)));
-        parcalar.push(hedef === null ? "— kullanıcı" : ("~" + Math.round(hedef) + " kullanıcı"));
+        parcalar.push(hedef === null ? window.YoraMessages.Users : ("~" + Math.round(hedef) + window.YoraMessages.Users2));
         metin.textContent = parcalar.join(" → ");
 
         if (_kumandaSeritZamanlayici) { window.clearTimeout(_kumandaSeritZamanlayici); _kumandaSeritZamanlayici = null; }
@@ -685,7 +699,7 @@ var Yora = (function ($) {
         if (!veri) { return; }
         var adim = veri.adim || "";
 
-        if (adim === "Serbest") {
+        if (adim === window.YoraMessages.Free) {
             _serbestModAktif = true;
             _qrVurguAyarla(false);
             return;
@@ -718,10 +732,10 @@ var Yora = (function ($) {
     // =================================================================
     function _seviyeBilgi(seviye) {
         switch (Number(seviye)) {
-            case 1: return { no: 1, kisa: "BİLGİ" };
-            case 2: return { no: 2, kisa: "KURAL" };
-            case 3: return { no: 3, kisa: "HATA" };
-            case 4: return { no: 4, kisa: "KRİTİK" };
+            case 1: return { no: 1, kisa: window.YoraMessages.INFO };
+            case 2: return { no: 2, kisa: window.YoraMessages.RULE };
+            case 3: return { no: 3, kisa: window.YoraMessages.ERROR };
+            case 4: return { no: 4, kisa: window.YoraMessages.CRITICAL };
             default: return { no: 0, kisa: "—" };
         }
     }
@@ -824,7 +838,7 @@ var Yora = (function ($) {
 
         var m = document.createElement("span");
         m.className = "yora-log-metin";
-        m.textContent = (veri && veri.mesaj) ? veri.mesaj : "(özet)";
+        m.textContent = (veri && veri.mesaj) ? veri.mesaj : window.YoraMessages.Summary;
         satir.appendChild(m);
 
         _anaAkisEkle(satir);
@@ -884,6 +898,7 @@ var Yora = (function ($) {
 
         if (basliyor) {
             _senaryoKartDoldur(kart, {
+                kod: kod,
                 ad: _al(veri, "ad", "Ad") || kod,
                 faz: _fazEtiket(kod) || null,
                 durum: "calisiyor",
@@ -895,6 +910,7 @@ var Yora = (function ($) {
         } else {
             var basarili = _al(veri, "basarili", "Basarili");
             _senaryoKartDoldur(kart, {
+                kod: kod,
                 ad: _al(veri, "ad", "Ad") || kod,
                 faz: _fazEtiket(kod) || _al(veri, "fazKodu", "FazKodu") || null,
                 durum: basarili ? "basarili" : "basarisiz",
@@ -933,7 +949,7 @@ var Yora = (function ($) {
 
         var ad = document.createElement("span");
         ad.className = "yora-senaryo-ad";
-        ad.textContent = m.ad;
+        ad.textContent = window.YoraScenarioTitles[m.kod] || m.ad;
         ust.appendChild(ad);
 
         if (m.faz) {
@@ -945,8 +961,8 @@ var Yora = (function ($) {
 
         var rozet = document.createElement("span");
         rozet.className = "yora-senaryo-rozet yora-senaryo-rozet--" + m.durum;
-        rozet.textContent = m.durum === "calisiyor" ? "Çalışıyor" :
-            (m.durum === "basarili" ? "Başarılı" : "Başarısız");
+        rozet.textContent = m.durum === "calisiyor" ? window.YoraMessages.Running :
+            (m.durum === "basarili" ? window.YoraMessages.Passed : window.YoraMessages.Failed);
         ust.appendChild(rozet);
 
         kart.appendChild(ust);
@@ -963,7 +979,8 @@ var Yora = (function ($) {
         } else if (m.durum === "calisiyor" && m.aciklama) {
             var ac = document.createElement("div");
             ac.className = "yora-senaryo-aciklama";
-            ac.textContent = m.aciklama;
+            ac.textContent = document.documentElement.lang === "en"
+                ? window.YoraScenarioDescriptions[m.kod] || m.aciklama : m.aciklama;
             kart.appendChild(ac);
         }
 
@@ -1007,7 +1024,7 @@ var Yora = (function ($) {
 
         var m = document.createElement("span");
         m.className = "yora-log-metin";
-        m.textContent = veri.mesaj || "(deneme)";
+        m.textContent = veri.mesaj || window.YoraMessages.AttemptFallback;
         satir.appendChild(m);
 
         var kim = veri.brKodu || veri.senaryoKodu || veri.fazKodu;
@@ -1139,20 +1156,20 @@ var Yora = (function ($) {
                 labels: _g.zaman,
                 datasets: [
                     {
-                        label: "Eşzamanlı Kullanıcı", data: _g.eszamanli, yAxisID: "y",
+                        label: window.YoraMessages.ConcurrentUsers, data: _g.eszamanli, yAxisID: "y",
                         borderColor: "#ffaa00", backgroundColor: "rgba(255, 170, 0, 0.14)",
                         borderWidth: 2, fill: true, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        label: "İşlem / sn", data: _g.islemSn, yAxisID: "y1",
+                        label: window.YoraMessages.OperationsSec, data: _g.islemSn, yAxisID: "y1",
                         borderColor: "#00ff9d", backgroundColor: "#00ff9d",
                         borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     }
                 ]
             },
             options: _secenekler({
-                y:  { position: "left",  title: { text: "Eşzamanlı Kullanıcı" } },
-                y1: { position: "right", title: { text: "İşlem / sn" }, grid: { drawOnChartArea: false } }
+                y:  { position: "left",  title: { text: window.YoraMessages.ConcurrentUsers } },
+                y1: { position: "right", title: { text: window.YoraMessages.OperationsSec }, grid: { drawOnChartArea: false } }
             })
         });
 
@@ -1162,24 +1179,24 @@ var Yora = (function ($) {
                 labels: _g.zaman,
                 datasets: [
                     {
-                        label: "Ort. Gecikme (ms)", data: _g.ortGecikme, yAxisID: "y",
+                        label: window.YoraMessages.AverageLatency, data: _g.ortGecikme, yAxisID: "y",
                         borderColor: "#ffb703", backgroundColor: "#ffb703",
                         borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        label: "P95 Gecikme (ms)", data: _g.p95, yAxisID: "y",
+                        label: window.YoraMessages.P95Latency, data: _g.p95, yAxisID: "y",
                         borderColor: "#ff7a1f", backgroundColor: "#ff7a1f",
                         borderWidth: 2, borderDash: [4, 3], fill: false, tension: 0.25, pointRadius: 0, spanGaps: false
                     },
                     {
-                        type: "bar", label: "Kuyruk Derinliği", data: _g.kuyruk, yAxisID: "y1",
+                        type: "bar", label: window.YoraMessages.QueueDepth, data: _g.kuyruk, yAxisID: "y1",
                         backgroundColor: "rgba(185, 140, 255, 0.32)", borderColor: "rgba(185, 140, 255, 0.75)", borderWidth: 1
                     }
                 ]
             },
             options: _secenekler({
-                y:  { position: "left",  title: { text: "Gecikme (ms)" } },
-                y1: { position: "right", title: { text: "Kuyruk" }, grid: { drawOnChartArea: false } }
+                y:  { position: "left",  title: { text: window.YoraMessages.Latency } },
+                y1: { position: "right", title: { text: window.YoraMessages.Queue }, grid: { drawOnChartArea: false } }
             })
         });
 
@@ -1387,9 +1404,9 @@ var Yora = (function ($) {
             _kartlariCiz();
 
             // --- Uc log kanali ---
-            _logKanaliSifirla("logAna", "Koşu başlatılınca olaylar burada akacak.");
-            _logKanaliSifirla("logSenaryo", "Senaryo çalıştırıldıkça kartlar burada birikecek.");
-            _logKanaliSifirla("logGuvenlik", "Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.");
+            _logKanaliSifirla("logAna", window.YoraMessages.EventsAppearWhenARunStarts);
+            _logKanaliSifirla("logSenaryo", window.YoraMessages.CardsAppearAsScenariosRun);
+            _logKanaliSifirla("logGuvenlik", window.YoraMessages.RejectedAttemptsFromSecurityScenariosAppearHere);
 
             _anaKilitli = false;
             _anaBekleyen = 0;
@@ -1471,12 +1488,12 @@ var Yora = (function ($) {
     function _dogrulamaGetir(btn) {
         var durum = document.getElementById("yoraDogrulamaDurum");
         var govde = document.getElementById("yoraDogrulamaGovde");
-        if (durum) { durum.hidden = false; durum.textContent = "Canlı sorgulanıyor…"; }
+        if (durum) { durum.hidden = false; durum.textContent = window.YoraMessages.QueryingLiveTables; }
         if (govde) { govde.hidden = true; }
 
         App.ajaxGonder("/Yora/Dogrulama", {}, btn || null, function (yanit) {
             if (!yanit || !yanit.Basarili || !yanit.Veri) {
-                if (durum) { durum.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : "Doğrulama alınamadı."; }
+                if (durum) { durum.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : window.YoraMessages.CouldNotRetrieveVerificationResults; }
                 return;
             }
             _dogrulamaDoldur(yanit.Veri);
@@ -1516,9 +1533,9 @@ var Yora = (function ($) {
         _bosalt(gTbody);
 
         var gercekSatirlar = [
-            { ad: "DersSecimleri satır sayısı", anahtar: "DersSecimleriSatirSayisi", beklenen: false },
-            { ad: "Dersler DoluKontenjan toplamı", anahtar: "DerslerDoluKontenjanToplami", beklenen: false },
-            { ad: "IslemLoglari satır sayısı", anahtar: "IslemLoglariSatirSayisi", beklenen: true }
+            { ad: window.YoraMessages.DersSecimleriRowCount, anahtar: "DersSecimleriSatirSayisi", beklenen: false },
+            { ad: window.YoraMessages.DerslerDoluKontenjanTotal, anahtar: "DerslerDoluKontenjanToplami", beklenen: false },
+            { ad: window.YoraMessages.IslemLoglariRowCount, anahtar: "IslemLoglariSatirSayisi", beklenen: true }
         ];
 
         var gercekTemiz = true;
@@ -1538,11 +1555,11 @@ var Yora = (function ($) {
             if (fark === null) {
                 rozetTd.textContent = "—";
             } else if (s.beklenen) {
-                _dgRozet(rozetTd, "beklenen", "BEKLENEN FARK");
+                _dgRozet(rozetTd, "beklenen", window.YoraMessages.EXPECTEDDIFFERENCE);
             } else if (fark === 0) {
-                _dgRozet(rozetTd, "temiz", "DEĞİŞMEDİ");
+                _dgRozet(rozetTd, "temiz", window.YoraMessages.UNCHANGED);
             } else {
-                _dgRozet(rozetTd, "uyari", "DEĞİŞTİ");
+                _dgRozet(rozetTd, "uyari", window.YoraMessages.CHANGED);
                 gercekTemiz = false;
             }
             tr.appendChild(rozetTd);
@@ -1551,12 +1568,12 @@ var Yora = (function ($) {
 
         var gercekNot = document.getElementById("yoraDogrulamaGercekNot");
         if (gercekNot) {
-            var notlar = ["IslemLoglari için beklenen fark: koşu başı/sonu 2 kayıt + güvenlik senaryolarının ürettiği GERÇEK çekirdek denetim kayıtları."];
+            var notlar = [window.YoraMessages.ExpectedChangeInIslemLoglariComesFromTheTwoRun];
             if (!tabanVar) {
-                notlar.unshift("Koşu tabanı yok (koşu başlatılmamış ya da geri alınmış) — yalnızca şu anki sayımlar gösteriliyor.");
+                notlar.unshift(window.YoraMessages.NoRunBaselineIsAvailableOnlyCurrentCountsAre);
             }
             if (!gercekTemiz) {
-                notlar.unshift("UYARI: DersSecimleri / DoluKontenjan değişmiş görünüyor — bu YORA için beklenmez.");
+                notlar.unshift(window.YoraMessages.WARNINGDersSecimleriOrDoluKontenjanChangedUnexpectedlyDuringYORAActivity);
             }
             gercekNot.textContent = notlar.join(" ");
             gercekNot.className = "yora-dogrulama-not" + (gercekTemiz ? "" : " yora-dogrulama-not--uyari");
@@ -1587,7 +1604,7 @@ var Yora = (function ($) {
         if (govde) { govde.hidden = false; }
 
         var zaman = document.getElementById("yoraDogrulamaZaman");
-        if (zaman) { zaman.textContent = "Son sorgu: " + _saatMs(new Date().toISOString()); }
+        if (zaman) { zaman.textContent = window.YoraMessages.LastChecked + _saatMs(new Date().toISOString()); }
     }
 
     // =================================================================
@@ -1622,7 +1639,7 @@ var Yora = (function ($) {
             if (!liste || !liste.length) {
                 var bos = document.createElement("div");
                 bos.className = "yora-drop-bos";
-                bos.textContent = "Senaryo yok.";
+                bos.textContent = window.YoraMessages.NoScenarios;
                 menu.appendChild(bos);
                 return;
             }
@@ -1634,7 +1651,7 @@ var Yora = (function ($) {
             _bosalt(menu);
             var e = document.createElement("div");
             e.className = "yora-drop-bos";
-            e.textContent = "Liste alınamadı.";
+            e.textContent = window.YoraMessages.CouldNotLoadTheList;
             menu.appendChild(e);
         });
     }
@@ -1722,14 +1739,14 @@ var Yora = (function ($) {
         var bCalistir = document.createElement("button");
         bCalistir.type = "button";
         bCalistir.className = "yora-btn yora-btn-basla";
-        bCalistir.textContent = "Çalıştır";
+        bCalistir.textContent = window.YoraMessages.Run;
         bCalistir.addEventListener("click", _senaryoBannerCalistir);
         btnKap.appendChild(bCalistir);
 
         var bVazgec = document.createElement("button");
         bVazgec.type = "button";
         bVazgec.className = "yora-btn";
-        bVazgec.textContent = "Vazgeç";
+        bVazgec.textContent = window.YoraMessages.Cancel;
         bVazgec.addEventListener("click", _senaryoBannerGizle);
         btnKap.appendChild(bVazgec);
 
@@ -1777,6 +1794,7 @@ var Yora = (function ($) {
         }
 
         _senaryoKartDoldur(banner, {
+            kod: s.kod,
             ad: s.ad,
             faz: s.etiket || null,
             durum: "calisiyor",
@@ -1803,6 +1821,7 @@ var Yora = (function ($) {
         if (!kart) { return; }
         var basarili = _al(y, "basarili", "Basarili");
         _senaryoKartDoldur(kart, {
+            kod: kod,
             ad: _al(y, "ad", "Ad") || kod,
             faz: _fazEtiket(kod) || _al(y, "fazKodu", "FazKodu") || null,
             durum: basarili ? "basarili" : "basarisiz",
@@ -1851,7 +1870,7 @@ var Yora = (function ($) {
             if (tamamCb) { tamamCb(yanit, null); }
         }).fail(function (xhr, durum) {
             if (xhr && xhr.status === 401 && window.App) {
-                App.bildirimGoster("Oturumunuz sona erdi. Sayfayı yenileyin.", "warning");
+                App.bildirimGoster(window.YoraMessages.YourSessionHasEndedReloadThePage, "warning");
             }
             if (tamamCb) { tamamCb(null, durum || "hata"); }
         });
@@ -1909,15 +1928,15 @@ var Yora = (function ($) {
         var btn = document.getElementById("yoraBtnKapanisRapor");
         if (btn) { btn.disabled = true; }
 
-        _raporLoaderAc("Koşu sonlandırılıyor, telemetri toplanıyor…");
-        _spikerDurumBas("Kapanış raporu sentezleniyor…");
+        _raporLoaderAc(window.YoraMessages.EndingTheRunAndCollectingTelemetry);
+        _spikerDurumBas(window.YoraMessages.GeneratingClosingReport);
         kronometreDurdur();
 
         // 1) Sonlandir: durdur + paket dondur (TEMIZLEMEZ). Hata olsa bile
         //    devam edilir — SonPaket zaten varsa RaporUret ona duser.
         _uzunAjax("/Yora/Sonlandir", {}, null, 30000, function () {
             var not = document.getElementById("yoraRaporLoaderNot");
-            if (not) { not.textContent = "AI analisti raporu yazıyor (30–90 sn sürebilir)…"; }
+            if (not) { not.textContent = window.YoraMessages.TheAIAnalystIsWritingTheReportThisCan; }
 
             // 2) Raporu uret (AI -> yerel analist). kosuId verilmez -> SonPaket.
             _uzunAjax("/Yora/RaporUret", {}, null, RAPOR_TIMEOUT_MS, function (yanit, hata) {
@@ -1933,9 +1952,9 @@ var Yora = (function ($) {
 
                 if (hata || !yanit || !yanit.Basarili || !model) {
                     var msg = (yanit && yanit.Mesaj) ? yanit.Mesaj :
-                        (hata === "timeout" ? "Rapor üretimi zaman aşımına uğradı." : "Kapanış raporu üretilemedi.");
+                        (hata === "timeout" ? window.YoraMessages.ReportGenerationTimedOut : window.YoraMessages.CouldNotGenerateTheClosingReport);
                     if (window.App) { App.bildirimGoster(msg, "danger"); }
-                    _spikerDurumBas("Kapanış raporu üretilemedi.");
+                    _spikerDurumBas(window.YoraMessages.CouldNotGenerateTheClosingReport);
                     return;
                 }
 
@@ -1943,7 +1962,7 @@ var Yora = (function ($) {
                 _sonRaporKosuId = model.kosuId;
                 _raporModalDoldur(model);
                 _raporModalAc();
-                _spikerDurumBas("Kapanış raporu hazır.");
+                _spikerDurumBas(window.YoraMessages.ClosingReportReady);
             });
         });
     }
@@ -1974,8 +1993,8 @@ var Yora = (function ($) {
             var k = model.kaynak;
             if (k === "ai" || k === "yerel") {
                 kaynakEl.textContent = (k === "ai")
-                    ? ("YORA yorumu · AI" + (model.modelAdi ? " (" + model.modelAdi + ")" : ""))
-                    : "YEREL ANALİST";
+                    ? (window.YoraMessages.YORACommentaryAI + (model.modelAdi ? " (" + model.modelAdi + ")" : ""))
+                    : window.YoraMessages.LOCALANALYST;
                 kaynakEl.className = "yora-rapor-kaynak yora-rapor-kaynak--" + k;
                 kaynakEl.hidden = false;
             } else {
@@ -1998,11 +2017,11 @@ var Yora = (function ($) {
     // ---- notionaGonder(): modal içindeki [NOTION'A GÖNDER] butonuyla ----
     function notionaGonder(kosuId) {
         if (_notionGonderiliyor) { return; }
-        if (!_sonRaporMd) { _notionRozetAyarla("hata", "Önce kapanış raporu üretin."); return; }
+        if (!_sonRaporMd) { _notionRozetAyarla("hata", window.YoraMessages.GenerateAClosingReportFirst); return; }
 
         var btn = document.getElementById("yoraBtnNotionGonder");
         _notionGonderiliyor = true;
-        _notionRozetAyarla("gonderiliyor", "Notion'a Aktarılıyor…");
+        _notionRozetAyarla("gonderiliyor", window.YoraMessages.SendingToNotion);
 
         // kosuId onceligi: cagriya gelen deger -> butonun data-kosu-id'si ->
         // _sonRaporKosuId. Hicbiri yoksa controller SonPaket()'e duser.
@@ -2015,13 +2034,13 @@ var Yora = (function ($) {
             _notionGonderiliyor = false;
             if (hata || !yanit || !yanit.Basarili) {
                 var msg = (yanit && yanit.Mesaj) ? yanit.Mesaj :
-                    (hata === "timeout" ? "Notion isteği zaman aşımına uğradı." : "Notion'a gönderilemedi.");
+                    (hata === "timeout" ? window.YoraMessages.TheNotionRequestTimedOut : window.YoraMessages.CouldNotSendToNotion);
                 _notionRozetAyarla("hata", msg);
                 return;
             }
             // res.Veri (zarf) VEYA duz string — ikisi de URL olabilir.
             var url = (yanit.Veri || yanit.veri || null);
-            _notionRozetAyarla("basari", "Aktarıldı — " + (yanit.Mesaj || "\"YORA TEST RAPORLARI\" altına eklendi"));
+            _notionRozetAyarla("basari", window.YoraMessages.NotionReportSaved);
             if (url && typeof url === "string") { _log("Notion blok URL:", url); }
         });
     }
@@ -2031,7 +2050,7 @@ var Yora = (function ($) {
         var btn = document.getElementById("yoraBtnRaporKopyala");
         if (!btn) { return; }
         var eski = btn.textContent;
-        btn.textContent = "KOPYALANDI ✓";
+        btn.textContent = window.YoraMessages.COPIED;
         window.setTimeout(function () { btn.textContent = eski; }, 1800);
     }
     function _panoKopyalaYedek() {
@@ -2180,7 +2199,7 @@ var Yora = (function ($) {
             }
             hepsiniKapat();
 
-            return html.join("") || "<p class=\"yora-rapor-bos\">Rapor boş döndü.</p>";
+            return html.join("") || "<p class=\"yora-rapor-bos\">" + _htmlKac(window.YoraMessages.EmptyReport) + "</p>";
         } catch (e) {
             _log("md->html hatasi", e);
             return "<pre><code>" + _htmlKac(String(md || "")) + "</code></pre>";
@@ -2192,7 +2211,7 @@ var Yora = (function ($) {
     // =================================================================
     function baglan() {
         if (!$.connection || !$.connection.yoraHub) {
-            baglantiGoster("koptu", "SignalR yüklenemedi");
+            baglantiGoster("koptu", window.YoraMessages.SignalRCouldNotBeLoaded);
             _log("$.connection.yoraHub bulunamadi - hub map edilmemis olabilir (Yora.Enabled?)");
             return;
         }
@@ -2230,9 +2249,9 @@ var Yora = (function ($) {
             } catch (e) { _log("durumGuncellendi hatasi", e); }
         };
 
-        _hub.reconnecting(function () { baglantiGoster("yeniden", "Yeniden bağlanıyor…"); });
+        _hub.reconnecting(function () { baglantiGoster("yeniden", window.YoraMessages.Reconnecting); });
         _hub.reconnected(function () {
-            baglantiGoster("bagli", "Bağlı");
+            baglantiGoster("bagli", window.YoraMessages.Connected);
             // Yeniden baglanma YENI bir SignalR baglantisi (ConnectionId
             // degisir) demektir; onceki gruba uyelik de onunla birlikte
             // GIDER. Katilmadan durumuGetir cagrilirsa tek seferlik durum
@@ -2243,7 +2262,7 @@ var Yora = (function ($) {
         });
         _hub.disconnected(function () {
             // Grafikler DONAR (dizi sifirlanmaz). Ust bar "Koptu" gosterir.
-            baglantiGoster("koptu", "Koptu");
+            baglantiGoster("koptu", window.YoraMessages.Disconnected);
             window.setTimeout(function () {
                 try { _hub.start(); } catch (e) { _log("yeniden start hatasi", e); }
             }, 3000);
@@ -2251,7 +2270,7 @@ var Yora = (function ($) {
 
         _hub.start()
             .done(function () {
-                baglantiGoster("bagli", "Bağlı");
+                baglantiGoster("bagli", window.YoraMessages.Connected);
                 _log("hub baglandi, tasima:", _hub.transport ? _hub.transport.name : "—");
                 // KRITIK: gruba katilmadan sunucunun toplu yayinlari
                 // (Yora/Core/YoraYayinci.cs -> Clients.Group(...).topluPaket)
@@ -2263,7 +2282,7 @@ var Yora = (function ($) {
                 _durumuGetir();
             })
             .fail(function () {
-                baglantiGoster("koptu", "Bağlantı kurulamadı");
+                baglantiGoster("koptu", window.YoraMessages.CouldNotConnect);
             });
     }
 
@@ -2322,8 +2341,8 @@ var Yora = (function ($) {
                 };
                 if (window.App && typeof App.onayModal === "function") {
                     App.onayModal(
-                        "Geri Al — Onay",
-                        "Çalışan koşu durdurulacak, kapanış özeti alınacak ve TÜM gölge simülasyon verisi silinecek. Gerçek tablolara dokunulmaz. Devam edilsin mi?",
+                        window.YoraMessages.ConfirmRollback,
+                        window.YoraMessages.TheCurrentRunWillStopAClosingSummaryWill,
                         onayCagir);
                 } else {
                     onayCagir();
@@ -2345,8 +2364,8 @@ var Yora = (function ($) {
                 };
                 if (window.App && typeof App.onayModal === "function") {
                     App.onayModal(
-                        "Seansı Sıfırla — Onay",
-                        "Çalışan koşu durdurulacak, TÜM simülasyon verisi silinecek; kumanda kodu ve açık kumanda oturumları GEÇERSİZ olacak. Bu işlem GERİ ALINAMAZ. Devam edilsin mi?",
+                        window.YoraMessages.ConfirmSessionReset,
+                        window.YoraMessages.ThisStopsTheCurrentRunDeletesAllSimulationData,
                         onayCagir);
                 } else {
                     onayCagir();

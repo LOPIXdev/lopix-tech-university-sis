@@ -119,7 +119,7 @@ namespace OBSbbs.Yora.Services
         /// kosuları icindir — jüri sunumunda geri sayimin gorsel etkisi
         /// istendigi icin varsayilan <c>false</c>'tur.
         /// </param>
-        public async Task<SonucModel> SahneBaslat(int operatorKullaniciId, bool geriSayimAtla = false)
+        public async Task<SonucModel> SahneBaslat(int operatorKullaniciId, bool geriSayimAtla, string language)
         {
             try
             {
@@ -143,7 +143,7 @@ namespace OBSbbs.Yora.Services
 
                 try
                 {
-                    return await SahneAkisiniCalistir(operatorKullaniciId, kaynak.Token, geriSayimAtla).ConfigureAwait(false);
+                    return await SahneAkisiniCalistir(operatorKullaniciId, kaynak.Token, geriSayimAtla, language).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -178,9 +178,9 @@ namespace OBSbbs.Yora.Services
         }
 
         /// <summary>Adim 1-6'yi sirayla yurutur; kasitli durdurmayi (iptal) hatadan ayirir.</summary>
-        private async Task<SonucModel> SahneAkisiniCalistir(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla)
+        private async Task<SonucModel> SahneAkisiniCalistir(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla, string language)
         {
-            HazirlikSonucu hazirlik = await HazirlikVeGeriSayimYap(operatorKullaniciId, jeton, geriSayimAtla).ConfigureAwait(false);
+            HazirlikSonucu hazirlik = await HazirlikVeGeriSayimYap(operatorKullaniciId, jeton, geriSayimAtla, language).ConfigureAwait(false);
 
             // Adim 2'nin KAPANIS sinyali: cikis yolu ne olursa olsun (basari,
             // hazirlik hatasi, geri sayim sirasinda iptal, atlanmis geri sayim)
@@ -244,12 +244,12 @@ namespace OBSbbs.Yora.Services
         /// metot donduktan HEMEN sonra, TEK noktadan yayinlanir.
         /// </summary>
         /// <param name="geriSayimAtla">true ise saniyelik tikler hic yayinlanmaz; hazirlik sessizce beklenir.</param>
-        private static async Task<HazirlikSonucu> HazirlikVeGeriSayimYap(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla)
+        private static async Task<HazirlikSonucu> HazirlikVeGeriSayimYap(int operatorKullaniciId, CancellationToken jeton, bool geriSayimAtla, string language)
         {
             AdimiDegistir(YoraSahneAdimi.Hazirlik, null, "Kosu baslatiliyor, golge dunya tohumlaniyor.");
 
             Task<SonucModel<Guid>> hazirlikGorevi =
-                Task.Run(() => _kosuServisi.KosuBaslat(operatorKullaniciId, SAHNE_SENARYO_ADI));
+                Task.Run(() => _kosuServisi.KosuBaslat(operatorKullaniciId, SAHNE_SENARYO_ADI, language));
 
             if (!geriSayimAtla)
             {

@@ -89,39 +89,40 @@ namespace OBSbbs.Yora.Services
         /// </summary>
         public static async Task<SonucModel<string>> GonderAsync(Guid kosuId)
         {
+            string language = Ui.Language;
             var kronometre = Stopwatch.StartNew();
 
             try
             {
                 if (!YoraAyar.Aktif)
                 {
-                    return SonucModel<string>.HataSonuc("YORA modulu kapali.");
+                    return SonucModel<string>.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled", language));
                 }
 
                 if (!YoraAyar.NotionAktif)
                 {
                     return SonucModel<string>.HataSonuc(
-                        "Notion gonderimi kapali (Web.config: Yora.Notion.Enabled=false). Rapor yerel diskte korunuyor.");
+                        Ui.Text("Yora.NotionUnavailable", language));
                 }
 
                 string token = (YedaAyar.NotionToken ?? string.Empty).Trim();
                 if (token.Length == 0)
                 {
                     return SonucModel<string>.HataSonuc(
-                        "Notion token'i tanimli degil (YEDA_NOTION_TOKEN ortam degiskeni veya Web.config: Yeda.Notion.Token). Rapor yerel diskte korunuyor.");
+                        Ui.Text("Yora.NotionUnavailable", language));
                 }
 
                 string sayfaId = (YoraAyar.NotionPageId ?? string.Empty).Trim();
                 if (sayfaId.Length == 0)
                 {
-                    return SonucModel<string>.HataSonuc("Notion sayfa ID'si tanimli degil (Web.config: Yora.Notion.PageId).");
+                    return SonucModel<string>.HataSonuc(Ui.Text("Yora.NotionUnavailable", language));
                 }
 
                 YoraAnalizSonucu rapor = YoraAnalizServisi.Getir(kosuId);
                 if (rapor == null || string.IsNullOrWhiteSpace(rapor.Markdown))
                 {
                     return SonucModel<string>.HataSonuc(
-                        "Bu kosu icin uretilmis bir kapanis raporu bulunamadi; once [KAPANIS RAPORU AL] ile rapor uretilmeli.");
+                        Ui.Text("YoraScript.GenerateAClosingReportFirst", language));
                 }
 
                 YoraRaporPaketi paket = YoraRaporPaketiServisi.Getir(kosuId);
@@ -145,19 +146,18 @@ namespace OBSbbs.Yora.Services
                 Trace.TraceInformation(YoraSabitler.LOG_ONEKI_AI + " [NOTION] Rapor eklendi (" + eklenen +
                     " blok, " + kronometre.ElapsedMilliseconds + " ms).");
 
-                return SonucModel<string>.BasariliSonuc(url,
-                    "\"" + YoraAyar.NotionBaslik + "\" altina eklendi (" + eklenen + " blok).");
+                return SonucModel<string>.BasariliSonuc(url, Ui.Text("YoraScript.NotionReportSaved", language));
             }
             catch (NotionIsHatasi ex)
             {
                 Trace.TraceWarning(YoraSabitler.LOG_ONEKI_AI + " [NOTION] Gonderim basarisiz: " + ex.Message);
-                return SonucModel<string>.HataSonuc(ex.Message + " Rapor yerel diskte korunuyor.");
+                return SonucModel<string>.HataSonuc(Ui.Text("Yora.NotionFailed", language));
             }
             catch (Exception ex)
             {
                 Trace.TraceError(YoraSabitler.LOG_ONEKI_AI + " [NOTION] GonderAsync beklenmeyen hata: " + ex.GetType().Name);
                 return SonucModel<string>.HataSonuc(
-                    "Notion islemi beklenmeyen bir nedenle tamamlanamadi. Rapor yerel diskte korunuyor.");
+                    Ui.Text("Yora.NotionFailed", language));
             }
         }
 

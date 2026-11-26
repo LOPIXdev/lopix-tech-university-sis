@@ -2,10 +2,10 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
-    <title>YORA - SignalR Teşhis</title>
+    <title>@Ui.Text("Yora.YORASignalRDiagnostics")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <style>
@@ -37,68 +37,68 @@
 </head>
 <body>
     <div class="yora-panel">
-        <h3>YORA — SignalR Teşhis Ekranı</h3>
-        <p class="text-muted">Bu ekran yalnızca bağlantı, taşıma katmanı, toplu yayın (batching) ve yayın hattının davranışını doğrulamak içindir. Güzel ekran Parça 5'in işidir; burada amaç KANIT.</p>
+        <h3>@Ui.Text("Yora.YORASignalRDiagnostics2")</h3>
+        <p class="text-muted">@Ui.Text("Yora.UseThisScreenToVerifyConnectivityTransportBatchingAnd")</p>
 
         <div class="mb-3">
-            <strong>Bağlantı Durumu:</strong>
-            <span id="rozetDurum" class="badge badge-secondary rozet-buyuk">Bağlanıyor...</span>
-            <strong class="ml-3">Taşıma Katmanı:</strong>
+            <strong>@Ui.Text("Yora.ConnectionStatus")</strong>
+            <span id="rozetDurum" class="badge badge-secondary rozet-buyuk">@Ui.Text("Yora.Connecting2")</span>
+            <strong class="ml-3">@Ui.Text("Yora.Transport")</strong>
             <span id="rozetTasima" class="badge badge-dark rozet-buyuk">—</span>
         </div>
 
         <div class="mb-3">
             <button id="btnPing" class="btn btn-primary btn-sm" disabled>Ping</button>
             <span id="pingSonuc" class="ml-2"></span>
-            <button id="btnTestYayini" class="btn btn-warning btn-sm ml-3" disabled>Test Yayını (100 olay)</button>
+            <button id="btnTestYayini" class="btn btn-warning btn-sm ml-3" disabled>@Ui.Text("Yora.TestBroadcast100Events")</button>
             <span id="testYayiniSonuc" class="ml-2"></span>
         </div>
 
         <hr />
-        <h5>Koşu Yaşam Döngüsü</h5>
+        <h5>@Ui.Text("Yora.RunLifecycle")</h5>
         <div id="global-csrf-token" style="display:none">@Html.AntiForgeryToken()</div>
         <div class="mb-3">
-            <button id="btnKosuBaslat" class="btn btn-success">Koşu Başlat</button>
-            <button id="btnKosuDurdur" class="btn btn-secondary">Durdur</button>
-            <button id="btnGeriAl" class="btn btn-danger">Geri Al (Tek Tık)</button>
-            <button id="btnDogrulama" class="btn btn-info">Doğrula</button>
+            <button id="btnKosuBaslat" class="btn btn-success">@Ui.Text("Yora.StartRun")</button>
+            <button id="btnKosuDurdur" class="btn btn-secondary">@Ui.Text("Yora.Stop2")</button>
+            <button id="btnGeriAl" class="btn btn-danger">@Ui.Text("Yora.RollBackOneClick")</button>
+            <button id="btnDogrulama" class="btn btn-info">@Ui.Text("Yora.Verify2")</button>
         </div>
 
         <div class="mb-4 form-inline">
-            <label for="inputHedef" class="mr-2">Hedef eşzamanlılık:</label>
+            <label for="inputHedef" class="mr-2">@Ui.Text("Yora.TargetConcurrency")</label>
             <input id="inputHedef" type="number" min="0" max="1000" value="50" class="form-control form-control-sm mr-2" style="width:100px" />
-            <button id="btnUygula" class="btn btn-primary btn-sm">Uygula (canlı değişim)</button>
+            <button id="btnUygula" class="btn btn-primary btn-sm">@Ui.Text("Yora.ApplyLiveChange")</button>
             <span id="uygulaSonuc" class="ml-2"></span>
         </div>
 
         <div class="row mb-3">
             <div class="col-md-7">
-                <h5>Anlık Metrikler</h5>
+                <h5>@Ui.Text("Yora.LiveMetrics")</h5>
                 <table class="table table-sm table-dark metrik-tablo mb-0">
                     <tbody>
-                        <tr><th>Eşzamanlı Kullanıcı</th><td id="mEszamanli">—</td>
-                            <th>İşlem/sn</th><td id="mIslemSn">—</td></tr>
-                        <tr><th>Ort. Gecikme (ms)</th><td id="mOrtGecikme">—</td>
-                            <th>P95 Gecikme (ms)</th><td id="mP95">—</td></tr>
-                        <tr><th id="mHavuzEtiket">İşlem Kapısı Doluluğu</th><td id="mHavuz">—</td>
-                            <th>Kuyruk Derinliği</th><td id="mKuyruk">—</td></tr>
+                        <tr><th>@Ui.Text("Yora.ConcurrentUsers")</th><td id="mEszamanli">—</td>
+                            <th>@Ui.Text("Yora.OperationsSec2")</th><td id="mIslemSn">—</td></tr>
+                        <tr><th>@Ui.Text("Yora.AvgLatencyMs")</th><td id="mOrtGecikme">—</td>
+                            <th>@Ui.Text("Yora.P95LatencyMs")</th><td id="mP95">—</td></tr>
+                        <tr><th id="mHavuzEtiket">@Ui.Text("Yora.OperationGateUtilization")</th><td id="mHavuz">—</td>
+                            <th>@Ui.Text("Yora.QueueDepth")</th><td id="mKuyruk">—</td></tr>
                         <tr><th>CPU %</th><td id="mCpu">—</td>
-                            <th>Deadlock (kümülatif)</th><td id="mDeadlock">—</td></tr>
+                            <th>@Ui.Text("Yora.DeadlocksCumulative")</th><td id="mDeadlock">—</td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="col-md-5">
-                <h5>İstemci Tarafı Sayaçlar</h5>
+                <h5>@Ui.Text("Yora.ClientCounters")</h5>
                 <div class="sayac-kutu">
-                    <div>Alınan paket sayısı: <strong id="sPaket">0</strong></div>
-                    <div>Alınan olay sayısı: <strong id="sOlay">0</strong></div>
-                    <div>Son paketten bu yana: <strong id="sSonPaket">—</strong> ms</div>
-                    <div>Ortalama paket/sn: <strong id="sOrtalama">—</strong></div>
+                    <div>@Ui.Text("Yora.PacketsReceived") <strong id="sPaket">0</strong></div>
+                    <div>@Ui.Text("Yora.EventsReceived") <strong id="sOlay">0</strong></div>
+                    <div>@Ui.Text("Yora.TimeSinceLastPacket") <strong id="sSonPaket">—</strong> ms</div>
+                    <div>@Ui.Text("Yora.AvgPacketsSec") <strong id="sOrtalama">—</strong></div>
                 </div>
             </div>
         </div>
 
-        <h5>Ham Paket Akışı (en fazla 200 satır)</h5>
+        <h5>@Ui.Text("Yora.RawPacketFeedUpTo200Lines")</h5>
         <div id="yoraKonsol"></div>
     </div>
 
@@ -157,7 +157,7 @@
                 if (veri.fazKodu) parcalar.push("(" + kacir(veri.fazKodu) + ")");
                 if (veri.senaryoKodu) parcalar.push("[" + kacir(veri.senaryoKodu) + "]");
                 if (veri.brKodu) parcalar.push("[" + kacir(veri.brKodu) + "]");
-                if (veri.ogrenciNo) parcalar.push("Öğr:" + kacir(veri.ogrenciNo));
+                if (veri.ogrenciNo) parcalar.push(@Html.Raw(Ui.Js("YoraScript.Student")) + kacir(veri.ogrenciNo));
                 if (veri.dersKodu) parcalar.push("Ders:" + kacir(veri.dersKodu));
                 if (veri.sureMs !== undefined && veri.sureMs !== null) parcalar.push(veri.sureMs + "ms");
 
@@ -214,15 +214,15 @@
             hub.client.pong = function (yanit) {
                 if (pingBaslangic !== null) {
                     var gecenMs = Date.now() - pingBaslangic;
-                    $pingSonuc.text("Gidiş-dönüş: " + gecenMs + " ms (sunucu UTC: " + yanit.sunucuZamaniUtc + ")");
+                    $pingSonuc.text(@Html.Raw(Ui.Js("YoraScript.RoundTrip")) + gecenMs + @Html.Raw(Ui.Js("YoraScript.MsServerUTC")) + yanit.sunucuZamaniUtc + ")");
                     pingBaslangic = null;
                 }
                 konsolaYaz("PONG: " + JSON.stringify(yanit));
             };
 
             hub.client.durumGuncellendi = function (durum) {
-                konsolaYaz("DURUM: kosuId=" + durum.kosuId + ", " + durum.kosuDurumu +
-                    ", toplam=" + durum.toplamIslem + " (başarılı=" + durum.basariliIslem + ", hatalı=" + durum.hataliIslem + ")");
+                konsolaYaz(@Html.Raw(Ui.Js("YoraScript.DiagnosticStatus")) + "kosuId=" + durum.kosuId + ", " + durum.kosuDurumu +
+                    ", toplam=" + durum.toplamIslem + @Html.Raw(Ui.Js("YoraScript.Passed2")) + durum.basariliIslem + @Html.Raw(Ui.Js("YoraScript.Failed2")) + durum.hataliIslem + ")");
 
                 if (durum.sonMetrik) {
                     metrikGuncelle(durum.sonMetrik);
@@ -236,7 +236,7 @@
             };
 
             hub.client.sonLoglarGeldi = function (loglar) {
-                konsolaYaz("SON LOGLAR (" + loglar.length + " kayıt)");
+                konsolaYaz(@Html.Raw(Ui.Js("YoraScript.RECENTLOGS")) + loglar.length + @Html.Raw(Ui.Js("YoraScript.Entries")));
                 for (var i = 0; i < loglar.length; i++) {
                     logSatiriYaz(loglar[i].zamanUtc, loglar[i]);
                 }
@@ -248,7 +248,7 @@
                 if (testSayimAktif) {
                     testPaketSayisi += 1;
                     testOlaySayisi += paket.length;
-                    $testYayiniSonuc.text(testPaketSayisi + " paket / " + testOlaySayisi + " olay geldi.");
+                    $testYayiniSonuc.text(testPaketSayisi + " paket / " + testOlaySayisi + @Html.Raw(Ui.Js("YoraScript.EventsReceived")));
                 }
 
                 for (var i = 0; i < paket.length; i++) {
@@ -265,7 +265,7 @@
                             metrikGuncelle(eleman.veri);
                             break;
                         case "durum":
-                            konsolaYaz("DURUM OLAYI: " + JSON.stringify(eleman.veri));
+                            konsolaYaz(@Html.Raw(Ui.Js("YoraScript.STATUSEVENT")) + JSON.stringify(eleman.veri));
                             break;
                         default:
                             konsolaYaz(kacir(eleman.tip) + ": " + JSON.stringify(eleman.veri));
@@ -276,44 +276,44 @@
 
             $.connection.hub.start()
                 .done(function () {
-                    durumRozetiGuncelle("Bağlı", "badge-success");
+                    durumRozetiGuncelle(@Html.Raw(Ui.Js("YoraScript.Connected")), "badge-success");
                     $rozetTasima.text($.connection.hub.transport ? $.connection.hub.transport.name : "—");
                     $btnPing.prop("disabled", false);
                     $btnTestYayini.prop("disabled", false);
-                    konsolaYaz("Bağlantı kuruldu.");
+                    konsolaYaz(@Html.Raw(Ui.Js("YoraScript.ConnectionEstablished")));
                     hub.server.katil(grupOperator);
                     hub.server.durumuGetir();
                 })
                 .fail(function () {
-                    durumRozetiGuncelle("Koptu", "badge-danger");
-                    konsolaYaz("Bağlantı kurulamadı.");
+                    durumRozetiGuncelle(@Html.Raw(Ui.Js("YoraScript.Disconnected")), "badge-danger");
+                    konsolaYaz(@Html.Raw(Ui.Js("YoraScript.CouldNotConnect2")));
                 });
 
             var grupOperator = "@ViewBag.GrupOperator";
 
             $.connection.hub.reconnecting(function () {
-                durumRozetiGuncelle("Yeniden bağlanıyor", "badge-warning");
-                konsolaYaz("Yeniden bağlanıyor...");
+                durumRozetiGuncelle(@Html.Raw(Ui.Js("YoraScript.Reconnecting2")), "badge-warning");
+                konsolaYaz(@Html.Raw(Ui.Js("YoraScript.Reconnecting3")));
             });
 
             $.connection.hub.reconnected(function () {
-                durumRozetiGuncelle("Bağlı", "badge-success");
+                durumRozetiGuncelle(@Html.Raw(Ui.Js("YoraScript.Connected")), "badge-success");
                 $rozetTasima.text($.connection.hub.transport ? $.connection.hub.transport.name : "—");
-                konsolaYaz("Yeniden bağlandı.");
+                konsolaYaz(@Html.Raw(Ui.Js("YoraScript.Reconnected")));
                 hub.server.katil(grupOperator);
                 hub.server.durumuGetir();
             });
 
             $.connection.hub.disconnected(function () {
-                durumRozetiGuncelle("Koptu", "badge-danger");
+                durumRozetiGuncelle(@Html.Raw(Ui.Js("YoraScript.Disconnected")), "badge-danger");
                 $btnPing.prop("disabled", true);
                 $btnTestYayini.prop("disabled", true);
-                konsolaYaz("Bağlantı koptu.");
+                konsolaYaz(@Html.Raw(Ui.Js("YoraScript.ConnectionLost")));
             });
 
             $btnPing.on("click", function () {
                 pingBaslangic = Date.now();
-                $pingSonuc.text("Ölçülüyor...");
+                $pingSonuc.text(@Html.Raw(Ui.Js("YoraScript.Measuring")));
                 hub.server.ping();
             });
 
@@ -321,7 +321,7 @@
                 testPaketSayisi = 0;
                 testOlaySayisi = 0;
                 testSayimAktif = true;
-                $testYayiniSonuc.text("Gönderiliyor...");
+                $testYayiniSonuc.text(@Html.Raw(Ui.Js("YoraScript.Sending")));
                 hub.server.testYayini(100);
             });
 
@@ -333,6 +333,7 @@
             var urlGeriAl = "@Url.Action("GeriAl", "Yora")";
             var urlDogrulama = "@Url.Action("Dogrulama", "Yora")";
             var urlTestYuk = "@Url.Action("TestYuk", "Yora")";
+            var httpError = @Html.Raw(Ui.Js("YoraScript.DiagnosticHttpError"));
 
             function kosuCagir(etiket, url, tip, data) {
                 $.ajax({
@@ -344,36 +345,36 @@
                 }).done(function (yanit) {
                     konsolaYaz(etiket + " -> " + JSON.stringify(yanit));
                 }).fail(function (xhr) {
-                    konsolaYaz(etiket + " -> HATA (HTTP " + xhr.status + ")");
+                    konsolaYaz(etiket + " -> " + httpError.replace("{0}", xhr.status));
                 });
             }
 
             $("#btnKosuBaslat").on("click", function () {
-                var senaryoAdi = window.prompt("Senaryo adı:", "YORA Demo") || "YORA Demo";
-                kosuCagir("Baslat", urlBaslat, "POST", { senaryoAdi: senaryoAdi });
+                var senaryoAdi = window.prompt(@Html.Raw(Ui.Js("YoraScript.ScenarioName")), "YORA Demo") || "YORA Demo";
+                kosuCagir(@Html.Raw(Ui.Js("YoraScript.Start")), urlBaslat, "POST", { senaryoAdi: senaryoAdi });
             });
 
             $("#btnKosuDurdur").on("click", function () {
-                kosuCagir("Durdur", urlDurdur, "POST");
+                kosuCagir(@Html.Raw(Ui.Js("YoraScript.Stop")), urlDurdur, "POST");
             });
 
             $("#btnGeriAl").on("click", function () {
-                kosuCagir("GeriAl", urlGeriAl, "POST");
+                kosuCagir(@Html.Raw(Ui.Js("YoraScript.ConfirmRollback")), urlGeriAl, "POST");
             });
 
             $("#btnDogrulama").on("click", function () {
-                kosuCagir("Dogrulama", urlDogrulama, "GET");
+                kosuCagir(@Html.Raw(Ui.Js("YoraScript.Verification")), urlDogrulama, "GET");
             });
 
             $("#btnUygula").on("click", function () {
                 var hedef = parseInt($("#inputHedef").val(), 10) || 0;
-                $("#uygulaSonuc").text("Uygulanıyor...");
+                $("#uygulaSonuc").text(@Html.Raw(Ui.Js("YoraScript.Applying")));
                 $.get(urlTestYuk, { hedef: hedef, baslat: true }).done(function (yanit) {
-                    $("#uygulaSonuc").text("Hedef=" + yanit.Hedef + ", Çalışan=" + yanit.CalisanGorev + ", KapıKuyruğu=" + yanit.KapiKuyrugu);
-                    konsolaYaz("Uygula -> " + JSON.stringify(yanit));
+                    $("#uygulaSonuc").text(@Html.Raw(Ui.Js("YoraScript.TargetEquals")) + yanit.Hedef + @Html.Raw(Ui.Js("YoraScript.Running2")) + yanit.CalisanGorev + @Html.Raw(Ui.Js("YoraScript.GateQueue")) + yanit.KapiKuyrugu);
+                    konsolaYaz(@Html.Raw(Ui.Js("YoraScript.ApplyLabel")) + " -> " + JSON.stringify(yanit));
                 }).fail(function (xhr) {
-                    $("#uygulaSonuc").text("HATA");
-                    konsolaYaz("Uygula -> HATA (HTTP " + xhr.status + ")");
+                    $("#uygulaSonuc").text(@Html.Raw(Ui.Js("YoraScript.ERROR")));
+                    konsolaYaz(@Html.Raw(Ui.Js("YoraScript.ApplyLabel")) + " -> " + httpError.replace("{0}", xhr.status));
                 });
             });
         });

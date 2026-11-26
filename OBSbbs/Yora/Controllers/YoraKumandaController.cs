@@ -114,7 +114,7 @@ namespace OBSbbs.Yora.Controllers
                 if (!ArayuzHazirMi())
                 {
                     return Content(
-                        "YORA kumanda kapısı çalışıyor. Arayüz yüklenemedi.",
+                        Ui.Text("YoraServer.TheYORARemoteIsAvailableButItsInterfaceCould"),
                         "text/plain",
                         Encoding.UTF8);
                 }
@@ -125,7 +125,7 @@ namespace OBSbbs.Yora.Controllers
             {
                 Trace.TraceError(LOG_ONEKI + " Index hatasi: " + ex.Message);
 
-                return Content("Kumanda arayüzü açılamadı.", "text/plain", Encoding.UTF8);
+                return Content(Ui.Text("YoraServer.CouldNotOpenTheRemoteInterface"), "text/plain", Encoding.UTF8);
             }
         }
 
@@ -155,7 +155,7 @@ namespace OBSbbs.Yora.Controllers
             {
                 if (!YoraPinYoneticisi.Dogrula(pin))
                 {
-                    return Json(SonucModel.HataSonuc("Kod geçersiz, tekrar deneyin."));
+                    return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.InvalidCodeTryAgain")));
                 }
 
                 string belirtec = YoraPinYoneticisi.BelirtecUret();
@@ -163,7 +163,7 @@ namespace OBSbbs.Yora.Controllers
                 if (string.IsNullOrEmpty(belirtec))
                 {
                     // PIN dogruydu ama arada gecersiz kilindi (koşu durdu vb.).
-                    return Json(SonucModel.HataSonuc("Kod geçersiz, tekrar deneyin."));
+                    return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.InvalidCodeTryAgain")));
                 }
 
                 // FFB 5.1-ek6: operator ekranina "bir kumanda baglandi" haberi.
@@ -172,7 +172,7 @@ namespace OBSbbs.Yora.Controllers
                 // OLMADIGI icin akilli kisitlamaya/anlik yayina IHTIYAC yoktur.
                 YoraYayinci.Ekle(OLAY_TIPI_KUMANDA_BAGLANDI, YoraKosuDurumu.AktifKosuId, new { });
 
-                var sonuc = SonucModel.BasariliSonuc("Kumanda açıldı.");
+                var sonuc = SonucModel.BasariliSonuc(Ui.Text("YoraServer.RemoteUnlocked"));
                 sonuc.Veri = new
                 {
                     belirtec = belirtec,
@@ -184,7 +184,7 @@ namespace OBSbbs.Yora.Controllers
             catch (Exception ex)
             {
                 Trace.TraceError(LOG_ONEKI + " PinDogrula hatasi: " + ex.Message);
-                return Json(SonucModel.HataSonuc("Kod doğrulanamadı."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotVerifyTheCode")));
             }
         }
 
@@ -212,7 +212,7 @@ namespace OBSbbs.Yora.Controllers
             catch (Exception ex)
             {
                 Trace.TraceError(LOG_ONEKI + " Vites hatasi: " + ex.Message);
-                return Json(SonucModel.HataSonuc("Vites uygulanamadı."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotApplyTheLoadLevel")));
             }
         }
 
@@ -234,7 +234,7 @@ namespace OBSbbs.Yora.Controllers
             catch (Exception ex)
             {
                 Trace.TraceError(LOG_ONEKI + " Durum hatasi: " + ex.Message);
-                return Json(SonucModel.HataSonuc("Durum alınamadı."), JsonRequestBehavior.AllowGet);
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotRetrieveStatus")), JsonRequestBehavior.AllowGet);
             }
         }
 

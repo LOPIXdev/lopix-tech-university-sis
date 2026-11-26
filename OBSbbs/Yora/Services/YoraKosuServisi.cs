@@ -86,7 +86,7 @@ namespace OBSbbs.Yora.Services
         /// denetim satirini yazar. Yuk uretimini BASLATMAZ (FFB 2.1'de eklenecek
         /// ayri bir cagridir).
         /// </summary>
-        public SonucModel<Guid> KosuBaslat(int operatorKullaniciId, string senaryoAdi)
+        public SonucModel<Guid> KosuBaslat(int operatorKullaniciId, string senaryoAdi, string language)
         {
             try
             {
@@ -105,7 +105,7 @@ namespace OBSbbs.Yora.Services
                 {
                     YoraKosuDurumu.IsaretleHata(temizlikSonucu.Mesaj);
                     YoraKosuDurumu.Sifirla();
-                    return SonucModel<Guid>.HataSonuc("Golge dunya temizlenemedi: " + temizlikSonucu.Mesaj);
+                    return SonucModel<Guid>.HataSonuc(Ui.Text("YoraServer.CouldNotClearShadowData") + temizlikSonucu.Mesaj);
                 }
 
                 // 3) Golge dunyayi kur.
@@ -114,7 +114,7 @@ namespace OBSbbs.Yora.Services
                 {
                     YoraKosuDurumu.IsaretleHata(tohumSonucu.Mesaj);
                     YoraKosuDurumu.Sifirla();
-                    return SonucModel<Guid>.HataSonuc("Golge dunya tohumlanamadi: " + tohumSonucu.Mesaj);
+                    return SonucModel<Guid>.HataSonuc(Ui.Text("YoraServer.CouldNotSeedShadowData") + tohumSonucu.Mesaj);
                 }
 
                 // 4) YoraKosulari'na satir ac, Durum = Calisiyor.
@@ -141,7 +141,7 @@ namespace OBSbbs.Yora.Services
                 //     SESSIZ kalir (Katman 3) — hazirlik/geri sayim boyunca hicbir
                 //     sey yayinlamaz. Yora.Ai.Enabled=false ise metot kendisi
                 //     sessizce cikar; exception sizdirmaz.
-                YoraSpikerServisi.Baslat(kosuId);
+                YoraSpikerServisi.Baslat(kosuId, language);
 
                 // 5) Kosu TABANINI yakala (dogrulama paneli kiyaslamasi icin).
                 //    Salt-okuma; basarisiz olursa panel "taban yok" gosterir, kosu DURMAZ.
@@ -168,14 +168,14 @@ namespace OBSbbs.Yora.Services
                 LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Kosu baslatildi. KosuID=" + kosuId +
                                  ", Senaryo='" + senaryoAdi + "'.");
 
-                return SonucModel<Guid>.BasariliSonuc(kosuId, "Kosu baslatildi.");
+                return SonucModel<Guid>.BasariliSonuc(kosuId, Ui.Text("YoraServer.RunStarted"));
             }
             catch (Exception ex)
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " KosuBaslat sirasinda beklenmeyen hata.", ex);
                 YoraKosuDurumu.IsaretleHata(ex.Message);
                 YoraKosuDurumu.Sifirla();
-                return SonucModel<Guid>.HataSonuc("Kosu baslatilamadi (beklenmeyen hata).");
+                return SonucModel<Guid>.HataSonuc(Ui.Text("YoraServer.AnUnexpectedErrorPreventedTheRunFromStarting"));
             }
         }
 
@@ -253,12 +253,12 @@ namespace OBSbbs.Yora.Services
                 }
 
                 LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Kosu durduruldu. KosuID=" + kosuId + ".");
-                return SonucModel.BasariliSonuc("Kosu durduruldu.");
+                return SonucModel.BasariliSonuc(Ui.Text("YoraServer.RunStopped"));
             }
             catch (Exception ex)
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " KosuDurdur sirasinda beklenmeyen hata.", ex);
-                return SonucModel.HataSonuc("Kosu durdurulamadi (beklenmeyen hata).");
+                return SonucModel.HataSonuc(Ui.Text("YoraServer.AnUnexpectedErrorPreventedTheRunFromStopping"));
             }
         }
 
@@ -412,7 +412,7 @@ namespace OBSbbs.Yora.Services
                 LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Sistem eski haline dondu. KosuID=" +
                                  kosuId + ", TemizlikBasarili=" + rapor.TemizlikBasarili + ".");
 
-                return SonucModel<YoraGeriAlmaRaporu>.BasariliSonuc(rapor, "Sistem eski haline dondu.");
+                return SonucModel<YoraGeriAlmaRaporu>.BasariliSonuc(rapor, Ui.Text("YoraServer.TheSystemReturnedToItsPreviousState"));
             }
             catch (Exception ex)
             {
@@ -421,7 +421,7 @@ namespace OBSbbs.Yora.Services
                 // Savunma: her ihtimalde RAM'i bosalt ki sistem kilitli kalmasin.
                 YoraKosuDurumu.Sifirla();
 
-                return SonucModel<YoraGeriAlmaRaporu>.HataSonuc("Sistem eski haline donemedi: " + ex.Message);
+                return SonucModel<YoraGeriAlmaRaporu>.HataSonuc(Ui.Text("YoraServer.CouldNotRestoreThePreviousState") + ex.Message);
             }
         }
 
@@ -502,7 +502,7 @@ namespace OBSbbs.Yora.Services
 
                 LogHelper.Bilgi(YoraSabitler.LOG_ONEKI_SIM + " Seans sifirlandi. OncekiKosuID=" + kosuIdOnce + ".");
 
-                return SonucModel.BasariliSonuc("Seans sıfırlandı.");
+                return SonucModel.BasariliSonuc(Ui.Text("YoraServer.SessionReset"));
             }
             catch (Exception ex)
             {
@@ -513,7 +513,7 @@ namespace OBSbbs.Yora.Services
                 try { YoraPinYoneticisi.Temizle(); } catch { }
                 YoraKosuDurumu.Sifirla();
 
-                return SonucModel.HataSonuc("Seans sıfırlanamadı: " + ex.Message);
+                return SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotResetTheSession") + ex.Message);
             }
         }
 
@@ -573,12 +573,12 @@ namespace OBSbbs.Yora.Services
                     }
                 }
 
-                return SonucModel<YoraDogrulamaRaporu>.BasariliSonuc(rapor, "Dogrulama raporu olusturuldu.");
+                return SonucModel<YoraDogrulamaRaporu>.BasariliSonuc(rapor, Ui.Text("YoraServer.VerificationReportGenerated"));
             }
             catch (Exception ex)
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DogrulamaRaporu sirasinda hata olustu.", ex);
-                return SonucModel<YoraDogrulamaRaporu>.HataSonuc("Dogrulama raporu olusturulamadi: " + ex.Message);
+                return SonucModel<YoraDogrulamaRaporu>.HataSonuc(Ui.Text("YoraServer.CouldNotGenerateTheVerificationReport") + ex.Message);
             }
         }
 
@@ -613,7 +613,7 @@ namespace OBSbbs.Yora.Services
                     taban = _kosuTabani;
                 }
 
-                var sonuc = SonucModel.BasariliSonuc("Dogrulama kiyaslamasi olusturuldu.");
+                var sonuc = SonucModel.BasariliSonuc(Ui.Text("YoraServer.VerificationComparisonGenerated"));
                 sonuc.Veri = new
                 {
                     tabanVarMi = taban != null,
@@ -626,7 +626,7 @@ namespace OBSbbs.Yora.Services
             catch (Exception ex)
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " DogrulamaKiyasla sirasinda hata olustu.", ex);
-                return SonucModel.HataSonuc("Dogrulama kiyaslamasi olusturulamadi: " + ex.Message);
+                return SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotGenerateTheVerificationComparison") + ex.Message);
             }
         }
 
@@ -658,7 +658,7 @@ namespace OBSbbs.Yora.Services
 
                 if (!kosuId.HasValue)
                 {
-                    return SonucModel<YoraRaporPaketi>.HataSonuc("Sonlandirilacak aktif kosu yok.");
+                    return SonucModel<YoraRaporPaketi>.HataSonuc(Ui.Text("YoraServer.ThereIsNoActiveRunToEnd"));
                 }
 
                 YoraRaporPaketi paket = YoraRaporPaketiServisi.Uret(kosuId.Value);
@@ -669,12 +669,12 @@ namespace OBSbbs.Yora.Services
                                  " Kosu sonlandirildi (golge dunya TEMIZLENMEDI). KosuID=" + kosuId + ".");
 
                 return SonucModel<YoraRaporPaketi>.BasariliSonuc(paket,
-                    "Kosu sonlandirildi; rapor paketi donduruldu. Golge dunya TEMIZLENMEDI.");
+                    Ui.Text("YoraServer.RunEndedAndReportPackageCapturedShadowDataWas"));
             }
             catch (Exception ex)
             {
                 LogHelper.Hata(YoraSabitler.LOG_ONEKI_SIM + " KosuyuSonlandir sirasinda beklenmeyen hata.", ex);
-                return SonucModel<YoraRaporPaketi>.HataSonuc("Kosu sonlandirilamadi (beklenmeyen hata).");
+                return SonucModel<YoraRaporPaketi>.HataSonuc(Ui.Text("YoraServer.AnUnexpectedErrorPreventedTheRunFromEnding"));
             }
         }
 

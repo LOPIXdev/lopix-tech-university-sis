@@ -57,7 +57,7 @@ namespace OBSbbs.Yaza.Controllers
             {
                 YazaDenetim.Yaz(SessionHelper.KullaniciID,
                     "YAZA konsol erişimi hız sınırı nedeniyle engellendi. IP: " + ip);
-                ViewBag.Hata = "Çok fazla başarısız deneme. Lütfen bir süre sonra tekrar deneyin.";
+                ViewBag.Hata = Ui.Text("Yaza.TooManyAttempts");
                 return View("Giris");
             }
 
@@ -68,7 +68,7 @@ namespace OBSbbs.Yaza.Controllers
                     "YAZA konsol erişimi reddedildi (hatalı parola). IP: " + ip);
 
                 // Konsol havası: parolanın yanlış olduğunu bile söyleme.
-                ViewBag.Hata = "Erişim reddedildi.";
+                ViewBag.Hata = Ui.Text("Yaza.AccessDenied");
                 return View("Giris");
             }
 

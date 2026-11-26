@@ -88,6 +88,13 @@ namespace OBSbbs.Yora.Services
             "İş Kuralı", "Güvenlik", "Darboğaz", "Ölçüm Sınırlılıkları", "Sonraki Adımlar"
         };
 
+        private static readonly string[] EnglishHeadings =
+        {
+            "Executive Summary", "Load Profile and Saturation Analysis", "Latency and Queue Behavior",
+            "Concurrency and Locking Findings", "Business Rule Verification Results", "Security Layer Observations",
+            "Bottleneck Findings and Optimization Suggestions", "Measurement Limits and Validity", "Next Steps"
+        };
+
         private const int AsgariBaslikSayisi = 3;
 
         private const string RaporKlasoruSanal = "~/Yora/App_Data/Raporlar";
@@ -170,7 +177,7 @@ namespace OBSbbs.Yora.Services
         /// dalidir ve sebebi ACIKCA soylenir.
         /// </para>
         /// </summary>
-        public static async Task<SonucModel<YoraAnalizSonucu>> RaporUret(Guid kosuId)
+        public static async Task<SonucModel<YoraAnalizSonucu>> RaporUret(Guid kosuId, string language)
         {
             var kronometre = Stopwatch.StartNew();
 
@@ -178,14 +185,14 @@ namespace OBSbbs.Yora.Services
             {
                 if (!YoraAyar.Aktif)
                 {
-                    return SonucModel<YoraAnalizSonucu>.HataSonuc("YORA modulu kapali.");
+                    return SonucModel<YoraAnalizSonucu>.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled", language));
                 }
 
                 YoraRaporPaketi paket = YoraRaporPaketiServisi.Getir(kosuId);
                 if (paket == null)
                 {
                     return SonucModel<YoraAnalizSonucu>.HataSonuc(
-                        "Bu kosu icin rapor paketi bulunamadi; once kosu sonlandirilmali (paket temizlikten ONCE dondurulur).");
+                        Ui.Text("Yora.ReportPackageRequired", language));
                 }
 
                 string istem = IstemKur(paket);
@@ -198,20 +205,29 @@ namespace OBSbbs.Yora.Services
                 };
 
                 string model = ModelCoz();
-                string dususSebebi = Katman1Engeli(model);
+                string dususSebebi = Katman1Engeli(model, language);
                 string markdown = null;
 
                 if (dususSebebi == null)
                 {
+                    string persona = YoraPersona.AnalistMetin;
+                    if (language == "en")
+                    {
+                        persona += Environment.NewLine +
+                            "Write the report in English. Use these nine numbered section headings in order: " +
+                            string.Join(" | ", EnglishHeadings) +
+                            ". Retain rule and phase codes, table and column names, source names, and measured values.";
+                    }
+
                     AiCevap cevap = await YoraAiKapisi
-                        .SorAsync(YoraPersona.AnalistMetin, istem, model, ZamanAsimiMs(), RaporMaksCiktiToken)
+                        .SorAsync(persona, istem, model, ZamanAsimiMs(), RaporMaksCiktiToken)
                         .ConfigureAwait(false);
 
                     if (cevap != null && cevap.Basarili)
                     {
                         string aday = Temizle(cevap.Metin);
 
-                        if (BicimGecerliMi(aday))
+                        if (BicimGecerliMi(aday, language))
                         {
                             markdown = aday;
                             sonuc.Kaynak = "ai";
@@ -219,14 +235,12 @@ namespace OBSbbs.Yora.Services
                         }
                         else
                         {
-                            dususSebebi = "AI yaniti beklenen rapor bicimini tasimiyor (uzunluk/baslik kontrolu).";
+                            dususSebebi = Ui.Text("Yora.ReportInvalidAiOutput", language);
                         }
                     }
                     else
                     {
-                        string tip = cevap != null ? cevap.HataTipi : "bilinmeyen";
-                        string mesaj = cevap != null ? cevap.HataMesaji : "Cevap alinamadi.";
-                        dususSebebi = "AI cagrisi basarisiz (" + tip + "): " + mesaj;
+                        dususSebebi = Ui.Text("Yora.ReportAiCallFailed", language);
                     }
                 }
 
@@ -235,7 +249,7 @@ namespace OBSbbs.Yora.Services
                     // KATMAN 2 — rapor MUTLAKA uretilir (Katman 3 YOK).
                     Trace.TraceWarning(YoraSabitler.LOG_ONEKI_AI + " Kapanis raporu yerel analiste dustu: " + dususSebebi);
 
-                    markdown = YoraYerelAnalist.Uret(paket);
+                    markdown = YoraYerelAnalist.Uret(paket, language);
                     sonuc.Kaynak = "yerel";
                     sonuc.ModelAdi = null;
                     sonuc.DususSebebi = dususSebebi;
@@ -243,17 +257,17 @@ namespace OBSbbs.Yora.Services
 
                 kronometre.Stop();
                 sonuc.UretimSureMs = kronometre.ElapsedMilliseconds;
-                sonuc.Markdown = BasligiVeAltbilgiyiEkle(markdown, sonuc, paket);
+                sonuc.Markdown = BasligiVeAltbilgiyiEkle(markdown, sonuc, paket, language);
 
                 Dondur(sonuc);
 
                 return SonucModel<YoraAnalizSonucu>.BasariliSonuc(sonuc,
-                    "Kapanis raporu uretildi (kaynak: " + sonuc.Kaynak + ").");
+                    Ui.Text("Yora.ReportCreated", language));
             }
             catch (Exception ex)
             {
                 Trace.TraceError(YoraSabitler.LOG_ONEKI_AI + " YoraAnalizServisi.RaporUret hatasi: " + ex.Message);
-                return SonucModel<YoraAnalizSonucu>.HataSonuc("Kapanis raporu uretilemedi (beklenmeyen hata).");
+                return SonucModel<YoraAnalizSonucu>.HataSonuc(Ui.Text("Yora.ReportFailed", language));
             }
         }
 
@@ -787,23 +801,23 @@ namespace OBSbbs.Yora.Services
         /// <see cref="YoraAnalizSonucu.DususSebebi"/>'ne yazilir); denenebiliyorsa
         /// <c>null</c>.
         /// </summary>
-        private static string Katman1Engeli(string model)
+        private static string Katman1Engeli(string model, string language)
         {
             try
             {
                 if (!YoraAyar.AiAktif)
                 {
-                    return "AI katmani kapali (Yora.Ai.Enabled=false).";
+                    return Ui.Text("Yora.ReportAiDisabled", language);
                 }
 
                 if (string.IsNullOrWhiteSpace(YedaAyar.ApiKey))
                 {
-                    return "API anahtari tanimli degil (YEDA_AI_KEY / Yeda.Ai.ApiKey).";
+                    return Ui.Text("Yora.ReportMissingKey", language);
                 }
 
                 if (string.IsNullOrWhiteSpace(model))
                 {
-                    return "Model adi tanimli degil (Yora.Ai.RaporModel / Yeda.Ai.Model).";
+                    return Ui.Text("Yora.ReportMissingModel", language);
                 }
 
                 return null;
@@ -811,7 +825,7 @@ namespace OBSbbs.Yora.Services
             catch (Exception ex)
             {
                 Trace.TraceError(YoraSabitler.LOG_ONEKI_AI + " Katman1Engeli hatasi: " + ex.Message);
-                return "Katman 1 kullanilabilirligi belirlenemedi.";
+                return Ui.Text("Yora.ReportAiAvailabilityUnknown", language);
             }
         }
 
@@ -857,7 +871,7 @@ namespace OBSbbs.Yora.Services
         /// denetleyemez), yalnizca "model istenen bicimde bir rapor uretti mi"
         /// sorusunu cevaplar. Gecmezse Katman 2 devreye girer.
         /// </summary>
-        private static bool BicimGecerliMi(string markdown)
+        private static bool BicimGecerliMi(string markdown, string language)
         {
             if (string.IsNullOrWhiteSpace(markdown) || markdown.Length < AsgariRaporUzunlugu)
             {
@@ -866,9 +880,10 @@ namespace OBSbbs.Yora.Services
 
             int bulunan = 0;
 
-            for (int i = 0; i < BaslikIsaretleri.Length; i++)
+            string[] headings = language == "en" ? EnglishHeadings : BaslikIsaretleri;
+            for (int i = 0; i < headings.Length; i++)
             {
-                if (markdown.IndexOf(BaslikIsaretleri[i], StringComparison.OrdinalIgnoreCase) >= 0)
+                if (markdown.IndexOf(headings[i], StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     bulunan++;
                 }
@@ -930,7 +945,7 @@ namespace OBSbbs.Yora.Services
         /// yanindaki .md dosyasi tek basina tasindiginda da kaybolmamalidir.
         /// </para>
         /// </summary>
-        private static string BasligiVeAltbilgiyiEkle(string govde, YoraAnalizSonucu s, YoraRaporPaketi p)
+        private static string BasligiVeAltbilgiyiEkle(string govde, YoraAnalizSonucu s, YoraRaporPaketi p, string language)
         {
             var sb = new StringBuilder();
 
@@ -940,11 +955,11 @@ namespace OBSbbs.Yora.Services
                           " uretimUtc=" + s.UretimUtc.ToString("o", Kultur) +
                           " baglamKarakter=" + s.KullanilanKarakterSayisi + " -->");
             sb.AppendLine();
-            sb.AppendLine("# YORA Kapanış Raporu");
+            sb.AppendLine(Ui.Text("Yora.ReportHeading", language));
             sb.AppendLine();
-            sb.AppendLine("*Koşu `" + s.KosuID + "`" +
-                          (p != null && !string.IsNullOrWhiteSpace(p.SenaryoAdi) ? " — " + p.SenaryoAdi : string.Empty) +
-                          "*");
+            string scenario = p != null && !string.IsNullOrWhiteSpace(p.SenaryoAdi)
+                ? " — " + p.SenaryoAdi : string.Empty;
+            sb.AppendLine(string.Format(Kultur, Ui.Text("Yora.ReportRun", language), s.KosuID, scenario));
             sb.AppendLine();
             sb.AppendLine(govde ?? string.Empty);
             sb.AppendLine();
@@ -953,21 +968,18 @@ namespace OBSbbs.Yora.Services
 
             if (string.Equals(s.Kaynak, "ai", StringComparison.Ordinal))
             {
-                sb.AppendLine("*Bu rapor bir **YORA yorumudur**, metrik değildir. Kaynak: **AI** (model: `" +
-                              (s.ModelAdi ?? "-") + "`) · Üretim: " + s.UretimUtc.ToString("u", Kultur) +
-                              " · Bağlam: " + s.KullanilanKarakterSayisi + " karakter · Süre: " +
-                              s.UretimSureMs + " ms.*");
+                sb.AppendLine(string.Format(Kultur, Ui.Text("Yora.ReportAiSource", language),
+                    s.ModelAdi ?? "-", s.UretimUtc.ToString("u", Kultur), s.KullanilanKarakterSayisi, s.UretimSureMs));
             }
             else
             {
-                sb.AppendLine("*Bu rapor **YEREL ANALİST** tarafından, AI kullanılmadan, yalnızca ölçülen " +
-                              "değerlerden kural tabanlı olarak üretilmiştir. Kaynak: **yerel** · Üretim: " +
-                              s.UretimUtc.ToString("u", Kultur) + " · Süre: " + s.UretimSureMs + " ms.*");
+                sb.AppendLine(string.Format(Kultur, Ui.Text("Yora.ReportLocalSource", language),
+                    s.UretimUtc.ToString("u", Kultur), s.UretimSureMs));
 
                 if (!string.IsNullOrWhiteSpace(s.DususSebebi))
                 {
                     sb.AppendLine();
-                    sb.AppendLine("*Yerel üretime düşme sebebi: " + s.DususSebebi + "*");
+                    sb.AppendLine(string.Format(Kultur, Ui.Text("Yora.ReportFallbackReason", language), s.DususSebebi));
                 }
             }
 

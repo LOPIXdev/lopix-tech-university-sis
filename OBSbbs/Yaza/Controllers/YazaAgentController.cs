@@ -56,7 +56,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         tip = "anlasilmadi",
-                        mesaj = "Once ne yapmak istediginizi yazmaniz gerekiyor."
+                        mesaj = Ui.Text("YazaServer.EnterTheChangeYouWantToMake")
                     });
                 }
 
@@ -66,8 +66,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         tip = "anlasilmadi",
-                        mesaj = "Mesajiniz cok uzun (en fazla 1000 karakter). " +
-                                "Lutfen istediginizi daha kisa ifade edin."
+                        mesaj = Ui.Text("YazaServer.YourMessageIsTooLongMaximum1000Characters") +
+                                Ui.Text("YazaServer.ShortenYourRequestAndTryAgain")
                     });
                 }
 
@@ -104,7 +104,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     tip = "hata",
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -131,7 +131,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Hangi oneriden vazgecmek istediginizi anlayamadim."
+                        mesaj = Ui.Text("YazaServer.SelectTheProposalToDiscard")
                     });
                 }
 
@@ -147,7 +147,7 @@ namespace OBSbbs.Yaza.Controllers
                         return J(new
                         {
                             basarili = false,
-                            mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                            mesaj = Ui.Text("YazaServer.ThisProposalIsNoLongerAvailableReloadThePage")
                         });
                     }
 
@@ -157,8 +157,8 @@ namespace OBSbbs.Yaza.Controllers
                         return J(new
                         {
                             basarili = false,
-                            mesaj = "Bu oneri zaten islem gormus (" + mevcutDurum +
-                                    "). Tekrar iptal edilemez."
+                            mesaj = Ui.Text("YazaServer.ThisProposalHasAlreadyBeenProcessed") + YazaUi.Status(mevcutDurum) +
+                                    Ui.Text("YazaServer.ItCannotBeCancelledAgain")
                         });
                     }
 
@@ -175,8 +175,8 @@ namespace OBSbbs.Yaza.Controllers
                         return J(new
                         {
                             basarili = false,
-                            mesaj = "Oneri bu sirada baska bir islem tarafindan degistirildi. " +
-                                    "Sayfayi yenileyin."
+                            mesaj = Ui.Text("YazaServer.AnotherOperationChangedThisProposal") +
+                                    Ui.Text("YazaServer.ReloadThePage")
                         });
                     }
                 }
@@ -200,7 +200,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -231,7 +231,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Hangi oneriyi test ortaminda denemek istediginizi anlayamadim."
+                        mesaj = Ui.Text("YazaServer.SelectTheProposalToApplyInTheTestEnvironment")
                     });
                 }
 
@@ -250,7 +250,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                        mesaj = Ui.Text("YazaServer.ThisProposalIsNoLongerAvailableReloadThePage")
                     });
                 }
 
@@ -260,8 +260,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Bu oneri zaten islem gormus (" + satir.Durum +
-                                "). Test ortaminda yeniden uygulanamaz."
+                        mesaj = Ui.Text("YazaServer.ThisProposalHasAlreadyBeenProcessed") + YazaUi.Status(satir.Durum) +
+                                Ui.Text("YazaServer.ItCannotBeAppliedInTheTestEnvironmentAgain")
                     });
                 }
 
@@ -299,7 +299,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Su anda baska bir test oturumu aktif. Once onu sonlandirin."
+                        mesaj = Ui.Text("YazaServer.ATestSessionIsAlreadyActiveEndItBefore")
                     });
                 }
 
@@ -312,7 +312,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Test ortami su an hazirlanamadi. Lutfen birazdan tekrar deneyin."
+                        mesaj = Ui.Text("YazaServer.TheTestEnvironmentCouldNotBePreparedTryAgain")
                     });
                 }
 
@@ -340,8 +340,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Oneri bu sirada baska bir islem tarafindan degistirildi. " +
-                                "Sayfayi yenileyin."
+                        mesaj = Ui.Text("YazaServer.AnotherOperationChangedThisProposal") +
+                                Ui.Text("YazaServer.ReloadThePage")
                     });
                 }
 
@@ -368,11 +368,11 @@ namespace OBSbbs.Yaza.Controllers
                     yeniDegerGosterim = Gosterim(tanim != null ? tanim.VeriTipi : null, uygulanacakDeger),
                     adimlar = new[]
                     {
-                        "Test ortami hazirlaniyor...",
-                        "Yeni deger bellek katmanina yukleniyor...",
-                        "Kural motoru yeniden yapilandirildi.",
-                        "Veritabanina yazma YAPILMADI.",
-                        "Test ortami hazir."
+                        Ui.Text("YazaServer.PreparingTestEnvironment"),
+                        Ui.Text("YazaServer.LoadingTheNewValueIntoMemory"),
+                        Ui.Text("YazaServer.TheRuleEngineWasReconfigured"),
+                        Ui.Text("YazaServer.NoDatabaseWriteWasMade"),
+                        Ui.Text("YazaServer.TheTestEnvironmentIsReady")
                     }
                 });
             }
@@ -395,7 +395,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -416,7 +416,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Hangi test oturumunu sonlandiracagimi anlayamadim."
+                        mesaj = Ui.Text("YazaServer.SelectTheTestSessionToEnd")
                     });
                 }
 
@@ -427,8 +427,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Su anda baska bir test oturumu aktif. Bu oneri icin " +
-                                "sonlandirilacak bir test yok."
+                        mesaj = Ui.Text("YazaServer.AnotherTestSessionIsActive") +
+                                Ui.Text("YazaServer.ThereIsNoTestToEndForThisProposal")
                     });
                 }
 
@@ -459,7 +459,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -494,9 +494,9 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Temizlenecek bir test oturumu bulunamadi. " +
-                                "Yalnizca aktif ya da son 1 saat icinde calismis " +
-                                "bir test oturumunun verileri temizlenebilir."
+                        mesaj = Ui.Text("YazaServer.NoTestSessionIsAvailableForCleanup") +
+                                Ui.Text("YazaServer.OnlyDataFromAnActiveSessionOrASession") +
+                                Ui.Text("YazaServer.CanBeCleared")
                     });
                 }
 
@@ -511,7 +511,7 @@ namespace OBSbbs.Yaza.Controllers
                 {
                     basarili = true,
                     silinenSayisi = silinen,
-                    mesaj = silinen + " test kaydı temizlendi."
+                    mesaj = silinen + Ui.Text("YazaServer.TestRecordsCleared")
                 });
             }
             catch (Exception ex)
@@ -520,7 +520,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -554,7 +554,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Hangi degisikligi canliya alacagimi anlayamadim."
+                        mesaj = Ui.Text("YazaServer.SelectTheChangeToPromoteToLive")
                     });
                 }
 
@@ -573,7 +573,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                        mesaj = Ui.Text("YazaServer.ThisProposalIsNoLongerAvailableReloadThePage")
                     });
                 }
 
@@ -587,8 +587,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Bu oneri zaten islem gormus (" + satir.Durum +
-                                "). Yeniden canliya alinamaz."
+                        mesaj = Ui.Text("YazaServer.ThisProposalHasAlreadyBeenProcessed") + YazaUi.Status(satir.Durum) +
+                                Ui.Text("YazaServer.ItCannotBePromotedToLiveAgain")
                     });
                 }
 
@@ -680,17 +680,17 @@ namespace OBSbbs.Yaza.Controllers
                 List<string> adimlar = new List<string>();
                 if (sandboxKapatildi)
                 {
-                    adimlar.Add("Test ortami sonlandiriliyor...");
+                    adimlar.Add(Ui.Text("YazaServer.EndingTheTestEnvironment"));
                 }
-                adimlar.Add("Veritabani islemi baslatildi (transaction)...");
-                adimlar.Add("Mevcut deger yedeklendi: " +
+                adimlar.Add(Ui.Text("YazaServer.StartingADatabaseTransaction"));
+                adimlar.Add(Ui.Text("YazaServer.PreviousValueSaved") +
                             Gosterim(veriTipi, sonuc.EskiDeger));
                 adimlar.Add("UPDATE " + hedefTablo + " SET " + hedefKolon + " = '" +
                             (sonuc.YeniDeger ?? string.Empty) + "' - " +
-                            sonuc.EtkilenenSatir + " satir etkilendi");
-                adimlar.Add("Islem onaylandi (commit).");
-                adimlar.Add("Onbellek temizlendi, degisiklik aninda aktif.");
-                adimlar.Add("Denetim kaydi olusturuldu.");
+                            sonuc.EtkilenenSatir + Ui.Text("YazaServer.RowsAffected"));
+                adimlar.Add(Ui.Text("YazaServer.TransactionCommitted"));
+                adimlar.Add(Ui.Text("YazaServer.CacheClearedTheChangeIsNowActive"));
+                adimlar.Add(Ui.Text("YazaServer.AuditRecordCreated"));
 
                 return J(new
                 {
@@ -711,7 +711,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
 
 
@@ -755,7 +755,7 @@ namespace OBSbbs.Yaza.Controllers
                     yeniDeger = sonuc.YeniDeger,
                     eskiDegerGosterim = Gosterim(veriTipi, sonuc.EskiDeger),
                     yeniDegerGosterim = Gosterim(veriTipi, sonuc.YeniDeger),
-                    mesaj = "Degisiklik geri alindi; sistem onceki degerine dondu."
+                    mesaj = Ui.Text("YazaServer.TheChangeWasRolledBackAndThePreviousValue")
                 });
             }
             catch (Exception ex)
@@ -766,7 +766,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -787,7 +787,7 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Hangi degisikligi onaylayacagimi anlayamadim."
+                        mesaj = Ui.Text("YazaServer.SelectTheChangeToConfirm")
                     });
                 }
 
@@ -805,7 +805,7 @@ namespace OBSbbs.Yaza.Controllers
                         return J(new
                         {
                             basarili = false,
-                            mesaj = "Bu islem artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin."
+                            mesaj = Ui.Text("YazaServer.ThisOperationIsNoLongerAvailableReloadThePage")
                         });
                     }
 
@@ -815,8 +815,8 @@ namespace OBSbbs.Yaza.Controllers
                         return J(new
                         {
                             basarili = false,
-                            mesaj = "Yalnizca canliya alinmis bir degisiklik onaylanabilir. " +
-                                    "Bu islemin durumu: " + satir.Durum + "."
+                            mesaj = Ui.Text("YazaServer.OnlyALiveChangeCanBeConfirmed") +
+                                    Ui.Text("YazaServer.CurrentStatus") + YazaUi.Status(satir.Durum) + "."
                         });
                     }
 
@@ -835,8 +835,8 @@ namespace OBSbbs.Yaza.Controllers
                     return J(new
                     {
                         basarili = false,
-                        mesaj = "Islem bu sirada baska bir islem tarafindan degistirildi. " +
-                                "Sayfayi yenileyin."
+                        mesaj = Ui.Text("YazaServer.AnotherOperationChangedThisRecord") +
+                                Ui.Text("YazaServer.ReloadThePage")
                     });
                 }
 
@@ -864,7 +864,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = true,
-                    mesaj = "Degisiklik kalici olarak onaylandi."
+                    mesaj = Ui.Text("YazaServer.TheChangeWasConfirmedPermanently")
                 });
             }
             catch (Exception ex)
@@ -875,7 +875,7 @@ namespace OBSbbs.Yaza.Controllers
                 return J(new
                 {
                     basarili = false,
-                    mesaj = "Beklenmeyen bir sorun olustu. Tekrar deneyin."
+                    mesaj = Ui.Text("YazaServer.AnUnexpectedErrorOccurredTryAgain")
                 });
             }
         }
@@ -905,12 +905,12 @@ namespace OBSbbs.Yaza.Controllers
                     .Select(t => new
                     {
                         anahtar = t.Anahtar,
-                        baslik = t.Baslik,
+                        baslik = YazaUi.Setting(t.Anahtar, t.Baslik),
                         deger = t.Deger,
                         gosterim = Gosterim(t.VeriTipi, t.Deger),
                         sandboxGosterim = SandboxGosterim(t),
                         aralik = AralikMetni(t),
-                        riskEtiketi = t.RiskEtiketi,
+                        riskEtiketi = YazaUi.Risk(t.RiskSeviyesi),
                         riskRengi = t.RiskRengi
                     })
                     .ToList();
@@ -947,7 +947,7 @@ namespace OBSbbs.Yaza.Controllers
             catch (Exception ex)
             {
                 LogHelper.Hata("[YAZA] Agent.Durum sirasinda beklenmeyen hata.", ex);
-                return J(new { tip = "hata", mesaj = "Durum bilgisi su an alinamadi." });
+                return J(new { tip = "hata", mesaj = Ui.Text("YazaServer.CouldNotLoadStatus") });
             }
         }
 
@@ -987,13 +987,13 @@ namespace OBSbbs.Yaza.Controllers
             {
                 IslemKodu = Guid.NewGuid(),
                 Anahtar = tanim.Anahtar,
-                Baslik = tanim.Baslik,
+                Baslik = YazaUi.Setting(tanim.Anahtar, tanim.Baslik),
                 EskiDeger = tanim.Deger,
                 YeniDeger = dogrulama.NormalizeDeger,
                 EskiDegerGosterim = Gosterim(tanim.VeriTipi, tanim.Deger),
                 YeniDegerGosterim = Gosterim(tanim.VeriTipi, dogrulama.NormalizeDeger),
                 RiskSeviyesi = tanim.RiskSeviyesi,
-                RiskEtiketi = tanim.RiskEtiketi,
+                RiskEtiketi = YazaUi.Risk(tanim.RiskSeviyesi),
                 RiskRengi = tanim.RiskRengi,
                 EtkilenenDosyalar = dosyalar,
                 EtkilenenEkranlar = ekranlar,
@@ -1180,7 +1180,7 @@ namespace OBSbbs.Yaza.Controllers
                     islemKodu = satir.IslemKodu.ToString(),
                     durum = satir.Durum,
                     anahtar = satir.Anahtar,
-                    baslik = tanim != null ? tanim.Baslik : satir.Anahtar,
+                    baslik = YazaUi.Setting(satir.Anahtar, tanim?.Baslik),
                     veriTipi = veriTipi,
                     eskiDeger = satir.EskiDeger,
                     yeniDeger = satir.YeniDeger,
@@ -1191,7 +1191,7 @@ namespace OBSbbs.Yaza.Controllers
                     teknikOzet = teknikOzet,
                     kaynak = kaynak,
                     riskSeviyesi = tanim != null ? (int)tanim.RiskSeviyesi : 0,
-                    riskEtiketi = tanim != null ? tanim.RiskEtiketi : null,
+                    riskEtiketi = tanim != null ? YazaUi.Risk(tanim.RiskSeviyesi) : null,
                     riskRengi = tanim != null ? tanim.RiskRengi : "secondary",
                     izinVerilenAralik = tanim != null ? AralikMetni(tanim) : null,
                     etkilenenEkranlar = ekranlar,
@@ -1276,7 +1276,7 @@ namespace OBSbbs.Yaza.Controllers
                 string s = ham.Trim();
                 if (s.StartsWith("Ekran", StringComparison.OrdinalIgnoreCase))
                 {
-                    ekranlar.Add(s);
+                    ekranlar.Add(Ui.Code("Yaza.Impact.", s, s));
                 }
                 else
                 {
@@ -1295,11 +1295,11 @@ namespace OBSbbs.Yaza.Controllers
             {
                 if (v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1")
                 {
-                    return "Acik";
+                    return Ui.Text("Yaza.EnabledValue");
                 }
                 if (v.Equals("false", StringComparison.OrdinalIgnoreCase) || v == "0")
                 {
-                    return "Kapali";
+                    return Ui.Text("Yaza.DisabledValue");
                 }
                 return v;
             }
@@ -1346,7 +1346,7 @@ namespace OBSbbs.Yaza.Controllers
                         // katalog kozmetiktir
                     }
 
-                    string baslik = string.IsNullOrWhiteSpace(k.Baslik) ? k.Anahtar : k.Baslik;
+                    string baslik = YazaUi.Setting(k.Anahtar, k.Baslik);
                     string eski = Gosterim(veriTipi, k.EskiDeger);
                     string yeni = Gosterim(veriTipi, k.YeniDeger);
 
@@ -1360,7 +1360,7 @@ namespace OBSbbs.Yaza.Controllers
                     {
                         saat = k.OlusturmaTarihi.ToString("HH:mm"),
                         ozet = ozet,
-                        durum = DurumEtiketi(k.Durum),
+                        durum = YazaUi.Status(k.Durum),
                         durumRengi = DurumRengi(k.Durum)
                     });
                 }
@@ -1373,21 +1373,6 @@ namespace OBSbbs.Yaza.Controllers
             return liste;
         }
 
-        /// <summary>Durum kodu -&gt; kullaniciya gosterilen okunur etiket.</summary>
-        private static string DurumEtiketi(string durum)
-        {
-            switch ((durum ?? string.Empty).Trim())
-            {
-                case "Onerildi": return "Önerildi";
-                case "SandboxAktif": return "Test ortamı";
-                case "Canli": return "Canlı";
-                case "Onaylandi": return "Onaylandı";
-                case "GeriAlindi": return "Geri alındı";
-                case "OtomatikGeriAlindi": return "Otomatik geri alındı";
-                case "Reddedildi": return "Reddedildi";
-                default: return string.IsNullOrWhiteSpace(durum) ? "?" : durum;
-            }
-        }
 
         /// <summary>Durum kodu -&gt; yaza.css rozet renk sinifi.</summary>
         private static string DurumRengi(string durum)
@@ -1444,7 +1429,7 @@ namespace OBSbbs.Yaza.Controllers
                 {
                     if (t != null && !string.IsNullOrWhiteSpace(t.Baslik))
                     {
-                        basliklar.Add("- " + t.Baslik.Trim());
+                        basliklar.Add("- " + YazaUi.Setting(t.Anahtar, t.Baslik.Trim()));
                     }
                 }
             }
@@ -1455,9 +1440,9 @@ namespace OBSbbs.Yaza.Controllers
 
             string liste = basliklar.Count > 0
                 ? string.Join("\n", basliklar)
-                : "(ayar listesi su an yuklenemedi)";
+                : Ui.Text("YazaServer.SettingsListUnavailable");
 
-            return "Bu istegi anlayamadim. Su an degistirebildigim ayarlar:\n" + liste;
+            return Ui.Text("YazaServer.IDidnTUnderstandThatRequestSettingsICan") + liste;
         }
 
         private static string GuvenliJson(object nesne)

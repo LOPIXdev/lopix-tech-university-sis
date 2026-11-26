@@ -108,7 +108,7 @@
         try {
             var kucuk = kucukHarf(soru);
             for (var i = 0; i < NOT_IFADELERI.length; i++) {
-                if (kucuk.indexOf(NOT_IFADELERI[i]) !== -1) {
+                if (soru === window.YedaMessages.SummarizeTheSession || kucuk.indexOf(NOT_IFADELERI[i]) !== -1) {
                     return true;
                 }
             }
@@ -179,7 +179,7 @@
         }
 
         if (kalanDeneme <= 0) {
-            window.yedaAsistan.mesajEkle("sistem", "Notion yazımı sürüyor, sayfayı kontrol et.");
+            window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.TheNotionWriteIsStillInProgressCheckThe);
             return;
         }
 
@@ -194,11 +194,11 @@
                 .then(function (veri) {
                     if (veri && veri.tamamlandi) {
                         if (veri.basarili) {
-                            window.yedaAsistan.mesajEkle("sistem", "Notion'a kaydedildi.");
+                            window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.SavedToNotion);
                         } else {
                             window.yedaAsistan.mesajEkle(
                                 "sistem",
-                                "Notion'a yazılamadı: " + (veri.mesaj || "bilinmeyen hata")
+                                window.YedaMessages.CouldNotWriteToNotion + (veri.mesaj || window.YedaMessages.UnknownError)
                             );
                         }
                         return;
@@ -222,7 +222,7 @@
         var durumUrl = kokEl ? (kokEl.getAttribute("data-notion-durum-url") || "") : "";
 
         if (!ozetleUrl) {
-            window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+            window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
             return;
         }
 
@@ -233,7 +233,7 @@
         postGonder(ozetleUrl, "gecmis", gecmisMetniKur())
             .then(function (sonuc) {
                 if (kapiKapaliMi(sonuc.durum, sonuc.veri)) {
-                    window.yedaAsistan.mesajEkle("sistem", "Oturum sona erdi, sayfayı yenile.");
+                    window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.YourSessionHasEndedReloadThePage);
                     if (window.yedaTelemetry && typeof window.yedaTelemetry.durdur === "function") {
                         window.yedaTelemetry.durdur();
                     }
@@ -243,25 +243,25 @@
                 var veri = sonuc.veri;
 
                 if (!veri) {
-                    window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                    window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
                     return;
                 }
 
                 if (!veri.basarili) {
-                    window.yedaAsistan.mesajEkle("sistem", veri.mesaj || "Not üretilemedi.");
+                    window.yedaAsistan.mesajEkle("sistem", veri.mesaj || window.YedaMessages.CouldNotGenerateANote);
                     return;
                 }
 
                 notuBas(veri);
 
                 if (veri.notionKuyrukta) {
-                    window.yedaAsistan.mesajEkle("sistem", "Notion'a yazılıyor...");
+                    window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.WritingToNotion);
                     notionDurumYokla(durumUrl, NOTION_MAKS_YOKLAMA);
                 }
             })
             .catch(function (hata) {
                 hataLog(hata);
-                window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
             })
             .then(function () {
                 window.yedaAsistan.yaziyorGizle();
@@ -288,7 +288,7 @@
             }
 
             if (!sorUrl) {
-                window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
                 return;
             }
 
@@ -297,7 +297,7 @@
             soruyuGonder(sorUrl, soru)
                 .then(function (sonuc) {
                     if (kapiKapaliMi(sonuc.durum, sonuc.veri)) {
-                        window.yedaAsistan.mesajEkle("sistem", "Oturum sona erdi, sayfayı yenile.");
+                        window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.YourSessionHasEndedReloadThePage);
                         if (window.yedaTelemetry && typeof window.yedaTelemetry.durdur === "function") {
                             window.yedaTelemetry.durdur();
                         }
@@ -307,7 +307,7 @@
                     var veri = sonuc.veri;
 
                     if (!veri) {
-                        window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                        window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
                         return;
                     }
 
@@ -319,12 +319,12 @@
                     } else {
                         // Hata YEDA'nin cevabi degildir; "sistem" tipiyle basilir
                         // ki kullanici hatayi YEDA'nin yanitiyla karistirmasin.
-                        window.yedaAsistan.mesajEkle("sistem", veri.mesaj || "Bir hata oluştu.");
+                        window.yedaAsistan.mesajEkle("sistem", veri.mesaj || window.YedaMessages.AnErrorOccurred);
                     }
                 })
                 .catch(function (hata) {
                     hataLog(hata);
-                    window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                    window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
                 })
                 .then(function () {
                     window.yedaAsistan.yaziyorGizle();
@@ -333,7 +333,7 @@
             hataLog(e);
             try {
                 window.yedaAsistan.yaziyorGizle();
-                window.yedaAsistan.mesajEkle("sistem", "Bağlantı kurulamadı.");
+                window.yedaAsistan.mesajEkle("sistem", window.YedaMessages.CouldNotConnect);
             } catch (icE) {
                 hataLog(icE);
             }
@@ -382,7 +382,7 @@
             } else {
                 window.yedaAsistan.mesajEkle(
                     "sistem",
-                    "YEDA hazır. Bu seansta " + adet + " istek izleniyor."
+                    window.YedaMessages.SessionRequestReady.replace("{0}", adet)
                 );
             }
         } catch (e) {

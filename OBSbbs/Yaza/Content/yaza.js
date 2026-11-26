@@ -55,7 +55,7 @@
             });
 
             $(".yaza-cip").on("click", function () {
-                self.$giris.val($(this).text().trim());
+                self.$giris.val(this.getAttribute("data-command"));
                 self.$giris.focus();
             });
 
@@ -133,7 +133,7 @@
         // ------------------------------------------------------------- sohbet
         balonEkle: function (kim, metin) {
             var sinif = (kim === "kul") ? "yaza-balon-kul" : "yaza-balon-ajan";
-            var etiket = (kim === "kul") ? "SIZ" : "YAZA";
+            var etiket = (kim === "kul") ? window.YazaMessages.YOU : "YAZA";
             var $b = $("<div>").addClass(sinif);
             $("<span>").addClass("yaza-balon-etiket").text(etiket).appendTo($b);
             $("<span>").text(metin == null ? "" : String(metin)).appendTo($b);
@@ -152,10 +152,10 @@
 
         redEkle: function (mesaj, hataKodu) {
             var $r = $("<div>").addClass("yaza-red");
-            $("<div>").addClass("yaza-red-baslik").text("TALEP REDDEDILDI").appendTo($r);
+            $("<div>").addClass("yaza-red-baslik").text(window.YazaMessages.REQUESTREJECTED).appendTo($r);
             $("<div>").text(mesaj == null ? "" : String(mesaj)).appendTo($r);
             if (hataKodu) {
-                $("<span>").addClass("yaza-red-kod").text("kod: " + hataKodu).appendTo($r);
+                $("<span>").addClass("yaza-red-kod").text(window.YazaMessages.CodePrefix + hataKodu).appendTo($r);
             }
             this.$akis.append($r);
             this.akisAsagiKaydir();
@@ -193,10 +193,10 @@
                 $dus.remove();
                 if (xhr && xhr.status === 403) {
                     self.balonEkle("ajan",
-                        "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
+                        window.YazaMessages.YourSessionHasEndedReloadThePageAndSign);
                 } else {
                     self.balonEkle("ajan",
-                        "Sunucuya su an ulasilamadi. Lutfen birazdan tekrar deneyin.");
+                        window.YazaMessages.TheServerIsUnavailableTryAgainShortly);
                 }
             }).always(function () {
                 self.kilitle(false);
@@ -206,7 +206,7 @@
 
         yanitIsle: function (veri) {
             if (!veri || !veri.tip) {
-                this.balonEkle("ajan", "Sunucudan bos yanit alindi.");
+                this.balonEkle("ajan", window.YazaMessages.TheServerReturnedAnEmptyResponse);
                 return;
             }
 
@@ -218,7 +218,7 @@
                     this.balonEkle("ajan",
                         (veri.mesaj != null && String(veri.mesaj).trim() !== "")
                             ? veri.mesaj
-                            : "Yanit alindi ancak goruntulenecek bir metin yok.");
+                            : window.YazaMessages.TheResponseContainsNoTextToDisplay);
                     break;
                 case "red":
                     this.redEkle(veri.mesaj, veri.hataKodu);
@@ -227,7 +227,7 @@
                     this.oneriKartiOlustur(veri.oneri);
                     break;
                 default:
-                    this.balonEkle("ajan", "Bilinmeyen yanit turu: " + veri.tip);
+                    this.balonEkle("ajan", window.YazaMessages.UnknownResponseType + veri.tip);
             }
             this.akisAsagiKaydir();
         },
@@ -246,7 +246,9 @@
                 // 1. UST SERIT
                 var $ust = $("<div>").addClass("yaza-diff-ust").appendTo($kart);
                 var $ustSol = $("<div>").addClass("yaza-diff-ust-sol").appendTo($ust);
-                $("<span>").addClass("yaza-diff-baslik").text("DEGISIKLIK ONERISI").appendTo($ustSol);
+                $("<span>").addClass("yaza-diff-baslik")
+                    .attr("data-cancelled-label", window.YazaMessages.Discarded)
+                    .text(window.YazaMessages.PROPOSEDCHANGE).appendTo($ustSol);
                 $("<span>").addClass("yaza-diff-kod")
                     .text(kod ? kod.substring(0, 8) : "").appendTo($ustSol);
                 $("<span>").addClass("yaza-rozet " + (oneri.RiskRengi || "secondary"))
@@ -272,28 +274,28 @@
 
                 if (oneri.IzinVerilenAralik) {
                     $("<div>").addClass("yaza-diff-aralik")
-                        .text("Izin verilen aralik: " + oneri.IzinVerilenAralik).appendTo($diff);
+                        .text(window.YazaMessages.AllowedRange + oneri.IzinVerilenAralik).appendTo($diff);
                 }
 
                 // 4. ETKI ANALIZI
                 var $etki = $("<div>").addClass("yaza-diff-etki").appendTo($kart);
-                $etki.append(self._etkiSutun("ETKILENEN EKRANLAR", oneri.EtkilenenEkranlar, false));
-                $etki.append(self._etkiSutun("ETKILENEN KOD DOSYALARI", oneri.EtkilenenDosyalar, true));
+                $etki.append(self._etkiSutun(window.YazaMessages.AFFECTEDSCREENS, oneri.EtkilenenEkranlar, false));
+                $etki.append(self._etkiSutun(window.YazaMessages.AFFECTEDSOURCEFILES, oneri.EtkilenenDosyalar, true));
 
                 // 5. TEKNIK DETAY (varsayilan kapali)
                 var $det = $("<details>").addClass("yaza-diff-teknik").appendTo($kart);
-                $("<summary>").text("Teknik Detay").appendTo($det);
+                $("<summary>").text(window.YazaMessages.TechnicalDetails).appendTo($det);
                 var tek = (oneri.TeknikOzet ? oneri.TeknikOzet + "\n\n" : "") +
                     "Hedef: YazaAyar." + (oneri.Anahtar || "") + "\n" +
-                    "Islem: UPDATE (tek satir)\n" +
-                    "Geri alinabilir: Evet\n" +
-                    "Oneri kaynagi: " + (oneri.Kaynak || "yerel");
+                    window.YazaMessages.OperationUPDATEOneRowN +
+                    window.YazaMessages.ReversibleYesN +
+                    window.YazaMessages.ProposalSource + (oneri.Kaynak || "yerel");
                 $("<pre>").text(tek).appendTo($det);
 
                 // 6. GUVENLIK SERIDI
                 $("<div>").addClass("yaza-diff-guvenlik")
-                    .text("✓ Bu islem yetki sinirlarim icindedir. " +
-                          "Veritabani yapisina dokunulmayacaktir.")
+                    .text(window.YazaMessages.ThisOperationIsWithinMyPermissions +
+                          window.YazaMessages.TheDatabaseStructureWillRemainIntact)
                     .appendTo($kart);
 
                 // 7. AKSIYON BUTONLARI
@@ -301,11 +303,11 @@
                 var $uygula = $("<button>").attr("type", "button")
                     .addClass("yaza-btn-birincil")
                     .attr("data-islem-kodu", kod)
-                    .text("Test Ortaminda Uygula").appendTo($aks);
+                    .text(window.YazaMessages.ApplyInTestEnvironment).appendTo($aks);
                 var $vazgec = $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil")
                     .attr("data-islem-kodu", kod)
-                    .text("Vazgec").appendTo($aks);
+                    .text(window.YazaMessages.Cancel).appendTo($aks);
 
                 $uygula.on("click", function () {
                     self.sandboxBaslat(kod, $kart);
@@ -318,7 +320,7 @@
                 // Kart yine de gorunur kalsin; asla bos/yarim kart birakma.
                 if (!$kart.children().length) {
                     $("<div>").addClass("yaza-diff-ozet")
-                        .text("Oneri alindi ancak kart olusturulurken bir sorun cikti. " +
+                        .text(window.YazaMessages.TheProposalWasReceivedButThePreviewCouldNot +
                               "Ozet: " + (oneri.KullaniciOzeti || "(yok)"))
                         .appendTo($kart);
                 }
@@ -396,7 +398,7 @@
 
             if (!url) {
                 // Endpoint bilinmiyor: sadece gorsel iptal.
-                kapat("Bu oneriden vazgecildi.");
+                kapat(window.YazaMessages.TheProposalWasDiscarded);
                 return;
             }
 
@@ -411,24 +413,24 @@
                     }
                 }).done(function (veri) {
                     if (veri && veri.basarili) {
-                        kapat("Bu oneriden vazgecildi.");
+                        kapat(window.YazaMessages.TheProposalWasDiscarded);
                     } else {
                         // Sunucu reddetti (or. zaten islenmis): bilgi amacli, sessiz.
-                        kapat((veri && veri.mesaj) || "Bu oneri artik gecerli degil.");
+                        kapat((veri && veri.mesaj) || window.YazaMessages.ThisProposalIsNoLongerValid);
                     }
                     self.durumYenile();
                 }).fail(function () {
                     // 404 / ag hatasi: sessizce gorsel iptal. Sohbet balonu YOK.
-                    kapat("Bu oneriden vazgecildi.");
+                    kapat(window.YazaMessages.TheProposalWasDiscarded);
                 });
             } catch (e) {
-                kapat("Bu oneriden vazgecildi.");
+                kapat(window.YazaMessages.TheProposalWasDiscarded);
             }
         },
 
         _iptalGorseli: function ($kart, notMetin) {
             var self = this;
-            self.kartKilitle($kart, notMetin || "Bu oneriden vazgecildi.");
+            self.kartKilitle($kart, notMetin || window.YazaMessages.TheProposalWasDiscarded);
             if ($kart && $kart.length) {
                 $kart.addClass("yaza-diff--iptal");
             }
@@ -453,7 +455,7 @@
 
             var url = self.sandboxBaslatUrl();
             if (!url) {
-                self.kartKilitle($kart, "Test ortami adresi bulunamadi.");
+                self.kartKilitle($kart, window.YazaMessages.TheTestEnvironmentURLIsUnavailable);
                 return;
             }
 
@@ -478,12 +480,12 @@
                     self.balonEkle("ajan",
                         (veri && veri.mesaj)
                             ? veri.mesaj
-                            : "Test ortami su an baslatilamadi. Tekrar deneyin.");
+                            : window.YazaMessages.TheTestEnvironmentCouldNotStartTryAgain);
                     self.durumYenile();
                     return;
                 }
 
-                self.kartKilitle($kart, "Bu oneri test ortaminda uygulandi.");
+                self.kartKilitle($kart, window.YazaMessages.TheProposalWasAppliedInTheTestEnvironment);
 
                 // Kapi 2 aktif
                 if (self.aktifIslem && self.aktifIslem.islemKodu === kod) {
@@ -505,10 +507,10 @@
                 }
                 if (xhr && xhr.status === 403) {
                     self.balonEkle("ajan",
-                        "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
+                        window.YazaMessages.YourSessionHasEndedReloadThePageAndSign);
                 } else {
                     self.balonEkle("ajan",
-                        "Test ortami su an baslatilamadi. Lutfen birazdan tekrar deneyin.");
+                        window.YazaMessages.TheTestEnvironmentCouldNotStartTryAgainShortly);
                 }
             });
         },
@@ -566,12 +568,12 @@
 
             try {
                 var $ust = $("<div>").addClass("yaza-sandbox-ust").appendTo($kart);
-                $("<span>").addClass("yaza-sandbox-baslik").text("TEST ORTAMI AKTIF").appendTo($ust);
+                $("<span>").addClass("yaza-sandbox-baslik").text(window.YazaMessages.TESTENVIRONMENTACTIVE).appendTo($ust);
                 var $sayac = $("<span>").addClass("yaza-sandbox-sayac").text("--:--").appendTo($ust);
 
                 $("<div>").addClass("yaza-sandbox-metin")
-                    .text("Degisiklik test ortaminda uygulandi. Veritabanina henuz " +
-                          "yazilmadi. Asagidaki baglantidan gercek ekranlarda test edebilirsiniz.")
+                    .text(window.YazaMessages.TheChangeWasAppliedInTheTestEnvironment +
+                          window.YazaMessages.ItHasNotBeenWrittenToTheDatabaseUse)
                     .appendTo($kart);
 
                 if (veri.eskiDegerGosterim != null && veri.yeniDegerGosterim != null) {
@@ -587,26 +589,26 @@
                 var hedef = veri.sandboxUrl || "/yaza-sandbox";
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-birincil")
-                    .text("Test Ortamini Ac")
+                    .text(window.YazaMessages.OpenTestEnvironment)
                     .on("click", function () { w.open(hedef, "_blank"); })
                     .appendTo($aks);
 
                 // KAPI 3: gercek veritabanina yazar (10 dk icinde geri alinabilir).
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-birincil")
-                    .text("Canliya Al")
+                    .text(window.YazaMessages.PromoteToLive)
                     .on("click", function () { self.canliyaAl(kod, $kart); })
                     .appendTo($aks);
 
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil")
-                    .text("Testi Iptal Et")
+                    .text(window.YazaMessages.CancelTest)
                     .on("click", function () { self.sandboxDurdur(kod); })
                     .appendTo($aks);
 
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil yaza-btn-sonek")
-                    .text("Test Verilerini Temizle")
+                    .text(window.YazaMessages.ClearTestData)
                     .on("click", function (e) { self.sandboxVeriTemizle($(e.currentTarget)); })
                     .appendTo($aks);
 
@@ -633,7 +635,7 @@
                 // Kart cizilemezse bile akis kirilmasin.
                 if (!$kart.children().length) {
                     $("<div>").addClass("yaza-sandbox-metin")
-                        .text("Test ortami aktif. Degisiklik veritabanina yazilmadi.")
+                        .text(window.YazaMessages.TheTestEnvironmentIsActiveTheChangeWasNot)
                         .appendTo($kart);
                     self.$akis.append($kart);
                 }
@@ -690,7 +692,7 @@
             self.aktifIslem = null;
             self.kapilariGuncelle();
             self.balonEkle("ajan",
-                "Test oturumu suresi doldu, sistem otomatik olarak eski ayara dondu.");
+                window.YazaMessages.TheTestSessionExpiredAndThePreviousSettingWas);
 
             // Sunucudaki override zaman asimiyla zaten dustu; islem satirini da
             // 'Onerildi'ye geri cek. Sessizdir: hata kullaniciya gosterilmez.
@@ -773,7 +775,7 @@
             };
 
             if (!url) {
-                kapat("Test oturumu kapatildi. Sistem eski ayara dondu.");
+                kapat(window.YazaMessages.TheTestSessionClosedAndThePreviousSettingWas);
                 return;
             }
 
@@ -791,14 +793,14 @@
                 }
             }).done(function (veri) {
                 if (veri && veri.basarili) {
-                    kapat("Test oturumu sonlandirildi. Sistem eski ayara dondu; " +
-                          "veritabaninda hicbir sey degismedi.");
+                    kapat(window.YazaMessages.TheTestSessionEndedAndThePreviousSettingWas +
+                          window.YazaMessages.NoDatabaseChangesWereMade);
                 } else {
-                    kapat((veri && veri.mesaj) || "Test oturumu artik gecerli degil.");
+                    kapat((veri && veri.mesaj) || window.YazaMessages.ThisTestSessionIsNoLongerValid);
                 }
             }).fail(function () {
                 // Ag hatasi: sunucu tarafi zaman asimiyla kendiliginden kapanacak.
-                kapat("Test oturumu kapatildi. Sistem eski ayara dondu.");
+                kapat(window.YazaMessages.TheTestSessionClosedAndThePreviousSettingWas);
             });
         },
 
@@ -809,7 +811,7 @@
             var url = self.sandboxVeriTemizleUrl();
 
             if (!url) {
-                self.balonEkle("ajan", "Test verisi temizleme adresi bulunamadi.");
+                self.balonEkle("ajan", window.YazaMessages.TheTestDataCleanupURLIsUnavailable);
                 return;
             }
 
@@ -829,13 +831,13 @@
                     self.balonEkle("ajan",
                         (veri.mesaj != null && String(veri.mesaj).trim() !== "")
                             ? veri.mesaj
-                            : "Test kayıtları temizlendi.");
+                            : window.YazaMessages.TestRecordsCleared);
                 } else {
                     self.balonEkle("ajan",
-                        (veri && veri.mesaj) || "Test verileri su an temizlenemedi.");
+                        (veri && veri.mesaj) || window.YazaMessages.TestDataCouldNotBeCleared);
                 }
             }).fail(function () {
-                self.balonEkle("ajan", "Test verileri su an temizlenemedi. Tekrar deneyin.");
+                self.balonEkle("ajan", window.YazaMessages.TestDataCouldNotBeClearedTryAgain);
             }).always(function () {
                 if ($btn && $btn.length) {
                     $btn.prop("disabled", false);
@@ -876,7 +878,7 @@
 
             var url = self.canliyaAlUrl();
             if (!url) {
-                self.balonEkle("ajan", "Canliya alma adresi bulunamadi.");
+                self.balonEkle("ajan", window.YazaMessages.TheLivePromotionURLIsUnavailable);
                 return;
             }
 
@@ -898,11 +900,11 @@
                     if ($sandboxKart) {
                         $sandboxKart.find("button").prop("disabled", false);
                     }
-                    self.hataKarti("Canliya alma tamamlanamadi",
+                    self.hataKarti(window.YazaMessages.CouldNotPromoteToLive,
                         (veri && veri.mesaj)
                             ? veri.mesaj
-                            : "Degisiklik canliya alinamadi. Veritabaninda hicbir sey " +
-                              "degismedi. Sorunu giderip yeniden deneyebilirsiniz.");
+                            : window.YazaMessages.TheChangeCouldNotBePromotedToLive +
+                              window.YazaMessages.TheDatabaseIsUnchangedResolveTheIssueAndTry);
                     self.kapilariGuncelle();
                     self.durumYenile();
                     return;
@@ -930,12 +932,12 @@
                     $sandboxKart.find("button").prop("disabled", false);
                 }
                 if (xhr && xhr.status === 403) {
-                    self.hataKarti("Oturum sonlanmis",
-                        "Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.");
+                    self.hataKarti(window.YazaMessages.SessionEnded,
+                        window.YazaMessages.YourSessionHasEndedReloadThePageAndSign);
                 } else {
-                    self.hataKarti("Canliya alma tamamlanamadi",
-                        "Sunucuya su an ulasilamadi. Degisiklik uygulanmadi; birazdan " +
-                        "tekrar deneyebilirsiniz.");
+                    self.hataKarti(window.YazaMessages.CouldNotPromoteToLive,
+                        window.YazaMessages.TheServerIsUnavailableTheChangeWasNotApplied +
+                        window.YazaMessages.TryAgainShortly);
                 }
                 self.kapilariGuncelle();
             });
@@ -946,7 +948,7 @@
             var self = this;
             var $k = $("<div>").addClass("yaza-red yaza-hata-karti");
             $("<div>").addClass("yaza-red-baslik")
-                .text(baslik ? String(baslik).toUpperCase() : "HATA").appendTo($k);
+                .text(baslik ? String(baslik).toUpperCase() : window.YazaMessages.ERROR).appendTo($k);
             $("<div>").text(mesaj == null ? "" : String(mesaj)).appendTo($k);
             self.$akis.append($k);
             self.akisAsagiKaydir();
@@ -964,12 +966,12 @@
                 ((self.aktifIslem && self.aktifIslem.oneri && self.aktifIslem.oneri.EskiDeger) || "");
 
             var $k = $("<div>").addClass("yaza-red yaza-hata-karti yaza-hata-karti--kritik");
-            $("<div>").addClass("yaza-red-baslik").text("GERI ALMA TAMAMLANAMADI").appendTo($k);
+            $("<div>").addClass("yaza-red-baslik").text(window.YazaMessages.ROLLBACKINCOMPLETE).appendTo($k);
             $("<div>").text(
                 (mesaj ? mesaj + " " : "") +
-                "Degisiklik su an veritabaninda AKTIF olabilir. Lutfen sistem " +
-                "yoneticisine basvurun. Manuel geri alma icin asagidaki komutu " +
-                "yetkili birine iletin:").appendTo($k);
+                window.YazaMessages.TheChangeMayStillBeACTIVEInTheDatabase +
+                window.YazaMessages.ContactTheSystemAdministratorForManualRollback +
+                window.YazaMessages.PassTheCommandBelowToAnAuthorizedPerson).appendTo($k);
 
             self.sqlKutusu(
                 "UPDATE YazaAyar SET Deger='" + String(eskiDeger).replace(/'/g, "''") +
@@ -992,12 +994,12 @@
             if (pano) {
                 var $btn = $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil yaza-kapi3-kopyala")
-                    .text("Kopyala")
+                    .text(window.YazaMessages.Copy)
                     .on("click", function () {
                         try {
                             w.navigator.clipboard.writeText(String(sql)).then(function () {
-                                $btn.text("Kopyalandi");
-                                w.setTimeout(function () { $btn.text("Kopyala"); }, 1500);
+                                $btn.text(window.YazaMessages.Copied);
+                                w.setTimeout(function () { $btn.text(window.YazaMessages.Copy); }, 1500);
                             }, function () { /* sessiz */ });
                         } catch (e) { /* sessiz */ }
                     });
@@ -1031,15 +1033,15 @@
         _kapi3YonergeEkle: function ($kart) {
             var $y = $("<div>").addClass("yaza-kapi3-yonerge").appendTo($kart);
             var $ol = $("<ol>").appendTo($y);
-            $("<li>").text("Bu sekmeyi KAPATMAYIN.").appendTo($ol);
-            $("<li>").text("Yeni bir sekmede sistemi acin ve degisikligi kontrol edin.")
+            $("<li>").text(window.YazaMessages.KeepThisTabOpen).appendTo($ol);
+            $("<li>").text(window.YazaMessages.OpenTheSystemInANewTabAndCheck)
                 .appendTo($ol);
-            $("<li>").text("Her sey yolundaysa asagidan onaylayin, sorun varsa geri alin.")
+            $("<li>").text(window.YazaMessages.ConfirmBelowIfTheChangeWorksAsExpectedOtherwise)
                 .appendTo($ol);
 
             $("<button>").attr("type", "button")
                 .addClass("yaza-btn-ikincil yaza-kapi3-sistem-ac")
-                .text("Yeni Sekmede Sistemi Ac")
+                .text(window.YazaMessages.OpenSystemInANewTab)
                 .on("click", function () { w.open("/OgrenciDers/Sec", "_blank"); })
                 .appendTo($y);
         },
@@ -1047,11 +1049,11 @@
         _kapi3TeknikEkle: function ($kart, anahtar, yeniDeger) {
             var self = this;
             var $det = $("<details>").addClass("yaza-kapi3-teknik").appendTo($kart);
-            $("<summary>").text("Veritabani dogrulamasi").appendTo($det);
+            $("<summary>").text(window.YazaMessages.DatabaseVerification).appendTo($det);
 
             var sql = "SELECT Deger FROM YazaAyar WHERE Anahtar = '" +
                 String(anahtar || "").replace(/'/g, "''") + "';\n" +
-                "-- Beklenen sonuc: " + String(yeniDeger == null ? "" : yeniDeger);
+                window.YazaMessages.ExpectedResult + String(yeniDeger == null ? "" : yeniDeger);
 
             self.sqlKutusu(sql).appendTo($det);
         },
@@ -1067,14 +1069,14 @@
             try {
                 var $ust = $("<div>").addClass("yaza-kapi3-ust").appendTo($kart);
                 $("<span>").addClass("yaza-kapi3-baslik")
-                    .text("CANLIYA ALINDI - ONAY BEKLIYOR").appendTo($ust);
+                    .text(window.YazaMessages.LIVEAWAITINGCONFIRMATION).appendTo($ust);
                 var $sayac = $("<span>").addClass("yaza-kapi3-sayac")
-                    .text("Otomatik geri alma: --:--").appendTo($ust);
+                    .text(window.YazaMessages.AutomaticRollback).appendTo($ust);
 
                 $("<div>").addClass("yaza-kapi3-metin")
-                    .text("Degisiklik gercek veritabanina yazildi ve su an aktif. " +
-                          "Kalici olmasi icin onaylayin; onaylamazsaniz sure sonunda " +
-                          "otomatik olarak eski degerine dondurulur.")
+                    .text(window.YazaMessages.TheChangeWasWrittenToTheLiveDatabaseAnd +
+                          window.YazaMessages.ConfirmToKeepItPermanently +
+                          window.YazaMessages.WhenTheTimerExpiresThePreviousValueIsRestored)
                     .appendTo($kart);
 
                 if (veri.eskiDegerGosterim != null && veri.yeniDegerGosterim != null) {
@@ -1099,12 +1101,12 @@
                 var $aks = $("<div>").addClass("yaza-kapi3-aksiyon").appendTo($kart);
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-birincil")
-                    .text("Onayla (kalici yap)")
+                    .text(window.YazaMessages.ConfirmPermanently)
                     .on("click", function () { self.kapi3Onayla(kod); })
                     .appendTo($aks);
                 $("<button>").attr("type", "button")
                     .addClass("yaza-btn-ikincil")
-                    .text("Geri Al")
+                    .text(window.YazaMessages.RollBack)
                     .on("click", function () { self.kapi3GeriAl(kod); })
                     .appendTo($aks);
 
@@ -1123,8 +1125,8 @@
             } catch (hata) {
                 if (!$kart.children().length) {
                     $("<div>").addClass("yaza-kapi3-metin")
-                        .text("Degisiklik canliya alindi. Sag panelden onaylayabilir " +
-                              "ya da geri alabilirsiniz.")
+                        .text(window.YazaMessages.TheChangeIsNowLive +
+                              window.YazaMessages.UseTheSidePanelToConfirmOrRollIt)
                         .appendTo($kart);
                     self.$akis.append($kart);
                 }
@@ -1178,7 +1180,7 @@
 
             var url = self.onaylaUrl();
             if (!url) {
-                self._kapi3Kapat(kod, "Degisiklik kalici olarak onaylandi.", true);
+                self._kapi3Kapat(kod, window.YazaMessages.TheChangeWasConfirmedPermanently, true);
                 return;
             }
 
@@ -1193,20 +1195,20 @@
             }).done(function (veri) {
                 if (veri && veri.basarili) {
                     self._kapi3Kapat(kod,
-                        (veri.mesaj) || "Degisiklik kalici olarak onaylandi.", true);
+                        (veri.mesaj) || window.YazaMessages.TheChangeWasConfirmedPermanently, true);
                 } else {
                     if (k && k.$kart) {
                         k.$kart.find("button").prop("disabled", false);
                     }
                     self.balonEkle("ajan",
-                        (veri && veri.mesaj) || "Onay islemi su an tamamlanamadi.");
+                        (veri && veri.mesaj) || window.YazaMessages.ConfirmationCouldNotBeCompleted);
                     self.durumYenile();
                 }
             }).fail(function () {
                 if (k && k.$kart) {
                     k.$kart.find("button").prop("disabled", false);
                 }
-                self.balonEkle("ajan", "Onay islemi su an tamamlanamadi. Tekrar deneyin.");
+                self.balonEkle("ajan", window.YazaMessages.ConfirmationCouldNotBeCompletedTryAgain);
             });
         },
 
@@ -1224,7 +1226,7 @@
             var url = self.geriAlUrl();
             if (!url) {
                 self._kapi3Kapat(kod,
-                    "Degisiklik geri alindi; sistem onceki degerine dondu.", false);
+                    window.YazaMessages.TheChangeWasRolledBackAndThePreviousValue, false);
                 return;
             }
 
@@ -1240,7 +1242,7 @@
                 if (veri && veri.basarili) {
                     self._kapi3Kapat(kod,
                         (veri.mesaj) ||
-                        "Degisiklik geri alindi; sistem onceki degerine dondu.", false);
+                        window.YazaMessages.TheChangeWasRolledBackAndThePreviousValue, false);
                 } else {
                     if (k && k.$kart) {
                         k.$kart.find("button").prop("disabled", false);
@@ -1312,14 +1314,14 @@
             var az = k.kalan <= 60;
 
             if (k.$sayac && k.$sayac.length) {
-                k.$sayac.text("Otomatik geri alma: " + this.sayacBicim(k.kalan));
+                k.$sayac.text(window.YazaMessages.AutomaticRollback2 + this.sayacBicim(k.kalan));
                 k.$sayac.toggleClass("yaza-kapi3-sayac--az", az);
                 k.$sayac.toggleClass("yaza-kapi3-sayac--nabiz", az);
             }
 
             if (k.$uyari && k.$uyari.length) {
                 k.$uyari
-                    .text("Onay verilmezse degisiklik otomatik olarak geri alinacak.")
+                    .text(window.YazaMessages.TheChangeRollsBackAutomaticallyIfYouDoNot)
                     .toggleClass("yaza-kapi3-uyari--gorunur", az);
             }
         },
@@ -1371,8 +1373,8 @@
             }
 
             self.balonEkle("ajan",
-                "Onay suresi doldu. Sistem guvenlik geregi degisikligi otomatik olarak " +
-                "geri aldi. Ayar eski degerine donduruldu.");
+                window.YazaMessages.TheConfirmationPeriodExpiredTheSystemAutomatically +
+                window.YazaMessages.RolledBackTheChangeAndRestoredThePreviousValue);
         },
 
         // durumYenile() yanitindaki otomatikGeriAlma ozeti ile istemci sayacini
@@ -1422,9 +1424,9 @@
             var otoGeriAlindi = !!(aktif && aktif.otoGeriAlindi);
 
             var adimlar = [
-                { no: "1", ad: "YAZILI ONAY" },
-                { no: "2", ad: "TEST ORTAMI" },
-                { no: "3", ad: "CANLI DOGRULAMA" }
+                { no: "1", ad: window.YazaMessages.WRITTENAPPROVAL },
+                { no: "2", ad: window.YazaMessages.TESTENVIRONMENT },
+                { no: "3", ad: window.YazaMessages.LIVEVERIFICATION }
             ];
 
             self.$kapilar.empty();
@@ -1475,7 +1477,7 @@
                 .toggleClass("acik", !!acikMi)
                 .toggleClass("kapali", !acikMi)
                 .find(".yaza-baglanti-metin")
-                .text(acikMi ? "Sistem Bagli" : "Baglanti yok");
+                .text(acikMi ? window.YazaMessages.Connected : window.YazaMessages.Disconnected);
         },
 
         sandboxGoster: function (aktifMi) {
@@ -1488,7 +1490,7 @@
 
             if (!ayarlar || !ayarlar.length) {
                 $("<div>").addClass("yaza-durum-karti")
-                    .text("Katalog su an yuklenemedi.")
+                    .text(window.YazaMessages.CouldNotLoadTheCatalog)
                     .appendTo(self.$sagListe);
                 return;
             }
@@ -1500,11 +1502,11 @@
 
                 if (a.sandboxGosterim) {
                     $("<span>").addClass("yaza-durum-sandbox")
-                        .text("test ortami: " + a.sandboxGosterim).appendTo($k);
+                        .text(window.YazaMessages.SandboxValuePrefix + a.sandboxGosterim).appendTo($k);
                 }
 
                 var $alt = $("<div>").addClass("yaza-durum-alt").appendTo($k);
-                $("<span>").text(a.aralik ? ("aralik: " + a.aralik) : "sinir yok").appendTo($alt);
+                $("<span>").text(a.aralik ? (window.YazaMessages.RangePrefix + a.aralik) : window.YazaMessages.NoBounds).appendTo($alt);
                 $("<span>").addClass("yaza-rozet " + (a.riskRengi || "secondary"))
                     .text(a.riskEtiketi || "?").appendTo($alt);
                 $k.appendTo(self.$sagListe);
@@ -1516,7 +1518,7 @@
                 this.$aktifIslem.removeClass("aktif").empty();
                 return;
             }
-            var metin = "Aktif islem: " + (islem.anahtar || "?") +
+            var metin = window.YazaMessages.ActiveOperation + (islem.anahtar || "?") +
                 "  " + (islem.eskiDeger || "?") + " -> " + (islem.yeniDeger || "?") +
                 "  [" + (islem.durum || "?") + "]";
             this.$aktifIslem.addClass("aktif").text(metin);
@@ -1614,7 +1616,7 @@
                 DogalDilIstek: aktif.dogalDilIstek || ""
             };
 
-            self.balonEkle("ajan", "Devam eden bir islem bulundu ve geri yuklendi.");
+            self.balonEkle("ajan", window.YazaMessages.AnOperationInProgressWasFoundAndRestored);
 
             if (durum === "Onerildi") {
                 self.oneriKartiOlustur(oneri);

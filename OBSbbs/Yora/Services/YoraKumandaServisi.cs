@@ -106,7 +106,7 @@ namespace OBSbbs.Yora.Services
                 {
                     string mesaj = motorSonucu != null && !string.IsNullOrEmpty(motorSonucu.Mesaj)
                         ? motorSonucu.Mesaj
-                        : "Vites uygulanamadı.";
+                        : Ui.Text("YoraServer.CouldNotApplyTheLoadLevel");
 
                     return SonucModel<KumandaVitesSonucu>.HataSonuc(mesaj);
                 }
@@ -130,12 +130,12 @@ namespace OBSbbs.Yora.Services
                 string yuzdeMetni = uygulananYuzde.HasValue ? "%" + uygulananYuzde.Value : "—";
 
                 return SonucModel<KumandaVitesSonucu>.BasariliSonuc(veri,
-                    "Vites " + yuzdeMetni + " — hedef " + uygulananHedef + " eşzamanlı kullanıcı.");
+                    "Vites " + yuzdeMetni + Ui.Text("YoraServer.Target") + uygulananHedef + Ui.Text("YoraServer.ConcurrentUsers"));
             }
             catch (Exception ex)
             {
                 Trace.TraceError(LOG_ONEKI + " VitesUygula hatasi: " + ex.Message);
-                return SonucModel<KumandaVitesSonucu>.HataSonuc("Vites uygulanamadı (beklenmeyen hata).");
+                return SonucModel<KumandaVitesSonucu>.HataSonuc(Ui.Text("YoraServer.AnUnexpectedErrorOccurredWhileApplyingTheLoadLevel"));
             }
         }
 

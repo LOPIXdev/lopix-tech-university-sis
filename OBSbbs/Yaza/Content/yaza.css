@@ -652,7 +652,7 @@
 }
 
 .yaza-diff--iptal .yaza-diff-baslik::after {
-    content: " — IPTAL EDILDI";
+    content: " — " attr(data-cancelled-label);
     color: var(--yaza-eski);
 }
 

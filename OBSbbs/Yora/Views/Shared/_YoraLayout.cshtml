@@ -4,15 +4,16 @@
     Koyu "kokpit" temasi. Chart.js SADECE burada yuklenir, cekirdek _Layout'ta degil.
 *@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewBag.Title != null ? ViewBag.Title + " — YORA" : "YORA Komuta Merkezi")</title>
+    <title>@(ViewBag.Title ?? Ui.Text("Yora.CommandCenterTitle")) — YORA</title>
 
     <link rel="icon" href="~/favicon.ico?v=ltu" />
 
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/language.css" rel="stylesheet" />
     <link href="~/Yora/Content/yora.css?v=6" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
@@ -24,37 +25,38 @@
         <header class="yora-ustbar">
             <div class="yora-ustbar-sol">
                 <span class="yora-logo"><span class="yora-logo-yo">YO</span><span class="yora-logo-ra">RA</span></span>
-                <span class="yora-logo-alt">KOMUTA MERKEZİ</span>
+                <span class="yora-logo-alt">@Ui.Text("Yora.COMMANDCENTER")</span>
+                @Html.Partial("~/Views/Shared/_LanguageSelector.cshtml")
             </div>
 
             <div class="yora-ustbar-orta">
                 <span id="yoraDurumRozet" class="yora-durum-rozet durum-hazir">
                     <i class="yora-durum-ikon">●</i>
-                    <span id="yoraDurumMetin">Hazır</span>
+                    <span id="yoraDurumMetin" data-run-state="bosta">@Ui.Text("Yora.Ready")</span>
                 </span>
                 <span id="yoraKronometre" class="yora-kronometre">00:00:00</span>
                 <span id="yoraBaglanti" class="yora-baglanti koptu">
                     <span class="yora-baglanti-nokta"></span>
-                    <span id="yoraBaglantiMetin">Bağlanıyor…</span>
+                    <span id="yoraBaglantiMetin">@Ui.Text("Yora.Connecting")</span>
                 </span>
             </div>
 
             <div class="yora-ustbar-sag">
-                <label class="yora-onay-kutusu" title="İşaretlenirse Adım 2'nin (geri sayım) saniyelik tikleri hiç yayınlanmaz; hazırlık sessizce beklenir.">
+                <label class="yora-onay-kutusu" title="@Ui.Text("Yora.WaitsSilentlyForSetupBySkippingTheOneSecond")">
                     <input type="checkbox" id="yoraGeriSayimAtla" />
-                    <span>⏭ Geri sayımı atla</span>
+                    <span>@Ui.Text("Yora.SkipCountdown")</span>
                 </label>
-                <button type="button" id="yoraBtnSahneBaslat" class="yora-btn yora-btn-basla">Sahne Başlat ▷</button>
-                <button type="button" id="yoraBtnDurdur" class="yora-btn yora-btn-durdur">Durdur ❚❚</button>
-                <button type="button" id="yoraBtnGeriAl" class="yora-btn yora-btn-gerial">Verileri Temizle ↺</button>
-                <button type="button" id="yoraBtnDogrula" class="yora-btn"style="display: none !important;">Doğrula ✔</button>
+                <button type="button" id="yoraBtnSahneBaslat" class="yora-btn yora-btn-basla">@Ui.Text("Yora.StartScene")</button>
+                <button type="button" id="yoraBtnDurdur" class="yora-btn yora-btn-durdur">@Ui.Text("Yora.Stop")</button>
+                <button type="button" id="yoraBtnGeriAl" class="yora-btn yora-btn-gerial">@Ui.Text("Yora.ClearData")</button>
+                <button type="button" id="yoraBtnDogrula" class="yora-btn"style="display: none !important;">@Ui.Text("Yora.Verify")</button>
 
                 @* Senaryo Çalıştır — kendi kabuğunda basit dropdown (Bootstrap
                    dropdown yerine, koyu tema ile çakışmasın diye yora.js yönetir) *@
                 <div class="yora-drop" id="yoraSenaryoDrop">
-                    <button type="button" id="yoraBtnSenaryo" class="yora-btn">Senaryo Çalıştır ▾</button>
+                    <button type="button" id="yoraBtnSenaryo" class="yora-btn">@Ui.Text("Yora.RunScenario")</button>
                     <div class="yora-drop-menu" id="yoraSenaryoMenu" hidden>
-                        <div class="yora-drop-bos">Yükleniyor…</div>
+                        <div class="yora-drop-bos">@Ui.Text("Yora.Loading")</div>
                     </div>
                 </div>
             </div>
@@ -82,8 +84,14 @@
     <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
     <script src="~/signalr/hubs"></script>
     <script src="~/Scripts/chart.min.js"></script>
+    <script id="ltu-ui-messages" type="application/json">@Html.Raw(Ui.ScriptMessages())</script>
+    <script>
+        window.YoraMessages = @Html.Raw(Ui.ScriptMessages("YoraScript."));
+        window.YoraScenarioTitles = @Html.Raw(Ui.ScriptMessages("YoraScenarioTitle."));
+        window.YoraScenarioDescriptions = @Html.Raw(Ui.ScriptMessages("YoraScenarioDescription."));
+    </script>
     <script src="~/Scripts/site.js?v=4"></script>
-    <script src="~/Yora/Scripts/yora.js?v=6"></script>
+    <script src="~/Yora/Scripts/yora.js?v=7"></script>
 
     @RenderSection("scripts", required: false)
 </body>

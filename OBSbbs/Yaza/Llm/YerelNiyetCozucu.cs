@@ -139,7 +139,7 @@ namespace OBSbbs.Yaza.Llm
                 // calismaz. Sirayi bozacak degisiklik yapilmamalidir.
                 if (TehlikeliMi(metin))
                 {
-                    return YazaAksiyon.Red(RedMetni);
+                    return YazaAksiyon.Red(Ui.Language == "en" ? Ui.Text("Yaza.LocalRejected") : RedMetni);
                 }
 
                 // ---- ADIM 3: ANAHTAR ESLESTIRME ---------------------------
@@ -189,6 +189,13 @@ namespace OBSbbs.Yaza.Llm
 
                 string teknikOzet = "YazaAyar." + tanim.Anahtar +
                     " guncellenecek. Etkilenen katman: is kurallari motoru.";
+
+                if (Ui.Language == "en")
+                {
+                    kullaniciOzeti = Ui.Format("Yaza.LocalProposal",
+                        YazaUi.Setting(tanim.Anahtar, tanim.Baslik), tanim.Deger, yeniDeger);
+                    teknikOzet = Ui.Format("Yaza.LocalTechnical", tanim.Anahtar);
+                }
 
                 return YazaAksiyon.AyarDegistir(tanim.Anahtar, yeniDeger,
                     kullaniciOzeti, teknikOzet, "yerel", 0.6);

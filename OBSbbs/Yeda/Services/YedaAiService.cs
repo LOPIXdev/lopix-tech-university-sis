@@ -58,7 +58,7 @@ namespace OBSbbs.Yeda.Services
                 if (!YedaAyar.AiAktif)
                 {
                     return Hata(AiCevap.HataYapilandirma,
-                        "YEDA AI özelliği kapalı (Web.config: Yeda.Ai.Enabled / Yeda.Enabled).",
+                        Ui.Text("Yeda.AiDisabled"),
                         kronometre);
                 }
 
@@ -66,7 +66,7 @@ namespace OBSbbs.Yeda.Services
                 if (string.IsNullOrWhiteSpace(YedaAyar.ApiKey))
                 {
                     return Hata(AiCevap.HataYapilandirma,
-                        "API anahtarı tanımlı değil (YEDA_AI_KEY ortam değişkeni veya Web.config: Yeda.Ai.ApiKey).",
+                        Ui.Text("Yeda.AiMissingKey"),
                         kronometre);
                 }
 
@@ -75,7 +75,8 @@ namespace OBSbbs.Yeda.Services
                 GozlemPaketi paket = DataFusionService.Topla(kullaniciSorusu);
 
                 // (d) Sistem talimati (persona) + baglam metni.
-                string sistemTalimati = YedaPersona.Metin;
+                string language = Ui.Language;
+                string sistemTalimati = SistemTalimati(language);
                 string kullaniciMetni =
                     DataFusionService.PaketiMetneCevir(paket) +
                     Environment.NewLine + Environment.NewLine +
@@ -89,8 +90,10 @@ namespace OBSbbs.Yeda.Services
                 if (cevap == null)
                 {
                     return Hata(AiCevap.HataBilinmeyen,
-                        "AI sağlayıcısı boş sonuç döndürdü.", kronometre);
+                        Ui.Text("Yeda.AiEmptyResult", language), kronometre);
                 }
+
+                YerellestirSaglayiciHatasi(cevap, language);
 
                 // (f) RAG referanslarini kaynak olarak ekle — YALNIZCA model
                 //     cevabinda gercekten bir "Faz N" referansi geciyorsa.
@@ -110,7 +113,7 @@ namespace OBSbbs.Yeda.Services
                 Trace.TraceWarning("[YEDA][AI] YedaAiService.SorAsync beklenmeyen hata: " +
                     YedaHttpIstemci.Maskele(ex.Message));
 
-                return Hata(AiCevap.HataBilinmeyen, "Beklenmeyen bir hata oluştu.", kronometre);
+                return Hata(AiCevap.HataBilinmeyen, Ui.Text("Yeda.AiUnexpectedError"), kronometre);
             }
         }
 
@@ -139,32 +142,35 @@ namespace OBSbbs.Yeda.Services
                 if (!YedaAyar.AiAktif)
                 {
                     return Hata(AiCevap.HataYapilandirma,
-                        "YEDA AI özelliği kapalı (Web.config: Yeda.Ai.Enabled / Yeda.Enabled).",
+                        Ui.Text("Yeda.AiDisabled"),
                         kronometre);
                 }
 
                 if (string.IsNullOrWhiteSpace(YedaAyar.ApiKey))
                 {
                     return Hata(AiCevap.HataYapilandirma,
-                        "API anahtarı tanımlı değil (YEDA_AI_KEY ortam değişkeni veya Web.config: Yeda.Ai.ApiKey).",
+                        Ui.Text("Yeda.AiMissingKey"),
                         kronometre);
                 }
 
                 if (string.IsNullOrWhiteSpace(kullaniciMetni))
                 {
-                    return Hata(AiCevap.HataYapilandirma, "Gönderilecek metin boş.", kronometre);
+                    return Hata(AiCevap.HataYapilandirma, Ui.Text("Yeda.AiEmptyInput"), kronometre);
                 }
 
+                string language = Ui.Language;
                 IYedaAiSaglayici saglayici = Saglayici();
                 AiCevap cevap = await saglayici
-                    .SorAsync(YedaPersona.Metin, kullaniciMetni)
+                    .SorAsync(SistemTalimati(language), kullaniciMetni)
                     .ConfigureAwait(false);
 
                 if (cevap == null)
                 {
                     return Hata(AiCevap.HataBilinmeyen,
-                        "AI sağlayıcısı boş sonuç döndürdü.", kronometre);
+                        Ui.Text("Yeda.AiEmptyResult", language), kronometre);
                 }
+
+                YerellestirSaglayiciHatasi(cevap, language);
 
                 kronometre.Stop();
                 cevap.SureMs = kronometre.ElapsedMilliseconds;
@@ -176,7 +182,7 @@ namespace OBSbbs.Yeda.Services
                 Trace.TraceWarning("[YEDA][AI] YedaAiService.HazirMetinleSorAsync beklenmeyen hata: " +
                     YedaHttpIstemci.Maskele(ex.Message));
 
-                return Hata(AiCevap.HataBilinmeyen, "Beklenmeyen bir hata oluştu.", kronometre);
+                return Hata(AiCevap.HataBilinmeyen, Ui.Text("Yeda.AiUnexpectedError"), kronometre);
             }
         }
 
@@ -229,6 +235,33 @@ namespace OBSbbs.Yeda.Services
             }
 
             return kaynaklar;
+        }
+
+        private static string SistemTalimati(string language)
+        {
+            return YedaPersona.Metin + Environment.NewLine +
+                (language == "tr"
+                    ? "Kullanıcıya görünen yanıtı Türkçe yaz."
+                    : "Write user-facing prose in English, including note titles and bodies. Use English technical terminology.") +
+                " Preserve BASLIK:, ISLEM:, TEKNIK:, and KAYNAK: when the note format is requested. Keep the exact citation form Faz N, source titles, rule codes, and identifiers.";
+        }
+
+        private static void YerellestirSaglayiciHatasi(AiCevap cevap, string language)
+        {
+            if (cevap.Basarili)
+            {
+                return;
+            }
+
+            string key;
+            switch (cevap.HataTipi)
+            {
+                case AiCevap.HataAg: key = "Yeda.ProviderNetwork"; break;
+                case AiCevap.HataZamanAsimi: key = "Yeda.ProviderTimeout"; break;
+                case AiCevap.HataKota: key = "Yeda.ProviderQuota"; break;
+                default: key = "Yeda.ProviderError"; break;
+            }
+            cevap.HataMesaji = Ui.Text(key, language);
         }
 
         private static AiCevap Hata(string tip, string mesaj, Stopwatch kronometre)

@@ -4,12 +4,12 @@
     var m = Model ?? new OBSbbs.Yaza.Controllers.YazaSandboxOzetModel();
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YAZA · Test Ortamı</title>
+    <title>@Ui.Text("Yaza.YAZATestEnvironment")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <style>
         :root {
@@ -158,12 +158,12 @@
 <body>
     <div class="kart">
         <div class="ust">
-            <span class="baslik">TEST ORTAMI</span>
+            <span class="baslik">@Ui.Text("Yaza.TESTENVIRONMENT")</span>
             <span class="sayac" id="yaza-sandbox-sayfa-sayac">--:--</span>
         </div>
 
         <div class="ozet">
-            <div class="ozet-anahtar">@m.Baslik</div>
+            <div class="ozet-anahtar">@OBSbbs.Yaza.Models.YazaUi.Setting(m.Anahtar, m.Baslik)</div>
             <div class="ozet-satir">
                 <span class="eski">@m.EskiDeger</span>
                 <span class="ok">→</span>
@@ -172,19 +172,16 @@
         </div>
 
         <div class="uyari-kutu">
-            Aşağıdaki bağlantılar <strong>GERÇEK</strong> sistem ekranlarıdır.
-            Yalnızca test edilen ayar geçici olarak değiştirilmiştir.
-            Bu oturumda yaptığınız işlemler gerçek veritabanına yazılır;
-            test için ayrılmış hesabı kullanınız.
+            @Ui.Text("Yaza.SandboxWarning")
         </div>
 
         <div class="baglantilar">
-            <a class="baglanti" href="/OgrenciDers/Sec" target="_blank" rel="noopener">Öğrenci Ders Seçimi</a>
-            <a class="baglanti" href="/Ogrenci/Index" target="_blank" rel="noopener">Öğrenci Ana Sayfa</a>
-            <a class="baglanti" href="/Hesap/Giris" target="_blank" rel="noopener">Giriş Ekranı</a>
+            <a class="baglanti" href="/OgrenciDers/Sec" target="_blank" rel="noopener">@Ui.Text("Yaza.StudentCourseSelection")</a>
+            <a class="baglanti" href="/Ogrenci/Index" target="_blank" rel="noopener">@Ui.Text("Yaza.StudentHome")</a>
+            <a class="baglanti" href="/Hesap/Giris" target="_blank" rel="noopener">@Ui.Text("Yaza.SignInScreen")</a>
         </div>
 
-        <div class="not">Bu ekrana erişim için sisteme giriş yapmış olmanız gerekir.</div>
+        <div class="not">@Ui.Text("Yaza.YouMustSignInToAccessThisScreen")</div>
     </div>
 
     <script>

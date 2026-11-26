@@ -1,5 +1,5 @@
 @{
-    ViewBag.Title = "Komuta Merkezi";
+    ViewBag.Title = Ui.Text("Yora.CommandCenterTitle");
     Layout = "~/Yora/Views/Shared/_YoraLayout.cshtml";
 }
 @*
@@ -25,7 +25,7 @@
        ITMEZ. Gerekce: jurinin telefondan cevirdigi vitesin buyuk ekrandaki
        KARSILIGI gorunmezse etkilesim hissi kaybolur. *@
     <div id="yoraKumandaSerit" class="yora-kumanda-serit" hidden>
-        <span class="yora-kumanda-serit-etiket">Kumanda Komutu</span>
+        <span class="yora-kumanda-serit-etiket">@Ui.Text("Yora.RemoteCommand")</span>
         <span id="yoraKumandaSeritMetin" class="yora-kumanda-serit-metin">—</span>
     </div>
 
@@ -34,23 +34,23 @@
        _kartlariCiz() ile eslidir; siralama degistirilmemeli. *@
     <section class="yora-metrik-serit">
         <div class="yora-metrik-kart" id="yoraKartEszamanli">
-            <span class="yora-metrik-etiket">Eşzamanlı Kullanıcı</span>
+            <span class="yora-metrik-etiket">@Ui.Text("Yora.ConcurrentUsers")</span>
             <span class="yora-metrik-deger bos" id="mEszamanli">—</span>
             <span class="yora-metrik-spark" id="sparkEszamanli"></span>
         </div>
         <div class="yora-metrik-kart">
-            <span class="yora-metrik-etiket">İşlem / sn</span>
+            <span class="yora-metrik-etiket">@Ui.Text("Yora.OperationsSec")</span>
             <span class="yora-metrik-deger bos" id="mIslemSn">—</span>
             <span class="yora-metrik-spark" id="sparkIslemSn"></span>
         </div>
         <div class="yora-metrik-kart">
-            <span class="yora-metrik-etiket">Ort. Gecikme</span>
+            <span class="yora-metrik-etiket">@Ui.Text("Yora.AvgLatency")</span>
             <span class="yora-metrik-deger bos" id="mOrtGecikme">—</span>
             <span class="yora-metrik-birim">ms</span>
             <span class="yora-metrik-spark" id="sparkOrtGecikme"></span>
         </div>
         <div class="yora-metrik-kart">
-            <span class="yora-metrik-etiket">P95 Gecikme</span>
+            <span class="yora-metrik-etiket">@Ui.Text("Yora.P95Latency")</span>
             <span class="yora-metrik-deger bos" id="mP95">—</span>
             <span class="yora-metrik-birim">ms</span>
             <span class="yora-metrik-spark" id="sparkP95"></span>
@@ -59,7 +59,7 @@
             @* Etiket AYNEN "İşlem Kapısı Doluluğu" — bu SQL Server connection
                pool'u DEGILDIR, YORA'nin kendi DB kapisinin doluluk oranidir
                (YoraTelemetriServisi.EkranEtiketiHavuzKullanim). *@
-            <span class="yora-metrik-etiket">İşlem Kapısı Doluluğu</span>
+            <span class="yora-metrik-etiket">@Ui.Text("Yora.OperationGateUtilization")</span>
             <span class="yora-metrik-deger bos" id="mKapi">—</span>
             <span class="yora-metrik-birim">%</span>
             <span class="yora-metrik-spark" id="sparkKapi"></span>
@@ -79,17 +79,17 @@
     <div class="yora-orta-alan">
         <section class="yora-grafik-serit">
             <div class="yora-panel-kart">
-                <div class="yora-panel-baslik">Yük ve İşlem Hacmi</div>
+                <div class="yora-panel-baslik">@Ui.Text("Yora.LoadAndThroughput")</div>
                 <div class="yora-grafik-govde">
                     <canvas id="grafikYuk"></canvas>
-                    <div class="yora-grafik-bos" id="grafikYukBos">Grafik verisi bekleniyor</div>
+                    <div class="yora-grafik-bos" id="grafikYukBos">@Ui.Text("Yora.WaitingForChartData")</div>
                 </div>
             </div>
             <div class="yora-panel-kart">
-                <div class="yora-panel-baslik">Gecikme Dağılımı</div>
+                <div class="yora-panel-baslik">@Ui.Text("Yora.LatencyDistribution")</div>
                 <div class="yora-grafik-govde">
                     <canvas id="grafikGecikme"></canvas>
-                    <div class="yora-grafik-bos" id="grafikGecikmeBos">Grafik verisi bekleniyor</div>
+                    <div class="yora-grafik-bos" id="grafikGecikmeBos">@Ui.Text("Yora.WaitingForChartData")</div>
                 </div>
             </div>
         </section>
@@ -107,11 +107,11 @@
                    temas etmez. *@
                 <span class="yora-spiker-dalga" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                 <span class="yora-spiker-avatar" aria-hidden="true">Y</span>
-                <span class="yora-spiker-baslik">YORA AI — Canlı Yayın</span>
+                <span class="yora-spiker-baslik">@Ui.Text("Yora.YORAAILiveCommentary")</span>
                 <span class="yora-spiker-kaynak" id="yoraSpikerKaynak" hidden></span>
             </div>
             <div class="yora-spiker-cumle-kap">
-                <div class="yora-spiker-cumle yora-spiker-cumle--bos" id="yoraSpikerCumle">Koşu başlayınca burada canlı yorum akacak.</div>
+                <div class="yora-spiker-cumle yora-spiker-cumle--bos" id="yoraSpikerCumle">@Ui.Text("Yora.LiveCommentaryAppearsWhenARunStarts")</div>
             </div>
             <div class="yora-spiker-gecmis" id="yoraSpikerGecmis"></div>
         </section>
@@ -123,25 +123,25 @@
            kehribar neon modalda gosterir; Notion'a gonderim modal icindedir
            ve YALNIZCA [NOTION'A GÖNDER] butonuyla tetiklenir (otomatik degil). *@
         <button type="button" id="yoraBtnKapanisRapor" class="yora-btn yora-btn-rapor"
-                title="Çalışan koşuyu sonlandırır, kapanış raporunu üretir (AI → yerel analist) ve projeksiyona uygun büyük puntolu modalda gösterir.">
-            KAPANIŞ RAPORU AL 🗎
+                title="@Ui.Text("Yora.EndsTheCurrentRunGeneratesTheClosingReportWith")">
+            @Ui.Text("Yora.GETCLOSINGREPORT")
         </button>
         <button type="button" id="yoraBtnDbDogrula" class="yora-btn yora-btn-kanit">
-            VERİTABANI DOĞRULAMA 🔍︎
+            @Ui.Text("Yora.DatabaseVerificationButton")
         </button>
         @* FFB 5.1-ek4 — juri kumandasinin kapisi. Yalnizca koşu "Calisiyor"
            iken aktif olur (sunucu tarafi da ayni kontrolu yapar). *@
     <button type="button" id="yoraBtnKumandaKodu" class="yora-btn yora-btn-kanit" disabled
-            title="Kumanda için 4 haneli kod üretir. Yalnızca koşu çalışırken kullanılabilir.">
-        KUMANDA KODU AL ⛶
+            title="@Ui.Text("Yora.GeneratesAFourDigitRemoteCodeDuringAnActive")">
+        @Ui.Text("Yora.GETREMOTECODE")
     </button>
         @* FFB 5.1-ek5 — YIKICI eylem. Diğer butonlardan bilerek AYRIŞIR
            (kırmızı çerçeve + uyarı ikonu): veri, PIN ve tüm açık kumanda
            oturumlarını tek seferde geçersiz kılar. App.onayModal ile onay
            istenmeden HİÇBİR ŞEY yapılmaz. *@
     <button type="button" id="yoraBtnSeansiSifirla" class="yora-btn yora-btn-yikici"
-            title="Koşuyu durdurur, tüm simülasyon verisini siler, kumanda kodunu ve açık kumanda oturumlarını geçersiz kılar. GERİ ALINAMAZ.">
-        ⚠ SEANSI SIFIRLA ⚠
+            title="@Ui.Text("Yora.StopsTheRunDeletesAllSimulationDataAndInvalidates")">
+        @Ui.Text("Yora.RESETSESSION")
     </button>
     </section>
 
@@ -151,32 +151,32 @@
         @* KANAL A — Ana Akis (genis, hizli kayar, DOM siniri 150) *@
         <div class="yora-log-kart yora-log-kart--ana">
             <div class="yora-panel-baslik">
-                <span>Ana Akış</span>
+                <span>@Ui.Text("Yora.MainFeed")</span>
                 <button type="button" id="logAnaYeniRozet" class="yora-log-yeni-rozet" hidden>
-                    yeni <span id="logAnaYeniSayi">0</span> kayıt ↓
+                    <span id="logAnaYeniSayi">0</span> @Ui.Text("Yora.NewEntrySuffix")
                 </button>
             </div>
             <div class="yora-log-liste" id="logAna">
-                <div class="yora-log-bos">Koşu başlatılınca olaylar burada akacak.</div>
+                <div class="yora-log-bos">@Ui.Text("Yora.EventsAppearWhenARunStarts")</div>
             </div>
         </div>
 
         @* KANAL B — Senaryo Seridi (birikir, akmaz, JURI BURAYI OKUR) *@
         <div class="yora-log-kart yora-log-kart--senaryo">
-            <div class="yora-panel-baslik">Senaryo Şeridi</div>
+            <div class="yora-panel-baslik">@Ui.Text("Yora.ScenarioFeed")</div>
             <div class="yora-log-liste yora-senaryo-liste" id="logSenaryo">
-                <div class="yora-log-bos">Senaryo çalıştırıldıkça kartlar burada birikecek.</div>
+                <div class="yora-log-bos">@Ui.Text("Yora.CardsAppearAsScenariosRun")</div>
             </div>
         </div>
 
         @* KANAL C — Guvenlik Seridi (seviye 4 + guvenlik senaryolari, birikir) *@
         <div class="yora-log-kart yora-log-kart--guvenlik">
             <div class="yora-panel-baslik">
-                <span>Güvenlik Şeridi</span>
-                <span class="yora-guvenlik-sayac">Reddedilen deneme: <strong id="logGuvenlikSayac">0</strong></span>
+                <span>@Ui.Text("Yora.SecurityFeed")</span>
+                <span class="yora-guvenlik-sayac">@Ui.Text("Yora.RejectedAttempts") <strong id="logGuvenlikSayac">0</strong></span>
             </div>
             <div class="yora-log-liste" id="logGuvenlik">
-                <div class="yora-log-bos">Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.</div>
+                <div class="yora-log-bos">@Ui.Text("Yora.RejectedAttemptsFromSecurityScenariosAppearHere")</div>
             </div>
         </div>
 
@@ -189,23 +189,23 @@
 <div id="yoraDogrulamaPanel" class="yora-dogrulama-katman" hidden>
     <div class="yora-dogrulama-panel">
         <div class="yora-dogrulama-ust">
-            <span class="yora-dogrulama-baslik">Veritabanı Doğrulama</span>
-            <button type="button" id="yoraDogrulamaKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+            <span class="yora-dogrulama-baslik">@Ui.Text("Yora.DatabaseVerification")</span>
+            <button type="button" id="yoraDogrulamaKapat" class="yora-dogrulama-kapat" aria-label="@Ui.Text("Yora.Close")">✕</button>
         </div>
 
-        <div class="yora-dogrulama-durum" id="yoraDogrulamaDurum">Yükleniyor…</div>
+        <div class="yora-dogrulama-durum" id="yoraDogrulamaDurum">@Ui.Text("Yora.Loading")</div>
 
         <div class="yora-dogrulama-govde" id="yoraDogrulamaGovde" hidden>
             <div class="yora-dogrulama-bolum">
-                <div class="yora-dogrulama-bolum-baslik">GERÇEK TABLOLAR (dokunulmadı)</div>
+                <div class="yora-dogrulama-bolum-baslik">@Ui.Text("Yora.LIVETABLESUntouched")</div>
                 <table class="yora-dogrulama-tablo">
                     <thead>
                         <tr>
-                            <th>Tablo</th>
-                            <th>Koşu Öncesi</th>
-                            <th>Şu An</th>
-                            <th>Fark</th>
-                            <th>Durum</th>
+                            <th>@Ui.Text("Yora.Table")</th>
+                            <th>@Ui.Text("Yora.BeforeRun")</th>
+                            <th>@Ui.Text("Yora.Current")</th>
+                            <th>@Ui.Text("Yora.Difference")</th>
+                            <th>@Ui.Text("Yora.Status")</th>
                         </tr>
                     </thead>
                     <tbody id="yoraDogrulamaGercek"></tbody>
@@ -214,14 +214,14 @@
             </div>
 
             <div class="yora-dogrulama-bolum">
-                <div class="yora-dogrulama-bolum-baslik">GÖLGE TABLOLAR (simülasyon)</div>
+                <div class="yora-dogrulama-bolum-baslik">@Ui.Text("Yora.SHADOWTABLESSimulation")</div>
                 <table class="yora-dogrulama-tablo">
                     <thead>
                         <tr>
-                            <th>Tablo</th>
-                            <th>Koşu Öncesi</th>
-                            <th>Şu An</th>
-                            <th>Fark</th>
+                            <th>@Ui.Text("Yora.Table")</th>
+                            <th>@Ui.Text("Yora.BeforeRun")</th>
+                            <th>@Ui.Text("Yora.Current")</th>
+                            <th>@Ui.Text("Yora.Difference")</th>
                         </tr>
                     </thead>
                     <tbody id="yoraDogrulamaGolge"></tbody>
@@ -230,7 +230,7 @@
         </div>
 
         <div class="yora-dogrulama-alt">
-            <button type="button" id="yoraDogrulamaYenile" class="yora-btn">Yeniden Sorgula</button>
+            <button type="button" id="yoraDogrulamaYenile" class="yora-btn">@Ui.Text("Yora.CheckAgain")</button>
             <span class="yora-dogrulama-zaman" id="yoraDogrulamaZaman"></span>
         </div>
     </div>
@@ -240,18 +240,18 @@
 <div id="yoraKumandaKoduKart" class="yora-kod-katman" hidden>
     <div class="yora-kod-panel">
         <div class="yora-kod-ust">
-            <span class="yora-kod-baslik">Mobil Kumanda</span>
-            <button type="button" id="yoraKodKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+            <span class="yora-kod-baslik">@Ui.Text("Yora.MobileRemote")</span>
+            <button type="button" id="yoraKodKapat" class="yora-dogrulama-kapat" aria-label="@Ui.Text("Yora.Close")">✕</button>
         </div>
 
         <div class="yora-kod-baglanti-panel">
             <a class="yora-btn" href="@Url.Action("Index", "YoraKumanda")" target="_blank" rel="noopener">
-                Kumanda ekranını aç
+                @Ui.Text("Yora.OpenRemote")
             </a>
         </div>
 
         <div class="yora-kod-pin" id="yoraKodPin">— — — —</div>
-        <div class="yora-kod-not" id="yoraKodNot">Kod alınıyor…</div>
+        <div class="yora-kod-not" id="yoraKodNot">@Ui.Text("Yora.GettingCode")</div>
         <div class="yora-kod-eski" id="yoraKodEski" hidden></div>
 
         @* FFB 5.1-ek6 — bağlantı kuruldu bildirimi. Kart uzerinde tam kaplayan
@@ -260,7 +260,7 @@
            kapanir. Kart zaten kapaliysa bu overlay HIC gorunmez (bkz. script). *@
         <div id="yoraKodBaglandi" class="yora-kod-baglandi" hidden>
             <span class="yora-kod-baglandi-ikon" aria-hidden="true">✓</span>
-            <span class="yora-kod-baglandi-metin">Bağlantı kuruldu</span>
+            <span class="yora-kod-baglandi-metin">@Ui.Text("Yora.Connected")</span>
         </div>
     </div>
 </div>
@@ -273,21 +273,21 @@
 *@
 <div id="yoraRaporLoader" class="yora-rapor-loader" hidden>
     <div class="yora-rapor-loader-halka" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="yora-rapor-loader-baslik">KAPANIŞ RAPORU SENTEZLENİYOR</div>
-    <div class="yora-rapor-loader-notu" id="yoraRaporLoaderNot">Koşu sonlandırılıyor, telemetri toplanıyor…</div>
-    <div class="yora-rapor-loader-sure"><span id="yoraRaporLoaderSure">0</span> sn</div>
+    <div class="yora-rapor-loader-baslik">@Ui.Text("Yora.GENERATINGCLOSINGREPORT")</div>
+    <div class="yora-rapor-loader-notu" id="yoraRaporLoaderNot">@Ui.Text("Yora.EndingTheRunAndCollectingTelemetry")</div>
+    <div class="yora-rapor-loader-sure"><span id="yoraRaporLoaderSure">0</span> @Ui.Text("Yora.Sec")</div>
 </div>
 
 <div id="yoraRaporModal" class="yora-rapor-katman" hidden>
     <div class="yora-rapor-panel">
         <div class="yora-rapor-ust">
-            <span class="yora-rapor-baslik">YORA — Kapanış Raporu</span>
+            <span class="yora-rapor-baslik">@Ui.Text("Yora.YORAClosingReport")</span>
             <span class="yora-rapor-kaynak" id="yoraRaporKaynak" hidden></span>
-            <button type="button" id="yoraRaporKapat" class="yora-dogrulama-kapat" aria-label="Kapat">✕</button>
+            <button type="button" id="yoraRaporKapat" class="yora-dogrulama-kapat" aria-label="@Ui.Text("Yora.Close")">✕</button>
         </div>
 
         <div class="yora-rapor-govde" id="yoraRaporGovde">
-            <p class="yora-rapor-bos">Rapor bekleniyor.</p>
+            <p class="yora-rapor-bos">@Ui.Text("Yora.WaitingForReport")</p>
         </div>
 
         <div class="yora-rapor-alt">
@@ -296,9 +296,9 @@
                 <span id="yoraRaporNotionRozetMetin">—</span>
             </div>
             <div class="yora-rapor-butonlar">
-                <button type="button" id="yoraBtnNotionGonder" class="yora-btn yora-btn-rapor">NOTION'A GÖNDER</button>
-                <button type="button" id="yoraBtnRaporKopyala" class="yora-btn">PANOMA KOPYALA</button>
-                <button type="button" id="yoraBtnRaporModalKapat" class="yora-btn">KAPAT</button>
+                <button type="button" id="yoraBtnNotionGonder" class="yora-btn yora-btn-rapor">@Ui.Text("Yora.SENDTONOTION")</button>
+                <button type="button" id="yoraBtnRaporKopyala" class="yora-btn">@Ui.Text("Yora.COPYTOCLIPBOARD")</button>
+                <button type="button" id="yoraBtnRaporModalKapat" class="yora-btn">@Ui.Text("Yora.CloseReportButton")</button>
             </div>
         </div>
     </div>
@@ -306,9 +306,9 @@
 
 @* --------------------------------- TAM EKRAN GERI SAYIM (varsayilan gizli) *@
 <div id="yoraGeriSayim" class="yora-gerisayim-katman" hidden>
-    <div class="yora-gerisayim-baslik">Sahne Başlıyor</div>
+    <div class="yora-gerisayim-baslik">@Ui.Text("Yora.StartingScene")</div>
     <div class="yora-gerisayim-rakam" id="yoraGeriSayimRakam">—</div>
-    <div class="yora-gerisayim-notu" id="yoraGeriSayimNot">Hazırlık tamamlanıyor…</div>
+    <div class="yora-gerisayim-notu" id="yoraGeriSayimNot">@Ui.Text("Yora.FinishingSetup")</div>
 </div>
 
 @*
@@ -519,8 +519,8 @@
 
             function calisiyorMu() {
                 if (!durumEl) { return false; }
-                var metin = (durumEl.textContent || "").trim().toLowerCase();
-                return metin === "calisiyor" || metin === "çalışıyor";
+                var state = durumEl.getAttribute("data-run-state");
+                return state === "calisiyor" || state === "çalışıyor";
             }
 
             // Buton durumu ust bar rozetinden okunur (tek gercek kaynak orasi:
@@ -551,7 +551,7 @@
                     return;
                 }
 
-                eskiEl.textContent = "Önceki kod (" + oncekiPin + ") ARTIK GEÇERSİZ.";
+                eskiEl.textContent = @Html.Raw(Ui.Js("YoraScript.PreviousCode")) + oncekiPin + @Html.Raw(Ui.Js("YoraScript.ISNOLONGERVALID"));
                 eskiEl.hidden = false;
 
                 eskiNotZamanlayici = window.setTimeout(function () {
@@ -563,11 +563,11 @@
                 var onceki = sonPin;
 
                 kartiAc();
-                notEl.textContent = "Kod alınıyor…";
+                notEl.textContent = @Html.Raw(Ui.Js("YoraScript.GettingCode"));
 
                 App.ajaxGonder("/Yora/KumandaKoduUret", {}, btn, function (yanit) {
                     if (!yanit || !yanit.Basarili || !yanit.Veri || !yanit.Veri.pin) {
-                        notEl.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : "Kumanda kodu üretilemedi.";
+                        notEl.textContent = (yanit && yanit.Mesaj) ? yanit.Mesaj : @Html.Raw(Ui.Js("YoraScript.CouldNotGenerateARemoteCode"));
                         return;
                     }
 
@@ -575,8 +575,8 @@
                     pinEl.textContent = sonPin;
 
                     var dakika = yanit.Veri.gecerlilikDakika;
-                    notEl.textContent = "Kumanda ekranını açın ve bu kodu girin" +
-                        (dakika ? " — kod " + dakika + " dakika geçerli." : ".");
+                    notEl.textContent = @Html.Raw(Ui.Js("YoraScript.OpenTheRemoteAndEnterThisCode")) +
+                        (dakika ? @Html.Raw(Ui.Js("YoraScript.CodeValidFor")) + dakika + @Html.Raw(Ui.Js("YoraScript.Minutes")) : ".");
 
                     eskiKodNotu(onceki);
                 });
@@ -585,7 +585,7 @@
             if (window.App && typeof App.ajaxGonder === "function") {
                 btn.addEventListener("click", kodIste);
             } else {
-                btn.title = "site.js yüklü değil, kod üretilemez.";
+                btn.title = @Html.Raw(Ui.Js("YoraScript.SiteJsIsUnavailableACodeCannotBeGenerated"));
             }
 
             if (kapatBtn) { kapatBtn.addEventListener("click", kartiKapat); }

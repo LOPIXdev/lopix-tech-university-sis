@@ -191,8 +191,7 @@ namespace OBSbbs.Yaza.Core
                                     (anahtar ?? "(null)") + ". Reddedildi.");
 
                     return YazaYazmaSonucu.Hata(
-                        "Bu işlem yetki sınırlarımın dışında. Yalnızca bana açıkça izin " +
-                        "verilen iş kurallarını değiştirebilirim.");
+                        Ui.Text("Yaza.CatalogRejected"));
                 }
 
                 // 2) İKİNCİ DOĞRULAMA. Kapı 1'de doğrulanmıştı ama araya zaman
@@ -235,8 +234,7 @@ namespace OBSbbs.Yaza.Core
                                             (tanim.HedefTablo ?? HEDEF_KATALOG) + ".");
 
                             return YazaYazmaSonucu.Hata(
-                                "Değişikliğin uygulanacağı kayıt bulunamadı. " +
-                                "Hiçbir şey değiştirilmedi.");
+                                Ui.Text("Yaza.NoTargetRecord"));
                         }
 
                         // d) Onayla
@@ -276,7 +274,7 @@ namespace OBSbbs.Yaza.Core
                 LogHelper.Hata("[YAZA] Canlı yazma sırasında beklenmeyen hata (anahtar=" +
                                (anahtar ?? "(null)") + "); işlem geri alındı.", ex);
 
-                return YazaYazmaSonucu.Hata("İşlem uygulanamadı: " + ex.Message);
+                return YazaYazmaSonucu.Hata(Ui.Text("Yaza.PromoteFailed"));
             }
         }
 

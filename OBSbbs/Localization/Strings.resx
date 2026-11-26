@@ -5384,4 +5384,2537 @@
   <data name="YourTermGpaHasNotBeenCalculatedYet" xml:space="preserve">
     <value>Your Term GPA has not been calculated yet.</value>
   </data>
+  <data name="Yeda.AccessTheYEDAReaderPanel" xml:space="preserve">
+    <value>Access the YEDA reader panel</value>
+  </data>
+  <data name="Yeda.Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Yeda.WelcomeToThePanel" xml:space="preserve">
+    <value>Welcome to the panel</value>
+  </data>
+  <data name="Yeda.YEDAIsAnIndependentMonitoringLayerForLTUSIS" xml:space="preserve">
+    <value>YEDA is an independent monitoring layer for LTU SIS. It captures HTTP traffic from the pages you visit and uses two AI channels to explain the same request in technical and plain language. LTU SIS continues to operate normally when YEDA is disabled.</value>
+  </data>
+  <data name="Yeda.ActiveSession" xml:space="preserve">
+    <value>Active session:</value>
+  </data>
+  <data name="Yeda.Session" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="Yeda.EndSession" xml:space="preserve">
+    <value>End session</value>
+  </data>
+  <data name="Yeda.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Yeda.YourCurrentRole" xml:space="preserve">
+    <value>Your current role</value>
+  </data>
+  <data name="Yeda.OpensYEDAWithYourCurrentLTUSISRoleAnd" xml:space="preserve">
+    <value>Opens YEDA with your current LTU SIS role and directs you to the corresponding panel. Role selection and authentication are handled by LTU SIS.</value>
+  </data>
+  <data name="Yeda.SignInRequired" xml:space="preserve">
+    <value>Sign-in required</value>
+  </data>
+  <data name="Yeda.SignInToLTUSISFirst" xml:space="preserve">
+    <value>Sign in to LTU SIS first</value>
+  </data>
+  <data name="Yeda.SignInWithYourOwnAccountBeforeOpeningThe" xml:space="preserve">
+    <value>Sign in with your own account before opening the panel. YEDA uses the role in your existing LTU SIS session.</value>
+  </data>
+  <data name="Yeda.GoToSignIn" xml:space="preserve">
+    <value>Go to sign-in</value>
+  </data>
+  <data name="Yeda.ModuleCapabilities" xml:space="preserve">
+    <value>Module capabilities</value>
+  </data>
+  <data name="Yeda.LiveNetworkTelemetry" xml:space="preserve">
+    <value>Live network telemetry</value>
+  </data>
+  <data name="Yeda.EachRequestSRouteDurationAndMaskedParametersAre" xml:space="preserve">
+    <value>Each request’s route, duration and masked parameters are kept in an in-memory ring buffer holding the last 20 requests per session.</value>
+  </data>
+  <data name="Yeda.TwoChannelAIAnalysis" xml:space="preserve">
+    <value>Two-channel AI analysis</value>
+  </data>
+  <data name="Yeda.TheSameRequestIsExplainedInPlainLanguageAnd" xml:space="preserve">
+    <value>The same request is explained in plain language and with technical details such as routes, timing and business rules.</value>
+  </data>
+  <data name="Yeda.RAGSourceReferences" xml:space="preserve">
+    <value>RAG source references</value>
+  </data>
+  <data name="Yeda.AskForASourceToSeeTheRelevantTechnical" xml:space="preserve">
+    <value>Ask for a source to see the relevant technical document and section.</value>
+  </data>
+  <data name="Yeda.AboutThisPanel" xml:space="preserve">
+    <value>About this panel</value>
+  </data>
+  <data name="Yeda.ThePanelShowsTelemetryCollectedInTheCurrentSession" xml:space="preserve">
+    <value>The panel shows telemetry collected in the current session.</value>
+  </data>
+  <data name="Yeda.YEDAHasReadOnlyAccessItCannotCreateUpdate" xml:space="preserve">
+    <value>YEDA has read-only access. It cannot create, update, or delete LTU SIS records.</value>
+  </data>
+  <data name="Yeda.LTUSISBehavesTheSameWhenTheModuleIs" xml:space="preserve">
+    <value>LTU SIS behaves the same when the module is disabled.</value>
+  </data>
+  <data name="Yeda.TelemetryAutomaticallyMasksSensitiveFieldsSuchAsPasswordsAnd" xml:space="preserve">
+    <value>Telemetry automatically masks sensitive fields such as passwords and tokens.</value>
+  </data>
+  <data name="Yeda.YEDAMonitorsAndAnalyzesLTUSISExitingClearsTelemetry" xml:space="preserve">
+    <value>YEDA monitors and analyzes LTU SIS. Exiting clears telemetry for the YEDA session from memory and leaves your LTU SIS session open.</value>
+  </data>
+  <data name="Yeda.YEDAReaderPanelAccess" xml:space="preserve">
+    <value>YEDA — Reader panel access</value>
+  </data>
+  <data name="Yeda.YEDAAssistantAvatar" xml:space="preserve">
+    <value>YEDA assistant avatar</value>
+  </data>
+  <data name="Yeda.SystemMonitoringAndAnalysisAssistantForLTUSISIt" xml:space="preserve">
+    <value>System monitoring and analysis assistant for LTU SIS. It follows activity, explains it in plain and technical language, and consults technical sources when needed.</value>
+  </data>
+  <data name="Yeda.LiveNetworkTelemetry2" xml:space="preserve">
+    <value>Live network telemetry</value>
+  </data>
+  <data name="Yeda.TwoChannelAIAnalysis2" xml:space="preserve">
+    <value>Two-channel AI analysis</value>
+  </data>
+  <data name="Yeda.RAGSourceReferences2" xml:space="preserve">
+    <value>RAG source references</value>
+  </data>
+  <data name="Yeda.TelemetryConsole" xml:space="preserve">
+    <value>Telemetry console</value>
+  </data>
+  <data name="Yeda.ReaderPanel" xml:space="preserve">
+    <value>Reader panel</value>
+  </data>
+  <data name="Yeda.AccessThePanel" xml:space="preserve">
+    <value>Access the panel</value>
+  </data>
+  <data name="Yeda.EnterTheAccessPasswordToContinueToTheReader" xml:space="preserve">
+    <value>Enter the access password to continue to the reader panel.</value>
+  </data>
+  <data name="Yeda.AccessPassword" xml:space="preserve">
+    <value>Access password</value>
+  </data>
+  <data name="Yeda.ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="Yeda.CapsLockIsOn" xml:space="preserve">
+    <value>Caps Lock is on.</value>
+  </data>
+  <data name="Yeda.OpenPanel" xml:space="preserve">
+    <value>Open panel</value>
+  </data>
+  <data name="Yeda.ThePasswordIsForDemoAccessAnLTUSIS" xml:space="preserve">
+    <value>The password is for demo access. An LTU SIS account is still required. YEDA has read-only access to LTU SIS.</value>
+  </data>
+  <data name="Yeda.ToggleTelemetryPanel" xml:space="preserve">
+    <value>Toggle telemetry panel</value>
+  </data>
+  <data name="Yeda.TELEMETRY" xml:space="preserve">
+    <value>TELEMETRY</value>
+  </data>
+  <data name="Yeda.YEDATelemetry" xml:space="preserve">
+    <value>YEDA telemetry</value>
+  </data>
+  <data name="Yeda.Events" xml:space="preserve">
+    <value>events</value>
+  </data>
+  <data name="Yeda.PauseStream" xml:space="preserve">
+    <value>Pause stream</value>
+  </data>
+  <data name="Yeda.ClearList" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="Yeda.ClosePanel" xml:space="preserve">
+    <value>Close panel</value>
+  </data>
+  <data name="Yeda.TheSessionHasEndedReloadThePageAndSign" xml:space="preserve">
+    <value>The session has ended. Reload the page and sign in again.</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENTACTIVE" xml:space="preserve">
+    <value>TEST ENVIRONMENT ACTIVE</value>
+  </data>
+  <data name="Yaza.TimeRemaining" xml:space="preserve">
+    <value>Time remaining:</value>
+  </data>
+  <data name="Yaza.YAZAActivityHistory" xml:space="preserve">
+    <value>YAZA · Activity History</value>
+  </data>
+  <data name="Yaza.ACTIVITYHISTORY" xml:space="preserve">
+    <value>ACTIVITY HISTORY</value>
+  </data>
+  <data name="Yaza.BACKTOCONSOLE" xml:space="preserve">
+    <value>BACK TO CONSOLE</value>
+  </data>
+  <data name="Yaza.NoActivityYet" xml:space="preserve">
+    <value>No activity yet.</value>
+  </data>
+  <data name="Yaza.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Yaza.NaturalLanguageRequest" xml:space="preserve">
+    <value>Natural-language request</value>
+  </data>
+  <data name="Yaza.Setting" xml:space="preserve">
+    <value>Setting</value>
+  </data>
+  <data name="Yaza.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Yaza.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Yaza.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Yaza.RollBack" xml:space="preserve">
+    <value>Roll back</value>
+  </data>
+  <data name="Yaza.YAZASecureConsoleAccess" xml:space="preserve">
+    <value>YAZA · Secure Console Access</value>
+  </data>
+  <data name="Yaza.LTUSISConfigurationAssistant" xml:space="preserve">
+    <value>LTU SIS · Configuration Assistant</value>
+  </data>
+  <data name="Yaza.SECURECONSOLEACCESS" xml:space="preserve">
+    <value>SECURE CONSOLE ACCESS</value>
+  </data>
+  <data name="Yaza.ENTER" xml:space="preserve">
+    <value>ENTER</value>
+  </data>
+  <data name="Yaza.UnauthorizedAccessAttemptsAreLogged" xml:space="preserve">
+    <value>Unauthorized access attempts are logged.</value>
+  </data>
+  <data name="Yaza.YAZAConsole" xml:space="preserve">
+    <value>YAZA · Console</value>
+  </data>
+  <data name="Yaza.CheckingConnection" xml:space="preserve">
+    <value>Checking connection…</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENTACTIVE2" xml:space="preserve">
+    <value>● TEST ENVIRONMENT ACTIVE</value>
+  </data>
+  <data name="Yaza.HISTORY" xml:space="preserve">
+    <value>HISTORY</value>
+  </data>
+  <data name="Yaza.EXIT" xml:space="preserve">
+    <value>EXIT</value>
+  </data>
+  <data name="Yaza.SetTheCreditLimitTo35" xml:space="preserve">
+    <value>Set the credit limit to 35</value>
+  </data>
+  <data name="Yaza.CloseCourseSelection" xml:space="preserve">
+    <value>Close course selection</value>
+  </data>
+  <data name="Yaza.DeleteTheStudentsTable" xml:space="preserve">
+    <value>Delete the students table</value>
+  </data>
+  <data name="Yaza.EnterARequestEnterToSendShiftEnterFor" xml:space="preserve">
+    <value>Enter a request… (Enter to send, Shift+Enter for a new line)</value>
+  </data>
+  <data name="Yaza.SEND" xml:space="preserve">
+    <value>SEND</value>
+  </data>
+  <data name="Yaza.WhatICanChange" xml:space="preserve">
+    <value>What I can change</value>
+  </data>
+  <data name="Yaza.NoBounds" xml:space="preserve">
+    <value>no bounds</value>
+  </data>
+  <data name="Yaza.RecentActivity" xml:space="preserve">
+    <value>Recent activity</value>
+  </data>
+  <data name="Yaza.ICanOnlyChangeSettingsOnThisListDatabase" xml:space="preserve">
+    <value>I can only change settings on this list. Database structure, user accounts and server settings are outside my permissions.</value>
+  </data>
+  <data name="Yaza.YAZATestEnvironment" xml:space="preserve">
+    <value>YAZA · Test Environment</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENT" xml:space="preserve">
+    <value>TEST ENVIRONMENT</value>
+  </data>
+  <data name="Yaza.StudentCourseSelection" xml:space="preserve">
+    <value>Student Course Selection</value>
+  </data>
+  <data name="Yaza.StudentHome" xml:space="preserve">
+    <value>Student Home</value>
+  </data>
+  <data name="Yaza.SignInScreen" xml:space="preserve">
+    <value>Sign-in Screen</value>
+  </data>
+  <data name="Yaza.YouMustSignInToAccessThisScreen" xml:space="preserve">
+    <value>You must sign in to access this screen.</value>
+  </data>
+  <data name="Yaza.NOACTIVETESTSESSION" xml:space="preserve">
+    <value>NO ACTIVE TEST SESSION</value>
+  </data>
+  <data name="Yaza.ThereIsNoActiveYAZASandboxSessionWhenA" xml:space="preserve">
+    <value>There is no active YAZA sandbox session. When a test session starts, this page automatically shows a summary of the change.</value>
+  </data>
+  <data name="Yora.COMMANDCENTER" xml:space="preserve">
+    <value>COMMAND CENTER</value>
+  </data>
+  <data name="Yora.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Yora.Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Yora.WaitsSilentlyForSetupBySkippingTheOneSecond" xml:space="preserve">
+    <value>Waits silently for setup by skipping the one-second countdown updates in Step 2.</value>
+  </data>
+  <data name="Yora.SkipCountdown" xml:space="preserve">
+    <value>⏭ Skip countdown</value>
+  </data>
+  <data name="Yora.StartScene" xml:space="preserve">
+    <value>Start scene ▷</value>
+  </data>
+  <data name="Yora.Stop" xml:space="preserve">
+    <value>Stop ❚❚</value>
+  </data>
+  <data name="Yora.ClearData" xml:space="preserve">
+    <value>Clear data ↺</value>
+  </data>
+  <data name="Yora.Verify" xml:space="preserve">
+    <value>Verify ✔</value>
+  </data>
+  <data name="Yora.RunScenario" xml:space="preserve">
+    <value>Run scenario ▾</value>
+  </data>
+  <data name="Yora.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Yora.YORAStartingOperationsCenter" xml:space="preserve">
+    <value>YORA — Starting Operations Center</value>
+  </data>
+  <data name="Yora.PreparingOperationsCenter" xml:space="preserve">
+    <value>Preparing operations center</value>
+  </data>
+  <data name="Yora.SYSTEMCORE" xml:space="preserve">
+    <value>SYSTEM CORE</value>
+  </data>
+  <data name="Yora.RemoteCommand" xml:space="preserve">
+    <value>Remote command</value>
+  </data>
+  <data name="Yora.ConcurrentUsers" xml:space="preserve">
+    <value>Concurrent users</value>
+  </data>
+  <data name="Yora.OperationsSec" xml:space="preserve">
+    <value>Operations / sec</value>
+  </data>
+  <data name="Yora.AvgLatency" xml:space="preserve">
+    <value>Avg. latency</value>
+  </data>
+  <data name="Yora.P95Latency" xml:space="preserve">
+    <value>P95 latency</value>
+  </data>
+  <data name="Yora.OperationGateUtilization" xml:space="preserve">
+    <value>Operation gate utilization</value>
+  </data>
+  <data name="Yora.LoadAndThroughput" xml:space="preserve">
+    <value>Load and throughput</value>
+  </data>
+  <data name="Yora.WaitingForChartData" xml:space="preserve">
+    <value>Waiting for chart data</value>
+  </data>
+  <data name="Yora.LatencyDistribution" xml:space="preserve">
+    <value>Latency distribution</value>
+  </data>
+  <data name="Yora.YORAAILiveCommentary" xml:space="preserve">
+    <value>YORA AI — Live commentary</value>
+  </data>
+  <data name="Yora.LiveCommentaryAppearsWhenARunStarts" xml:space="preserve">
+    <value>Live commentary appears when a run starts.</value>
+  </data>
+  <data name="Yora.EndsTheCurrentRunGeneratesTheClosingReportWith" xml:space="preserve">
+    <value>Ends the current run, generates the closing report with AI or the local analyst, and opens it in a large-print dialog for projection.</value>
+  </data>
+  <data name="Yora.GETCLOSINGREPORT" xml:space="preserve">
+    <value>GET CLOSING REPORT 🗎</value>
+  </data>
+  <data name="Yora.GeneratesAFourDigitRemoteCodeDuringAnActive" xml:space="preserve">
+    <value>Generates a four-digit remote code during an active run.</value>
+  </data>
+  <data name="Yora.GETREMOTECODE" xml:space="preserve">
+    <value>GET REMOTE CODE ⛶</value>
+  </data>
+  <data name="Yora.StopsTheRunDeletesAllSimulationDataAndInvalidates" xml:space="preserve">
+    <value>Stops the run, deletes all simulation data, and invalidates the remote code and open remote sessions. This action is irreversible.</value>
+  </data>
+  <data name="Yora.RESETSESSION" xml:space="preserve">
+    <value>⚠ RESET SESSION ⚠</value>
+  </data>
+  <data name="Yora.MainFeed" xml:space="preserve">
+    <value>Main feed</value>
+  </data>
+  <data name="Yora.EventsAppearWhenARunStarts" xml:space="preserve">
+    <value>Events appear when a run starts.</value>
+  </data>
+  <data name="Yora.ScenarioFeed" xml:space="preserve">
+    <value>Scenario feed</value>
+  </data>
+  <data name="Yora.CardsAppearAsScenariosRun" xml:space="preserve">
+    <value>Cards appear as scenarios run.</value>
+  </data>
+  <data name="Yora.SecurityFeed" xml:space="preserve">
+    <value>Security feed</value>
+  </data>
+  <data name="Yora.RejectedAttempts" xml:space="preserve">
+    <value>Rejected attempts:</value>
+  </data>
+  <data name="Yora.RejectedAttemptsFromSecurityScenariosAppearHere" xml:space="preserve">
+    <value>Rejected attempts from security scenarios appear here.</value>
+  </data>
+  <data name="Yora.DatabaseVerification" xml:space="preserve">
+    <value>Database verification</value>
+  </data>
+  <data name="Yora.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Yora.LIVETABLESUntouched" xml:space="preserve">
+    <value>LIVE TABLES (untouched)</value>
+  </data>
+  <data name="Yora.Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Yora.BeforeRun" xml:space="preserve">
+    <value>Before run</value>
+  </data>
+  <data name="Yora.Current" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="Yora.Difference" xml:space="preserve">
+    <value>Difference</value>
+  </data>
+  <data name="Yora.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Yora.SHADOWTABLESSimulation" xml:space="preserve">
+    <value>SHADOW TABLES (simulation)</value>
+  </data>
+  <data name="Yora.CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Yora.MobileRemote" xml:space="preserve">
+    <value>Mobile remote</value>
+  </data>
+  <data name="Yora.OpenRemote" xml:space="preserve">
+    <value>Open remote</value>
+  </data>
+  <data name="Yora.GettingCode" xml:space="preserve">
+    <value>Getting code…</value>
+  </data>
+  <data name="Yora.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Yora.GENERATINGCLOSINGREPORT" xml:space="preserve">
+    <value>GENERATING CLOSING REPORT</value>
+  </data>
+  <data name="Yora.EndingTheRunAndCollectingTelemetry" xml:space="preserve">
+    <value>Ending the run and collecting telemetry…</value>
+  </data>
+  <data name="Yora.Sec" xml:space="preserve">
+    <value>sec</value>
+  </data>
+  <data name="Yora.YORAClosingReport" xml:space="preserve">
+    <value>YORA — Closing Report</value>
+  </data>
+  <data name="Yora.WaitingForReport" xml:space="preserve">
+    <value>Waiting for report.</value>
+  </data>
+  <data name="Yora.SENDTONOTION" xml:space="preserve">
+    <value>SEND TO NOTION</value>
+  </data>
+  <data name="Yora.COPYTOCLIPBOARD" xml:space="preserve">
+    <value>COPY TO CLIPBOARD</value>
+  </data>
+  <data name="Yora.StartingScene" xml:space="preserve">
+    <value>Starting scene</value>
+  </data>
+  <data name="Yora.FinishingSetup" xml:space="preserve">
+    <value>Finishing setup…</value>
+  </data>
+  <data name="Yora.YORASignalRDiagnostics" xml:space="preserve">
+    <value>YORA — SignalR Diagnostics</value>
+  </data>
+  <data name="Yora.YORASignalRDiagnostics2" xml:space="preserve">
+    <value>YORA — SignalR Diagnostics</value>
+  </data>
+  <data name="Yora.UseThisScreenToVerifyConnectivityTransportBatchingAnd" xml:space="preserve">
+    <value>Use this screen to verify connectivity, transport, batching and the broadcast pipeline.</value>
+  </data>
+  <data name="Yora.ConnectionStatus" xml:space="preserve">
+    <value>Connection status:</value>
+  </data>
+  <data name="Yora.Connecting2" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Yora.Transport" xml:space="preserve">
+    <value>Transport:</value>
+  </data>
+  <data name="Yora.TestBroadcast100Events" xml:space="preserve">
+    <value>Test broadcast (100 events)</value>
+  </data>
+  <data name="Yora.RunLifecycle" xml:space="preserve">
+    <value>Run lifecycle</value>
+  </data>
+  <data name="Yora.StartRun" xml:space="preserve">
+    <value>Start run</value>
+  </data>
+  <data name="Yora.Stop2" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Yora.RollBackOneClick" xml:space="preserve">
+    <value>Roll back (one click)</value>
+  </data>
+  <data name="Yora.Verify2" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="Yora.TargetConcurrency" xml:space="preserve">
+    <value>Target concurrency:</value>
+  </data>
+  <data name="Yora.ApplyLiveChange" xml:space="preserve">
+    <value>Apply (live change)</value>
+  </data>
+  <data name="Yora.LiveMetrics" xml:space="preserve">
+    <value>Live metrics</value>
+  </data>
+  <data name="Yora.OperationsSec2" xml:space="preserve">
+    <value>Operations/sec</value>
+  </data>
+  <data name="Yora.AvgLatencyMs" xml:space="preserve">
+    <value>Avg. latency (ms)</value>
+  </data>
+  <data name="Yora.P95LatencyMs" xml:space="preserve">
+    <value>P95 latency (ms)</value>
+  </data>
+  <data name="Yora.QueueDepth" xml:space="preserve">
+    <value>Queue depth</value>
+  </data>
+  <data name="Yora.DeadlocksCumulative" xml:space="preserve">
+    <value>Deadlocks (cumulative)</value>
+  </data>
+  <data name="Yora.ClientCounters" xml:space="preserve">
+    <value>Client counters</value>
+  </data>
+  <data name="Yora.PacketsReceived" xml:space="preserve">
+    <value>Packets received:</value>
+  </data>
+  <data name="Yora.EventsReceived" xml:space="preserve">
+    <value>Events received:</value>
+  </data>
+  <data name="Yora.TimeSinceLastPacket" xml:space="preserve">
+    <value>Time since last packet:</value>
+  </data>
+  <data name="Yora.AvgPacketsSec" xml:space="preserve">
+    <value>Avg. packets/sec:</value>
+  </data>
+  <data name="Yora.RawPacketFeedUpTo200Lines" xml:space="preserve">
+    <value>Raw packet feed (up to 200 lines)</value>
+  </data>
+  <data name="Yora.YORARemote" xml:space="preserve">
+    <value>YORA — Remote</value>
+  </data>
+  <data name="Yora.FirstDigitOfTheCode" xml:space="preserve">
+    <value>First digit of the code</value>
+  </data>
+  <data name="Yora.SecondDigitOfTheCode" xml:space="preserve">
+    <value>Second digit of the code</value>
+  </data>
+  <data name="Yora.ThirdDigitOfTheCode" xml:space="preserve">
+    <value>Third digit of the code</value>
+  </data>
+  <data name="Yora.FourthDigitOfTheCode" xml:space="preserve">
+    <value>Fourth digit of the code</value>
+  </data>
+  <data name="Yora.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Yora.YORASystemLoadRemote" xml:space="preserve">
+    <value>YORA — System Load Remote</value>
+  </data>
+  <data name="Yora.WaitingForConnection" xml:space="preserve">
+    <value>Waiting for connection…</value>
+  </data>
+  <data name="Yora.LoadPercentage" xml:space="preserve">
+    <value>Load percentage</value>
+  </data>
+  <data name="Yora.ConcurrentUsersTarget" xml:space="preserve">
+    <value>concurrent users (target)</value>
+  </data>
+  <data name="Yora.Power" xml:space="preserve">
+    <value>—% power</value>
+  </data>
+  <data name="Yora.WaitingForLiveCommentary" xml:space="preserve">
+    <value>Waiting for live commentary…</value>
+  </data>
+  <data name="Yora.OperationsSecond" xml:space="preserve">
+    <value>Operations / second</value>
+  </data>
+  <data name="Yora.SystemStatus" xml:space="preserve">
+    <value>System status</value>
+  </data>
+  <data name="Yora.TheRemoteAdjustsTheLoadLevelTheOperatorRetains" xml:space="preserve">
+    <value>The remote adjusts the load level. The operator retains control of the system.</value>
+  </data>
+  <data name="YedaScript.WhatDidIJustDo" xml:space="preserve">
+    <value>What did I just do?</value>
+  </data>
+  <data name="YedaScript.ExplainTheLastRequest" xml:space="preserve">
+    <value>Explain the last request</value>
+  </data>
+  <data name="YedaScript.WhichPhaseIsThisScreenIn" xml:space="preserve">
+    <value>Which phase is this screen in?</value>
+  </data>
+  <data name="YedaScript.SummarizeTheSession" xml:space="preserve">
+    <value>Summarize the session</value>
+  </data>
+  <data name="YedaScript.ThisSessionHasNoRequestsYetBrowseTheSystem" xml:space="preserve">
+    <value>This session has no requests yet. Browse the system, then ask me a question.</value>
+  </data>
+  <data name="YedaScript.TheMessageCouldNotBeSent" xml:space="preserve">
+    <value>The message could not be sent.</value>
+  </data>
+  <data name="YedaScript.TheAIEngineIsUnavailable" xml:space="preserve">
+    <value>The AI engine is unavailable.</value>
+  </data>
+  <data name="YedaScript.StopListening" xml:space="preserve">
+    <value>Stop listening</value>
+  </data>
+  <data name="YedaScript.ListeningYouCanSpeakNow" xml:space="preserve">
+    <value>Listening… you can speak now</value>
+  </data>
+  <data name="YedaScript.NoSpeechDetectedTryAgain" xml:space="preserve">
+    <value>No speech detected. Try again.</value>
+  </data>
+  <data name="YedaScript.MicrophonePermissionWasDenied" xml:space="preserve">
+    <value>Microphone permission was denied.</value>
+  </data>
+  <data name="YedaScript.NoMicrophoneWasFound" xml:space="preserve">
+    <value>No microphone was found.</value>
+  </data>
+  <data name="YedaScript.SpeechRecognitionNeedsAnInternetConnection" xml:space="preserve">
+    <value>Speech recognition needs an internet connection.</value>
+  </data>
+  <data name="YedaScript.SpeechRecognitionIsUnavailableRightNow" xml:space="preserve">
+    <value>Speech recognition is unavailable right now.</value>
+  </data>
+  <data name="YedaScript.VoiceMessageEnglish" xml:space="preserve">
+    <value>Voice message (English)</value>
+  </data>
+  <data name="YedaScript.ThisBrowserDoesNotSupportVoiceInput" xml:space="preserve">
+    <value>This browser does not support voice input.</value>
+  </data>
+  <data name="YedaScript.OpenYEDAAssistant" xml:space="preserve">
+    <value>Open YEDA assistant</value>
+  </data>
+  <data name="YedaScript.YEDAAssistantChat" xml:space="preserve">
+    <value>YEDA assistant chat</value>
+  </data>
+  <data name="YedaScript.ClearChat" xml:space="preserve">
+    <value>Clear chat</value>
+  </data>
+  <data name="YedaScript.Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="YedaScript.YEDAIsReady" xml:space="preserve">
+    <value>YEDA is ready</value>
+  </data>
+  <data name="YedaScript.AskAboutThisSessionOrPressTheMicrophoneButton" xml:space="preserve">
+    <value>Ask about this session or press the microphone button.</value>
+  </data>
+  <data name="YedaScript.NewMessage" xml:space="preserve">
+    <value>New message ↓</value>
+  </data>
+  <data name="YedaScript.YEDAIsTyping" xml:space="preserve">
+    <value>YEDA is typing</value>
+  </data>
+  <data name="YedaScript.AskAQuestion" xml:space="preserve">
+    <value>Ask a question…</value>
+  </data>
+  <data name="YedaScript.MessageToTheAssistant" xml:space="preserve">
+    <value>Message to the assistant</value>
+  </data>
+  <data name="YedaScript.VoiceMessage" xml:space="preserve">
+    <value>Voice message</value>
+  </data>
+  <data name="YedaScript.Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="YedaScript.TheNotionWriteIsStillInProgressCheckThe" xml:space="preserve">
+    <value>The Notion write is still in progress. Check the page.</value>
+  </data>
+  <data name="YedaScript.SavedToNotion" xml:space="preserve">
+    <value>Saved to Notion.</value>
+  </data>
+  <data name="YedaScript.CouldNotWriteToNotion" xml:space="preserve">
+    <value>Could not write to Notion: </value>
+  </data>
+  <data name="YedaScript.UnknownError" xml:space="preserve">
+    <value>unknown error</value>
+  </data>
+  <data name="YedaScript.CouldNotConnect" xml:space="preserve">
+    <value>Could not connect.</value>
+  </data>
+  <data name="YedaScript.YourSessionHasEndedReloadThePage" xml:space="preserve">
+    <value>Your session has ended. Reload the page.</value>
+  </data>
+  <data name="YedaScript.CouldNotGenerateANote" xml:space="preserve">
+    <value>Could not generate a note.</value>
+  </data>
+  <data name="YedaScript.WritingToNotion" xml:space="preserve">
+    <value>Writing to Notion…</value>
+  </data>
+  <data name="YedaScript.AnErrorOccurred" xml:space="preserve">
+    <value>An error occurred.</value>
+  </data>
+  <data name="YedaScript.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="YedaScript.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="YedaScript.CouldNotCopy" xml:space="preserve">
+    <value>Could not copy</value>
+  </data>
+  <data name="YedaScript.TelemetryEventDetails" xml:space="preserve">
+    <value>Telemetry event details</value>
+  </data>
+  <data name="YedaScript.TelemetryEventDetails2" xml:space="preserve">
+    <value>Telemetry Event Details</value>
+  </data>
+  <data name="YedaScript.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="YedaScript.Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="YedaScript.Method" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="YedaScript.StatusCode" xml:space="preserve">
+    <value>Status code</value>
+  </data>
+  <data name="YedaScript.Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="YedaScript.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="YedaScript.SimulatedRole" xml:space="preserve">
+    <value>Simulated role</value>
+  </data>
+  <data name="YedaScript.AJAXRequest" xml:space="preserve">
+    <value>AJAX request</value>
+  </data>
+  <data name="YedaScript.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="YedaScript.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="YedaScript.SessionID" xml:space="preserve">
+    <value>Session ID</value>
+  </data>
+  <data name="YedaScript.Parameters" xml:space="preserve">
+    <value>Parameters</value>
+  </data>
+  <data name="YedaScript.NoParameters" xml:space="preserve">
+    <value>(no parameters)</value>
+  </data>
+  <data name="YedaScript.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="YedaScript.YourSessionHasEndedReloadThePage2" xml:space="preserve">
+    <value>Your session has ended. Reload the page.</value>
+  </data>
+  <data name="YedaScript.EventUnavailableItMayHaveAgedOutOfThe" xml:space="preserve">
+    <value>Event unavailable. It may have aged out of the buffer.</value>
+  </data>
+  <data name="YedaScript.CouldNotLoadEventDetails" xml:space="preserve">
+    <value>Could not load event details.</value>
+  </data>
+  <data name="YedaScript.ResumeStream" xml:space="preserve">
+    <value>Resume stream</value>
+  </data>
+  <data name="YedaScript.PauseStream" xml:space="preserve">
+    <value>Pause stream</value>
+  </data>
+  <data name="YedaScript.NoTelemetryEventsYet" xml:space="preserve">
+    <value>No telemetry events yet.</value>
+  </data>
+  <data name="YedaScript.HidePassword" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="YedaScript.ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="YazaScript.YOU" xml:space="preserve">
+    <value>YOU</value>
+  </data>
+  <data name="YazaScript.REQUESTREJECTED" xml:space="preserve">
+    <value>REQUEST REJECTED</value>
+  </data>
+  <data name="YazaScript.YourSessionHasEndedReloadThePageAndSign" xml:space="preserve">
+    <value>Your session has ended. Reload the page and sign in again.</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTryAgainShortly" xml:space="preserve">
+    <value>The server is unavailable. Try again shortly.</value>
+  </data>
+  <data name="YazaScript.TheServerReturnedAnEmptyResponse" xml:space="preserve">
+    <value>The server returned an empty response.</value>
+  </data>
+  <data name="YazaScript.TheResponseContainsNoTextToDisplay" xml:space="preserve">
+    <value>The response contains no text to display.</value>
+  </data>
+  <data name="YazaScript.UnknownResponseType" xml:space="preserve">
+    <value>Unknown response type: </value>
+  </data>
+  <data name="YazaScript.PROPOSEDCHANGE" xml:space="preserve">
+    <value>PROPOSED CHANGE</value>
+  </data>
+  <data name="YazaScript.AllowedRange" xml:space="preserve">
+    <value>Allowed range: </value>
+  </data>
+  <data name="YazaScript.AFFECTEDSCREENS" xml:space="preserve">
+    <value>AFFECTED SCREENS</value>
+  </data>
+  <data name="YazaScript.AFFECTEDSOURCEFILES" xml:space="preserve">
+    <value>AFFECTED SOURCE FILES</value>
+  </data>
+  <data name="YazaScript.TechnicalDetails" xml:space="preserve">
+    <value>Technical details</value>
+  </data>
+  <data name="YazaScript.OperationUPDATEOneRowN" xml:space="preserve">
+    <value>Operation: UPDATE (one row)&#10;</value>
+  </data>
+  <data name="YazaScript.ReversibleYesN" xml:space="preserve">
+    <value>Reversible: Yes&#10;</value>
+  </data>
+  <data name="YazaScript.ProposalSource" xml:space="preserve">
+    <value>Proposal source: </value>
+  </data>
+  <data name="YazaScript.ThisOperationIsWithinMyPermissions" xml:space="preserve">
+    <value>✓ This operation is within my permissions. </value>
+  </data>
+  <data name="YazaScript.TheDatabaseStructureWillRemainIntact" xml:space="preserve">
+    <value>The database structure will remain intact.</value>
+  </data>
+  <data name="YazaScript.ApplyInTestEnvironment" xml:space="preserve">
+    <value>Apply in test environment</value>
+  </data>
+  <data name="YazaScript.TheProposalWasReceivedButThePreviewCouldNot" xml:space="preserve">
+    <value>The proposal was received, but the preview could not be displayed. </value>
+  </data>
+  <data name="YazaScript.TheProposalWasDiscarded" xml:space="preserve">
+    <value>The proposal was discarded.</value>
+  </data>
+  <data name="YazaScript.ThisProposalIsNoLongerValid" xml:space="preserve">
+    <value>This proposal is no longer valid.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentURLIsUnavailable" xml:space="preserve">
+    <value>The test environment URL is unavailable.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentCouldNotStartTryAgain" xml:space="preserve">
+    <value>The test environment could not start. Try again.</value>
+  </data>
+  <data name="YazaScript.TheProposalWasAppliedInTheTestEnvironment" xml:space="preserve">
+    <value>The proposal was applied in the test environment.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentCouldNotStartTryAgainShortly" xml:space="preserve">
+    <value>The test environment could not start. Try again shortly.</value>
+  </data>
+  <data name="YazaScript.TESTENVIRONMENTACTIVE" xml:space="preserve">
+    <value>TEST ENVIRONMENT ACTIVE</value>
+  </data>
+  <data name="YazaScript.TheChangeWasAppliedInTheTestEnvironment" xml:space="preserve">
+    <value>The change was applied in the test environment. </value>
+  </data>
+  <data name="YazaScript.ItHasNotBeenWrittenToTheDatabaseUse" xml:space="preserve">
+    <value>It has not been written to the database. Use the link below to test on the live screens.</value>
+  </data>
+  <data name="YazaScript.OpenTestEnvironment" xml:space="preserve">
+    <value>Open test environment</value>
+  </data>
+  <data name="YazaScript.PromoteToLive" xml:space="preserve">
+    <value>Promote to live</value>
+  </data>
+  <data name="YazaScript.CancelTest" xml:space="preserve">
+    <value>Cancel test</value>
+  </data>
+  <data name="YazaScript.ClearTestData" xml:space="preserve">
+    <value>Clear test data</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentIsActiveTheChangeWasNot" xml:space="preserve">
+    <value>The test environment is active. The change was not written to the database.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionExpiredAndThePreviousSettingWas" xml:space="preserve">
+    <value>The test session expired and the previous setting was restored automatically.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionClosedAndThePreviousSettingWas" xml:space="preserve">
+    <value>The test session closed and the previous setting was restored.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionEndedAndThePreviousSettingWas" xml:space="preserve">
+    <value>The test session ended and the previous setting was restored. </value>
+  </data>
+  <data name="YazaScript.NoDatabaseChangesWereMade" xml:space="preserve">
+    <value>No database changes were made.</value>
+  </data>
+  <data name="YazaScript.ThisTestSessionIsNoLongerValid" xml:space="preserve">
+    <value>This test session is no longer valid.</value>
+  </data>
+  <data name="YazaScript.TheTestDataCleanupURLIsUnavailable" xml:space="preserve">
+    <value>The test data cleanup URL is unavailable.</value>
+  </data>
+  <data name="YazaScript.TestRecordsCleared" xml:space="preserve">
+    <value>Test records cleared.</value>
+  </data>
+  <data name="YazaScript.TestDataCouldNotBeCleared" xml:space="preserve">
+    <value>Test data could not be cleared.</value>
+  </data>
+  <data name="YazaScript.TestDataCouldNotBeClearedTryAgain" xml:space="preserve">
+    <value>Test data could not be cleared. Try again.</value>
+  </data>
+  <data name="YazaScript.TheLivePromotionURLIsUnavailable" xml:space="preserve">
+    <value>The live promotion URL is unavailable.</value>
+  </data>
+  <data name="YazaScript.CouldNotPromoteToLive" xml:space="preserve">
+    <value>Could not promote to live</value>
+  </data>
+  <data name="YazaScript.TheChangeCouldNotBePromotedToLive" xml:space="preserve">
+    <value>The change could not be promoted to live. </value>
+  </data>
+  <data name="YazaScript.TheDatabaseIsUnchangedResolveTheIssueAndTry" xml:space="preserve">
+    <value>The database is unchanged. Resolve the issue and try again.</value>
+  </data>
+  <data name="YazaScript.SessionEnded" xml:space="preserve">
+    <value>Session ended</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTheChangeWasNotApplied" xml:space="preserve">
+    <value>The server is unavailable. The change was not applied. </value>
+  </data>
+  <data name="YazaScript.TryAgainShortly" xml:space="preserve">
+    <value>Try again shortly.</value>
+  </data>
+  <data name="YazaScript.ERROR" xml:space="preserve">
+    <value>ERROR</value>
+  </data>
+  <data name="YazaScript.ROLLBACKINCOMPLETE" xml:space="preserve">
+    <value>ROLLBACK INCOMPLETE</value>
+  </data>
+  <data name="YazaScript.TheChangeMayStillBeACTIVEInTheDatabase" xml:space="preserve">
+    <value>The change may still be ACTIVE in the database. </value>
+  </data>
+  <data name="YazaScript.ContactTheSystemAdministratorForManualRollback" xml:space="preserve">
+    <value>Contact the system administrator. For manual rollback, </value>
+  </data>
+  <data name="YazaScript.PassTheCommandBelowToAnAuthorizedPerson" xml:space="preserve">
+    <value>pass the command below to an authorized person:</value>
+  </data>
+  <data name="YazaScript.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="YazaScript.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="YazaScript.KeepThisTabOpen" xml:space="preserve">
+    <value>Keep this tab open.</value>
+  </data>
+  <data name="YazaScript.OpenTheSystemInANewTabAndCheck" xml:space="preserve">
+    <value>Open the system in a new tab and check the change.</value>
+  </data>
+  <data name="YazaScript.ConfirmBelowIfTheChangeWorksAsExpectedOtherwise" xml:space="preserve">
+    <value>Confirm below if the change works as expected. Otherwise, roll it back.</value>
+  </data>
+  <data name="YazaScript.OpenSystemInANewTab" xml:space="preserve">
+    <value>Open system in a new tab</value>
+  </data>
+  <data name="YazaScript.DatabaseVerification" xml:space="preserve">
+    <value>Database verification</value>
+  </data>
+  <data name="YazaScript.ExpectedResult" xml:space="preserve">
+    <value>-- Expected result: </value>
+  </data>
+  <data name="YazaScript.LIVEAWAITINGCONFIRMATION" xml:space="preserve">
+    <value>LIVE — AWAITING CONFIRMATION</value>
+  </data>
+  <data name="YazaScript.AutomaticRollback" xml:space="preserve">
+    <value>Automatic rollback: --:--</value>
+  </data>
+  <data name="YazaScript.TheChangeWasWrittenToTheLiveDatabaseAnd" xml:space="preserve">
+    <value>The change was written to the live database and is active. </value>
+  </data>
+  <data name="YazaScript.ConfirmToKeepItPermanently" xml:space="preserve">
+    <value>Confirm to keep it permanently. </value>
+  </data>
+  <data name="YazaScript.WhenTheTimerExpiresThePreviousValueIsRestored" xml:space="preserve">
+    <value>When the timer expires, the previous value is restored automatically.</value>
+  </data>
+  <data name="YazaScript.ConfirmPermanently" xml:space="preserve">
+    <value>Confirm permanently</value>
+  </data>
+  <data name="YazaScript.RollBack" xml:space="preserve">
+    <value>Roll back</value>
+  </data>
+  <data name="YazaScript.TheChangeIsNowLive" xml:space="preserve">
+    <value>The change is now live. </value>
+  </data>
+  <data name="YazaScript.UseTheSidePanelToConfirmOrRollIt" xml:space="preserve">
+    <value>Use the side panel to confirm or roll it back.</value>
+  </data>
+  <data name="YazaScript.TheChangeWasConfirmedPermanently" xml:space="preserve">
+    <value>The change was confirmed permanently.</value>
+  </data>
+  <data name="YazaScript.ConfirmationCouldNotBeCompleted" xml:space="preserve">
+    <value>Confirmation could not be completed.</value>
+  </data>
+  <data name="YazaScript.ConfirmationCouldNotBeCompletedTryAgain" xml:space="preserve">
+    <value>Confirmation could not be completed. Try again.</value>
+  </data>
+  <data name="YazaScript.TheChangeWasRolledBackAndThePreviousValue" xml:space="preserve">
+    <value>The change was rolled back and the previous value was restored.</value>
+  </data>
+  <data name="YazaScript.AutomaticRollback2" xml:space="preserve">
+    <value>Automatic rollback: </value>
+  </data>
+  <data name="YazaScript.TheChangeRollsBackAutomaticallyIfYouDoNot" xml:space="preserve">
+    <value>The change rolls back automatically if you do not confirm.</value>
+  </data>
+  <data name="YazaScript.TheConfirmationPeriodExpiredTheSystemAutomatically" xml:space="preserve">
+    <value>The confirmation period expired. The system automatically </value>
+  </data>
+  <data name="YazaScript.RolledBackTheChangeAndRestoredThePreviousValue" xml:space="preserve">
+    <value>rolled back the change and restored the previous value.</value>
+  </data>
+  <data name="YazaScript.WRITTENAPPROVAL" xml:space="preserve">
+    <value>WRITTEN APPROVAL</value>
+  </data>
+  <data name="YazaScript.TESTENVIRONMENT" xml:space="preserve">
+    <value>TEST ENVIRONMENT</value>
+  </data>
+  <data name="YazaScript.LIVEVERIFICATION" xml:space="preserve">
+    <value>LIVE VERIFICATION</value>
+  </data>
+  <data name="YazaScript.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="YazaScript.Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="YazaScript.CouldNotLoadTheCatalog" xml:space="preserve">
+    <value>Could not load the catalog.</value>
+  </data>
+  <data name="YazaScript.NoBounds" xml:space="preserve">
+    <value>no bounds</value>
+  </data>
+  <data name="YazaScript.ActiveOperation" xml:space="preserve">
+    <value>Active operation: </value>
+  </data>
+  <data name="YazaScript.AnOperationInProgressWasFoundAndRestored" xml:space="preserve">
+    <value>An operation in progress was found and restored.</value>
+  </data>
+  <data name="YazaScript.RollingBack" xml:space="preserve">
+    <value>Rolling back…</value>
+  </data>
+  <data name="YazaScript.CouldNotRollBackReloadThePageAndTry" xml:space="preserve">
+    <value>Could not roll back. Reload the page and try again.</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTryAgainShortly2" xml:space="preserve">
+    <value>The server is unavailable. Try again shortly.</value>
+  </data>
+  <data name="YoraScript.OperationGateUtilization" xml:space="preserve">
+    <value>Operation gate utilization</value>
+  </data>
+  <data name="YoraScript.LOADRISING" xml:space="preserve">
+    <value>LOAD RISING</value>
+  </data>
+  <data name="YoraScript.SYSTEMUNDERPRESSURE" xml:space="preserve">
+    <value>SYSTEM UNDER PRESSURE</value>
+  </data>
+  <data name="YoraScript.CRITICALPRESSURE" xml:space="preserve">
+    <value>CRITICAL PRESSURE</value>
+  </data>
+  <data name="YoraScript.PreparingSystem" xml:space="preserve">
+    <value>Preparing system…</value>
+  </data>
+  <data name="YoraScript.StartingScene" xml:space="preserve">
+    <value>Starting scene</value>
+  </data>
+  <data name="YoraScript.LiveCommentaryAppearsWhenARunStarts" xml:space="preserve">
+    <value>Live commentary appears when a run starts.</value>
+  </data>
+  <data name="YoraScript.Users" xml:space="preserve">
+    <value>— users</value>
+  </data>
+  <data name="YoraScript.Users2" xml:space="preserve">
+    <value> users</value>
+  </data>
+  <data name="YoraScript.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="YoraScript.INFO" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="YoraScript.RULE" xml:space="preserve">
+    <value>RULE</value>
+  </data>
+  <data name="YoraScript.ERROR" xml:space="preserve">
+    <value>ERROR</value>
+  </data>
+  <data name="YoraScript.CRITICAL" xml:space="preserve">
+    <value>CRITICAL</value>
+  </data>
+  <data name="YoraScript.Summary" xml:space="preserve">
+    <value>(summary)</value>
+  </data>
+  <data name="YoraScript.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="YoraScript.Passed" xml:space="preserve">
+    <value>Passed</value>
+  </data>
+  <data name="YoraScript.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="YoraScript.ConcurrentUsers" xml:space="preserve">
+    <value>Concurrent users</value>
+  </data>
+  <data name="YoraScript.OperationsSec" xml:space="preserve">
+    <value>Operations / sec</value>
+  </data>
+  <data name="YoraScript.QueueDepth" xml:space="preserve">
+    <value>Queue depth</value>
+  </data>
+  <data name="YoraScript.Queue" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="YoraScript.EventsAppearWhenARunStarts" xml:space="preserve">
+    <value>Events appear when a run starts.</value>
+  </data>
+  <data name="YoraScript.CardsAppearAsScenariosRun" xml:space="preserve">
+    <value>Cards appear as scenarios run.</value>
+  </data>
+  <data name="YoraScript.RejectedAttemptsFromSecurityScenariosAppearHere" xml:space="preserve">
+    <value>Rejected attempts from security scenarios appear here.</value>
+  </data>
+  <data name="YoraScript.QueryingLiveTables" xml:space="preserve">
+    <value>Querying live tables…</value>
+  </data>
+  <data name="YoraScript.CouldNotRetrieveVerificationResults" xml:space="preserve">
+    <value>Could not retrieve verification results.</value>
+  </data>
+  <data name="YoraScript.DersSecimleriRowCount" xml:space="preserve">
+    <value>DersSecimleri row count</value>
+  </data>
+  <data name="YoraScript.DerslerDoluKontenjanTotal" xml:space="preserve">
+    <value>Dersler DoluKontenjan total</value>
+  </data>
+  <data name="YoraScript.IslemLoglariRowCount" xml:space="preserve">
+    <value>IslemLoglari row count</value>
+  </data>
+  <data name="YoraScript.EXPECTEDDIFFERENCE" xml:space="preserve">
+    <value>EXPECTED DIFFERENCE</value>
+  </data>
+  <data name="YoraScript.UNCHANGED" xml:space="preserve">
+    <value>UNCHANGED</value>
+  </data>
+  <data name="YoraScript.CHANGED" xml:space="preserve">
+    <value>CHANGED</value>
+  </data>
+  <data name="YoraScript.ExpectedChangeInIslemLoglariComesFromTheTwoRun" xml:space="preserve">
+    <value>Expected change in IslemLoglari comes from the two run start/end records and the live core audit records recorded by the security scenarios.</value>
+  </data>
+  <data name="YoraScript.NoRunBaselineIsAvailableOnlyCurrentCountsAre" xml:space="preserve">
+    <value>No run baseline is available. Only current counts are shown.</value>
+  </data>
+  <data name="YoraScript.WARNINGDersSecimleriOrDoluKontenjanChangedUnexpectedlyDuringYORAActivity" xml:space="preserve">
+    <value>WARNING — DersSecimleri or DoluKontenjan changed unexpectedly during YORA activity.</value>
+  </data>
+  <data name="YoraScript.LastChecked" xml:space="preserve">
+    <value>Last checked: </value>
+  </data>
+  <data name="YoraScript.NoScenarios" xml:space="preserve">
+    <value>No scenarios.</value>
+  </data>
+  <data name="YoraScript.CouldNotLoadTheList" xml:space="preserve">
+    <value>Could not load the list.</value>
+  </data>
+  <data name="YoraScript.Run" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="YoraScript.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="YoraScript.YourSessionHasEndedReloadThePage" xml:space="preserve">
+    <value>Your session has ended. Reload the page.</value>
+  </data>
+  <data name="YoraScript.EndingTheRunAndCollectingTelemetry" xml:space="preserve">
+    <value>Ending the run and collecting telemetry…</value>
+  </data>
+  <data name="YoraScript.GeneratingClosingReport" xml:space="preserve">
+    <value>Generating closing report…</value>
+  </data>
+  <data name="YoraScript.TheAIAnalystIsWritingTheReportThisCan" xml:space="preserve">
+    <value>The AI analyst is writing the report. This can take 30–90 seconds.</value>
+  </data>
+  <data name="YoraScript.ReportGenerationTimedOut" xml:space="preserve">
+    <value>Report generation timed out.</value>
+  </data>
+  <data name="YoraScript.CouldNotGenerateTheClosingReport" xml:space="preserve">
+    <value>Could not generate the closing report.</value>
+  </data>
+  <data name="YoraScript.ClosingReportReady" xml:space="preserve">
+    <value>Closing report ready.</value>
+  </data>
+  <data name="YoraScript.YORACommentaryAI" xml:space="preserve">
+    <value>YORA commentary · AI</value>
+  </data>
+  <data name="YoraScript.LOCALANALYST" xml:space="preserve">
+    <value>LOCAL ANALYST</value>
+  </data>
+  <data name="YoraScript.GenerateAClosingReportFirst" xml:space="preserve">
+    <value>Generate a closing report first.</value>
+  </data>
+  <data name="YoraScript.SendingToNotion" xml:space="preserve">
+    <value>Sending to Notion…</value>
+  </data>
+  <data name="YoraScript.TheNotionRequestTimedOut" xml:space="preserve">
+    <value>The Notion request timed out.</value>
+  </data>
+  <data name="YoraScript.CouldNotSendToNotion" xml:space="preserve">
+    <value>Could not send to Notion.</value>
+  </data>
+  <data name="YoraScript.COPIED" xml:space="preserve">
+    <value>COPIED ✓</value>
+  </data>
+  <data name="YoraScript.SignalRCouldNotBeLoaded" xml:space="preserve">
+    <value>SignalR could not be loaded</value>
+  </data>
+  <data name="YoraScript.Reconnecting" xml:space="preserve">
+    <value>Reconnecting…</value>
+  </data>
+  <data name="YoraScript.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="YoraScript.Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="YoraScript.CouldNotConnect" xml:space="preserve">
+    <value>Could not connect</value>
+  </data>
+  <data name="YoraScript.ConfirmRollback" xml:space="preserve">
+    <value>Confirm rollback</value>
+  </data>
+  <data name="YoraScript.TheCurrentRunWillStopAClosingSummaryWill" xml:space="preserve">
+    <value>The current run will stop, a closing summary will be collected and all shadow simulation data will be deleted. Live tables are untouched. Continue?</value>
+  </data>
+  <data name="YoraScript.ConfirmSessionReset" xml:space="preserve">
+    <value>Confirm session reset</value>
+  </data>
+  <data name="YoraScript.ThisStopsTheCurrentRunDeletesAllSimulationData" xml:space="preserve">
+    <value>This stops the current run, deletes all simulation data, and invalidates the remote code and open remote sessions. This action is irreversible. Continue?</value>
+  </data>
+  <data name="YoraScript.ESTABLISHINGNETWORKCONNECTION" xml:space="preserve">
+    <value>ESTABLISHING NETWORK CONNECTION</value>
+  </data>
+  <data name="YoraScript.LOADINGSHADOWTABLES" xml:space="preserve">
+    <value>LOADING SHADOW TABLES</value>
+  </data>
+  <data name="YoraScript.TELEMETRYENGINEACTIVE" xml:space="preserve">
+    <value>TELEMETRY ENGINE ACTIVE</value>
+  </data>
+  <data name="YoraScript.CONNECTINGAICOMMENTATOR" xml:space="preserve">
+    <value>CONNECTING AI COMMENTATOR</value>
+  </data>
+  <data name="YoraScript.COMMANDBRIDGESYNCHRONIZED" xml:space="preserve">
+    <value>COMMAND BRIDGE SYNCHRONIZED</value>
+  </data>
+  <data name="YoraScript.SYSTEMREADY" xml:space="preserve">
+    <value>SYSTEM READY</value>
+  </data>
+  <data name="YoraScript.VideoAutoplayWasBlockedTheSilentSequenceWillContinue" xml:space="preserve">
+    <value>Video autoplay was blocked. The silent sequence will continue.</value>
+  </data>
+  <data name="YoraScript.Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="YoraScript.PreviousCode" xml:space="preserve">
+    <value>Previous code (</value>
+  </data>
+  <data name="YoraScript.ISNOLONGERVALID" xml:space="preserve">
+    <value>) IS NO LONGER VALID.</value>
+  </data>
+  <data name="YoraScript.GettingCode" xml:space="preserve">
+    <value>Getting code…</value>
+  </data>
+  <data name="YoraScript.CouldNotGenerateARemoteCode" xml:space="preserve">
+    <value>Could not generate a remote code.</value>
+  </data>
+  <data name="YoraScript.OpenTheRemoteAndEnterThisCode" xml:space="preserve">
+    <value>Open the remote and enter this code</value>
+  </data>
+  <data name="YoraScript.CodeValidFor" xml:space="preserve">
+    <value> — code valid for </value>
+  </data>
+  <data name="YoraScript.Minutes" xml:space="preserve">
+    <value> minutes.</value>
+  </data>
+  <data name="YoraScript.SiteJsIsUnavailableACodeCannotBeGenerated" xml:space="preserve">
+    <value>site.js is unavailable. A code cannot be generated.</value>
+  </data>
+  <data name="YoraScript.Student" xml:space="preserve">
+    <value>Student:</value>
+  </data>
+  <data name="YoraScript.RoundTrip" xml:space="preserve">
+    <value>Round trip: </value>
+  </data>
+  <data name="YoraScript.MsServerUTC" xml:space="preserve">
+    <value> ms (server UTC: </value>
+  </data>
+  <data name="YoraScript.Passed2" xml:space="preserve">
+    <value> (passed=</value>
+  </data>
+  <data name="YoraScript.Failed2" xml:space="preserve">
+    <value>, failed=</value>
+  </data>
+  <data name="YoraScript.RECENTLOGS" xml:space="preserve">
+    <value>RECENT LOGS (</value>
+  </data>
+  <data name="YoraScript.Entries" xml:space="preserve">
+    <value> entries)</value>
+  </data>
+  <data name="YoraScript.EventsReceived" xml:space="preserve">
+    <value> events received.</value>
+  </data>
+  <data name="YoraScript.STATUSEVENT" xml:space="preserve">
+    <value>STATUS EVENT: </value>
+  </data>
+  <data name="YoraScript.ConnectionEstablished" xml:space="preserve">
+    <value>Connection established.</value>
+  </data>
+  <data name="YoraScript.CouldNotConnect2" xml:space="preserve">
+    <value>Could not connect.</value>
+  </data>
+  <data name="YoraScript.Reconnecting2" xml:space="preserve">
+    <value>Reconnecting</value>
+  </data>
+  <data name="YoraScript.Reconnecting3" xml:space="preserve">
+    <value>Reconnecting…</value>
+  </data>
+  <data name="YoraScript.Reconnected" xml:space="preserve">
+    <value>Reconnected.</value>
+  </data>
+  <data name="YoraScript.ConnectionLost" xml:space="preserve">
+    <value>Connection lost.</value>
+  </data>
+  <data name="YoraScript.Measuring" xml:space="preserve">
+    <value>Measuring…</value>
+  </data>
+  <data name="YoraScript.Sending" xml:space="preserve">
+    <value>Sending…</value>
+  </data>
+  <data name="YoraScript.ScenarioName" xml:space="preserve">
+    <value>Scenario name:</value>
+  </data>
+  <data name="YoraScript.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="YoraScript.Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="YoraScript.Verification" xml:space="preserve">
+    <value>Verification</value>
+  </data>
+  <data name="YoraScript.Applying" xml:space="preserve">
+    <value>Applying…</value>
+  </data>
+  <data name="YoraScript.Running2" xml:space="preserve">
+    <value>, running=</value>
+  </data>
+  <data name="YoraScript.GateQueue" xml:space="preserve">
+    <value>, gate queue=</value>
+  </data>
+  <data name="YoraScript.EnterAllFourDigitsOfTheCode" xml:space="preserve">
+    <value>Enter all four digits of the code.</value>
+  </data>
+  <data name="YoraScript.InvalidCodeTryAgain" xml:space="preserve">
+    <value>Invalid code. Try again.</value>
+  </data>
+  <data name="YoraScript.CouldNotConnectTryAgain" xml:space="preserve">
+    <value>Could not connect. Try again.</value>
+  </data>
+  <data name="YoraScript.WaitingForLiveCommentary" xml:space="preserve">
+    <value>Waiting for live commentary…</value>
+  </data>
+  <data name="YoraScript.CALM" xml:space="preserve">
+    <value>CALM</value>
+  </data>
+  <data name="YoraScript.BUSY" xml:space="preserve">
+    <value>BUSY</value>
+  </data>
+  <data name="YoraScript.UNDERPRESSURE" xml:space="preserve">
+    <value>UNDER PRESSURE</value>
+  </data>
+  <data name="YoraScript.TheSimulationHasFinishedAndTheCodeHasExpired" xml:space="preserve">
+    <value>The simulation has finished and the code has expired.</value>
+  </data>
+  <data name="YoraScript.PreparingTheSimulation" xml:space="preserve">
+    <value>Preparing the simulation…</value>
+  </data>
+  <data name="YoraScript.ARunHasNotStartedYet" xml:space="preserve">
+    <value>A run has not started yet.</value>
+  </data>
+  <data name="YoraScript.ASystemErrorOccurred" xml:space="preserve">
+    <value>A system error occurred.</value>
+  </data>
+  <data name="YoraScript.TheRemoteIsCurrentlyDisabled" xml:space="preserve">
+    <value>The remote is currently disabled.</value>
+  </data>
+  <data name="YoraScript.TheSimulationIsCompleteANewCodeIsRequired" xml:space="preserve">
+    <value>The simulation is complete. A new code is required.</value>
+  </data>
+  <data name="YoraScript.YourSessionHasExpiredEnterTheCodeAgain" xml:space="preserve">
+    <value>Your session has expired. Enter the code again.</value>
+  </data>
+  <data name="Yeda.ContinueAs" xml:space="preserve">
+    <value>Continue as {0}</value>
+  </data>
+  <data name="Yeda.InvalidPassword" xml:space="preserve">
+    <value>Wrong password. Attempts remaining: {0}.</value>
+  </data>
+  <data name="Yeda.TooManyAttempts" xml:space="preserve">
+    <value>Too many incorrect attempts. Reload the page and try again.</value>
+  </data>
+  <data name="Yeda.AiDisabled" xml:space="preserve">
+    <value>YEDA AI is disabled.</value>
+  </data>
+  <data name="Yeda.AiMissingKey" xml:space="preserve">
+    <value>YEDA has no configured API key.</value>
+  </data>
+  <data name="Yeda.AiEmptyResult" xml:space="preserve">
+    <value>The AI provider returned an empty result.</value>
+  </data>
+  <data name="Yeda.AiUnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="Yeda.AiEmptyInput" xml:space="preserve">
+    <value>There is no text to send.</value>
+  </data>
+  <data name="Yeda.QuestionLength" xml:space="preserve">
+    <value>Enter a question within the length limit.</value>
+  </data>
+  <data name="Yeda.AiBusy" xml:space="preserve">
+    <value>YEDA is still thinking. Try again shortly.</value>
+  </data>
+  <data name="Yeda.NoteRateLimit" xml:space="preserve">
+    <value>A note was just requested.</value>
+  </data>
+  <data name="Yeda.NoteFailed" xml:space="preserve">
+    <value>Could not generate a note.</value>
+  </data>
+  <data name="Yeda.NotePending" xml:space="preserve">
+    <value>The note is ready. Writing to Notion…</value>
+  </data>
+  <data name="Yeda.NoteReady" xml:space="preserve">
+    <value>The note is ready.</value>
+  </data>
+  <data name="Yeda.NotionFailed" xml:space="preserve">
+    <value>Could not write to Notion.</value>
+  </data>
+  <data name="YedaScript.SessionRequestPrompt" xml:space="preserve">
+    <value>Requests monitored this session: {0}. Type a question or press the microphone button.</value>
+  </data>
+  <data name="YedaScript.SessionRequestReady" xml:space="preserve">
+    <value>YEDA is ready. Requests monitored this session: {0}.</value>
+  </data>
+  <data name="YedaScript.Online" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="YedaScript.SourcesPrefix" xml:space="preserve">
+    <value>Sources: </value>
+  </data>
+  <data name="YedaScript.RoleStudent" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="YedaScript.RoleInstructor" xml:space="preserve">
+    <value>Instructor</value>
+  </data>
+  <data name="YedaScript.RoleAdmin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="Yaza.Welcome" xml:space="preserve">
+    <value>I’m YAZA, the configuration assistant. Choose a suggestion to fill in a supported Turkish command. The side panel lists the settings I can change.</value>
+  </data>
+  <data name="Yaza.RequestLabel" xml:space="preserve">
+    <value>Request to YAZA</value>
+  </data>
+  <data name="Yaza.ConsolePassword" xml:space="preserve">
+    <value>Console access password</value>
+  </data>
+  <data name="Yaza.AccessDenied" xml:space="preserve">
+    <value>Access denied.</value>
+  </data>
+  <data name="Yaza.TooManyAttempts" xml:space="preserve">
+    <value>Too many failed attempts. Try again later.</value>
+  </data>
+  <data name="Yaza.RangePrefix" xml:space="preserve">
+    <value>range: </value>
+  </data>
+  <data name="Yaza.SandboxWarning" xml:space="preserve">
+    <value>The links below open live screens. Only the setting under test is temporarily overridden. Actions you take in this session write to the live database. Use the designated test account.</value>
+  </data>
+  <data name="YazaScript.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="YazaScript.CodePrefix" xml:space="preserve">
+    <value>code: </value>
+  </data>
+  <data name="YazaScript.RangePrefix" xml:space="preserve">
+    <value>range: </value>
+  </data>
+  <data name="YazaScript.Discarded" xml:space="preserve">
+    <value>CANCELLED</value>
+  </data>
+  <data name="Yora.DatabaseVerificationButton" xml:space="preserve">
+    <value>DATABASE VERIFICATION 🔍︎</value>
+  </data>
+  <data name="Yora.CloseReportButton" xml:space="preserve">
+    <value>CLOSE</value>
+  </data>
+  <data name="Yora.RemoteBrand" xml:space="preserve">
+    <value>YORA REMOTE</value>
+  </data>
+  <data name="YazaScript.SandboxValuePrefix" xml:space="preserve">
+    <value>test environment: </value>
+  </data>
+  <data name="Yora.CommandCenterTitle" xml:space="preserve">
+    <value>Command Center</value>
+  </data>
+  <data name="Yora.RemoteCodeInstruction" xml:space="preserve">
+    <value>Enter the four-digit code shown on the screen.</value>
+  </data>
+  <data name="YoraScript.RunReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="YoraScript.RunPreparing" xml:space="preserve">
+    <value>Preparing</value>
+  </data>
+  <data name="YoraScript.RunRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="YoraScript.RunStopping" xml:space="preserve">
+    <value>Stopping</value>
+  </data>
+  <data name="YoraScript.RunStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="YoraScript.RunComplete" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="YoraScript.RunError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="YoraScript.SourceLocal" xml:space="preserve">
+    <value>local</value>
+  </data>
+  <data name="YoraScript.AverageLatency" xml:space="preserve">
+    <value>Avg. latency (ms)</value>
+  </data>
+  <data name="YoraScript.P95Latency" xml:space="preserve">
+    <value>P95 latency (ms)</value>
+  </data>
+  <data name="YoraScript.Latency" xml:space="preserve">
+    <value>Latency (ms)</value>
+  </data>
+  <data name="YazaServer.EnterTheChangeYouWantToMake" xml:space="preserve">
+    <value>Enter the change you want to make.</value>
+  </data>
+  <data name="YazaServer.YourMessageIsTooLongMaximum1000Characters" xml:space="preserve">
+    <value>Your message is too long (maximum 1,000 characters). </value>
+  </data>
+  <data name="YazaServer.ShortenYourRequestAndTryAgain" xml:space="preserve">
+    <value>Shorten your request and try again.</value>
+  </data>
+  <data name="YazaServer.AnUnexpectedErrorOccurredTryAgain" xml:space="preserve">
+    <value>An unexpected error occurred. Try again.</value>
+  </data>
+  <data name="YazaServer.SelectTheProposalToDiscard" xml:space="preserve">
+    <value>Select the proposal to discard.</value>
+  </data>
+  <data name="YazaServer.ThisProposalIsNoLongerAvailableReloadThePage" xml:space="preserve">
+    <value>This proposal is no longer available. Reload the page and try again.</value>
+  </data>
+  <data name="YazaServer.ThisProposalHasAlreadyBeenProcessed" xml:space="preserve">
+    <value>This proposal has already been processed (</value>
+  </data>
+  <data name="YazaServer.ItCannotBeCancelledAgain" xml:space="preserve">
+    <value>). It cannot be cancelled again.</value>
+  </data>
+  <data name="YazaServer.AnotherOperationChangedThisProposal" xml:space="preserve">
+    <value>Another operation changed this proposal. </value>
+  </data>
+  <data name="YazaServer.ReloadThePage" xml:space="preserve">
+    <value>Reload the page.</value>
+  </data>
+  <data name="YazaServer.SelectTheProposalToApplyInTheTestEnvironment" xml:space="preserve">
+    <value>Select the proposal to apply in the test environment.</value>
+  </data>
+  <data name="YazaServer.ItCannotBeAppliedInTheTestEnvironmentAgain" xml:space="preserve">
+    <value>). It cannot be applied in the test environment again.</value>
+  </data>
+  <data name="YazaServer.ATestSessionIsAlreadyActiveEndItBefore" xml:space="preserve">
+    <value>A test session is already active. End it before starting a new one.</value>
+  </data>
+  <data name="YazaServer.TheTestEnvironmentCouldNotBePreparedTryAgain" xml:space="preserve">
+    <value>The test environment could not be prepared. Try again shortly.</value>
+  </data>
+  <data name="YazaServer.PreparingTestEnvironment" xml:space="preserve">
+    <value>Preparing test environment…</value>
+  </data>
+  <data name="YazaServer.LoadingTheNewValueIntoMemory" xml:space="preserve">
+    <value>Loading the new value into memory…</value>
+  </data>
+  <data name="YazaServer.TheRuleEngineWasReconfigured" xml:space="preserve">
+    <value>The rule engine was reconfigured.</value>
+  </data>
+  <data name="YazaServer.NoDatabaseWriteWasMade" xml:space="preserve">
+    <value>No database write was made.</value>
+  </data>
+  <data name="YazaServer.TheTestEnvironmentIsReady" xml:space="preserve">
+    <value>The test environment is ready.</value>
+  </data>
+  <data name="YazaServer.SelectTheTestSessionToEnd" xml:space="preserve">
+    <value>Select the test session to end.</value>
+  </data>
+  <data name="YazaServer.AnotherTestSessionIsActive" xml:space="preserve">
+    <value>Another test session is active. </value>
+  </data>
+  <data name="YazaServer.ThereIsNoTestToEndForThisProposal" xml:space="preserve">
+    <value>There is no test to end for this proposal.</value>
+  </data>
+  <data name="YazaServer.NoTestSessionIsAvailableForCleanup" xml:space="preserve">
+    <value>No test session is available for cleanup. </value>
+  </data>
+  <data name="YazaServer.OnlyDataFromAnActiveSessionOrASession" xml:space="preserve">
+    <value>Only data from an active session or a session that ran within the last hour </value>
+  </data>
+  <data name="YazaServer.CanBeCleared" xml:space="preserve">
+    <value>can be cleared.</value>
+  </data>
+  <data name="YazaServer.TestRecordsCleared" xml:space="preserve">
+    <value> test records cleared.</value>
+  </data>
+  <data name="YazaServer.SelectTheChangeToPromoteToLive" xml:space="preserve">
+    <value>Select the change to promote to live.</value>
+  </data>
+  <data name="YazaServer.ItCannotBePromotedToLiveAgain" xml:space="preserve">
+    <value>). It cannot be promoted to live again.</value>
+  </data>
+  <data name="YazaServer.EndingTheTestEnvironment" xml:space="preserve">
+    <value>Ending the test environment…</value>
+  </data>
+  <data name="YazaServer.StartingADatabaseTransaction" xml:space="preserve">
+    <value>Starting a database transaction…</value>
+  </data>
+  <data name="YazaServer.PreviousValueSaved" xml:space="preserve">
+    <value>Previous value saved: </value>
+  </data>
+  <data name="YazaServer.RowsAffected" xml:space="preserve">
+    <value> rows affected</value>
+  </data>
+  <data name="YazaServer.TransactionCommitted" xml:space="preserve">
+    <value>Transaction committed.</value>
+  </data>
+  <data name="YazaServer.CacheClearedTheChangeIsNowActive" xml:space="preserve">
+    <value>Cache cleared. The change is now active.</value>
+  </data>
+  <data name="YazaServer.AuditRecordCreated" xml:space="preserve">
+    <value>Audit record created.</value>
+  </data>
+  <data name="YazaServer.TheChangeWasRolledBackAndThePreviousValue" xml:space="preserve">
+    <value>The change was rolled back and the previous value restored.</value>
+  </data>
+  <data name="YazaServer.SelectTheChangeToConfirm" xml:space="preserve">
+    <value>Select the change to confirm.</value>
+  </data>
+  <data name="YazaServer.ThisOperationIsNoLongerAvailableReloadThePage" xml:space="preserve">
+    <value>This operation is no longer available. Reload the page and try again.</value>
+  </data>
+  <data name="YazaServer.OnlyALiveChangeCanBeConfirmed" xml:space="preserve">
+    <value>Only a live change can be confirmed. </value>
+  </data>
+  <data name="YazaServer.CurrentStatus" xml:space="preserve">
+    <value>Current status: </value>
+  </data>
+  <data name="YazaServer.AnotherOperationChangedThisRecord" xml:space="preserve">
+    <value>Another operation changed this record. </value>
+  </data>
+  <data name="YazaServer.TheChangeWasConfirmedPermanently" xml:space="preserve">
+    <value>The change was confirmed permanently.</value>
+  </data>
+  <data name="YazaServer.CouldNotLoadStatus" xml:space="preserve">
+    <value>Could not load status.</value>
+  </data>
+  <data name="YazaServer.SettingsListUnavailable" xml:space="preserve">
+    <value>(settings list unavailable)</value>
+  </data>
+  <data name="YazaServer.IDidnTUnderstandThatRequestSettingsICan" xml:space="preserve">
+    <value>I didn’t understand that request. Settings I can change:
+</value>
+  </data>
+  <data name="YoraServer.YORAIsDisabled" xml:space="preserve">
+    <value>YORA is disabled.</value>
+  </data>
+  <data name="YoraServer.LoadEngineStopped" xml:space="preserve">
+    <value>Load engine stopped</value>
+  </data>
+  <data name="YoraServer.StartARunInYORADiagnosticsFirst" xml:space="preserve">
+    <value>Start a run in YORA diagnostics first.</value>
+  </data>
+  <data name="YoraServer.StartingScene" xml:space="preserve">
+    <value>Starting scene.</value>
+  </data>
+  <data name="YoraServer.ARemoteCodeCanOnlyBeGeneratedDuringAn" xml:space="preserve">
+    <value>A remote code can only be generated during an active run.</value>
+  </data>
+  <data name="YoraServer.NoActiveRunWasFound" xml:space="preserve">
+    <value>No active run was found.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateARemoteCode" xml:space="preserve">
+    <value>Could not generate a remote code.</value>
+  </data>
+  <data name="YoraServer.RemoteCodeGenerated" xml:space="preserve">
+    <value>Remote code generated.</value>
+  </data>
+  <data name="YoraServer.ReportPackageNotFound" xml:space="preserve">
+    <value>Report package not found.</value>
+  </data>
+  <data name="YoraServer.ReportPackageRetrieved" xml:space="preserve">
+    <value>Report package retrieved.</value>
+  </data>
+  <data name="YoraServer.NoRunIsAvailableToReportOnEndA" xml:space="preserve">
+    <value>No run is available to report on. End a run first.</value>
+  </data>
+  <data name="YoraServer.NoReportIsAvailableToSendEndARun" xml:space="preserve">
+    <value>No report is available to send. End a run and generate its closing report first.</value>
+  </data>
+  <data name="YoraServer.TheYORARemoteIsAvailableButItsInterfaceCould" xml:space="preserve">
+    <value>The YORA remote is available, but its interface could not load.</value>
+  </data>
+  <data name="YoraServer.CouldNotOpenTheRemoteInterface" xml:space="preserve">
+    <value>Could not open the remote interface.</value>
+  </data>
+  <data name="YoraServer.InvalidCodeTryAgain" xml:space="preserve">
+    <value>Invalid code. Try again.</value>
+  </data>
+  <data name="YoraServer.RemoteUnlocked" xml:space="preserve">
+    <value>Remote unlocked.</value>
+  </data>
+  <data name="YoraServer.CouldNotVerifyTheCode" xml:space="preserve">
+    <value>Could not verify the code.</value>
+  </data>
+  <data name="YoraServer.CouldNotApplyTheLoadLevel" xml:space="preserve">
+    <value>Could not apply the load level.</value>
+  </data>
+  <data name="YoraServer.CouldNotRetrieveStatus" xml:space="preserve">
+    <value>Could not retrieve status.</value>
+  </data>
+  <data name="YoraServer.Target" xml:space="preserve">
+    <value> — target </value>
+  </data>
+  <data name="YoraServer.ConcurrentUsers" xml:space="preserve">
+    <value> concurrent users.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorOccurredWhileApplyingTheLoadLevel" xml:space="preserve">
+    <value>An unexpected error occurred while applying the load level.</value>
+  </data>
+  <data name="YoraServer.CouldNotClearShadowData" xml:space="preserve">
+    <value>Could not clear shadow data: </value>
+  </data>
+  <data name="YoraServer.CouldNotSeedShadowData" xml:space="preserve">
+    <value>Could not seed shadow data: </value>
+  </data>
+  <data name="YoraServer.RunStarted" xml:space="preserve">
+    <value>Run started.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromStarting" xml:space="preserve">
+    <value>An unexpected error prevented the run from starting.</value>
+  </data>
+  <data name="YoraServer.RunStopped" xml:space="preserve">
+    <value>Run stopped.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromStopping" xml:space="preserve">
+    <value>An unexpected error prevented the run from stopping.</value>
+  </data>
+  <data name="YoraServer.TheSystemReturnedToItsPreviousState" xml:space="preserve">
+    <value>The system returned to its previous state.</value>
+  </data>
+  <data name="YoraServer.CouldNotRestoreThePreviousState" xml:space="preserve">
+    <value>Could not restore the previous state: </value>
+  </data>
+  <data name="YoraServer.SessionReset" xml:space="preserve">
+    <value>Session reset.</value>
+  </data>
+  <data name="YoraServer.CouldNotResetTheSession" xml:space="preserve">
+    <value>Could not reset the session: </value>
+  </data>
+  <data name="YoraServer.VerificationReportGenerated" xml:space="preserve">
+    <value>Verification report generated.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateTheVerificationReport" xml:space="preserve">
+    <value>Could not generate the verification report: </value>
+  </data>
+  <data name="YoraServer.VerificationComparisonGenerated" xml:space="preserve">
+    <value>Verification comparison generated.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateTheVerificationComparison" xml:space="preserve">
+    <value>Could not generate the verification comparison: </value>
+  </data>
+  <data name="YoraServer.ThereIsNoActiveRunToEnd" xml:space="preserve">
+    <value>There is no active run to end.</value>
+  </data>
+  <data name="YoraServer.RunEndedAndReportPackageCapturedShadowDataWas" xml:space="preserve">
+    <value>Run ended and report package captured. Shadow data was retained.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromEnding" xml:space="preserve">
+    <value>An unexpected error prevented the run from ending.</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.MAKSIMUM_KREDI" xml:space="preserve">
+    <value>Student term credit limit</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.CAKISMA_KONTROLU_AKTIF" xml:space="preserve">
+    <value>Course schedule conflict check</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.GIRIS_MAKS_DENEME" xml:space="preserve">
+    <value>Failed sign-in attempt limit</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.SECIM_MANUEL_KAPALI" xml:space="preserve">
+    <value>Manual course selection closure</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.SECIM_BITIS_TARIHI" xml:space="preserve">
+    <value>Course selection end date</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.KREDI_BONUS_USTUN" xml:space="preserve">
+    <value>Extra credits for high-achieving students</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.KREDI_KISIT_SINAMALI" xml:space="preserve">
+    <value>Credit reduction for students on probation</value>
+  </data>
+  <data name="Yaza.Risk.1" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Yaza.Risk.2" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Yaza.Risk.3" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Yaza.Risk.0" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Yaza.Status.Onerildi" xml:space="preserve">
+    <value>Proposed</value>
+  </data>
+  <data name="Yaza.Status.SandboxAktif" xml:space="preserve">
+    <value>Test environment</value>
+  </data>
+  <data name="Yaza.Status.Canli" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Yaza.Status.Onaylandi" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Yaza.Status.GeriAlindi" xml:space="preserve">
+    <value>Rolled back</value>
+  </data>
+  <data name="Yaza.Status.OtomatikGeriAlindi" xml:space="preserve">
+    <value>Automatically rolled back</value>
+  </data>
+  <data name="Yaza.Status.Reddedildi" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Yaza.Admin" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="Yaza.EnabledValue" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Yaza.DisabledValue" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Yaza.SandboxBanner" xml:space="preserve">
+    <value>{0}: {1} → {2} (temporary) — not written to the database</value>
+  </data>
+  <data name="Yaza.LocalRejected" xml:space="preserve">
+    <value>This request is outside my permissions. I can only change settings in the catalog.</value>
+  </data>
+  <data name="Yaza.LocalProposal" xml:space="preserve">
+    <value>I’ll change {0} from {1} to {2}.</value>
+  </data>
+  <data name="Yaza.LocalTechnical" xml:space="preserve">
+    <value>YazaAyar.{0} will be updated. This affects the business rules engine.</value>
+  </data>
+  <data name="Yaza.CatalogRejected" xml:space="preserve">
+    <value>This setting is unavailable in the catalog or cannot be changed.</value>
+  </data>
+  <data name="Yaza.ValueRejected" xml:space="preserve">
+    <value>Enter a valid value for this setting.</value>
+  </data>
+  <data name="Yaza.OutsideRange" xml:space="preserve">
+    <value>Allowed range for {0}: {1}. Requested value: {2}.</value>
+  </data>
+  <data name="Yaza.ValueUnchanged" xml:space="preserve">
+    <value>{0} is already set to {1}.</value>
+  </data>
+  <data name="Yora.NewEntrySuffix" xml:space="preserve">
+    <value>new entries ↓</value>
+  </data>
+  <data name="Yora.RemotePower" xml:space="preserve">
+    <value>{0}% power</value>
+  </data>
+  <data name="YoraScript.PeakP95" xml:space="preserve">
+    <value>P95 latency</value>
+  </data>
+  <data name="Yora.ReportHeading" xml:space="preserve">
+    <value># YORA Closing Report</value>
+  </data>
+  <data name="Yora.ReportRun" xml:space="preserve">
+    <value>*Run `{0}`{1}*</value>
+  </data>
+  <data name="Yora.ReportAiSource" xml:space="preserve">
+    <value>*This report is **YORA commentary**. Source: **AI** (model: `{0}`) · Generated: {1} · Context: {2} characters · Time: {3} ms.*</value>
+  </data>
+  <data name="Yora.ReportLocalSource" xml:space="preserve">
+    <value>*The **local analyst** generated this rule-based report using measured values. Source: **local** · Generated: {0} · Time: {1} ms.*</value>
+  </data>
+  <data name="Yora.ReportFallbackReason" xml:space="preserve">
+    <value>*Reason for using the local analyst: {0}*</value>
+  </data>
+  <data name="Yora.ReportAiDisabled" xml:space="preserve">
+    <value>AI is disabled.</value>
+  </data>
+  <data name="Yora.ReportMissingKey" xml:space="preserve">
+    <value>The AI API key is missing.</value>
+  </data>
+  <data name="Yora.ReportMissingModel" xml:space="preserve">
+    <value>The report model is missing.</value>
+  </data>
+  <data name="Yora.ReportAiAvailabilityUnknown" xml:space="preserve">
+    <value>AI availability could not be determined.</value>
+  </data>
+  <data name="Yora.ReportInvalidAiOutput" xml:space="preserve">
+    <value>The AI response did not match the required report format.</value>
+  </data>
+  <data name="Yora.ReportAiCallFailed" xml:space="preserve">
+    <value>The AI request failed.</value>
+  </data>
+  <data name="Yora.ReportPackageRequired" xml:space="preserve">
+    <value>No report package was found for this run. End the run before clearing its data.</value>
+  </data>
+  <data name="Yora.ReportCreated" xml:space="preserve">
+    <value>Closing report generated.</value>
+  </data>
+  <data name="Yora.ReportFailed" xml:space="preserve">
+    <value>An unexpected error prevented the closing report from being generated.</value>
+  </data>
+  <data name="YoraReport.1ExecutiveSummary" xml:space="preserve">
+    <value>## 1. Executive Summary</value>
+  </data>
+  <data name="YoraReport.MeasurementsUseShadowTablesSeeSection8ForValidity" xml:space="preserve">
+    <value>Measurements use shadow tables. See section 8 for validity limits.</value>
+  </data>
+  <data name="YoraReport.2LoadProfileAndSaturationAnalysis" xml:space="preserve">
+    <value>## 2. Load Profile and Saturation Analysis</value>
+  </data>
+  <data name="YoraReport.MetricValue" xml:space="preserve">
+    <value>| Metric | Value |</value>
+  </data>
+  <data name="YoraReport.PeakConcurrentVirtualUsers" xml:space="preserve">
+    <value>| Peak concurrent virtual users | </value>
+  </data>
+  <data name="YoraReport.AverageConcurrentVirtualUsers" xml:space="preserve">
+    <value>| Average concurrent virtual users | </value>
+  </data>
+  <data name="YoraReport.PeakThroughput2" xml:space="preserve">
+    <value>| Peak throughput | </value>
+  </data>
+  <data name="YoraReport.AverageThroughput" xml:space="preserve">
+    <value>| Average throughput | </value>
+  </data>
+  <data name="YoraReport.TotalSuccessfulRejectedOperations" xml:space="preserve">
+    <value>| Total / successful / rejected operations | </value>
+  </data>
+  <data name="YoraReport.SuccessRate" xml:space="preserve">
+    <value>| Success rate | </value>
+  </data>
+  <data name="YoraReport.ConfiguredConcurrencyCeiling" xml:space="preserve">
+    <value>| Configured concurrency ceiling | </value>
+  </data>
+  <data name="YoraReport.DatabaseGateCapacity" xml:space="preserve">
+    <value>| Database gate capacity | </value>
+  </data>
+  <data name="YoraReport.RemoteControlCeiling" xml:space="preserve">
+    <value>| Remote control ceiling | </value>
+  </data>
+  <data name="YoraReport.TimeSeriesTrend" xml:space="preserve">
+    <value>### Time-series trend</value>
+  </data>
+  <data name="YoraReport.NoTimeSeriesSummaryWasMeasuredForThisRun" xml:space="preserve">
+    <value>No time-series summary was measured for this run.</value>
+  </data>
+  <data name="YoraReport.TheRunWasDividedInto" xml:space="preserve">
+    <value>The run was divided into </value>
+  </data>
+  <data name="YoraReport.EqualWindowsValuesAreWindowAverages" xml:space="preserve">
+    <value> equal windows. Values are window averages.</value>
+  </data>
+  <data name="YoraReport.AvgConcurrencyAvgTPSAvgLatencyMsSamples" xml:space="preserve">
+    <value>| # | Avg. concurrency | Avg. TPS | Avg. latency (ms) | Samples |</value>
+  </data>
+  <data name="YoraReport.3LatencyAndQueueBehavior" xml:space="preserve">
+    <value>## 3. Latency and Queue Behavior</value>
+  </data>
+  <data name="YoraReport.LowestPerSecondAverageLatency" xml:space="preserve">
+    <value>| Lowest per-second average latency | </value>
+  </data>
+  <data name="YoraReport.AverageLatency" xml:space="preserve">
+    <value>| Average latency | </value>
+  </data>
+  <data name="YoraReport.HighestMeasuredLatency" xml:space="preserve">
+    <value>| Highest measured latency | </value>
+  </data>
+  <data name="YoraReport.MaximumQueueDepth" xml:space="preserve">
+    <value>| Maximum queue depth | </value>
+  </data>
+  <data name="YoraReport.PeakCPU" xml:space="preserve">
+    <value>| Peak CPU | </value>
+  </data>
+  <data name="YoraReport.4ConcurrencyAndLockingFindings" xml:space="preserve">
+    <value>## 4. Concurrency and Locking Findings</value>
+  </data>
+  <data name="YoraReport.TotalMeasuredDeadlocksOrTimeouts" xml:space="preserve">
+    <value>Total measured deadlocks or timeouts: **</value>
+  </data>
+  <data name="YoraReport.ThisCumulativeCountIncludesOperationsThatExhaustedTheirRetries" xml:space="preserve">
+    <value>This cumulative count includes operations that exhausted their retries.</value>
+  </data>
+  <data name="YoraReport.DuplicateSelectionsRejectedUnderBR04" xml:space="preserve">
+    <value>**. Duplicate selections rejected under [BR-04]: **</value>
+  </data>
+  <data name="YoraReport.BusinessRuleRejections" xml:space="preserve">
+    <value>### Business rule rejections</value>
+  </data>
+  <data name="YoraReport.RuleCount" xml:space="preserve">
+    <value>| Rule | Count |</value>
+  </data>
+  <data name="YoraReport.NoBusinessRuleRejectionsWithABRCodeWere" xml:space="preserve">
+    <value>No business-rule rejections with a BR code were recorded in this run.</value>
+  </data>
+  <data name="YoraReport.5BusinessRuleVerificationResults" xml:space="preserve">
+    <value>## 5. Business Rule Verification Results</value>
+  </data>
+  <data name="YoraReport.UnnamedScenario" xml:space="preserve">
+    <value>(unnamed scenario)</value>
+  </data>
+  <data name="YoraReport.Result" xml:space="preserve">
+    <value>- Result: **</value>
+  </data>
+  <data name="YoraReport.Verified" xml:space="preserve">
+    <value>verified</value>
+  </data>
+  <data name="YoraReport.CouldNotVerify" xml:space="preserve">
+    <value>could not verify</value>
+  </data>
+  <data name="YoraReport.MeasuredDuration" xml:space="preserve">
+    <value>- Measured duration: </value>
+  </data>
+  <data name="YoraReport.Reason" xml:space="preserve">
+    <value>- Reason: </value>
+  </data>
+  <data name="YoraReport.6SecurityLayerObservations" xml:space="preserve">
+    <value>## 6. Security Layer Observations</value>
+  </data>
+  <data name="YoraReport.RejectedAttacksOrUnauthorizedAttempts" xml:space="preserve">
+    <value>| Rejected attacks or unauthorized attempts | </value>
+  </data>
+  <data name="YoraReport.LiveIslemLoglariRecordsCreatedByTheCoreApplication" xml:space="preserve">
+    <value>| Live `IslemLoglari` records created by the core application | </value>
+  </data>
+  <data name="YoraReport.TypeCount" xml:space="preserve">
+    <value>| Type | Count |</value>
+  </data>
+  <data name="YoraReport.7BottleneckFindingsAndOptimizationSuggestions" xml:space="preserve">
+    <value>## 7. Bottleneck Findings and Optimization Suggestions</value>
+  </data>
+  <data name="YoraReport.TheRunRecorded" xml:space="preserve">
+    <value>The run recorded </value>
+  </data>
+  <data name="YoraReport.PeakMeasuredLatencyWas" xml:space="preserve">
+    <value>Peak measured latency was </value>
+  </data>
+  <data name="YoraReport.MsAboveThe" xml:space="preserve">
+    <value> ms, above the </value>
+  </data>
+  <data name="YoraReport.DatabaseGateCapacity2" xml:space="preserve">
+    <value>Database gate capacity (</value>
+  </data>
+  <data name="YoraReport.MaxPoolSize" xml:space="preserve">
+    <value>Max Pool Size (</value>
+  </data>
+  <data name="YoraReport.TheSuccessRateIs" xml:space="preserve">
+    <value>The success rate is </value>
+  </data>
+  <data name="YoraReport.TheLogQueueDropped" xml:space="preserve">
+    <value>The log queue dropped </value>
+  </data>
+  <data name="YoraReport.MostFrequentEvent" xml:space="preserve">
+    <value>Most frequent event (</value>
+  </data>
+  <data name="YoraReport.OccurrencesLevel" xml:space="preserve">
+    <value> occurrences, level </value>
+  </data>
+  <data name="YoraReport.8MeasurementLimitsAndValidity" xml:space="preserve">
+    <value>## 8. Measurement Limits and Validity</value>
+  </data>
+  <data name="YoraReport.MaximumQueueDepth2" xml:space="preserve">
+    <value>maximum queue depth</value>
+  </data>
+  <data name="YoraReport.CPUUsage" xml:space="preserve">
+    <value>CPU usage</value>
+  </data>
+  <data name="YoraReport.TotalRunTime" xml:space="preserve">
+    <value>total run time</value>
+  </data>
+  <data name="YoraReport.SuccessRate2" xml:space="preserve">
+    <value>success rate</value>
+  </data>
+  <data name="YoraReport.MetricsUnavailableForThisRun" xml:space="preserve">
+    <value>**Metrics unavailable for this run:** </value>
+  </data>
+  <data name="YoraReport.ThisReportMarksThoseMetricsWith" xml:space="preserve">
+    <value>. This report marks those metrics with "</value>
+  </data>
+  <data name="YoraReport.DataLossTheLogQueueOverflowedAnd" xml:space="preserve">
+    <value>**Data loss:** The log queue overflowed and **</value>
+  </data>
+  <data name="YoraReport.TheLogQueueDroppedNoRecords0" xml:space="preserve">
+    <value>The log queue dropped no records (0).</value>
+  </data>
+  <data name="YoraReport.IntegrityEvidence" xml:space="preserve">
+    <value>**Integrity evidence.** </value>
+  </data>
+  <data name="YoraReport.LiveTableMetricBeforeAfterDifference" xml:space="preserve">
+    <value>| Live-table metric | Before/after difference |</value>
+  </data>
+  <data name="YoraReport.9NextSteps" xml:space="preserve">
+    <value>## 9. Next Steps</value>
+  </data>
+  <data name="YoraReport.ReviewTheSQLServerExtendedEventsDeadlockGraphAnd" xml:space="preserve">
+    <value>Review the SQL Server Extended Events deadlock graph and identify which lock pairs </value>
+  </data>
+  <data name="YoraReport.CausedTheEventsObserved" xml:space="preserve">
+    <value>caused the events observed.</value>
+  </data>
+  <data name="YoraReport.IncreaseTheLogQueueCapacityThisRunLost" xml:space="preserve">
+    <value>Increase the log queue capacity. This run lost </value>
+  </data>
+  <data name="YoraReport.RecordsLeavingCountsIncomplete" xml:space="preserve">
+    <value> records, leaving counts incomplete.</value>
+  </data>
+  <data name="YoraReport.SaturationCannotBeAssessedWithoutBothAConcurrencyMeasure" xml:space="preserve">
+    <value>Saturation cannot be assessed without both a concurrency measure and a ceiling.</value>
+  </data>
+  <data name="YoraReport.PeakMeasuredConcurrencyReached" xml:space="preserve">
+    <value>Peak measured concurrency reached </value>
+  </data>
+  <data name="YoraReport.OfTheConfiguredCeiling" xml:space="preserve">
+    <value>% of the configured ceiling. </value>
+  </data>
+  <data name="YoraReport.TheCeilingDidNotLimitThisRun" xml:space="preserve">
+    <value>The ceiling did not limit this run.</value>
+  </data>
+  <data name="YoraReport.MeasuredPeak" xml:space="preserve">
+    <value>; measured peak: </value>
+  </data>
+  <data name="YoraReport.TheValueIs" xml:space="preserve">
+    <value>The configured threshold is </value>
+  </data>
+  <data name="YoraReport.MsOrBelowTheConfiguredThreshold" xml:space="preserve">
+    <value> ms and was not met.</value>
+  </data>
+  <data name="YoraReport.TheAtomicLimitWasEffective" xml:space="preserve">
+    <value>The atomic limit was effective: </value>
+  </data>
+  <data name="YoraReport.LiveTableIntegrityCouldNotBeMeasuredForThis" xml:space="preserve">
+    <value>Live-table integrity could not be measured for this run. A baseline may be missing.</value>
+  </data>
+  <data name="YoraReport.NoMeasurementsAreAvailableForThisSection" xml:space="preserve">
+    <value>No measurements are available for this section.</value>
+  </data>
+  <data name="YoraReport.1RerunTheTestAndVerifyThatItCaptures" xml:space="preserve">
+    <value>1. Rerun the test and verify that it captures the report package before cleanup.</value>
+  </data>
+  <data name="YoraSpiker.SENARYO_RED" xml:space="preserve">
+    <value>Scenario {0} is running{1}. Rule rejections in this window: {2}.</value>
+  </data>
+  <data name="YoraSpiker.SENARYO_TPS" xml:space="preserve">
+    <value>Scenario {0} is running{1} at {2} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.ESZAMANLI_ARTIS" xml:space="preserve">
+    <value>Concurrent users rose from {0} to {1}. Throughput is {2} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.ESZAMANLI_DUSUS" xml:space="preserve">
+    <value>Concurrent users fell from {0} to {1}. Throughput is {2} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.GECIKME_ARTIS" xml:space="preserve">
+    <value>Average latency rose to {0} ms (+{1} ms).</value>
+  </data>
+  <data name="YoraSpiker.GECIKME_DUSUS" xml:space="preserve">
+    <value>Average latency fell to {0} ms ({1} ms).</value>
+  </data>
+  <data name="YoraSpiker.ALARM_P95" xml:space="preserve">
+    <value>Alert level: {0}. P95 latency: {1} ms.</value>
+  </data>
+  <data name="YoraSpiker.P95_KAPI" xml:space="preserve">
+    <value>P95 latency is {0} ms and operation gate utilization is {1}%.</value>
+  </data>
+  <data name="YoraSpiker.KUYRUK_TPS" xml:space="preserve">
+    <value>Queued requests: {0}. Throughput: {1} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.DEADLOCK" xml:space="preserve">
+    <value>Deadlock or timeout retries measured in this window: {0}.</value>
+  </data>
+  <data name="YoraSpiker.CPU_KAPI" xml:space="preserve">
+    <value>CPU utilization is {0}% and operation gate utilization is {1}%.</value>
+  </data>
+  <data name="YoraSpiker.SABIT_YUK" xml:space="preserve">
+    <value>Load held at {0} concurrent users. Average latency is {1} ms.</value>
+  </data>
+  <data name="YoraSpiker.GENEL" xml:space="preserve">
+    <value>Concurrent users: {0}. Throughput: {1} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.SADECE_TPS" xml:space="preserve">
+    <value>Throughput over the last {0} seconds was {1} operations per second.</value>
+  </data>
+  <data name="YoraSpiker.SADECE_ESZAMANLI" xml:space="preserve">
+    <value>Concurrent users: {0}.</value>
+  </data>
+  <data name="YoraSpiker.AlarmCalm" xml:space="preserve">
+    <value>calm</value>
+  </data>
+  <data name="YoraSpiker.AlarmWatch" xml:space="preserve">
+    <value>watch</value>
+  </data>
+  <data name="YoraSpiker.AlarmHigh" xml:space="preserve">
+    <value>high</value>
+  </data>
+  <data name="YoraSpiker.AlarmCritical" xml:space="preserve">
+    <value>critical</value>
+  </data>
+  <data name="YoraSpiker.AlarmUnknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="Yeda.SessionNote" xml:space="preserve">
+    <value>Session Note</value>
+  </data>
+  <data name="YoraReport.RateCellEnd" xml:space="preserve">
+    <value> /sec |</value>
+  </data>
+  <data name="YoraReport.P95Row" xml:space="preserve">
+    <value>| P95 latency | </value>
+  </data>
+  <data name="YoraReport.P99Row" xml:space="preserve">
+    <value>| P99 latency | </value>
+  </data>
+  <data name="YoraReport.Code" xml:space="preserve">
+    <value>- Code: `</value>
+  </data>
+  <data name="YoraReport.Findings" xml:space="preserve">
+    <value>Findings:</value>
+  </data>
+  <data name="YoraReport.P99" xml:space="preserve">
+    <value>P99 latency</value>
+  </data>
+  <data name="YoraReport.P95Narrative" xml:space="preserve">
+    <value>P95 latency: </value>
+  </data>
+  <data name="YoraReport.SecondsSuffix" xml:space="preserve">
+    <value> sec</value>
+  </data>
+  <data name="YoraReport.BelowThreshold" xml:space="preserve">
+    <value>, below the threshold of </value>
+  </data>
+  <data name="YoraReport.Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="YoraReport.NoteAnErrorMayHave" xml:space="preserve">
+    <value>&gt; **Note:** An error may have left this report incomplete. Any missing sections are visible.</value>
+  </data>
+  <data name="YoraReport.LatencyStatisticsAreCalculatedFrom" xml:space="preserve">
+    <value>Latency statistics are calculated from per-second averages. Individual operation times are not persisted, so the distribution describes those per-second averages.</value>
+  </data>
+  <data name="YoraReport.QueueDepthWasNotMeasured" xml:space="preserve">
+    <value>**Queue depth was not measured for this run.** The `YoraMetrikOrnekleri` schema has no `KuyrukDerinligi` column. Queue depth is only available in RAM and SignalR and is absent from the closing series. This leaves any queue buildup unmeasured.</value>
+  </data>
+  <data name="YoraReport.RequestsRejectedByTheAtomic" xml:space="preserve">
+    <value>Requests rejected by the atomic capacity limit (`UPDATE ... WHERE DoluKontenjan &lt; Kontenjan`) under [BR-08]: **</value>
+  </data>
+  <data name="YoraReport.NoScenarioRunsWereRecorded" xml:space="preserve">
+    <value>No scenario runs were recorded. The business-rule rejections above came from the untargeted load generator. No scenario-specific verification was performed.</value>
+  </data>
+  <data name="YoraReport.ThisRunDidNotExercise" xml:space="preserve">
+    <value>**This run did not exercise [BR-32] (rejection of previously passed courses).** The shadow schema lacks `YoraSimOgrenciler.BasariliDersKodlari`, so the rule could not be simulated and cannot count as a pass.</value>
+  </data>
+  <data name="YoraReport.NoSecurityScenarioLogsOr" xml:space="preserve">
+    <value>No security-scenario logs or measurements were captured. This leaves security-layer behavior unmeasured for this run.</value>
+  </data>
+  <data name="YoraReport.TheLiveCoreCodeCreated" xml:space="preserve">
+    <value>The live core code created these `IslemLoglari` entries through its own audit calls. YORA only reads this table.</value>
+  </data>
+  <data name="YoraReport.TheseObservationsDescribeBehaviorMeasured" xml:space="preserve">
+    <value>These observations describe behavior measured in this run. They do not assess the system’s overall security.</value>
+  </data>
+  <data name="YoraReport.TheseFindingsUseThresholdsDefined" xml:space="preserve">
+    <value>These findings use thresholds defined in code and are reproducible with the same measurements. Each is rule-based and requires **verification against the live schema**.</value>
+  </data>
+  <data name="YoraReport.DeadlocksOrTimeoutsConsiderMaking" xml:space="preserve">
+    <value> deadlocks or timeouts. Consider making `IX_YoraSimSecimleri_Kosu_Ders` on `YoraSimSecimleri` a covering index by including `DurumID` and `AktifMi`. This may eliminate key lookups for duplicate and credit queries and shorten lock hold times. Verify against measured data.</value>
+  </data>
+  <data name="YoraReport.MsThresholdStep8Schedule" xml:space="preserve">
+    <value> ms threshold. Step 8 (schedule conflict checks) accesses `YoraSimDersSaatleri` through `IX_YoraSimDersSaatleri_DersID`. Including `Gun`, `BaslangicSaati`, and `BitisSaati` would make this a covering index. Verify against measured data.</value>
+  </data>
+  <data name="YoraReport.OrHigherPoolExhaustionTimeout" xml:space="preserve">
+    <value>) or higher. Pool exhaustion ("Timeout expired") would therefore reflect the tool’s own limit. Consider lowering `Yora.MaksimumDbEszamanli` to measure load behavior.</value>
+  </data>
+  <data name="YoraReport.UseTheSection4Breakdown" xml:space="preserve">
+    <value>. Use the section 4 breakdown to determine whether business-rule rejections (level 2) or infrastructure failures (level 3) dominate. These outcomes have different implications.</value>
+  </data>
+  <data name="YoraReport.RecordsBecauseItOverflowedIncrease" xml:space="preserve">
+    <value> records because it overflowed. Increase `YoraSabitler.LogKuyrukBoyutu` or shorten the flush interval to reduce missing report inputs at high load.</value>
+  </data>
+  <data name="YoraReport.IdentifyWhichStepProducedThis" xml:space="preserve">
+    <value> Identify which step produced this event.</value>
+  </data>
+  <data name="YoraReport.NoRuleBasedThresholdWas" xml:space="preserve">
+    <value>No rule-based threshold was exceeded. A bottleneck may still exist. Only that none of the coded thresholds was triggered.</value>
+  </data>
+  <data name="YoraReport.ThisTestRanOnShadow" xml:space="preserve">
+    <value>**This test ran on shadow tables.** All writes were made to isolated tables prefixed with `dbo.YoraSim*` or `dbo.Yora*`. The test wrote no rows to live tables such as `DersSecimleri`, `Dersler`, `Ogrenciler` or `IslemLoglari`.</value>
+  </data>
+  <data name="YoraReport.TheShadowAndLiveSchemas" xml:space="preserve">
+    <value>**The shadow and live schemas differ.** They have different indexes, table sizes and data distributions, which affect query plans and statistics. Specific differences include:</value>
+  </data>
+  <data name="YoraReport.TheShadowTablesHaveNo" xml:space="preserve">
+    <value>- The shadow tables have no foreign keys to live tables. Isolation is intentional, so the measurements exclude foreign-key validation costs.</value>
+  </data>
+  <data name="YoraReport.YoraSimDerslerHasACHECKConstraint" xml:space="preserve">
+    <value>- `YoraSimDersler` has a CHECK constraint absent from the live `Dersler` table (`DoluKontenjan &lt;= Kontenjan`).</value>
+  </data>
+  <data name="YoraReport.ShadowTablesContainASingle" xml:space="preserve">
+    <value>- Shadow tables contain a single run. The live tables have different row counts and cardinalities, which affects index selection.</value>
+  </data>
+  <data name="YoraReport.TheShadowSchemaLacksThe" xml:space="preserve">
+    <value>- The shadow schema lacks the `OrtakMi` and `BasariliDersKodlari` columns. The associated rule branches either behaved more strictly or did not run.</value>
+  </data>
+  <data name="YoraReport.RevalidateTheLatencyBottleneckAnd" xml:space="preserve">
+    <value>**Revalidate the latency, bottleneck and index findings against the live schema.** Repeat the measurements on the live schema before applying any suggestion in section 7.</value>
+  </data>
+  <data name="YoraReport.VirtualUsersWereInProcess" xml:space="preserve">
+    <value>Virtual users were in-process threads. Scenarios used preset course capacity. The tests exercised concurrency, `UPDLOCK/HOLDLOCK` locks, atomic capacity `UPDATE` statements, deadlock retry, credit limits and schedule conflicts, and measured elapsed times.</value>
+  </data>
+  <data name="YoraReport.AndDrawsNoFindingsFrom" xml:space="preserve">
+    <value>" and draws no findings from them.</value>
+  </data>
+  <data name="YoraReport.RecordsNeverReachedTheDatabase" xml:space="preserve">
+    <value>** records never reached the database. This reduces the log counts in sections 4 and 7.</value>
+  </data>
+  <data name="YoraReport.VerifyTheSection7Index" xml:space="preserve">
+    <value>Verify the section 7 index suggestions on the live schema using actual data volumes and query plans, with separate measurements from those on the shadow schema.</value>
+  </data>
+  <data name="YoraReport.AddKuyrukDerinligiToYoraMetrikOrnekleriTo" xml:space="preserve">
+    <value>Add `KuyrukDerinligi` to `YoraMetrikOrnekleri` to make queue behavior measurable in the closing report.</value>
+  </data>
+  <data name="YoraReport.AddBasariliDersKodlariToYoraSimOgrencilerAnd" xml:space="preserve">
+    <value>Add `BasariliDersKodlari` to `YoraSimOgrenciler` and include [BR-32] in the simulation so it can be verified.</value>
+  </data>
+  <data name="YoraReport.RerunUnverifiedScenariosIndividuallySection" xml:space="preserve">
+    <value>Rerun unverified scenarios individually (section 5). A "could not verify" result may indicate missing measurements or a rule violation.</value>
+  </data>
+  <data name="YoraReport.LatencyMayIncludeTheTool" xml:space="preserve">
+    <value>Latency may include the tool’s own capacity limit because the run approached the ceiling. Repeat the measurements with a higher ceiling.</value>
+  </data>
+  <data name="YoraReport.P95LatencyWasUnavailableSo" xml:space="preserve">
+    <value>P95 latency was unavailable, so the report makes no rule-based finding about latency behavior.</value>
+  </data>
+  <data name="YoraReport.MsAndWasMetOr" xml:space="preserve">
+    <value> ms and was met or exceeded. The index suggestions in section 7 reflect this finding.</value>
+  </data>
+  <data name="YoraReport.RequestsWereRejectedAfterCapacity" xml:space="preserve">
+    <value> requests were rejected after capacity was reached because the condition and `UPDATE` are in the same statement. The measurements show that conditional updates prevented the time-of-check/time-of-use race.</value>
+  </data>
+  <data name="YoraReport.NoCapacityRejectionsOrDeadlocks" xml:space="preserve">
+    <value>No capacity rejections or deadlocks were measured. The run may not have stressed the locking behavior. Repeat the measurement at a higher load.</value>
+  </data>
+  <data name="YoraReport.NoCapacityRejectionsWereObserved" xml:space="preserve">
+    <value>No capacity rejections were observed. The locking observations rely on the deadlock counter alone.</value>
+  </data>
+  <data name="YoraReport.ComparingBeforeAndAfterThe" xml:space="preserve">
+    <value>Comparing before and after the run, live row counts and capacity totals **were unchanged** (all differences were 0).</value>
+  </data>
+  <data name="YoraReport.CAUTIONTheBeforeAndAfter" xml:space="preserve">
+    <value>**CAUTION:** The before-and-after comparison detected a nonzero difference in the live-table measurements. Review the differences below.</value>
+  </data>
+  <data name="YoraReport.NoMetricsAreAvailableBecause" xml:space="preserve">
+    <value>No metrics are available because the report package is missing. The sections below are present for structure and have no measured data.</value>
+  </data>
+  <data name="YoraReport.ThisTestUsesShadowTables" xml:space="preserve">
+    <value>This test uses shadow tables (`dbo.YoraSim*`). The shadow schema differs from the live schema, including its indexes and statistics. With no measurements available, this report cannot support conclusions. Rerun the test.</value>
+  </data>
+  <data name="YoraReport.RunSummary" xml:space="preserve">
+    <value>Rules generated this report from measured telemetry for simulation run `{0}`. Run time: {1}. Peak concurrency: {2}. Total operations: {3} ({4} succeeded / {5} rejected). Success rate: {6}.</value>
+  </data>
+  <data name="YoraReport.PeakSummary" xml:space="preserve">
+    <value>Peak throughput: {0}/sec. Average latency: {1}. P95 latency: {2}. Total measured deadlocks or timeouts: {3}.</value>
+  </data>
+  <data name="Yeda.NoteUnstructured" xml:space="preserve">
+    <value>The response could not be parsed into the expected note format.</value>
+  </data>
+  <data name="Yeda.ProviderNetwork" xml:space="preserve">
+    <value>Could not connect to the AI provider.</value>
+  </data>
+  <data name="Yeda.ProviderTimeout" xml:space="preserve">
+    <value>The AI request timed out.</value>
+  </data>
+  <data name="Yeda.ProviderQuota" xml:space="preserve">
+    <value>The AI provider reached its quota limit.</value>
+  </data>
+  <data name="Yeda.ProviderError" xml:space="preserve">
+    <value>The AI provider could not complete the request.</value>
+  </data>
+  <data name="Yaza.NumberRequired" xml:space="preserve">
+    <value>{0} requires a number. “{1}” is not a number.</value>
+  </data>
+  <data name="Yaza.BooleanRequired" xml:space="preserve">
+    <value>Set {0} to on or off. “{1}” is not a recognized value.</value>
+  </data>
+  <data name="Yaza.DateRequired" xml:space="preserve">
+    <value>{0} requires a valid date. “{1}” is not a date.</value>
+  </data>
+  <data name="Yaza.PromoteFailed" xml:space="preserve">
+    <value>Could not promote the change to live.</value>
+  </data>
+  <data name="Yaza.RollbackFailed" xml:space="preserve">
+    <value>Rollback could not be completed.</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-03" xml:space="preserve">
+    <value>E-03 Course Selection</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-01" xml:space="preserve">
+    <value>E-01 Sign-in</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-03, E-12" xml:space="preserve">
+    <value>E-03 Course Selection, E-12 Term Management</value>
+  </data>
+  <data name="Yaza.Impact.Ekran: E-03 Ders Secimi, E-04 Secilen Dersler" xml:space="preserve">
+    <value>E-03 Course Selection, E-04 Selected Courses</value>
+  </data>
+  <data name="Yaza.Impact.Ekran: Ders secim ekrani kredi limiti (E-03), E-04 Secilen Dersler" xml:space="preserve">
+    <value>E-03 Course Selection credit limit, E-04 Selected Courses</value>
+  </data>
+  <data name="YoraScenarioTitle.ALTTAN_DERS_ONCELIK" xml:space="preserve">
+    <value>Retake Priority and Repeat Rules</value>
+  </data>
+  <data name="YoraScenarioTitle.CIFT_SEKME" xml:space="preserve">
+    <value>Two Tabs / Duplicate Selection</value>
+  </data>
+  <data name="YoraScenarioTitle.KONTENJAN_YARISI" xml:space="preserve">
+    <value>Course Capacity Under Contention</value>
+  </data>
+  <data name="YoraScenarioTitle.KREDI_LIMITI_KADEME" xml:space="preserve">
+    <value>Credit Limits by Cumulative GPA</value>
+  </data>
+  <data name="YoraScenarioTitle.BRUTEFORCE" xml:space="preserve">
+    <value>Brute-Force Protection and Rate Limiting</value>
+  </data>
+  <data name="YoraScenarioTitle.IDOR_DENEMESI" xml:space="preserve">
+    <value>Unauthorized Data Access (IDOR)</value>
+  </data>
+  <data name="YoraScenarioTitle.SQL_ENJEKSIYON" xml:space="preserve">
+    <value>SQL Injection Attempts</value>
+  </data>
+  <data name="YoraScenarioDescription.ALTTAN_DERS_ONCELIK" xml:space="preserve">
+    <value>Verifies retake and repeat rules using shadow data.</value>
+  </data>
+  <data name="YoraScenarioDescription.CIFT_SEKME" xml:space="preserve">
+    <value>Checks duplicate course selection across multiple tabs.</value>
+  </data>
+  <data name="YoraScenarioDescription.KONTENJAN_YARISI" xml:space="preserve">
+    <value>Verifies the course capacity limit under concurrent selection.</value>
+  </data>
+  <data name="YoraScenarioDescription.KREDI_LIMITI_KADEME" xml:space="preserve">
+    <value>Verifies credit limits for cumulative GPA tiers.</value>
+  </data>
+  <data name="YoraScenarioDescription.BRUTEFORCE" xml:space="preserve">
+    <value>Checks that failed sign-in attempts trigger rate limiting.</value>
+  </data>
+  <data name="YoraScenarioDescription.IDOR_DENEMESI" xml:space="preserve">
+    <value>Checks that unauthorized data access is rejected.</value>
+  </data>
+  <data name="YoraScenarioDescription.SQL_ENJEKSIYON" xml:space="preserve">
+    <value>Checks how existing controls handle invalid input.</value>
+  </data>
+  <data name="YoraScript.AttemptFallback" xml:space="preserve">
+    <value>(attempt)</value>
+  </data>
+  <data name="YoraScript.NotionReportSaved" xml:space="preserve">
+    <value>Report added to Notion.</value>
+  </data>
+  <data name="YoraScript.DiagnosticHttpError" xml:space="preserve">
+    <value>ERROR (HTTP {0})</value>
+  </data>
+  <data name="YoraScript.ApplyLabel" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="YoraScript.EmptyReport" xml:space="preserve">
+    <value>The report is empty.</value>
+  </data>
+  <data name="YoraScript.DiagnosticStatus" xml:space="preserve">
+    <value>Run status: </value>
+  </data>
+  <data name="Yora.NotionUnavailable" xml:space="preserve">
+    <value>Notion delivery is disabled or needs configuration. The report remains on local disk.</value>
+  </data>
+  <data name="Yora.NotionFailed" xml:space="preserve">
+    <value>Could not send the report to Notion. The report remains on local disk.</value>
+  </data>
+  <data name="YoraScript.TargetEquals" xml:space="preserve">
+    <value>Target=</value>
+  </data>
+  <data name="Yaza.UnsupportedExample" xml:space="preserve">
+    <value>Unsupported example</value>
+  </data>
+  <data name="Yaza.NoTargetRecord" xml:space="preserve">
+    <value>The target record could not be found. No change was applied.</value>
+  </data>
+  <data name="Yaza.RollbackSelectionRequired" xml:space="preserve">
+    <value>Select the operation to roll back.</value>
+  </data>
+  <data name="Yaza.RollbackStateRejected" xml:space="preserve">
+    <value>This operation cannot be rolled back in its current state ({0}). Rollback is available for live changes awaiting final confirmation.</value>
+  </data>
+  <data name="Yaza.RollbackValueMissing" xml:space="preserve">
+    <value>The previous value is missing from the records. Restore it manually.</value>
+  </data>
+  <data name="Yora.RemoteSessionInvalid" xml:space="preserve">
+    <value>The remote session is invalid. Enter the code again.</value>
+  </data>
+  <data name="Yora.RemoteRunRequired" xml:space="preserve">
+    <value>The remote is disabled until a run starts.</value>
+  </data>
+  <data name="Yora.RemoteRateLimit" xml:space="preserve">
+    <value>Too many requests. Wait a moment and try again.</value>
+  </data>
 </root>

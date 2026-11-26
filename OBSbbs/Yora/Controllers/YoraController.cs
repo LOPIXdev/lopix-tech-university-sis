@@ -73,10 +73,10 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
-            var sonuc = _kosuServisi.KosuBaslat(SessionHelper.KullaniciID, senaryoAdi);
+            var sonuc = _kosuServisi.KosuBaslat(SessionHelper.KullaniciID, senaryoAdi, Ui.Language);
             return Json(sonuc);
         }
 
@@ -87,7 +87,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = _kosuServisi.KosuDurdur();
@@ -101,7 +101,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = _kosuServisi.SistemiEskiHalineDondur(SessionHelper.KullaniciID);
@@ -120,7 +120,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")), JsonRequestBehavior.AllowGet);
             }
 
             var sonuc = _kosuServisi.DogrulamaKiyasla();
@@ -135,13 +135,13 @@ namespace OBSbbs.Yora.Controllers
             if (durdur)
             {
                 await motor.Durdur();
-                return Json(new { Mesaj = "Yuk motoru durduruldu", Durum = motor.AnlikDurum() }, JsonRequestBehavior.AllowGet);
+                return Json(new { Mesaj = Ui.Text("YoraServer.LoadEngineStopped"), Durum = motor.AnlikDurum() }, JsonRequestBehavior.AllowGet);
             }
 
             var kosuId = OBSbbs.Yora.Core.YoraKosuDurumu.AktifKosuId;
             if (!kosuId.HasValue)
             {
-                return Content("HATA: Once /yora/teshis uzerinden Kosu Baslatilmali!");
+                return Content(Ui.Text("YoraServer.StartARunInYORADiagnosticsFirst"));
             }
 
             var durum = motor.AnlikDurum();
@@ -178,7 +178,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = await YoraSenaryoMotoru.CalistirAsync(kod, YoraKosuDurumu.IptalTokenu);
@@ -206,13 +206,14 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             int operatorKullaniciId = SessionHelper.KullaniciID;
-            _ = Task.Run(() => _sahneServisi.SahneBaslat(operatorKullaniciId, geriSayimAtla));
+            string language = Ui.Language;
+            _ = Task.Run(() => _sahneServisi.SahneBaslat(operatorKullaniciId, geriSayimAtla, language));
 
-            return Json(SonucModel.BasariliSonuc("Sahne baslatiliyor."));
+            return Json(SonucModel.BasariliSonuc(Ui.Text("YoraServer.StartingScene")));
         }
 
         /// <summary>Calisan sahneyi (hangi adimda olursa olsun) ve altindaki kosuyu/yuku durdurur.</summary>
@@ -222,7 +223,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = _sahneServisi.SahneDurdur();
@@ -248,7 +249,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = _kosuServisi.SeansiSifirla(SessionHelper.KullaniciID);
@@ -278,29 +279,29 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             if (YoraKosuDurumu.Durum != YoraKosuAsamasi.Calisiyor)
             {
-                return Json(SonucModel.HataSonuc("Kumanda kodu yalnızca çalışan bir koşuda üretilebilir."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.ARemoteCodeCanOnlyBeGeneratedDuringAn")));
             }
 
             Guid? kosuId = YoraKosuDurumu.AktifKosuId;
 
             if (!kosuId.HasValue)
             {
-                return Json(SonucModel.HataSonuc("Aktif koşu bulunamadı."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.NoActiveRunWasFound")));
             }
 
             string pin = YoraPinYoneticisi.YeniPinUret(kosuId.Value);
 
             if (string.IsNullOrEmpty(pin))
             {
-                return Json(SonucModel.HataSonuc("Kumanda kodu üretilemedi."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.CouldNotGenerateARemoteCode")));
             }
 
-            var sonuc = SonucModel.BasariliSonuc("Kumanda kodu üretildi.");
+            var sonuc = SonucModel.BasariliSonuc(Ui.Text("YoraServer.RemoteCodeGenerated"));
             sonuc.Veri = new
             {
                 pin = pin,
@@ -321,7 +322,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."));
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")));
             }
 
             var sonuc = _kosuServisi.KosuyuSonlandir();
@@ -338,7 +339,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")), JsonRequestBehavior.AllowGet);
             }
 
             YoraRaporPaketi paket = kosuId.HasValue
@@ -347,10 +348,10 @@ namespace OBSbbs.Yora.Controllers
 
             if (paket == null)
             {
-                return Json(SonucModel.HataSonuc("Rapor paketi bulunamadi."), JsonRequestBehavior.AllowGet);
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.ReportPackageNotFound")), JsonRequestBehavior.AllowGet);
             }
 
-            var sonuc = SonucModel.BasariliSonuc("Rapor paketi getirildi.");
+            var sonuc = SonucModel.BasariliSonuc(Ui.Text("YoraServer.ReportPackageRetrieved"));
             sonuc.Veri = paket;
             return Json(sonuc, JsonRequestBehavior.AllowGet);
         }
@@ -384,7 +385,7 @@ namespace OBSbbs.Yora.Controllers
             // tarayici hangisini aldigi belirsiz oluyor ve res.Veri null gelebiliyor.
             if (!YoraAyar.Aktif)
             {
-                return Json(new { Basarili = false, Mesaj = "YORA modulu kapali.", Veri = (object)null });
+                return Json(new { Basarili = false, Mesaj = Ui.Text("YoraServer.YORAIsDisabled"), Veri = (object)null });
             }
 
             Guid? hedef = kosuId;
@@ -400,12 +401,12 @@ namespace OBSbbs.Yora.Controllers
                 return Json(new
                 {
                     Basarili = false,
-                    Mesaj = "Raporlanacak kosu bulunamadi; once bir kosu sonlandirilmali.",
+                    Mesaj = Ui.Text("YoraServer.NoRunIsAvailableToReportOnEndA"),
                     Veri = (object)null
                 });
             }
 
-            SonucModel<YoraAnalizSonucu> sonuc = await YoraAnalizServisi.RaporUret(hedef.Value);
+            SonucModel<YoraAnalizSonucu> sonuc = await YoraAnalizServisi.RaporUret(hedef.Value, Ui.Language);
             return Json(new
             {
                 Basarili = sonuc.Basarili,
@@ -465,7 +466,7 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(new { Basarili = false, Mesaj = "YORA modulu kapali.", Veri = (object)null });
+                return Json(new { Basarili = false, Mesaj = Ui.Text("YoraServer.YORAIsDisabled"), Veri = (object)null });
             }
 
             Guid? hedef = kosuId;
@@ -482,7 +483,7 @@ namespace OBSbbs.Yora.Controllers
                 return Json(new
                 {
                     Basarili = false,
-                    Mesaj = "Gonderilecek kosu bulunamadi; once bir kosu sonlandirilip [KAPANIS RAPORU AL] ile rapor uretilmeli.",
+                    Mesaj = Ui.Text("YoraServer.NoReportIsAvailableToSendEndARun"),
                     Veri = (object)null
                 });
             }
@@ -502,15 +503,15 @@ namespace OBSbbs.Yora.Controllers
         {
             if (!YoraAyar.Aktif)
             {
-                return Json(SonucModel.HataSonuc("YORA modulu kapali."), JsonRequestBehavior.AllowGet);
+                return Json(SonucModel.HataSonuc(Ui.Text("YoraServer.YORAIsDisabled")), JsonRequestBehavior.AllowGet);
             }
 
             var liste = YoraSenaryoMotoru.TumSenaryolar()
                 .Select(s => new
                 {
                     kod = s.Kod,
-                    ad = s.Ad,
-                    aciklama = s.Aciklama,
+                    ad = Ui.Code("YoraScenarioTitle.", s.Kod, s.Ad),
+                    aciklama = Ui.Language == "en" ? Ui.Code("YoraScenarioDescription.", s.Kod, s.Aciklama) : s.Aciklama,
                     tahminiSureSn = s.TahminiSureSn
                 })
                 .ToList();

@@ -60,7 +60,7 @@ namespace OBSbbs.Yaza.Core
                 if (islemKodu == Guid.Empty)
                 {
                     return YazaYazmaSonucu.Hata(
-                        "Hangi işlemi geri alacağımı anlayamadım.");
+                        Ui.Text("Yaza.RollbackSelectionRequired"));
                 }
 
                 bool otomatikMi = string.Equals(sebep, SEBEP_OTOMATIK,
@@ -81,16 +81,14 @@ namespace OBSbbs.Yaza.Core
                 if (satir == null)
                 {
                     return YazaYazmaSonucu.Hata(
-                        "Bu işlem kayıtlarda bulunamadı. Sayfayı yenileyip tekrar deneyin.");
+                        Ui.Text("YazaServer.ThisOperationIsNoLongerAvailableReloadThePage"));
                 }
 
                 if (!string.Equals(satir.Durum, YazaSabitler.DURUM_CANLI,
                     StringComparison.OrdinalIgnoreCase))
                 {
                     return YazaYazmaSonucu.Hata(
-                        "Bu işlem geri alınabilir durumda değil (" + satir.Durum + "). " +
-                        "Yalnızca canlıya alınmış ve henüz kalıcı onaylanmamış " +
-                        "değişiklikler geri alınabilir.");
+                        Ui.Format("Yaza.RollbackStateRejected", YazaUi.Status(satir.Durum)));
                 }
 
                 // 2) Geri alınacak değer bilinmiyorsa DOKUNMA.
@@ -100,8 +98,7 @@ namespace OBSbbs.Yaza.Core
                                     islemKodu + ", anahtar=" + satir.Anahtar + ".");
 
                     return YazaYazmaSonucu.Hata(
-                        "Bu değişikliğin önceki değeri kayıtlarda bulunmadığı için geri " +
-                        "alamıyorum. Değeri elle düzeltmeniz gerekiyor.");
+                        Ui.Text("Yaza.RollbackValueMissing"));
                 }
 
                 string baslik = BaslikBul(satir.Anahtar);
@@ -157,7 +154,7 @@ namespace OBSbbs.Yaza.Core
                                islemKodu + ").", ex);
 
                 return YazaYazmaSonucu.Hata(
-                    "İşlem geri alınamadı: " + ex.Message);
+                    Ui.Text("Yaza.RollbackFailed"));
             }
         }
 

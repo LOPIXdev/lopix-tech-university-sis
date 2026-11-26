@@ -5384,4 +5384,2537 @@
   <data name="YourTermGpaHasNotBeenCalculatedYet" xml:space="preserve">
     <value>Dönem ortalamanız henüz hesaplanmamıştır.</value>
   </data>
+  <data name="Yeda.AccessTheYEDAReaderPanel" xml:space="preserve">
+    <value>YEDA — Panele Yönlendirme</value>
+  </data>
+  <data name="Yeda.Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Yeda.WelcomeToThePanel" xml:space="preserve">
+    <value>Panele hoş geldiniz</value>
+  </data>
+  <data name="Yeda.YEDAIsAnIndependentMonitoringLayerForLTUSIS" xml:space="preserve">
+    <value>YEDA, LTU SIS için çalışan bağımsız bir gözlem katmanıdır. Gezdiğiniz sayfaların HTTP trafiğini canlı olarak yakalar ve çift kanallı AI gözlemciliğiyle aynı isteği hem teknik hem de sade dille yorumlar. Ana sisteme dokunmaz; kapatıldığında LTU SIS aynen çalışmaya devam eder.</value>
+  </data>
+  <data name="Yeda.ActiveSession" xml:space="preserve">
+    <value>Aktif simülasyon:</value>
+  </data>
+  <data name="Yeda.Session" xml:space="preserve">
+    <value>Seans</value>
+  </data>
+  <data name="Yeda.EndSession" xml:space="preserve">
+    <value>Seansı sonlandır</value>
+  </data>
+  <data name="Yeda.Continue" xml:space="preserve">
+    <value>Devam</value>
+  </data>
+  <data name="Yeda.YourCurrentRole" xml:space="preserve">
+    <value>Oturumundaki rol</value>
+  </data>
+  <data name="Yeda.OpensYEDAWithYourCurrentLTUSISRoleAnd" xml:space="preserve">
+    <value>YEDA panelini LTU SIS'teki mevcut rolünle açar. Rol seçimi yapılmaz, kimlik doğrulama simüle edilmez; yalnızca hangi panelin gösterileceği yönlendirilir.</value>
+  </data>
+  <data name="Yeda.SignInRequired" xml:space="preserve">
+    <value>Giriş Gerekli</value>
+  </data>
+  <data name="Yeda.SignInToLTUSISFirst" xml:space="preserve">
+    <value>Önce LTU SIS'e giriş yapın</value>
+  </data>
+  <data name="Yeda.SignInWithYourOwnAccountBeforeOpeningThe" xml:space="preserve">
+    <value>YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez. Panele geçmeden önce kendi hesabınızla giriş yapın; YEDA yalnızca oturumdaki gerçek rolü kullanır.</value>
+  </data>
+  <data name="Yeda.GoToSignIn" xml:space="preserve">
+    <value>Giriş sayfasına git</value>
+  </data>
+  <data name="Yeda.ModuleCapabilities" xml:space="preserve">
+    <value>Modül Yetenekleri</value>
+  </data>
+  <data name="Yeda.LiveNetworkTelemetry" xml:space="preserve">
+    <value>Canlı Ağ Telemetrisi</value>
+  </data>
+  <data name="Yeda.EachRequestSRouteDurationAndMaskedParametersAre" xml:space="preserve">
+    <value>Her isteğin rotası, süresi ve maskelenmiş parametreleri seans başına RAM'deki halka tampona (son 20 istek) yazılır; disk veya veritabanı kullanılmaz.</value>
+  </data>
+  <data name="Yeda.TwoChannelAIAnalysis" xml:space="preserve">
+    <value>Çift Kanallı AI Analizi</value>
+  </data>
+  <data name="Yeda.TheSameRequestIsExplainedInPlainLanguageAnd" xml:space="preserve">
+    <value>Aynı istek hem teknik ayrıntılarıyla (rota, süre, iş kuralı) hem de sade dille yorumlanır.</value>
+  </data>
+  <data name="Yeda.RAGSourceReferences" xml:space="preserve">
+    <value>RAG Kaynak Referansı</value>
+  </data>
+  <data name="Yeda.AskForASourceToSeeTheRelevantTechnical" xml:space="preserve">
+    <value>Kaynak açıkça istendiğinde ilgili teknik doküman ve bölüm belirtilir.</value>
+  </data>
+  <data name="Yeda.AboutThisPanel" xml:space="preserve">
+    <value>Bilgilendirme</value>
+  </data>
+  <data name="Yeda.ThePanelShowsTelemetryCollectedInTheCurrentSession" xml:space="preserve">
+    <value>Panel, mevcut oturumda toplanan telemetriyi gösterir.</value>
+  </data>
+  <data name="Yeda.YEDAHasReadOnlyAccessItCannotCreateUpdate" xml:space="preserve">
+    <value>YEDA salt okuyucudur; LTU SIS üzerinde hiçbir kayıt oluşturmaz, güncellemez veya silmez.</value>
+  </data>
+  <data name="Yeda.LTUSISBehavesTheSameWhenTheModuleIs" xml:space="preserve">
+    <value>Modül devre dışı bırakıldığında LTU SIS'in davranışı birebir aynı kalır.</value>
+  </data>
+  <data name="Yeda.TelemetryAutomaticallyMasksSensitiveFieldsSuchAsPasswordsAnd" xml:space="preserve">
+    <value>Şifre, token gibi hassas alanlar telemetride otomatik olarak maskelenir.</value>
+  </data>
+  <data name="Yeda.YEDAMonitorsAndAnalyzesLTUSISExitingClearsTelemetry" xml:space="preserve">
+    <value>YEDA · LTU SIS sistem gözlem ve analiz asistanı. Çıkış yapıldığında seansın telemetri tamponu bellekten temizlenir; LTU SIS oturumu açık kalır.</value>
+  </data>
+  <data name="Yeda.YEDAReaderPanelAccess" xml:space="preserve">
+    <value>YEDA — Okuyucu Paneli · Erişim</value>
+  </data>
+  <data name="Yeda.YEDAAssistantAvatar" xml:space="preserve">
+    <value>YEDA asistan avatarı</value>
+  </data>
+  <data name="Yeda.SystemMonitoringAndAnalysisAssistantForLTUSISIt" xml:space="preserve">
+    <value>LTU SIS için sistem gözlem ve analiz asistanı. İşlemleri izler, sade ve teknik dille yorumlar, gerektiğinde teknik kaynaklara başvurur.</value>
+  </data>
+  <data name="Yeda.LiveNetworkTelemetry2" xml:space="preserve">
+    <value>Canlı ağ telemetrisi</value>
+  </data>
+  <data name="Yeda.TwoChannelAIAnalysis2" xml:space="preserve">
+    <value>Çift kanallı AI analizi</value>
+  </data>
+  <data name="Yeda.RAGSourceReferences2" xml:space="preserve">
+    <value>RAG kaynak referansı</value>
+  </data>
+  <data name="Yeda.TelemetryConsole" xml:space="preserve">
+    <value>Telemetri Konsolu</value>
+  </data>
+  <data name="Yeda.ReaderPanel" xml:space="preserve">
+    <value>Okuyucu Paneli</value>
+  </data>
+  <data name="Yeda.AccessThePanel" xml:space="preserve">
+    <value>Panele giriş</value>
+  </data>
+  <data name="Yeda.EnterTheAccessPasswordToContinueToTheReader" xml:space="preserve">
+    <value>Okuyucu paneline devam etmek için erişim şifresini girin.</value>
+  </data>
+  <data name="Yeda.AccessPassword" xml:space="preserve">
+    <value>Erişim şifresi</value>
+  </data>
+  <data name="Yeda.ShowPassword" xml:space="preserve">
+    <value>Şifreyi göster</value>
+  </data>
+  <data name="Yeda.CapsLockIsOn" xml:space="preserve">
+    <value>Caps Lock açık.</value>
+  </data>
+  <data name="Yeda.OpenPanel" xml:space="preserve">
+    <value>Panele Gir</value>
+  </data>
+  <data name="Yeda.ThePasswordIsForDemoAccessAnLTUSIS" xml:space="preserve">
+    <value>Şifre kontrolü bir demo kapısıdır. Panel, LTU SIS hesabıyla giriş gereksinimini kaldırmaz. YEDA, LTU SIS üzerinde hiçbir değişiklik yapmaz.</value>
+  </data>
+  <data name="Yeda.ToggleTelemetryPanel" xml:space="preserve">
+    <value>Telemetri panelini ac/kapat</value>
+  </data>
+  <data name="Yeda.TELEMETRY" xml:space="preserve">
+    <value>TELEMETRİ</value>
+  </data>
+  <data name="Yeda.YEDATelemetry" xml:space="preserve">
+    <value>YEDA Telemetri</value>
+  </data>
+  <data name="Yeda.Events" xml:space="preserve">
+    <value>kayıt</value>
+  </data>
+  <data name="Yeda.PauseStream" xml:space="preserve">
+    <value>Akışı duraklat</value>
+  </data>
+  <data name="Yeda.ClearList" xml:space="preserve">
+    <value>Listeyi temizle</value>
+  </data>
+  <data name="Yeda.ClosePanel" xml:space="preserve">
+    <value>Paneli kapat</value>
+  </data>
+  <data name="Yeda.TheSessionHasEndedReloadThePageAndSign" xml:space="preserve">
+    <value>Oturum sona erdi. Sayfayı yenileyip tekrar giriş yapın.</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENTACTIVE" xml:space="preserve">
+    <value>TEST ORTAMI AKTİF</value>
+  </data>
+  <data name="Yaza.TimeRemaining" xml:space="preserve">
+    <value>Kalan:</value>
+  </data>
+  <data name="Yaza.YAZAActivityHistory" xml:space="preserve">
+    <value>YAZA · İşlem Geçmişi</value>
+  </data>
+  <data name="Yaza.ACTIVITYHISTORY" xml:space="preserve">
+    <value>İŞLEM GEÇMİŞİ</value>
+  </data>
+  <data name="Yaza.BACKTOCONSOLE" xml:space="preserve">
+    <value>KONSOLA DÖN</value>
+  </data>
+  <data name="Yaza.NoActivityYet" xml:space="preserve">
+    <value>Henüz işlem yapılmadı.</value>
+  </data>
+  <data name="Yaza.Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="Yaza.NaturalLanguageRequest" xml:space="preserve">
+    <value>Doğal Dil İsteği</value>
+  </data>
+  <data name="Yaza.Setting" xml:space="preserve">
+    <value>Ayar</value>
+  </data>
+  <data name="Yaza.Change" xml:space="preserve">
+    <value>Değişim</value>
+  </data>
+  <data name="Yaza.Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Yaza.Action" xml:space="preserve">
+    <value>İşlem</value>
+  </data>
+  <data name="Yaza.RollBack" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="Yaza.YAZASecureConsoleAccess" xml:space="preserve">
+    <value>YAZA · Güvenli Konsol Erişimi</value>
+  </data>
+  <data name="Yaza.LTUSISConfigurationAssistant" xml:space="preserve">
+    <value>LTU SIS · Yapılandırma Asistanı</value>
+  </data>
+  <data name="Yaza.SECURECONSOLEACCESS" xml:space="preserve">
+    <value>GÜVENLİ KONSOL ERİŞİMİ</value>
+  </data>
+  <data name="Yaza.ENTER" xml:space="preserve">
+    <value>ERİŞ</value>
+  </data>
+  <data name="Yaza.UnauthorizedAccessAttemptsAreLogged" xml:space="preserve">
+    <value>Yetkisiz erişim denemeleri kayıt altına alınır.</value>
+  </data>
+  <data name="Yaza.YAZAConsole" xml:space="preserve">
+    <value>YAZA · Konsol</value>
+  </data>
+  <data name="Yaza.CheckingConnection" xml:space="preserve">
+    <value>Bağlantı denetleniyor…</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENTACTIVE2" xml:space="preserve">
+    <value>● TEST ORTAMI AKTİF</value>
+  </data>
+  <data name="Yaza.HISTORY" xml:space="preserve">
+    <value>GEÇMİŞ</value>
+  </data>
+  <data name="Yaza.EXIT" xml:space="preserve">
+    <value>ÇIKIŞ</value>
+  </data>
+  <data name="Yaza.SetTheCreditLimitTo35" xml:space="preserve">
+    <value>Kredi limitini 35 yap</value>
+  </data>
+  <data name="Yaza.CloseCourseSelection" xml:space="preserve">
+    <value>Ders seçimini kapat</value>
+  </data>
+  <data name="Yaza.DeleteTheStudentsTable" xml:space="preserve">
+    <value>Öğrenciler tablosunu sil</value>
+  </data>
+  <data name="Yaza.EnterARequestEnterToSendShiftEnterFor" xml:space="preserve">
+    <value>İsteğinizi buraya yazın… (Enter: gönder, Shift+Enter: yeni satır)</value>
+  </data>
+  <data name="Yaza.SEND" xml:space="preserve">
+    <value>GÖNDER</value>
+  </data>
+  <data name="Yaza.WhatICanChange" xml:space="preserve">
+    <value>Yetki Sınırlarım</value>
+  </data>
+  <data name="Yaza.NoBounds" xml:space="preserve">
+    <value>sınır yok</value>
+  </data>
+  <data name="Yaza.RecentActivity" xml:space="preserve">
+    <value>Son İşlemler</value>
+  </data>
+  <data name="Yaza.ICanOnlyChangeSettingsOnThisListDatabase" xml:space="preserve">
+    <value>Bu listede olmayan hiçbir işlemi gerçekleştiremem. Veritabanı yapısı, kullanıcı hesapları ve sunucu ayarları yetkim dışındadır.</value>
+  </data>
+  <data name="Yaza.YAZATestEnvironment" xml:space="preserve">
+    <value>YAZA · Test Ortamı</value>
+  </data>
+  <data name="Yaza.TESTENVIRONMENT" xml:space="preserve">
+    <value>TEST ORTAMI</value>
+  </data>
+  <data name="Yaza.StudentCourseSelection" xml:space="preserve">
+    <value>Öğrenci Ders Seçimi</value>
+  </data>
+  <data name="Yaza.StudentHome" xml:space="preserve">
+    <value>Öğrenci Ana Sayfa</value>
+  </data>
+  <data name="Yaza.SignInScreen" xml:space="preserve">
+    <value>Giriş Ekranı</value>
+  </data>
+  <data name="Yaza.YouMustSignInToAccessThisScreen" xml:space="preserve">
+    <value>Bu ekrana erişim için sisteme giriş yapmış olmanız gerekir.</value>
+  </data>
+  <data name="Yaza.NOACTIVETESTSESSION" xml:space="preserve">
+    <value>AKTİF TEST OTURUMU YOK</value>
+  </data>
+  <data name="Yaza.ThereIsNoActiveYAZASandboxSessionWhenA" xml:space="preserve">
+    <value>Şu anda YAZA üzerinden başlatılmış bir test (sandbox) oturumu bulunmuyor. Bir test oturumu başlatıldığında bu sayfa otomatik olarak ilgili değişikliğin özetini gösterecektir.</value>
+  </data>
+  <data name="Yora.COMMANDCENTER" xml:space="preserve">
+    <value>KOMUTA MERKEZİ</value>
+  </data>
+  <data name="Yora.Ready" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="Yora.Connecting" xml:space="preserve">
+    <value>Bağlanıyor…</value>
+  </data>
+  <data name="Yora.WaitsSilentlyForSetupBySkippingTheOneSecond" xml:space="preserve">
+    <value>İşaretlenirse Adım 2'nin (geri sayım) saniyelik tikleri hiç yayınlanmaz; hazırlık sessizce beklenir.</value>
+  </data>
+  <data name="Yora.SkipCountdown" xml:space="preserve">
+    <value>⏭ Geri sayımı atla</value>
+  </data>
+  <data name="Yora.StartScene" xml:space="preserve">
+    <value>Sahne Başlat ▷</value>
+  </data>
+  <data name="Yora.Stop" xml:space="preserve">
+    <value>Durdur ❚❚</value>
+  </data>
+  <data name="Yora.ClearData" xml:space="preserve">
+    <value>Verileri Temizle ↺</value>
+  </data>
+  <data name="Yora.Verify" xml:space="preserve">
+    <value>Doğrula ✔</value>
+  </data>
+  <data name="Yora.RunScenario" xml:space="preserve">
+    <value>Senaryo Çalıştır ▾</value>
+  </data>
+  <data name="Yora.Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="Yora.YORAStartingOperationsCenter" xml:space="preserve">
+    <value>YORA — Operasyon Merkezi Başlatılıyor</value>
+  </data>
+  <data name="Yora.PreparingOperationsCenter" xml:space="preserve">
+    <value>Operasyon Merkezi Hazırlanıyor</value>
+  </data>
+  <data name="Yora.SYSTEMCORE" xml:space="preserve">
+    <value>SİSTEM ÇEKİRDEĞİ</value>
+  </data>
+  <data name="Yora.RemoteCommand" xml:space="preserve">
+    <value>Kumanda Komutu</value>
+  </data>
+  <data name="Yora.ConcurrentUsers" xml:space="preserve">
+    <value>Eşzamanlı Kullanıcı</value>
+  </data>
+  <data name="Yora.OperationsSec" xml:space="preserve">
+    <value>İşlem / sn</value>
+  </data>
+  <data name="Yora.AvgLatency" xml:space="preserve">
+    <value>Ort. Gecikme</value>
+  </data>
+  <data name="Yora.P95Latency" xml:space="preserve">
+    <value>P95 Gecikme</value>
+  </data>
+  <data name="Yora.OperationGateUtilization" xml:space="preserve">
+    <value>İşlem Kapısı Doluluğu</value>
+  </data>
+  <data name="Yora.LoadAndThroughput" xml:space="preserve">
+    <value>Yük ve İşlem Hacmi</value>
+  </data>
+  <data name="Yora.WaitingForChartData" xml:space="preserve">
+    <value>Grafik verisi bekleniyor</value>
+  </data>
+  <data name="Yora.LatencyDistribution" xml:space="preserve">
+    <value>Gecikme Dağılımı</value>
+  </data>
+  <data name="Yora.YORAAILiveCommentary" xml:space="preserve">
+    <value>YORA AI — Canlı Yayın</value>
+  </data>
+  <data name="Yora.LiveCommentaryAppearsWhenARunStarts" xml:space="preserve">
+    <value>Koşu başlayınca burada canlı yorum akacak.</value>
+  </data>
+  <data name="Yora.EndsTheCurrentRunGeneratesTheClosingReportWith" xml:space="preserve">
+    <value>Çalışan koşuyu sonlandırır, kapanış raporunu üretir (AI → yerel analist) ve projeksiyona uygun büyük puntolu modalda gösterir.</value>
+  </data>
+  <data name="Yora.GETCLOSINGREPORT" xml:space="preserve">
+    <value>KAPANIŞ RAPORU AL 🗎</value>
+  </data>
+  <data name="Yora.GeneratesAFourDigitRemoteCodeDuringAnActive" xml:space="preserve">
+    <value>Kumanda için 4 haneli kod üretir. Yalnızca koşu çalışırken kullanılabilir.</value>
+  </data>
+  <data name="Yora.GETREMOTECODE" xml:space="preserve">
+    <value>KUMANDA KODU AL ⛶</value>
+  </data>
+  <data name="Yora.StopsTheRunDeletesAllSimulationDataAndInvalidates" xml:space="preserve">
+    <value>Koşuyu durdurur, tüm simülasyon verisini siler, kumanda kodunu ve açık kumanda oturumlarını geçersiz kılar. GERİ ALINAMAZ.</value>
+  </data>
+  <data name="Yora.RESETSESSION" xml:space="preserve">
+    <value>⚠ SEANSI SIFIRLA ⚠</value>
+  </data>
+  <data name="Yora.MainFeed" xml:space="preserve">
+    <value>Ana Akış</value>
+  </data>
+  <data name="Yora.EventsAppearWhenARunStarts" xml:space="preserve">
+    <value>Koşu başlatılınca olaylar burada akacak.</value>
+  </data>
+  <data name="Yora.ScenarioFeed" xml:space="preserve">
+    <value>Senaryo Şeridi</value>
+  </data>
+  <data name="Yora.CardsAppearAsScenariosRun" xml:space="preserve">
+    <value>Senaryo çalıştırıldıkça kartlar burada birikecek.</value>
+  </data>
+  <data name="Yora.SecurityFeed" xml:space="preserve">
+    <value>Güvenlik Şeridi</value>
+  </data>
+  <data name="Yora.RejectedAttempts" xml:space="preserve">
+    <value>Reddedilen deneme:</value>
+  </data>
+  <data name="Yora.RejectedAttemptsFromSecurityScenariosAppearHere" xml:space="preserve">
+    <value>Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.</value>
+  </data>
+  <data name="Yora.DatabaseVerification" xml:space="preserve">
+    <value>Veritabanı Doğrulama</value>
+  </data>
+  <data name="Yora.Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Yora.LIVETABLESUntouched" xml:space="preserve">
+    <value>GERÇEK TABLOLAR (dokunulmadı)</value>
+  </data>
+  <data name="Yora.Table" xml:space="preserve">
+    <value>Tablo</value>
+  </data>
+  <data name="Yora.BeforeRun" xml:space="preserve">
+    <value>Koşu Öncesi</value>
+  </data>
+  <data name="Yora.Current" xml:space="preserve">
+    <value>Şu An</value>
+  </data>
+  <data name="Yora.Difference" xml:space="preserve">
+    <value>Fark</value>
+  </data>
+  <data name="Yora.Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Yora.SHADOWTABLESSimulation" xml:space="preserve">
+    <value>GÖLGE TABLOLAR (simülasyon)</value>
+  </data>
+  <data name="Yora.CheckAgain" xml:space="preserve">
+    <value>Yeniden Sorgula</value>
+  </data>
+  <data name="Yora.MobileRemote" xml:space="preserve">
+    <value>Mobil Kumanda</value>
+  </data>
+  <data name="Yora.OpenRemote" xml:space="preserve">
+    <value>Kumanda ekranını aç</value>
+  </data>
+  <data name="Yora.GettingCode" xml:space="preserve">
+    <value>Kod alınıyor…</value>
+  </data>
+  <data name="Yora.Connected" xml:space="preserve">
+    <value>Bağlantı kuruldu</value>
+  </data>
+  <data name="Yora.GENERATINGCLOSINGREPORT" xml:space="preserve">
+    <value>KAPANIŞ RAPORU SENTEZLENİYOR</value>
+  </data>
+  <data name="Yora.EndingTheRunAndCollectingTelemetry" xml:space="preserve">
+    <value>Koşu sonlandırılıyor, telemetri toplanıyor…</value>
+  </data>
+  <data name="Yora.Sec" xml:space="preserve">
+    <value>sn</value>
+  </data>
+  <data name="Yora.YORAClosingReport" xml:space="preserve">
+    <value>YORA — Kapanış Raporu</value>
+  </data>
+  <data name="Yora.WaitingForReport" xml:space="preserve">
+    <value>Rapor bekleniyor.</value>
+  </data>
+  <data name="Yora.SENDTONOTION" xml:space="preserve">
+    <value>NOTION'A GÖNDER</value>
+  </data>
+  <data name="Yora.COPYTOCLIPBOARD" xml:space="preserve">
+    <value>PANOMA KOPYALA</value>
+  </data>
+  <data name="Yora.StartingScene" xml:space="preserve">
+    <value>Sahne Başlıyor</value>
+  </data>
+  <data name="Yora.FinishingSetup" xml:space="preserve">
+    <value>Hazırlık tamamlanıyor…</value>
+  </data>
+  <data name="Yora.YORASignalRDiagnostics" xml:space="preserve">
+    <value>YORA - SignalR Teşhis</value>
+  </data>
+  <data name="Yora.YORASignalRDiagnostics2" xml:space="preserve">
+    <value>YORA — SignalR Teşhis Ekranı</value>
+  </data>
+  <data name="Yora.UseThisScreenToVerifyConnectivityTransportBatchingAnd" xml:space="preserve">
+    <value>Bu ekran yalnızca bağlantı, taşıma katmanı, toplu yayın (batching) ve yayın hattının davranışını doğrulamak içindir. Güzel ekran Parça 5'in işidir; burada amaç KANIT.</value>
+  </data>
+  <data name="Yora.ConnectionStatus" xml:space="preserve">
+    <value>Bağlantı Durumu:</value>
+  </data>
+  <data name="Yora.Connecting2" xml:space="preserve">
+    <value>Bağlanıyor...</value>
+  </data>
+  <data name="Yora.Transport" xml:space="preserve">
+    <value>Taşıma Katmanı:</value>
+  </data>
+  <data name="Yora.TestBroadcast100Events" xml:space="preserve">
+    <value>Test Yayını (100 olay)</value>
+  </data>
+  <data name="Yora.RunLifecycle" xml:space="preserve">
+    <value>Koşu Yaşam Döngüsü</value>
+  </data>
+  <data name="Yora.StartRun" xml:space="preserve">
+    <value>Koşu Başlat</value>
+  </data>
+  <data name="Yora.Stop2" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="Yora.RollBackOneClick" xml:space="preserve">
+    <value>Geri Al (Tek Tık)</value>
+  </data>
+  <data name="Yora.Verify2" xml:space="preserve">
+    <value>Doğrula</value>
+  </data>
+  <data name="Yora.TargetConcurrency" xml:space="preserve">
+    <value>Hedef eşzamanlılık:</value>
+  </data>
+  <data name="Yora.ApplyLiveChange" xml:space="preserve">
+    <value>Uygula (canlı değişim)</value>
+  </data>
+  <data name="Yora.LiveMetrics" xml:space="preserve">
+    <value>Anlık Metrikler</value>
+  </data>
+  <data name="Yora.OperationsSec2" xml:space="preserve">
+    <value>İşlem/sn</value>
+  </data>
+  <data name="Yora.AvgLatencyMs" xml:space="preserve">
+    <value>Ort. Gecikme (ms)</value>
+  </data>
+  <data name="Yora.P95LatencyMs" xml:space="preserve">
+    <value>P95 Gecikme (ms)</value>
+  </data>
+  <data name="Yora.QueueDepth" xml:space="preserve">
+    <value>Kuyruk Derinliği</value>
+  </data>
+  <data name="Yora.DeadlocksCumulative" xml:space="preserve">
+    <value>Deadlock (kümülatif)</value>
+  </data>
+  <data name="Yora.ClientCounters" xml:space="preserve">
+    <value>İstemci Tarafı Sayaçlar</value>
+  </data>
+  <data name="Yora.PacketsReceived" xml:space="preserve">
+    <value>Alınan paket sayısı:</value>
+  </data>
+  <data name="Yora.EventsReceived" xml:space="preserve">
+    <value>Alınan olay sayısı:</value>
+  </data>
+  <data name="Yora.TimeSinceLastPacket" xml:space="preserve">
+    <value>Son paketten bu yana:</value>
+  </data>
+  <data name="Yora.AvgPacketsSec" xml:space="preserve">
+    <value>Ortalama paket/sn:</value>
+  </data>
+  <data name="Yora.RawPacketFeedUpTo200Lines" xml:space="preserve">
+    <value>Ham Paket Akışı (en fazla 200 satır)</value>
+  </data>
+  <data name="Yora.YORARemote" xml:space="preserve">
+    <value>YORA — Kumanda</value>
+  </data>
+  <data name="Yora.FirstDigitOfTheCode" xml:space="preserve">
+    <value>Kodun 1. hanesi</value>
+  </data>
+  <data name="Yora.SecondDigitOfTheCode" xml:space="preserve">
+    <value>Kodun 2. hanesi</value>
+  </data>
+  <data name="Yora.ThirdDigitOfTheCode" xml:space="preserve">
+    <value>Kodun 3. hanesi</value>
+  </data>
+  <data name="Yora.FourthDigitOfTheCode" xml:space="preserve">
+    <value>Kodun 4. hanesi</value>
+  </data>
+  <data name="Yora.SignIn" xml:space="preserve">
+    <value>Giriş</value>
+  </data>
+  <data name="Yora.YORASystemLoadRemote" xml:space="preserve">
+    <value>YORA — Sistem Yük Kumandası</value>
+  </data>
+  <data name="Yora.WaitingForConnection" xml:space="preserve">
+    <value>Bağlantı bekleniyor…</value>
+  </data>
+  <data name="Yora.LoadPercentage" xml:space="preserve">
+    <value>Yük seviyesi yüzdesi</value>
+  </data>
+  <data name="Yora.ConcurrentUsersTarget" xml:space="preserve">
+    <value>eşzamanlı kullanıcı (hedef)</value>
+  </data>
+  <data name="Yora.Power" xml:space="preserve">
+    <value>%— güç</value>
+  </data>
+  <data name="Yora.WaitingForLiveCommentary" xml:space="preserve">
+    <value>Canlı yorum bekleniyor…</value>
+  </data>
+  <data name="Yora.OperationsSecond" xml:space="preserve">
+    <value>İşlem / Saniye</value>
+  </data>
+  <data name="Yora.SystemStatus" xml:space="preserve">
+    <value>Sistem Durumu</value>
+  </data>
+  <data name="Yora.TheRemoteAdjustsTheLoadLevelTheOperatorRetains" xml:space="preserve">
+    <value>Kumanda yalnızca yük seviyesini değiştirir. Sistem kontrolü operatördedir.</value>
+  </data>
+  <data name="YedaScript.WhatDidIJustDo" xml:space="preserve">
+    <value>Az önce ne yaptım?</value>
+  </data>
+  <data name="YedaScript.ExplainTheLastRequest" xml:space="preserve">
+    <value>Son isteği açıkla</value>
+  </data>
+  <data name="YedaScript.WhichPhaseIsThisScreenIn" xml:space="preserve">
+    <value>Bu ekran hangi fazda?</value>
+  </data>
+  <data name="YedaScript.SummarizeTheSession" xml:space="preserve">
+    <value>Seansı özetle</value>
+  </data>
+  <data name="YedaScript.ThisSessionHasNoRequestsYetBrowseTheSystem" xml:space="preserve">
+    <value>Bu seansta henüz istek yok. Sistemde gez, sonra bana sor.</value>
+  </data>
+  <data name="YedaScript.TheMessageCouldNotBeSent" xml:space="preserve">
+    <value>Gönderim işleyicisi hata verdi.</value>
+  </data>
+  <data name="YedaScript.TheAIEngineIsUnavailable" xml:space="preserve">
+    <value>AI motoru henüz bağlı değil (Faz 12.3'te etkinleşecek).</value>
+  </data>
+  <data name="YedaScript.StopListening" xml:space="preserve">
+    <value>Dinlemeyi durdur</value>
+  </data>
+  <data name="YedaScript.ListeningYouCanSpeakNow" xml:space="preserve">
+    <value>Dinleniyor… konuşabilirsin</value>
+  </data>
+  <data name="YedaScript.NoSpeechDetectedTryAgain" xml:space="preserve">
+    <value>Ses algılanmadı, tekrar dene.</value>
+  </data>
+  <data name="YedaScript.MicrophonePermissionWasDenied" xml:space="preserve">
+    <value>Mikrofon izni verilmedi.</value>
+  </data>
+  <data name="YedaScript.NoMicrophoneWasFound" xml:space="preserve">
+    <value>Mikrofon bulunamadı.</value>
+  </data>
+  <data name="YedaScript.SpeechRecognitionNeedsAnInternetConnection" xml:space="preserve">
+    <value>Ses tanıma için internet bağlantısı gerekiyor.</value>
+  </data>
+  <data name="YedaScript.SpeechRecognitionIsUnavailableRightNow" xml:space="preserve">
+    <value>Ses tanıma şu an kullanılamıyor.</value>
+  </data>
+  <data name="YedaScript.VoiceMessageEnglish" xml:space="preserve">
+    <value>Sesli mesaj (Türkçe)</value>
+  </data>
+  <data name="YedaScript.ThisBrowserDoesNotSupportVoiceInput" xml:space="preserve">
+    <value>Bu tarayıcı sesli girişi desteklemiyor.</value>
+  </data>
+  <data name="YedaScript.OpenYEDAAssistant" xml:space="preserve">
+    <value>YEDA asistanını aç</value>
+  </data>
+  <data name="YedaScript.YEDAAssistantChat" xml:space="preserve">
+    <value>YEDA asistan sohbeti</value>
+  </data>
+  <data name="YedaScript.ClearChat" xml:space="preserve">
+    <value>Sohbeti temizle</value>
+  </data>
+  <data name="YedaScript.Minimize" xml:space="preserve">
+    <value>Küçült</value>
+  </data>
+  <data name="YedaScript.YEDAIsReady" xml:space="preserve">
+    <value>YEDA hazır</value>
+  </data>
+  <data name="YedaScript.AskAboutThisSessionOrPressTheMicrophoneButton" xml:space="preserve">
+    <value>Bu seansta olan biteni sor ya da mikrofona bas.</value>
+  </data>
+  <data name="YedaScript.NewMessage" xml:space="preserve">
+    <value>Yeni mesaj ↓</value>
+  </data>
+  <data name="YedaScript.YEDAIsTyping" xml:space="preserve">
+    <value>YEDA yazıyor</value>
+  </data>
+  <data name="YedaScript.AskAQuestion" xml:space="preserve">
+    <value>Bir şey sor…</value>
+  </data>
+  <data name="YedaScript.MessageToTheAssistant" xml:space="preserve">
+    <value>Asistana mesaj</value>
+  </data>
+  <data name="YedaScript.VoiceMessage" xml:space="preserve">
+    <value>Sesli mesaj</value>
+  </data>
+  <data name="YedaScript.Send" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="YedaScript.TheNotionWriteIsStillInProgressCheckThe" xml:space="preserve">
+    <value>Notion yazımı sürüyor, sayfayı kontrol et.</value>
+  </data>
+  <data name="YedaScript.SavedToNotion" xml:space="preserve">
+    <value>Notion'a kaydedildi.</value>
+  </data>
+  <data name="YedaScript.CouldNotWriteToNotion" xml:space="preserve">
+    <value>Notion'a yazılamadı: </value>
+  </data>
+  <data name="YedaScript.UnknownError" xml:space="preserve">
+    <value>bilinmeyen hata</value>
+  </data>
+  <data name="YedaScript.CouldNotConnect" xml:space="preserve">
+    <value>Bağlantı kurulamadı.</value>
+  </data>
+  <data name="YedaScript.YourSessionHasEndedReloadThePage" xml:space="preserve">
+    <value>Oturum sona erdi, sayfayı yenile.</value>
+  </data>
+  <data name="YedaScript.CouldNotGenerateANote" xml:space="preserve">
+    <value>Not üretilemedi.</value>
+  </data>
+  <data name="YedaScript.WritingToNotion" xml:space="preserve">
+    <value>Notion'a yazılıyor...</value>
+  </data>
+  <data name="YedaScript.AnErrorOccurred" xml:space="preserve">
+    <value>Bir hata oluştu.</value>
+  </data>
+  <data name="YedaScript.Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="YedaScript.Copied" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
+  <data name="YedaScript.CouldNotCopy" xml:space="preserve">
+    <value>Kopyalanamadı</value>
+  </data>
+  <data name="YedaScript.TelemetryEventDetails" xml:space="preserve">
+    <value>Telemetri kaydı detayı</value>
+  </data>
+  <data name="YedaScript.TelemetryEventDetails2" xml:space="preserve">
+    <value>Telemetri Kaydı Detayı</value>
+  </data>
+  <data name="YedaScript.Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="YedaScript.Summary" xml:space="preserve">
+    <value>Özet</value>
+  </data>
+  <data name="YedaScript.Method" xml:space="preserve">
+    <value>Metot</value>
+  </data>
+  <data name="YedaScript.StatusCode" xml:space="preserve">
+    <value>Durum Kodu</value>
+  </data>
+  <data name="YedaScript.Duration" xml:space="preserve">
+    <value>Süre</value>
+  </data>
+  <data name="YedaScript.Time" xml:space="preserve">
+    <value>Zaman</value>
+  </data>
+  <data name="YedaScript.SimulatedRole" xml:space="preserve">
+    <value>Simüle Rol</value>
+  </data>
+  <data name="YedaScript.AJAXRequest" xml:space="preserve">
+    <value>AJAX mi</value>
+  </data>
+  <data name="YedaScript.Yes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="YedaScript.No" xml:space="preserve">
+    <value>Hayır</value>
+  </data>
+  <data name="YedaScript.SessionID" xml:space="preserve">
+    <value>Seans Id</value>
+  </data>
+  <data name="YedaScript.Parameters" xml:space="preserve">
+    <value>Parametreler</value>
+  </data>
+  <data name="YedaScript.NoParameters" xml:space="preserve">
+    <value>(parametre yok)</value>
+  </data>
+  <data name="YedaScript.Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="YedaScript.YourSessionHasEndedReloadThePage2" xml:space="preserve">
+    <value>Oturum sona erdi. Sayfayı yenileyin.</value>
+  </data>
+  <data name="YedaScript.EventUnavailableItMayHaveAgedOutOfThe" xml:space="preserve">
+    <value>Kayıt bulunamadı (tampon dönmüş olabilir).</value>
+  </data>
+  <data name="YedaScript.CouldNotLoadEventDetails" xml:space="preserve">
+    <value>Detay yüklenemedi.</value>
+  </data>
+  <data name="YedaScript.ResumeStream" xml:space="preserve">
+    <value>Akışı devam ettir</value>
+  </data>
+  <data name="YedaScript.PauseStream" xml:space="preserve">
+    <value>Akışı duraklat</value>
+  </data>
+  <data name="YedaScript.NoTelemetryEventsYet" xml:space="preserve">
+    <value>Henüz telemetri kaydı yok.</value>
+  </data>
+  <data name="YedaScript.HidePassword" xml:space="preserve">
+    <value>Şifreyi gizle</value>
+  </data>
+  <data name="YedaScript.ShowPassword" xml:space="preserve">
+    <value>Şifreyi göster</value>
+  </data>
+  <data name="YazaScript.YOU" xml:space="preserve">
+    <value>SIZ</value>
+  </data>
+  <data name="YazaScript.REQUESTREJECTED" xml:space="preserve">
+    <value>TALEP REDDEDILDI</value>
+  </data>
+  <data name="YazaScript.YourSessionHasEndedReloadThePageAndSign" xml:space="preserve">
+    <value>Oturumunuz sonlanmis gorunuyor. Sayfayi yenileyip yeniden giris yapin.</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTryAgainShortly" xml:space="preserve">
+    <value>Sunucuya su an ulasilamadi. Lutfen birazdan tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TheServerReturnedAnEmptyResponse" xml:space="preserve">
+    <value>Sunucudan bos yanit alindi.</value>
+  </data>
+  <data name="YazaScript.TheResponseContainsNoTextToDisplay" xml:space="preserve">
+    <value>Yanit alindi ancak goruntulenecek bir metin yok.</value>
+  </data>
+  <data name="YazaScript.UnknownResponseType" xml:space="preserve">
+    <value>Bilinmeyen yanit turu: </value>
+  </data>
+  <data name="YazaScript.PROPOSEDCHANGE" xml:space="preserve">
+    <value>DEGISIKLIK ONERISI</value>
+  </data>
+  <data name="YazaScript.AllowedRange" xml:space="preserve">
+    <value>Izin verilen aralik: </value>
+  </data>
+  <data name="YazaScript.AFFECTEDSCREENS" xml:space="preserve">
+    <value>ETKILENEN EKRANLAR</value>
+  </data>
+  <data name="YazaScript.AFFECTEDSOURCEFILES" xml:space="preserve">
+    <value>ETKILENEN KOD DOSYALARI</value>
+  </data>
+  <data name="YazaScript.TechnicalDetails" xml:space="preserve">
+    <value>Teknik Detay</value>
+  </data>
+  <data name="YazaScript.OperationUPDATEOneRowN" xml:space="preserve">
+    <value>Islem: UPDATE (tek satir)&#10;</value>
+  </data>
+  <data name="YazaScript.ReversibleYesN" xml:space="preserve">
+    <value>Geri alinabilir: Evet&#10;</value>
+  </data>
+  <data name="YazaScript.ProposalSource" xml:space="preserve">
+    <value>Oneri kaynagi: </value>
+  </data>
+  <data name="YazaScript.ThisOperationIsWithinMyPermissions" xml:space="preserve">
+    <value>✓ Bu islem yetki sinirlarim icindedir. </value>
+  </data>
+  <data name="YazaScript.TheDatabaseStructureWillRemainIntact" xml:space="preserve">
+    <value>Veritabani yapisina dokunulmayacaktir.</value>
+  </data>
+  <data name="YazaScript.ApplyInTestEnvironment" xml:space="preserve">
+    <value>Test Ortaminda Uygula</value>
+  </data>
+  <data name="YazaScript.TheProposalWasReceivedButThePreviewCouldNot" xml:space="preserve">
+    <value>Oneri alindi ancak kart olusturulurken bir sorun cikti. </value>
+  </data>
+  <data name="YazaScript.TheProposalWasDiscarded" xml:space="preserve">
+    <value>Bu oneriden vazgecildi.</value>
+  </data>
+  <data name="YazaScript.ThisProposalIsNoLongerValid" xml:space="preserve">
+    <value>Bu oneri artik gecerli degil.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentURLIsUnavailable" xml:space="preserve">
+    <value>Test ortami adresi bulunamadi.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentCouldNotStartTryAgain" xml:space="preserve">
+    <value>Test ortami su an baslatilamadi. Tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TheProposalWasAppliedInTheTestEnvironment" xml:space="preserve">
+    <value>Bu oneri test ortaminda uygulandi.</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentCouldNotStartTryAgainShortly" xml:space="preserve">
+    <value>Test ortami su an baslatilamadi. Lutfen birazdan tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TESTENVIRONMENTACTIVE" xml:space="preserve">
+    <value>TEST ORTAMI AKTIF</value>
+  </data>
+  <data name="YazaScript.TheChangeWasAppliedInTheTestEnvironment" xml:space="preserve">
+    <value>Degisiklik test ortaminda uygulandi. Veritabanina henuz </value>
+  </data>
+  <data name="YazaScript.ItHasNotBeenWrittenToTheDatabaseUse" xml:space="preserve">
+    <value>yazilmadi. Asagidaki baglantidan gercek ekranlarda test edebilirsiniz.</value>
+  </data>
+  <data name="YazaScript.OpenTestEnvironment" xml:space="preserve">
+    <value>Test Ortamini Ac</value>
+  </data>
+  <data name="YazaScript.PromoteToLive" xml:space="preserve">
+    <value>Canliya Al</value>
+  </data>
+  <data name="YazaScript.CancelTest" xml:space="preserve">
+    <value>Testi Iptal Et</value>
+  </data>
+  <data name="YazaScript.ClearTestData" xml:space="preserve">
+    <value>Test Verilerini Temizle</value>
+  </data>
+  <data name="YazaScript.TheTestEnvironmentIsActiveTheChangeWasNot" xml:space="preserve">
+    <value>Test ortami aktif. Degisiklik veritabanina yazilmadi.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionExpiredAndThePreviousSettingWas" xml:space="preserve">
+    <value>Test oturumu suresi doldu, sistem otomatik olarak eski ayara dondu.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionClosedAndThePreviousSettingWas" xml:space="preserve">
+    <value>Test oturumu kapatildi. Sistem eski ayara dondu.</value>
+  </data>
+  <data name="YazaScript.TheTestSessionEndedAndThePreviousSettingWas" xml:space="preserve">
+    <value>Test oturumu sonlandirildi. Sistem eski ayara dondu; </value>
+  </data>
+  <data name="YazaScript.NoDatabaseChangesWereMade" xml:space="preserve">
+    <value>veritabaninda hicbir sey degismedi.</value>
+  </data>
+  <data name="YazaScript.ThisTestSessionIsNoLongerValid" xml:space="preserve">
+    <value>Test oturumu artik gecerli degil.</value>
+  </data>
+  <data name="YazaScript.TheTestDataCleanupURLIsUnavailable" xml:space="preserve">
+    <value>Test verisi temizleme adresi bulunamadi.</value>
+  </data>
+  <data name="YazaScript.TestRecordsCleared" xml:space="preserve">
+    <value>Test kayıtları temizlendi.</value>
+  </data>
+  <data name="YazaScript.TestDataCouldNotBeCleared" xml:space="preserve">
+    <value>Test verileri su an temizlenemedi.</value>
+  </data>
+  <data name="YazaScript.TestDataCouldNotBeClearedTryAgain" xml:space="preserve">
+    <value>Test verileri su an temizlenemedi. Tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TheLivePromotionURLIsUnavailable" xml:space="preserve">
+    <value>Canliya alma adresi bulunamadi.</value>
+  </data>
+  <data name="YazaScript.CouldNotPromoteToLive" xml:space="preserve">
+    <value>Canliya alma tamamlanamadi</value>
+  </data>
+  <data name="YazaScript.TheChangeCouldNotBePromotedToLive" xml:space="preserve">
+    <value>Degisiklik canliya alinamadi. Veritabaninda hicbir sey </value>
+  </data>
+  <data name="YazaScript.TheDatabaseIsUnchangedResolveTheIssueAndTry" xml:space="preserve">
+    <value>degismedi. Sorunu giderip yeniden deneyebilirsiniz.</value>
+  </data>
+  <data name="YazaScript.SessionEnded" xml:space="preserve">
+    <value>Oturum sonlanmis</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTheChangeWasNotApplied" xml:space="preserve">
+    <value>Sunucuya su an ulasilamadi. Degisiklik uygulanmadi; birazdan </value>
+  </data>
+  <data name="YazaScript.TryAgainShortly" xml:space="preserve">
+    <value>tekrar deneyebilirsiniz.</value>
+  </data>
+  <data name="YazaScript.ERROR" xml:space="preserve">
+    <value>HATA</value>
+  </data>
+  <data name="YazaScript.ROLLBACKINCOMPLETE" xml:space="preserve">
+    <value>GERI ALMA TAMAMLANAMADI</value>
+  </data>
+  <data name="YazaScript.TheChangeMayStillBeACTIVEInTheDatabase" xml:space="preserve">
+    <value>Degisiklik su an veritabaninda AKTIF olabilir. Lutfen sistem </value>
+  </data>
+  <data name="YazaScript.ContactTheSystemAdministratorForManualRollback" xml:space="preserve">
+    <value>yoneticisine basvurun. Manuel geri alma icin asagidaki komutu </value>
+  </data>
+  <data name="YazaScript.PassTheCommandBelowToAnAuthorizedPerson" xml:space="preserve">
+    <value>yetkili birine iletin:</value>
+  </data>
+  <data name="YazaScript.Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="YazaScript.Copied" xml:space="preserve">
+    <value>Kopyalandi</value>
+  </data>
+  <data name="YazaScript.KeepThisTabOpen" xml:space="preserve">
+    <value>Bu sekmeyi KAPATMAYIN.</value>
+  </data>
+  <data name="YazaScript.OpenTheSystemInANewTabAndCheck" xml:space="preserve">
+    <value>Yeni bir sekmede sistemi acin ve degisikligi kontrol edin.</value>
+  </data>
+  <data name="YazaScript.ConfirmBelowIfTheChangeWorksAsExpectedOtherwise" xml:space="preserve">
+    <value>Her sey yolundaysa asagidan onaylayin, sorun varsa geri alin.</value>
+  </data>
+  <data name="YazaScript.OpenSystemInANewTab" xml:space="preserve">
+    <value>Yeni Sekmede Sistemi Ac</value>
+  </data>
+  <data name="YazaScript.DatabaseVerification" xml:space="preserve">
+    <value>Veritabani dogrulamasi</value>
+  </data>
+  <data name="YazaScript.ExpectedResult" xml:space="preserve">
+    <value>-- Beklenen sonuc: </value>
+  </data>
+  <data name="YazaScript.LIVEAWAITINGCONFIRMATION" xml:space="preserve">
+    <value>CANLIYA ALINDI - ONAY BEKLIYOR</value>
+  </data>
+  <data name="YazaScript.AutomaticRollback" xml:space="preserve">
+    <value>Otomatik geri alma: --:--</value>
+  </data>
+  <data name="YazaScript.TheChangeWasWrittenToTheLiveDatabaseAnd" xml:space="preserve">
+    <value>Degisiklik gercek veritabanina yazildi ve su an aktif. </value>
+  </data>
+  <data name="YazaScript.ConfirmToKeepItPermanently" xml:space="preserve">
+    <value>Kalici olmasi icin onaylayin; onaylamazsaniz sure sonunda </value>
+  </data>
+  <data name="YazaScript.WhenTheTimerExpiresThePreviousValueIsRestored" xml:space="preserve">
+    <value>otomatik olarak eski degerine dondurulur.</value>
+  </data>
+  <data name="YazaScript.ConfirmPermanently" xml:space="preserve">
+    <value>Onayla (kalici yap)</value>
+  </data>
+  <data name="YazaScript.RollBack" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="YazaScript.TheChangeIsNowLive" xml:space="preserve">
+    <value>Degisiklik canliya alindi. Sag panelden onaylayabilir </value>
+  </data>
+  <data name="YazaScript.UseTheSidePanelToConfirmOrRollIt" xml:space="preserve">
+    <value>ya da geri alabilirsiniz.</value>
+  </data>
+  <data name="YazaScript.TheChangeWasConfirmedPermanently" xml:space="preserve">
+    <value>Degisiklik kalici olarak onaylandi.</value>
+  </data>
+  <data name="YazaScript.ConfirmationCouldNotBeCompleted" xml:space="preserve">
+    <value>Onay islemi su an tamamlanamadi.</value>
+  </data>
+  <data name="YazaScript.ConfirmationCouldNotBeCompletedTryAgain" xml:space="preserve">
+    <value>Onay islemi su an tamamlanamadi. Tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TheChangeWasRolledBackAndThePreviousValue" xml:space="preserve">
+    <value>Degisiklik geri alindi; sistem onceki degerine dondu.</value>
+  </data>
+  <data name="YazaScript.AutomaticRollback2" xml:space="preserve">
+    <value>Otomatik geri alma: </value>
+  </data>
+  <data name="YazaScript.TheChangeRollsBackAutomaticallyIfYouDoNot" xml:space="preserve">
+    <value>Onay verilmezse degisiklik otomatik olarak geri alinacak.</value>
+  </data>
+  <data name="YazaScript.TheConfirmationPeriodExpiredTheSystemAutomatically" xml:space="preserve">
+    <value>Onay suresi doldu. Sistem guvenlik geregi degisikligi otomatik olarak </value>
+  </data>
+  <data name="YazaScript.RolledBackTheChangeAndRestoredThePreviousValue" xml:space="preserve">
+    <value>geri aldi. Ayar eski degerine donduruldu.</value>
+  </data>
+  <data name="YazaScript.WRITTENAPPROVAL" xml:space="preserve">
+    <value>YAZILI ONAY</value>
+  </data>
+  <data name="YazaScript.TESTENVIRONMENT" xml:space="preserve">
+    <value>TEST ORTAMI</value>
+  </data>
+  <data name="YazaScript.LIVEVERIFICATION" xml:space="preserve">
+    <value>CANLI DOGRULAMA</value>
+  </data>
+  <data name="YazaScript.Connected" xml:space="preserve">
+    <value>Sistem Bagli</value>
+  </data>
+  <data name="YazaScript.Disconnected" xml:space="preserve">
+    <value>Baglanti yok</value>
+  </data>
+  <data name="YazaScript.CouldNotLoadTheCatalog" xml:space="preserve">
+    <value>Katalog su an yuklenemedi.</value>
+  </data>
+  <data name="YazaScript.NoBounds" xml:space="preserve">
+    <value>sinir yok</value>
+  </data>
+  <data name="YazaScript.ActiveOperation" xml:space="preserve">
+    <value>Aktif islem: </value>
+  </data>
+  <data name="YazaScript.AnOperationInProgressWasFoundAndRestored" xml:space="preserve">
+    <value>Devam eden bir islem bulundu ve geri yuklendi.</value>
+  </data>
+  <data name="YazaScript.RollingBack" xml:space="preserve">
+    <value>Geri alınıyor…</value>
+  </data>
+  <data name="YazaScript.CouldNotRollBackReloadThePageAndTry" xml:space="preserve">
+    <value>İşlem geri alınamadı. Sayfayı yenileyip tekrar deneyin.</value>
+  </data>
+  <data name="YazaScript.TheServerIsUnavailableTryAgainShortly2" xml:space="preserve">
+    <value>Sunucuya şu an ulaşılamadı. Birazdan tekrar deneyin.</value>
+  </data>
+  <data name="YoraScript.OperationGateUtilization" xml:space="preserve">
+    <value>İşlem Kapısı Doluluğu</value>
+  </data>
+  <data name="YoraScript.LOADRISING" xml:space="preserve">
+    <value>YÜK ARTIYOR</value>
+  </data>
+  <data name="YoraScript.SYSTEMUNDERPRESSURE" xml:space="preserve">
+    <value>SİSTEM BASKI ALTINDA</value>
+  </data>
+  <data name="YoraScript.CRITICALPRESSURE" xml:space="preserve">
+    <value>KRİTİK BASKI</value>
+  </data>
+  <data name="YoraScript.PreparingSystem" xml:space="preserve">
+    <value>Sistem hazırlanıyor…</value>
+  </data>
+  <data name="YoraScript.StartingScene" xml:space="preserve">
+    <value>Sahne başlıyor</value>
+  </data>
+  <data name="YoraScript.LiveCommentaryAppearsWhenARunStarts" xml:space="preserve">
+    <value>Koşu başlayınca burada canlı yorum akacak.</value>
+  </data>
+  <data name="YoraScript.Users" xml:space="preserve">
+    <value>— kullanıcı</value>
+  </data>
+  <data name="YoraScript.Users2" xml:space="preserve">
+    <value> kullanıcı</value>
+  </data>
+  <data name="YoraScript.Free" xml:space="preserve">
+    <value>Serbest</value>
+  </data>
+  <data name="YoraScript.INFO" xml:space="preserve">
+    <value>BİLGİ</value>
+  </data>
+  <data name="YoraScript.RULE" xml:space="preserve">
+    <value>KURAL</value>
+  </data>
+  <data name="YoraScript.ERROR" xml:space="preserve">
+    <value>HATA</value>
+  </data>
+  <data name="YoraScript.CRITICAL" xml:space="preserve">
+    <value>KRİTİK</value>
+  </data>
+  <data name="YoraScript.Summary" xml:space="preserve">
+    <value>(özet)</value>
+  </data>
+  <data name="YoraScript.Running" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="YoraScript.Passed" xml:space="preserve">
+    <value>Başarılı</value>
+  </data>
+  <data name="YoraScript.Failed" xml:space="preserve">
+    <value>Başarısız</value>
+  </data>
+  <data name="YoraScript.ConcurrentUsers" xml:space="preserve">
+    <value>Eşzamanlı Kullanıcı</value>
+  </data>
+  <data name="YoraScript.OperationsSec" xml:space="preserve">
+    <value>İşlem / sn</value>
+  </data>
+  <data name="YoraScript.QueueDepth" xml:space="preserve">
+    <value>Kuyruk Derinliği</value>
+  </data>
+  <data name="YoraScript.Queue" xml:space="preserve">
+    <value>Kuyruk</value>
+  </data>
+  <data name="YoraScript.EventsAppearWhenARunStarts" xml:space="preserve">
+    <value>Koşu başlatılınca olaylar burada akacak.</value>
+  </data>
+  <data name="YoraScript.CardsAppearAsScenariosRun" xml:space="preserve">
+    <value>Senaryo çalıştırıldıkça kartlar burada birikecek.</value>
+  </data>
+  <data name="YoraScript.RejectedAttemptsFromSecurityScenariosAppearHere" xml:space="preserve">
+    <value>Güvenlik senaryoları çalışınca reddedilen denemeler burada listelenecek.</value>
+  </data>
+  <data name="YoraScript.QueryingLiveTables" xml:space="preserve">
+    <value>Canlı sorgulanıyor…</value>
+  </data>
+  <data name="YoraScript.CouldNotRetrieveVerificationResults" xml:space="preserve">
+    <value>Doğrulama alınamadı.</value>
+  </data>
+  <data name="YoraScript.DersSecimleriRowCount" xml:space="preserve">
+    <value>DersSecimleri satır sayısı</value>
+  </data>
+  <data name="YoraScript.DerslerDoluKontenjanTotal" xml:space="preserve">
+    <value>Dersler DoluKontenjan toplamı</value>
+  </data>
+  <data name="YoraScript.IslemLoglariRowCount" xml:space="preserve">
+    <value>IslemLoglari satır sayısı</value>
+  </data>
+  <data name="YoraScript.EXPECTEDDIFFERENCE" xml:space="preserve">
+    <value>BEKLENEN FARK</value>
+  </data>
+  <data name="YoraScript.UNCHANGED" xml:space="preserve">
+    <value>DEĞİŞMEDİ</value>
+  </data>
+  <data name="YoraScript.CHANGED" xml:space="preserve">
+    <value>DEĞİŞTİ</value>
+  </data>
+  <data name="YoraScript.ExpectedChangeInIslemLoglariComesFromTheTwoRun" xml:space="preserve">
+    <value>IslemLoglari için beklenen fark: koşu başı/sonu 2 kayıt + güvenlik senaryolarının ürettiği GERÇEK çekirdek denetim kayıtları.</value>
+  </data>
+  <data name="YoraScript.NoRunBaselineIsAvailableOnlyCurrentCountsAre" xml:space="preserve">
+    <value>Koşu tabanı yok (koşu başlatılmamış ya da geri alınmış) — yalnızca şu anki sayımlar gösteriliyor.</value>
+  </data>
+  <data name="YoraScript.WARNINGDersSecimleriOrDoluKontenjanChangedUnexpectedlyDuringYORAActivity" xml:space="preserve">
+    <value>UYARI: DersSecimleri / DoluKontenjan değişmiş görünüyor — bu YORA için beklenmez.</value>
+  </data>
+  <data name="YoraScript.LastChecked" xml:space="preserve">
+    <value>Son sorgu: </value>
+  </data>
+  <data name="YoraScript.NoScenarios" xml:space="preserve">
+    <value>Senaryo yok.</value>
+  </data>
+  <data name="YoraScript.CouldNotLoadTheList" xml:space="preserve">
+    <value>Liste alınamadı.</value>
+  </data>
+  <data name="YoraScript.Run" xml:space="preserve">
+    <value>Çalıştır</value>
+  </data>
+  <data name="YoraScript.Cancel" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="YoraScript.YourSessionHasEndedReloadThePage" xml:space="preserve">
+    <value>Oturumunuz sona erdi. Sayfayı yenileyin.</value>
+  </data>
+  <data name="YoraScript.EndingTheRunAndCollectingTelemetry" xml:space="preserve">
+    <value>Koşu sonlandırılıyor, telemetri toplanıyor…</value>
+  </data>
+  <data name="YoraScript.GeneratingClosingReport" xml:space="preserve">
+    <value>Kapanış raporu sentezleniyor…</value>
+  </data>
+  <data name="YoraScript.TheAIAnalystIsWritingTheReportThisCan" xml:space="preserve">
+    <value>AI analisti raporu yazıyor (30–90 sn sürebilir)…</value>
+  </data>
+  <data name="YoraScript.ReportGenerationTimedOut" xml:space="preserve">
+    <value>Rapor üretimi zaman aşımına uğradı.</value>
+  </data>
+  <data name="YoraScript.CouldNotGenerateTheClosingReport" xml:space="preserve">
+    <value>Kapanış raporu üretilemedi.</value>
+  </data>
+  <data name="YoraScript.ClosingReportReady" xml:space="preserve">
+    <value>Kapanış raporu hazır.</value>
+  </data>
+  <data name="YoraScript.YORACommentaryAI" xml:space="preserve">
+    <value>YORA yorumu · AI</value>
+  </data>
+  <data name="YoraScript.LOCALANALYST" xml:space="preserve">
+    <value>YEREL ANALİST</value>
+  </data>
+  <data name="YoraScript.GenerateAClosingReportFirst" xml:space="preserve">
+    <value>Önce kapanış raporu üretin.</value>
+  </data>
+  <data name="YoraScript.SendingToNotion" xml:space="preserve">
+    <value>Notion'a Aktarılıyor…</value>
+  </data>
+  <data name="YoraScript.TheNotionRequestTimedOut" xml:space="preserve">
+    <value>Notion isteği zaman aşımına uğradı.</value>
+  </data>
+  <data name="YoraScript.CouldNotSendToNotion" xml:space="preserve">
+    <value>Notion'a gönderilemedi.</value>
+  </data>
+  <data name="YoraScript.COPIED" xml:space="preserve">
+    <value>KOPYALANDI ✓</value>
+  </data>
+  <data name="YoraScript.SignalRCouldNotBeLoaded" xml:space="preserve">
+    <value>SignalR yüklenemedi</value>
+  </data>
+  <data name="YoraScript.Reconnecting" xml:space="preserve">
+    <value>Yeniden bağlanıyor…</value>
+  </data>
+  <data name="YoraScript.Connected" xml:space="preserve">
+    <value>Bağlı</value>
+  </data>
+  <data name="YoraScript.Disconnected" xml:space="preserve">
+    <value>Koptu</value>
+  </data>
+  <data name="YoraScript.CouldNotConnect" xml:space="preserve">
+    <value>Bağlantı kurulamadı</value>
+  </data>
+  <data name="YoraScript.ConfirmRollback" xml:space="preserve">
+    <value>Geri Al — Onay</value>
+  </data>
+  <data name="YoraScript.TheCurrentRunWillStopAClosingSummaryWill" xml:space="preserve">
+    <value>Çalışan koşu durdurulacak, kapanış özeti alınacak ve TÜM gölge simülasyon verisi silinecek. Gerçek tablolara dokunulmaz. Devam edilsin mi?</value>
+  </data>
+  <data name="YoraScript.ConfirmSessionReset" xml:space="preserve">
+    <value>Seansı Sıfırla — Onay</value>
+  </data>
+  <data name="YoraScript.ThisStopsTheCurrentRunDeletesAllSimulationData" xml:space="preserve">
+    <value>Çalışan koşu durdurulacak, TÜM simülasyon verisi silinecek; kumanda kodu ve açık kumanda oturumları GEÇERSİZ olacak. Bu işlem GERİ ALINAMAZ. Devam edilsin mi?</value>
+  </data>
+  <data name="YoraScript.ESTABLISHINGNETWORKCONNECTION" xml:space="preserve">
+    <value>BAĞLANTI AĞI KURULUYOR</value>
+  </data>
+  <data name="YoraScript.LOADINGSHADOWTABLES" xml:space="preserve">
+    <value>GÖLGE TABLOLAR YÜKLENİYOR</value>
+  </data>
+  <data name="YoraScript.TELEMETRYENGINEACTIVE" xml:space="preserve">
+    <value>TELEMETRİ MOTORU AKTİF</value>
+  </data>
+  <data name="YoraScript.CONNECTINGAICOMMENTATOR" xml:space="preserve">
+    <value>AI SPİKER BAĞLANIYOR</value>
+  </data>
+  <data name="YoraScript.COMMANDBRIDGESYNCHRONIZED" xml:space="preserve">
+    <value>KOMUTA KÖPRÜSÜ SENKRON</value>
+  </data>
+  <data name="YoraScript.SYSTEMREADY" xml:space="preserve">
+    <value>SİSTEM HAZIR</value>
+  </data>
+  <data name="YoraScript.VideoAutoplayWasBlockedTheSilentSequenceWillContinue" xml:space="preserve">
+    <value>Video otomatik oynatma engellendi, sessiz akış sürüyor.</value>
+  </data>
+  <data name="YoraScript.Starting" xml:space="preserve">
+    <value>Başlatılıyor...</value>
+  </data>
+  <data name="YoraScript.PreviousCode" xml:space="preserve">
+    <value>Önceki kod (</value>
+  </data>
+  <data name="YoraScript.ISNOLONGERVALID" xml:space="preserve">
+    <value>) ARTIK GEÇERSİZ.</value>
+  </data>
+  <data name="YoraScript.GettingCode" xml:space="preserve">
+    <value>Kod alınıyor…</value>
+  </data>
+  <data name="YoraScript.CouldNotGenerateARemoteCode" xml:space="preserve">
+    <value>Kumanda kodu üretilemedi.</value>
+  </data>
+  <data name="YoraScript.OpenTheRemoteAndEnterThisCode" xml:space="preserve">
+    <value>Kumanda ekranını açın ve bu kodu girin</value>
+  </data>
+  <data name="YoraScript.CodeValidFor" xml:space="preserve">
+    <value> — kod </value>
+  </data>
+  <data name="YoraScript.Minutes" xml:space="preserve">
+    <value> dakika geçerli.</value>
+  </data>
+  <data name="YoraScript.SiteJsIsUnavailableACodeCannotBeGenerated" xml:space="preserve">
+    <value>site.js yüklü değil, kod üretilemez.</value>
+  </data>
+  <data name="YoraScript.Student" xml:space="preserve">
+    <value>Öğr:</value>
+  </data>
+  <data name="YoraScript.RoundTrip" xml:space="preserve">
+    <value>Gidiş-dönüş: </value>
+  </data>
+  <data name="YoraScript.MsServerUTC" xml:space="preserve">
+    <value> ms (sunucu UTC: </value>
+  </data>
+  <data name="YoraScript.Passed2" xml:space="preserve">
+    <value> (başarılı=</value>
+  </data>
+  <data name="YoraScript.Failed2" xml:space="preserve">
+    <value>, hatalı=</value>
+  </data>
+  <data name="YoraScript.RECENTLOGS" xml:space="preserve">
+    <value>SON LOGLAR (</value>
+  </data>
+  <data name="YoraScript.Entries" xml:space="preserve">
+    <value> kayıt)</value>
+  </data>
+  <data name="YoraScript.EventsReceived" xml:space="preserve">
+    <value> olay geldi.</value>
+  </data>
+  <data name="YoraScript.STATUSEVENT" xml:space="preserve">
+    <value>DURUM OLAYI: </value>
+  </data>
+  <data name="YoraScript.ConnectionEstablished" xml:space="preserve">
+    <value>Bağlantı kuruldu.</value>
+  </data>
+  <data name="YoraScript.CouldNotConnect2" xml:space="preserve">
+    <value>Bağlantı kurulamadı.</value>
+  </data>
+  <data name="YoraScript.Reconnecting2" xml:space="preserve">
+    <value>Yeniden bağlanıyor</value>
+  </data>
+  <data name="YoraScript.Reconnecting3" xml:space="preserve">
+    <value>Yeniden bağlanıyor...</value>
+  </data>
+  <data name="YoraScript.Reconnected" xml:space="preserve">
+    <value>Yeniden bağlandı.</value>
+  </data>
+  <data name="YoraScript.ConnectionLost" xml:space="preserve">
+    <value>Bağlantı koptu.</value>
+  </data>
+  <data name="YoraScript.Measuring" xml:space="preserve">
+    <value>Ölçülüyor...</value>
+  </data>
+  <data name="YoraScript.Sending" xml:space="preserve">
+    <value>Gönderiliyor...</value>
+  </data>
+  <data name="YoraScript.ScenarioName" xml:space="preserve">
+    <value>Senaryo adı:</value>
+  </data>
+  <data name="YoraScript.Start" xml:space="preserve">
+    <value>Baslat</value>
+  </data>
+  <data name="YoraScript.Stop" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="YoraScript.Verification" xml:space="preserve">
+    <value>Dogrulama</value>
+  </data>
+  <data name="YoraScript.Applying" xml:space="preserve">
+    <value>Uygulanıyor...</value>
+  </data>
+  <data name="YoraScript.Running2" xml:space="preserve">
+    <value>, Çalışan=</value>
+  </data>
+  <data name="YoraScript.GateQueue" xml:space="preserve">
+    <value>, KapıKuyruğu=</value>
+  </data>
+  <data name="YoraScript.EnterAllFourDigitsOfTheCode" xml:space="preserve">
+    <value>Kodun 4 hanesini de girin.</value>
+  </data>
+  <data name="YoraScript.InvalidCodeTryAgain" xml:space="preserve">
+    <value>Kod geçersiz, tekrar deneyin.</value>
+  </data>
+  <data name="YoraScript.CouldNotConnectTryAgain" xml:space="preserve">
+    <value>Bağlantı kurulamadı, tekrar deneyin.</value>
+  </data>
+  <data name="YoraScript.WaitingForLiveCommentary" xml:space="preserve">
+    <value>Canlı yorum bekleniyor…</value>
+  </data>
+  <data name="YoraScript.CALM" xml:space="preserve">
+    <value>SAKİN</value>
+  </data>
+  <data name="YoraScript.BUSY" xml:space="preserve">
+    <value>YOĞUN</value>
+  </data>
+  <data name="YoraScript.UNDERPRESSURE" xml:space="preserve">
+    <value>BASKI ALTINDA</value>
+  </data>
+  <data name="YoraScript.TheSimulationHasFinishedAndTheCodeHasExpired" xml:space="preserve">
+    <value>Simülasyon tamamlandı, kod artık geçersiz.</value>
+  </data>
+  <data name="YoraScript.PreparingTheSimulation" xml:space="preserve">
+    <value>Simülasyon hazırlanıyor…</value>
+  </data>
+  <data name="YoraScript.ARunHasNotStartedYet" xml:space="preserve">
+    <value>Henüz bir koşu başlatılmadı.</value>
+  </data>
+  <data name="YoraScript.ASystemErrorOccurred" xml:space="preserve">
+    <value>Sistemde bir hata oluştu.</value>
+  </data>
+  <data name="YoraScript.TheRemoteIsCurrentlyDisabled" xml:space="preserve">
+    <value>Kumanda şu anda devre dışı.</value>
+  </data>
+  <data name="YoraScript.TheSimulationIsCompleteANewCodeIsRequired" xml:space="preserve">
+    <value>Simülasyon tamamlandı. Yeni kod gerekiyor.</value>
+  </data>
+  <data name="YoraScript.YourSessionHasExpiredEnterTheCodeAgain" xml:space="preserve">
+    <value>Oturum süresi doldu, kodu yeniden girin.</value>
+  </data>
+  <data name="Yeda.ContinueAs" xml:space="preserve">
+    <value>Devam et: {0}</value>
+  </data>
+  <data name="Yeda.InvalidPassword" xml:space="preserve">
+    <value>Şifre hatalı. (Kalan deneme: {0})</value>
+  </data>
+  <data name="Yeda.TooManyAttempts" xml:space="preserve">
+    <value>Çok fazla hatalı deneme. Sayfayı yenileyip tekrar deneyin.</value>
+  </data>
+  <data name="Yeda.AiDisabled" xml:space="preserve">
+    <value>YEDA AI özelliği kapalı.</value>
+  </data>
+  <data name="Yeda.AiMissingKey" xml:space="preserve">
+    <value>YEDA için API anahtarı yapılandırılmamış.</value>
+  </data>
+  <data name="Yeda.AiEmptyResult" xml:space="preserve">
+    <value>AI sağlayıcısı boş sonuç döndürdü.</value>
+  </data>
+  <data name="Yeda.AiUnexpectedError" xml:space="preserve">
+    <value>Beklenmeyen bir hata oluştu.</value>
+  </data>
+  <data name="Yeda.AiEmptyInput" xml:space="preserve">
+    <value>Gönderilecek metin boş.</value>
+  </data>
+  <data name="Yeda.QuestionLength" xml:space="preserve">
+    <value>Soru boş veya çok uzun.</value>
+  </data>
+  <data name="Yeda.AiBusy" xml:space="preserve">
+    <value>Biraz yavaş, YEDA hâlâ düşünüyor.</value>
+  </data>
+  <data name="Yeda.NoteRateLimit" xml:space="preserve">
+    <value>Az önce not aldın.</value>
+  </data>
+  <data name="Yeda.NoteFailed" xml:space="preserve">
+    <value>Not üretilemedi.</value>
+  </data>
+  <data name="Yeda.NotePending" xml:space="preserve">
+    <value>Not hazır. Notion'a yazılıyor...</value>
+  </data>
+  <data name="Yeda.NoteReady" xml:space="preserve">
+    <value>Not hazır.</value>
+  </data>
+  <data name="Yeda.NotionFailed" xml:space="preserve">
+    <value>Notion'a yazılamadı.</value>
+  </data>
+  <data name="YedaScript.SessionRequestPrompt" xml:space="preserve">
+    <value>Bu seansta {0} istek izleniyor. Yaz ya da mikrofona bas.</value>
+  </data>
+  <data name="YedaScript.SessionRequestReady" xml:space="preserve">
+    <value>YEDA hazır. Bu seansta {0} istek izleniyor.</value>
+  </data>
+  <data name="YedaScript.Online" xml:space="preserve">
+    <value>çevrim içi</value>
+  </data>
+  <data name="YedaScript.SourcesPrefix" xml:space="preserve">
+    <value>Kaynaklar: </value>
+  </data>
+  <data name="YedaScript.RoleStudent" xml:space="preserve">
+    <value>Öğrenci</value>
+  </data>
+  <data name="YedaScript.RoleInstructor" xml:space="preserve">
+    <value>Öğretim Görevlisi</value>
+  </data>
+  <data name="YedaScript.RoleAdmin" xml:space="preserve">
+    <value>Yönetici</value>
+  </data>
+  <data name="Yaza.Welcome" xml:space="preserve">
+    <value>Merhaba. Ben YAZA. Bu sistemin yapılandırma asistanıyım. Ne yapmak istediğinizi günlük dilde yazabilirsiniz. Örnek: “Öğrencilerin kredi limitini 35 yap”. Yapabildiklerim sağdaki panelde listeleniyor.</value>
+  </data>
+  <data name="Yaza.RequestLabel" xml:space="preserve">
+    <value>YAZA isteği</value>
+  </data>
+  <data name="Yaza.ConsolePassword" xml:space="preserve">
+    <value>Konsol erişim parolası</value>
+  </data>
+  <data name="Yaza.AccessDenied" xml:space="preserve">
+    <value>Erişim reddedildi.</value>
+  </data>
+  <data name="Yaza.TooManyAttempts" xml:space="preserve">
+    <value>Çok fazla başarısız deneme. Lütfen bir süre sonra tekrar deneyin.</value>
+  </data>
+  <data name="Yaza.RangePrefix" xml:space="preserve">
+    <value>aralık: </value>
+  </data>
+  <data name="Yaza.SandboxWarning" xml:space="preserve">
+    <value>Aşağıdaki bağlantılar gerçek sistem ekranlarıdır. Yalnızca test edilen ayar geçici olarak değiştirilmiştir. Bu oturumda yaptığınız işlemler gerçek veritabanına yazılır. Test için ayrılmış hesabı kullanınız.</value>
+  </data>
+  <data name="YazaScript.Cancel" xml:space="preserve">
+    <value>Vazgec</value>
+  </data>
+  <data name="YazaScript.CodePrefix" xml:space="preserve">
+    <value>kod: </value>
+  </data>
+  <data name="YazaScript.RangePrefix" xml:space="preserve">
+    <value>aralik: </value>
+  </data>
+  <data name="YazaScript.Discarded" xml:space="preserve">
+    <value>IPTAL EDILDI</value>
+  </data>
+  <data name="Yora.DatabaseVerificationButton" xml:space="preserve">
+    <value>VERİTABANI DOĞRULAMA 🔍︎</value>
+  </data>
+  <data name="Yora.CloseReportButton" xml:space="preserve">
+    <value>KAPAT</value>
+  </data>
+  <data name="Yora.RemoteBrand" xml:space="preserve">
+    <value>YORA KUMANDA</value>
+  </data>
+  <data name="YazaScript.SandboxValuePrefix" xml:space="preserve">
+    <value>test ortami: </value>
+  </data>
+  <data name="Yora.CommandCenterTitle" xml:space="preserve">
+    <value>Komuta Merkezi</value>
+  </data>
+  <data name="Yora.RemoteCodeInstruction" xml:space="preserve">
+    <value>Ekrandaki 4 haneli kodu girin.</value>
+  </data>
+  <data name="YoraScript.RunReady" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="YoraScript.RunPreparing" xml:space="preserve">
+    <value>Hazırlanıyor</value>
+  </data>
+  <data name="YoraScript.RunRunning" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="YoraScript.RunStopping" xml:space="preserve">
+    <value>Durduruluyor</value>
+  </data>
+  <data name="YoraScript.RunStopped" xml:space="preserve">
+    <value>Durduruldu</value>
+  </data>
+  <data name="YoraScript.RunComplete" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+  <data name="YoraScript.RunError" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="YoraScript.SourceLocal" xml:space="preserve">
+    <value>yerel</value>
+  </data>
+  <data name="YoraScript.AverageLatency" xml:space="preserve">
+    <value>Ort. Gecikme (ms)</value>
+  </data>
+  <data name="YoraScript.P95Latency" xml:space="preserve">
+    <value>P95 Gecikme (ms)</value>
+  </data>
+  <data name="YoraScript.Latency" xml:space="preserve">
+    <value>Gecikme (ms)</value>
+  </data>
+  <data name="YazaServer.EnterTheChangeYouWantToMake" xml:space="preserve">
+    <value>Once ne yapmak istediginizi yazmaniz gerekiyor.</value>
+  </data>
+  <data name="YazaServer.YourMessageIsTooLongMaximum1000Characters" xml:space="preserve">
+    <value>Mesajiniz cok uzun (en fazla 1000 karakter). </value>
+  </data>
+  <data name="YazaServer.ShortenYourRequestAndTryAgain" xml:space="preserve">
+    <value>Lutfen istediginizi daha kisa ifade edin.</value>
+  </data>
+  <data name="YazaServer.AnUnexpectedErrorOccurredTryAgain" xml:space="preserve">
+    <value>Beklenmeyen bir sorun olustu. Tekrar deneyin.</value>
+  </data>
+  <data name="YazaServer.SelectTheProposalToDiscard" xml:space="preserve">
+    <value>Hangi oneriden vazgecmek istediginizi anlayamadim.</value>
+  </data>
+  <data name="YazaServer.ThisProposalIsNoLongerAvailableReloadThePage" xml:space="preserve">
+    <value>Bu oneri artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin.</value>
+  </data>
+  <data name="YazaServer.ThisProposalHasAlreadyBeenProcessed" xml:space="preserve">
+    <value>Bu oneri zaten islem gormus (</value>
+  </data>
+  <data name="YazaServer.ItCannotBeCancelledAgain" xml:space="preserve">
+    <value>). Tekrar iptal edilemez.</value>
+  </data>
+  <data name="YazaServer.AnotherOperationChangedThisProposal" xml:space="preserve">
+    <value>Oneri bu sirada baska bir islem tarafindan degistirildi. </value>
+  </data>
+  <data name="YazaServer.ReloadThePage" xml:space="preserve">
+    <value>Sayfayi yenileyin.</value>
+  </data>
+  <data name="YazaServer.SelectTheProposalToApplyInTheTestEnvironment" xml:space="preserve">
+    <value>Hangi oneriyi test ortaminda denemek istediginizi anlayamadim.</value>
+  </data>
+  <data name="YazaServer.ItCannotBeAppliedInTheTestEnvironmentAgain" xml:space="preserve">
+    <value>). Test ortaminda yeniden uygulanamaz.</value>
+  </data>
+  <data name="YazaServer.ATestSessionIsAlreadyActiveEndItBefore" xml:space="preserve">
+    <value>Su anda baska bir test oturumu aktif. Once onu sonlandirin.</value>
+  </data>
+  <data name="YazaServer.TheTestEnvironmentCouldNotBePreparedTryAgain" xml:space="preserve">
+    <value>Test ortami su an hazirlanamadi. Lutfen birazdan tekrar deneyin.</value>
+  </data>
+  <data name="YazaServer.PreparingTestEnvironment" xml:space="preserve">
+    <value>Test ortami hazirlaniyor...</value>
+  </data>
+  <data name="YazaServer.LoadingTheNewValueIntoMemory" xml:space="preserve">
+    <value>Yeni deger bellek katmanina yukleniyor...</value>
+  </data>
+  <data name="YazaServer.TheRuleEngineWasReconfigured" xml:space="preserve">
+    <value>Kural motoru yeniden yapilandirildi.</value>
+  </data>
+  <data name="YazaServer.NoDatabaseWriteWasMade" xml:space="preserve">
+    <value>Veritabanina yazma YAPILMADI.</value>
+  </data>
+  <data name="YazaServer.TheTestEnvironmentIsReady" xml:space="preserve">
+    <value>Test ortami hazir.</value>
+  </data>
+  <data name="YazaServer.SelectTheTestSessionToEnd" xml:space="preserve">
+    <value>Hangi test oturumunu sonlandiracagimi anlayamadim.</value>
+  </data>
+  <data name="YazaServer.AnotherTestSessionIsActive" xml:space="preserve">
+    <value>Su anda baska bir test oturumu aktif. Bu oneri icin </value>
+  </data>
+  <data name="YazaServer.ThereIsNoTestToEndForThisProposal" xml:space="preserve">
+    <value>sonlandirilacak bir test yok.</value>
+  </data>
+  <data name="YazaServer.NoTestSessionIsAvailableForCleanup" xml:space="preserve">
+    <value>Temizlenecek bir test oturumu bulunamadi. </value>
+  </data>
+  <data name="YazaServer.OnlyDataFromAnActiveSessionOrASession" xml:space="preserve">
+    <value>Yalnizca aktif ya da son 1 saat icinde calismis </value>
+  </data>
+  <data name="YazaServer.CanBeCleared" xml:space="preserve">
+    <value>bir test oturumunun verileri temizlenebilir.</value>
+  </data>
+  <data name="YazaServer.TestRecordsCleared" xml:space="preserve">
+    <value> test kaydı temizlendi.</value>
+  </data>
+  <data name="YazaServer.SelectTheChangeToPromoteToLive" xml:space="preserve">
+    <value>Hangi degisikligi canliya alacagimi anlayamadim.</value>
+  </data>
+  <data name="YazaServer.ItCannotBePromotedToLiveAgain" xml:space="preserve">
+    <value>). Yeniden canliya alinamaz.</value>
+  </data>
+  <data name="YazaServer.EndingTheTestEnvironment" xml:space="preserve">
+    <value>Test ortami sonlandiriliyor...</value>
+  </data>
+  <data name="YazaServer.StartingADatabaseTransaction" xml:space="preserve">
+    <value>Veritabani islemi baslatildi (transaction)...</value>
+  </data>
+  <data name="YazaServer.PreviousValueSaved" xml:space="preserve">
+    <value>Mevcut deger yedeklendi: </value>
+  </data>
+  <data name="YazaServer.RowsAffected" xml:space="preserve">
+    <value> satir etkilendi</value>
+  </data>
+  <data name="YazaServer.TransactionCommitted" xml:space="preserve">
+    <value>Islem onaylandi (commit).</value>
+  </data>
+  <data name="YazaServer.CacheClearedTheChangeIsNowActive" xml:space="preserve">
+    <value>Onbellek temizlendi, degisiklik aninda aktif.</value>
+  </data>
+  <data name="YazaServer.AuditRecordCreated" xml:space="preserve">
+    <value>Denetim kaydi olusturuldu.</value>
+  </data>
+  <data name="YazaServer.TheChangeWasRolledBackAndThePreviousValue" xml:space="preserve">
+    <value>Degisiklik geri alindi; sistem onceki degerine dondu.</value>
+  </data>
+  <data name="YazaServer.SelectTheChangeToConfirm" xml:space="preserve">
+    <value>Hangi degisikligi onaylayacagimi anlayamadim.</value>
+  </data>
+  <data name="YazaServer.ThisOperationIsNoLongerAvailableReloadThePage" xml:space="preserve">
+    <value>Bu islem artik kayitlarda yok. Sayfayi yenileyip tekrar deneyin.</value>
+  </data>
+  <data name="YazaServer.OnlyALiveChangeCanBeConfirmed" xml:space="preserve">
+    <value>Yalnizca canliya alinmis bir degisiklik onaylanabilir. </value>
+  </data>
+  <data name="YazaServer.CurrentStatus" xml:space="preserve">
+    <value>Bu islemin durumu: </value>
+  </data>
+  <data name="YazaServer.AnotherOperationChangedThisRecord" xml:space="preserve">
+    <value>Islem bu sirada baska bir islem tarafindan degistirildi. </value>
+  </data>
+  <data name="YazaServer.TheChangeWasConfirmedPermanently" xml:space="preserve">
+    <value>Degisiklik kalici olarak onaylandi.</value>
+  </data>
+  <data name="YazaServer.CouldNotLoadStatus" xml:space="preserve">
+    <value>Durum bilgisi su an alinamadi.</value>
+  </data>
+  <data name="YazaServer.SettingsListUnavailable" xml:space="preserve">
+    <value>(ayar listesi su an yuklenemedi)</value>
+  </data>
+  <data name="YazaServer.IDidnTUnderstandThatRequestSettingsICan" xml:space="preserve">
+    <value>Bu istegi anlayamadim. Su an degistirebildigim ayarlar:
+</value>
+  </data>
+  <data name="YoraServer.YORAIsDisabled" xml:space="preserve">
+    <value>YORA modulu kapali.</value>
+  </data>
+  <data name="YoraServer.LoadEngineStopped" xml:space="preserve">
+    <value>Yuk motoru durduruldu</value>
+  </data>
+  <data name="YoraServer.StartARunInYORADiagnosticsFirst" xml:space="preserve">
+    <value>HATA: Once /yora/teshis uzerinden Kosu Baslatilmali!</value>
+  </data>
+  <data name="YoraServer.StartingScene" xml:space="preserve">
+    <value>Sahne baslatiliyor.</value>
+  </data>
+  <data name="YoraServer.ARemoteCodeCanOnlyBeGeneratedDuringAn" xml:space="preserve">
+    <value>Kumanda kodu yalnızca çalışan bir koşuda üretilebilir.</value>
+  </data>
+  <data name="YoraServer.NoActiveRunWasFound" xml:space="preserve">
+    <value>Aktif koşu bulunamadı.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateARemoteCode" xml:space="preserve">
+    <value>Kumanda kodu üretilemedi.</value>
+  </data>
+  <data name="YoraServer.RemoteCodeGenerated" xml:space="preserve">
+    <value>Kumanda kodu üretildi.</value>
+  </data>
+  <data name="YoraServer.ReportPackageNotFound" xml:space="preserve">
+    <value>Rapor paketi bulunamadi.</value>
+  </data>
+  <data name="YoraServer.ReportPackageRetrieved" xml:space="preserve">
+    <value>Rapor paketi getirildi.</value>
+  </data>
+  <data name="YoraServer.NoRunIsAvailableToReportOnEndA" xml:space="preserve">
+    <value>Raporlanacak kosu bulunamadi; once bir kosu sonlandirilmali.</value>
+  </data>
+  <data name="YoraServer.NoReportIsAvailableToSendEndARun" xml:space="preserve">
+    <value>Gonderilecek kosu bulunamadi; once bir kosu sonlandirilip [KAPANIS RAPORU AL] ile rapor uretilmeli.</value>
+  </data>
+  <data name="YoraServer.TheYORARemoteIsAvailableButItsInterfaceCould" xml:space="preserve">
+    <value>YORA kumanda kapısı çalışıyor. Arayüz yüklenemedi.</value>
+  </data>
+  <data name="YoraServer.CouldNotOpenTheRemoteInterface" xml:space="preserve">
+    <value>Kumanda arayüzü açılamadı.</value>
+  </data>
+  <data name="YoraServer.InvalidCodeTryAgain" xml:space="preserve">
+    <value>Kod geçersiz, tekrar deneyin.</value>
+  </data>
+  <data name="YoraServer.RemoteUnlocked" xml:space="preserve">
+    <value>Kumanda açıldı.</value>
+  </data>
+  <data name="YoraServer.CouldNotVerifyTheCode" xml:space="preserve">
+    <value>Kod doğrulanamadı.</value>
+  </data>
+  <data name="YoraServer.CouldNotApplyTheLoadLevel" xml:space="preserve">
+    <value>Vites uygulanamadı.</value>
+  </data>
+  <data name="YoraServer.CouldNotRetrieveStatus" xml:space="preserve">
+    <value>Durum alınamadı.</value>
+  </data>
+  <data name="YoraServer.Target" xml:space="preserve">
+    <value> — hedef </value>
+  </data>
+  <data name="YoraServer.ConcurrentUsers" xml:space="preserve">
+    <value> eşzamanlı kullanıcı.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorOccurredWhileApplyingTheLoadLevel" xml:space="preserve">
+    <value>Vites uygulanamadı (beklenmeyen hata).</value>
+  </data>
+  <data name="YoraServer.CouldNotClearShadowData" xml:space="preserve">
+    <value>Golge dunya temizlenemedi: </value>
+  </data>
+  <data name="YoraServer.CouldNotSeedShadowData" xml:space="preserve">
+    <value>Golge dunya tohumlanamadi: </value>
+  </data>
+  <data name="YoraServer.RunStarted" xml:space="preserve">
+    <value>Kosu baslatildi.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromStarting" xml:space="preserve">
+    <value>Kosu baslatilamadi (beklenmeyen hata).</value>
+  </data>
+  <data name="YoraServer.RunStopped" xml:space="preserve">
+    <value>Kosu durduruldu.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromStopping" xml:space="preserve">
+    <value>Kosu durdurulamadi (beklenmeyen hata).</value>
+  </data>
+  <data name="YoraServer.TheSystemReturnedToItsPreviousState" xml:space="preserve">
+    <value>Sistem eski haline dondu.</value>
+  </data>
+  <data name="YoraServer.CouldNotRestoreThePreviousState" xml:space="preserve">
+    <value>Sistem eski haline donemedi: </value>
+  </data>
+  <data name="YoraServer.SessionReset" xml:space="preserve">
+    <value>Seans sıfırlandı.</value>
+  </data>
+  <data name="YoraServer.CouldNotResetTheSession" xml:space="preserve">
+    <value>Seans sıfırlanamadı: </value>
+  </data>
+  <data name="YoraServer.VerificationReportGenerated" xml:space="preserve">
+    <value>Dogrulama raporu olusturuldu.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateTheVerificationReport" xml:space="preserve">
+    <value>Dogrulama raporu olusturulamadi: </value>
+  </data>
+  <data name="YoraServer.VerificationComparisonGenerated" xml:space="preserve">
+    <value>Dogrulama kiyaslamasi olusturuldu.</value>
+  </data>
+  <data name="YoraServer.CouldNotGenerateTheVerificationComparison" xml:space="preserve">
+    <value>Dogrulama kiyaslamasi olusturulamadi: </value>
+  </data>
+  <data name="YoraServer.ThereIsNoActiveRunToEnd" xml:space="preserve">
+    <value>Sonlandirilacak aktif kosu yok.</value>
+  </data>
+  <data name="YoraServer.RunEndedAndReportPackageCapturedShadowDataWas" xml:space="preserve">
+    <value>Kosu sonlandirildi; rapor paketi donduruldu. Golge dunya TEMIZLENMEDI.</value>
+  </data>
+  <data name="YoraServer.AnUnexpectedErrorPreventedTheRunFromEnding" xml:space="preserve">
+    <value>Kosu sonlandirilamadi (beklenmeyen hata).</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.MAKSIMUM_KREDI" xml:space="preserve">
+    <value>Ogrenci Donemlik Maksimum Kredi Limiti</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.CAKISMA_KONTROLU_AKTIF" xml:space="preserve">
+    <value>Ders Saati Cakisma Denetimi</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.GIRIS_MAKS_DENEME" xml:space="preserve">
+    <value>Basarisiz Giris Deneme Limiti</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.SECIM_MANUEL_KAPALI" xml:space="preserve">
+    <value>Ders Secimini Manuel Kapat</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.SECIM_BITIS_TARIHI" xml:space="preserve">
+    <value>Ders Secimi Bitis Tarihi</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.KREDI_BONUS_USTUN" xml:space="preserve">
+    <value>Ustun Basari Ek Kredi Hakki</value>
+  </data>
+  <data name="Yaza.CatalogEnglish.KREDI_KISIT_SINAMALI" xml:space="preserve">
+    <value>Sinamali Ogrenci Kredi Kisiti</value>
+  </data>
+  <data name="Yaza.Risk.1" xml:space="preserve">
+    <value>Düşük</value>
+  </data>
+  <data name="Yaza.Risk.2" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="Yaza.Risk.3" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="Yaza.Risk.0" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="Yaza.Status.Onerildi" xml:space="preserve">
+    <value>Önerildi</value>
+  </data>
+  <data name="Yaza.Status.SandboxAktif" xml:space="preserve">
+    <value>Test ortamı</value>
+  </data>
+  <data name="Yaza.Status.Canli" xml:space="preserve">
+    <value>Canlı</value>
+  </data>
+  <data name="Yaza.Status.Onaylandi" xml:space="preserve">
+    <value>Onaylandı</value>
+  </data>
+  <data name="Yaza.Status.GeriAlindi" xml:space="preserve">
+    <value>Geri alındı</value>
+  </data>
+  <data name="Yaza.Status.OtomatikGeriAlindi" xml:space="preserve">
+    <value>Otomatik geri alındı</value>
+  </data>
+  <data name="Yaza.Status.Reddedildi" xml:space="preserve">
+    <value>Reddedildi</value>
+  </data>
+  <data name="Yaza.Admin" xml:space="preserve">
+    <value>Yönetici</value>
+  </data>
+  <data name="Yaza.EnabledValue" xml:space="preserve">
+    <value>Acik</value>
+  </data>
+  <data name="Yaza.DisabledValue" xml:space="preserve">
+    <value>Kapali</value>
+  </data>
+  <data name="Yaza.SandboxBanner" xml:space="preserve">
+    <value>{0}: {1} → {2} (geçici) — veritabanına yazılmadı</value>
+  </data>
+  <data name="Yaza.LocalRejected" xml:space="preserve">
+    <value>Bu talep yetki sınırlarımın dışında. Yalnızca katalogdaki ayarları değiştirebilirim.</value>
+  </data>
+  <data name="Yaza.LocalProposal" xml:space="preserve">
+    <value>{0} ayarını {1} değerinden {2} değerine değiştireceğim.</value>
+  </data>
+  <data name="Yaza.LocalTechnical" xml:space="preserve">
+    <value>YazaAyar.{0} güncellenecek. Etkilenen katman: iş kuralları motoru.</value>
+  </data>
+  <data name="Yaza.CatalogRejected" xml:space="preserve">
+    <value>Bu ayar katalogda tanımlı değil veya değiştirilemiyor.</value>
+  </data>
+  <data name="Yaza.ValueRejected" xml:space="preserve">
+    <value>Bu ayar için geçerli bir değer girin.</value>
+  </data>
+  <data name="Yaza.OutsideRange" xml:space="preserve">
+    <value>{0} için izin verilen aralık {1}. İstenen değer: {2}.</value>
+  </data>
+  <data name="Yaza.ValueUnchanged" xml:space="preserve">
+    <value>{0} zaten {1} değerinde.</value>
+  </data>
+  <data name="Yora.NewEntrySuffix" xml:space="preserve">
+    <value>yeni kayıt ↓</value>
+  </data>
+  <data name="Yora.RemotePower" xml:space="preserve">
+    <value>{0}% güç</value>
+  </data>
+  <data name="YoraScript.PeakP95" xml:space="preserve">
+    <value>P95 gecikme</value>
+  </data>
+  <data name="Yora.ReportHeading" xml:space="preserve">
+    <value># YORA Kapanış Raporu</value>
+  </data>
+  <data name="Yora.ReportRun" xml:space="preserve">
+    <value>*Koşu `{0}`{1}*</value>
+  </data>
+  <data name="Yora.ReportAiSource" xml:space="preserve">
+    <value>*Bu rapor bir **YORA yorumudur**, metrik değildir. Kaynak: **AI** (model: `{0}`) · Üretim: {1} · Bağlam: {2} karakter · Süre: {3} ms.*</value>
+  </data>
+  <data name="Yora.ReportLocalSource" xml:space="preserve">
+    <value>*Bu rapor **YEREL ANALİST** tarafından, AI kullanılmadan, yalnızca ölçülen değerlerden kural tabanlı olarak üretilmiştir. Kaynak: **yerel** · Üretim: {0} · Süre: {1} ms.*</value>
+  </data>
+  <data name="Yora.ReportFallbackReason" xml:space="preserve">
+    <value>*Yerel üretime düşme sebebi: {0}*</value>
+  </data>
+  <data name="Yora.ReportAiDisabled" xml:space="preserve">
+    <value>AI katmanı kapalı.</value>
+  </data>
+  <data name="Yora.ReportMissingKey" xml:space="preserve">
+    <value>AI API anahtarı yapılandırılmamış.</value>
+  </data>
+  <data name="Yora.ReportMissingModel" xml:space="preserve">
+    <value>Rapor modeli yapılandırılmamış.</value>
+  </data>
+  <data name="Yora.ReportAiAvailabilityUnknown" xml:space="preserve">
+    <value>AI kullanılabilirliği belirlenemedi.</value>
+  </data>
+  <data name="Yora.ReportInvalidAiOutput" xml:space="preserve">
+    <value>AI yanıtı beklenen rapor biçimini karşılamadı.</value>
+  </data>
+  <data name="Yora.ReportAiCallFailed" xml:space="preserve">
+    <value>AI isteği başarısız oldu.</value>
+  </data>
+  <data name="Yora.ReportPackageRequired" xml:space="preserve">
+    <value>Bu koşunun rapor paketi bulunamadı. Temizlikten önce koşuyu sonlandırın.</value>
+  </data>
+  <data name="Yora.ReportCreated" xml:space="preserve">
+    <value>Kapanış raporu üretildi.</value>
+  </data>
+  <data name="Yora.ReportFailed" xml:space="preserve">
+    <value>Kapanış raporu üretilemedi (beklenmeyen hata).</value>
+  </data>
+  <data name="YoraReport.1ExecutiveSummary" xml:space="preserve">
+    <value>## 1. Yönetici Özeti</value>
+  </data>
+  <data name="YoraReport.MeasurementsUseShadowTablesSeeSection8ForValidity" xml:space="preserve">
+    <value>Ölçüm gölge tablolarda yapılmıştır; geçerlilik sınırları için 8. bölüme bakınız.</value>
+  </data>
+  <data name="YoraReport.2LoadProfileAndSaturationAnalysis" xml:space="preserve">
+    <value>## 2. Yük Profili ve Doygunluk Analizi</value>
+  </data>
+  <data name="YoraReport.MetricValue" xml:space="preserve">
+    <value>| Ölçüm | Değer |</value>
+  </data>
+  <data name="YoraReport.PeakConcurrentVirtualUsers" xml:space="preserve">
+    <value>| Maksimum eşzamanlı sanal kullanıcı | </value>
+  </data>
+  <data name="YoraReport.AverageConcurrentVirtualUsers" xml:space="preserve">
+    <value>| Ortalama eşzamanlı sanal kullanıcı | </value>
+  </data>
+  <data name="YoraReport.PeakThroughput2" xml:space="preserve">
+    <value>| Maksimum işlem hızı | </value>
+  </data>
+  <data name="YoraReport.AverageThroughput" xml:space="preserve">
+    <value>| Ortalama işlem hızı | </value>
+  </data>
+  <data name="YoraReport.TotalSuccessfulRejectedOperations" xml:space="preserve">
+    <value>| Toplam / başarılı / reddedilen işlem | </value>
+  </data>
+  <data name="YoraReport.SuccessRate" xml:space="preserve">
+    <value>| Başarı oranı | </value>
+  </data>
+  <data name="YoraReport.ConfiguredConcurrencyCeiling" xml:space="preserve">
+    <value>| Yapılandırılmış eşzamanlılık tavanı | </value>
+  </data>
+  <data name="YoraReport.DatabaseGateCapacity" xml:space="preserve">
+    <value>| DB kapısı kapasitesi | </value>
+  </data>
+  <data name="YoraReport.RemoteControlCeiling" xml:space="preserve">
+    <value>| Kumanda tavanı | </value>
+  </data>
+  <data name="YoraReport.TimeSeriesTrend" xml:space="preserve">
+    <value>### Zaman serisi eğilimi</value>
+  </data>
+  <data name="YoraReport.NoTimeSeriesSummaryWasMeasuredForThisRun" xml:space="preserve">
+    <value>Zaman serisi özeti bu koşu için ölçülemedi.</value>
+  </data>
+  <data name="YoraReport.TheRunWasDividedInto" xml:space="preserve">
+    <value>Koşu </value>
+  </data>
+  <data name="YoraReport.EqualWindowsValuesAreWindowAverages" xml:space="preserve">
+    <value> eşit dilime bölünmüştür (ham örnek serisi değil, dilim ortalamalarıdır).</value>
+  </data>
+  <data name="YoraReport.AvgConcurrencyAvgTPSAvgLatencyMsSamples" xml:space="preserve">
+    <value>| # | Ort. eşzamanlı | Ort. tps | Ort. gecikme (ms) | Örnek |</value>
+  </data>
+  <data name="YoraReport.3LatencyAndQueueBehavior" xml:space="preserve">
+    <value>## 3. Gecikme ve Kuyruk Davranışı</value>
+  </data>
+  <data name="YoraReport.LowestPerSecondAverageLatency" xml:space="preserve">
+    <value>| En düşük saniyelik ortalama gecikme | </value>
+  </data>
+  <data name="YoraReport.AverageLatency" xml:space="preserve">
+    <value>| Ortalama gecikme | </value>
+  </data>
+  <data name="YoraReport.HighestMeasuredLatency" xml:space="preserve">
+    <value>| Ölçülen en yüksek gecikme | </value>
+  </data>
+  <data name="YoraReport.MaximumQueueDepth" xml:space="preserve">
+    <value>| Maksimum kuyruk derinliği | </value>
+  </data>
+  <data name="YoraReport.PeakCPU" xml:space="preserve">
+    <value>| Maksimum CPU | </value>
+  </data>
+  <data name="YoraReport.4ConcurrencyAndLockingFindings" xml:space="preserve">
+    <value>## 4. Eşzamanlılık ve Kilitleme Bulguları</value>
+  </data>
+  <data name="YoraReport.TotalMeasuredDeadlocksOrTimeouts" xml:space="preserve">
+    <value>Ölçülen toplam deadlock / zaman aşımı olayı: **</value>
+  </data>
+  <data name="YoraReport.ThisCumulativeCountIncludesOperationsThatExhaustedTheirRetries" xml:space="preserve">
+    <value>Bu sayaç kümülatiftir ve yeniden deneme hakkı tükenmiş işlemleri de kapsar.</value>
+  </data>
+  <data name="YoraReport.DuplicateSelectionsRejectedUnderBR04" xml:space="preserve">
+    <value>**. Mükerrer seçim reddi [BR-04]: **</value>
+  </data>
+  <data name="YoraReport.BusinessRuleRejections" xml:space="preserve">
+    <value>### İş kuralı reddi dağılımı</value>
+  </data>
+  <data name="YoraReport.RuleCount" xml:space="preserve">
+    <value>| Kural | Sayı |</value>
+  </data>
+  <data name="YoraReport.NoBusinessRuleRejectionsWithABRCodeWere" xml:space="preserve">
+    <value>Bu koşuda BR kodu taşıyan iş kuralı reddi kaydedilmedi.</value>
+  </data>
+  <data name="YoraReport.5BusinessRuleVerificationResults" xml:space="preserve">
+    <value>## 5. İş Kuralı Doğrulama Sonuçları</value>
+  </data>
+  <data name="YoraReport.UnnamedScenario" xml:space="preserve">
+    <value>(adsız senaryo)</value>
+  </data>
+  <data name="YoraReport.Result" xml:space="preserve">
+    <value>- Sonuç: **</value>
+  </data>
+  <data name="YoraReport.Verified" xml:space="preserve">
+    <value>doğrulandı</value>
+  </data>
+  <data name="YoraReport.CouldNotVerify" xml:space="preserve">
+    <value>doğrulanamadı</value>
+  </data>
+  <data name="YoraReport.MeasuredDuration" xml:space="preserve">
+    <value>- Ölçülen süre: </value>
+  </data>
+  <data name="YoraReport.Reason" xml:space="preserve">
+    <value>- Gerekçe: </value>
+  </data>
+  <data name="YoraReport.6SecurityLayerObservations" xml:space="preserve">
+    <value>## 6. Güvenlik Katmanı Gözlemleri</value>
+  </data>
+  <data name="YoraReport.RejectedAttacksOrUnauthorizedAttempts" xml:space="preserve">
+    <value>| Reddedilen saldırı/yetkisiz erişim denemesi | </value>
+  </data>
+  <data name="YoraReport.LiveIslemLoglariRecordsCreatedByTheCoreApplication" xml:space="preserve">
+    <value>| Çekirdeğin ürettiği gerçek `IslemLoglari` kaydı | </value>
+  </data>
+  <data name="YoraReport.TypeCount" xml:space="preserve">
+    <value>| Tip | Sayı |</value>
+  </data>
+  <data name="YoraReport.7BottleneckFindingsAndOptimizationSuggestions" xml:space="preserve">
+    <value>## 7. Darboğaz Tespitleri ve Optimizasyon Önerileri</value>
+  </data>
+  <data name="YoraReport.TheRunRecorded" xml:space="preserve">
+    <value>Koşuda </value>
+  </data>
+  <data name="YoraReport.PeakMeasuredLatencyWas" xml:space="preserve">
+    <value>Ölçülen en yüksek gecikme </value>
+  </data>
+  <data name="YoraReport.MsAboveThe" xml:space="preserve">
+    <value> ms ile </value>
+  </data>
+  <data name="YoraReport.DatabaseGateCapacity2" xml:space="preserve">
+    <value>DB kapısı kapasitesi (</value>
+  </data>
+  <data name="YoraReport.MaxPoolSize" xml:space="preserve">
+    <value>Max Pool Size değerine (</value>
+  </data>
+  <data name="YoraReport.TheSuccessRateIs" xml:space="preserve">
+    <value>Başarı oranı </value>
+  </data>
+  <data name="YoraReport.TheLogQueueDropped" xml:space="preserve">
+    <value>Log kuyruğunda </value>
+  </data>
+  <data name="YoraReport.MostFrequentEvent" xml:space="preserve">
+    <value>En sık kaydedilen olay (</value>
+  </data>
+  <data name="YoraReport.OccurrencesLevel" xml:space="preserve">
+    <value> kez, seviye </value>
+  </data>
+  <data name="YoraReport.8MeasurementLimitsAndValidity" xml:space="preserve">
+    <value>## 8. Ölçüm Sınırlılıkları ve Geçerlilik Notu</value>
+  </data>
+  <data name="YoraReport.MaximumQueueDepth2" xml:space="preserve">
+    <value>maksimum kuyruk derinliği</value>
+  </data>
+  <data name="YoraReport.CPUUsage" xml:space="preserve">
+    <value>CPU kullanımı</value>
+  </data>
+  <data name="YoraReport.TotalRunTime" xml:space="preserve">
+    <value>toplam koşu süresi</value>
+  </data>
+  <data name="YoraReport.SuccessRate2" xml:space="preserve">
+    <value>başarı oranı</value>
+  </data>
+  <data name="YoraReport.MetricsUnavailableForThisRun" xml:space="preserve">
+    <value>**Bu koşuda ölçülemeyen metrikler:** </value>
+  </data>
+  <data name="YoraReport.ThisReportMarksThoseMetricsWith" xml:space="preserve">
+    <value>. Bu metrikler rapor boyunca "</value>
+  </data>
+  <data name="YoraReport.DataLossTheLogQueueOverflowedAnd" xml:space="preserve">
+    <value>**Veri kaybı:** log kuyruğu taşması nedeniyle **</value>
+  </data>
+  <data name="YoraReport.TheLogQueueDroppedNoRecords0" xml:space="preserve">
+    <value>Log kuyruğunda taşma nedeniyle düşürülen kayıt yoktur (0).</value>
+  </data>
+  <data name="YoraReport.IntegrityEvidence" xml:space="preserve">
+    <value>**Bütünlük kanıtı.** </value>
+  </data>
+  <data name="YoraReport.LiveTableMetricBeforeAfterDifference" xml:space="preserve">
+    <value>| Gerçek tablo ölçümü | Koşu öncesi/sonrası fark |</value>
+  </data>
+  <data name="YoraReport.9NextSteps" xml:space="preserve">
+    <value>## 9. Sonraki Adımlar</value>
+  </data>
+  <data name="YoraReport.ReviewTheSQLServerExtendedEventsDeadlockGraphAnd" xml:space="preserve">
+    <value>Deadlock grafiğini (SQL Server extended events) açıp </value>
+  </data>
+  <data name="YoraReport.CausedTheEventsObserved" xml:space="preserve">
+    <value> olayın hangi kilit çiftinden doğduğunu tespit et.</value>
+  </data>
+  <data name="YoraReport.IncreaseTheLogQueueCapacityThisRunLost" xml:space="preserve">
+    <value>Log kuyruğu kapasitesini yükselt; bu koşuda </value>
+  </data>
+  <data name="YoraReport.RecordsLeavingCountsIncomplete" xml:space="preserve">
+    <value> kayıt kaybedildi ve sayımlar eksik kaldı.</value>
+  </data>
+  <data name="YoraReport.SaturationCannotBeAssessedWithoutBothAConcurrencyMeasure" xml:space="preserve">
+    <value>Doygunluk değerlendirmesi için gereken tavan veya eşzamanlılık ölçümü eksik.</value>
+  </data>
+  <data name="YoraReport.PeakMeasuredConcurrencyReached" xml:space="preserve">
+    <value>Ölçülen en yüksek eşzamanlılık, yapılandırılmış tavanın %</value>
+  </data>
+  <data name="YoraReport.OfTheConfiguredCeiling" xml:space="preserve">
+    <value>'ine karşılık gelir. </value>
+  </data>
+  <data name="YoraReport.TheCeilingDidNotLimitThisRun" xml:space="preserve">
+    <value>Tavan bu koşuda sınırlayıcı olmamıştır.</value>
+  </data>
+  <data name="YoraReport.MeasuredPeak" xml:space="preserve">
+    <value>; ölçülen tepe </value>
+  </data>
+  <data name="YoraReport.TheValueIs" xml:space="preserve">
+    <value>Değer </value>
+  </data>
+  <data name="YoraReport.MsOrBelowTheConfiguredThreshold" xml:space="preserve">
+    <value> ms eşiğinin altındadır.</value>
+  </data>
+  <data name="YoraReport.TheAtomicLimitWasEffective" xml:space="preserve">
+    <value>Atomik sınır çalışmıştır: </value>
+  </data>
+  <data name="YoraReport.LiveTableIntegrityCouldNotBeMeasuredForThis" xml:space="preserve">
+    <value>Gerçek tablo bütünlük karşılaştırması bu koşuda ölçülemedi (koşu tabanı yakalanamamış olabilir).</value>
+  </data>
+  <data name="YoraReport.NoMeasurementsAreAvailableForThisSection" xml:space="preserve">
+    <value>Ölçüm bulunmadığı için bu bölüm doldurulamadı.</value>
+  </data>
+  <data name="YoraReport.1RerunTheTestAndVerifyThatItCaptures" xml:space="preserve">
+    <value>1. Koşuyu tekrar çalıştır ve rapor paketinin temizlikten ÖNCE dondurulduğunu doğrula.</value>
+  </data>
+  <data name="YoraSpiker.SENARYO_RED" xml:space="preserve">
+    <value>{0} senaryosu çalışıyor{1}; pencerede {2} kural reddi kaydedildi.</value>
+  </data>
+  <data name="YoraSpiker.SENARYO_TPS" xml:space="preserve">
+    <value>{0} senaryosu çalışıyor{1}, işlem hızı {2}/sn.</value>
+  </data>
+  <data name="YoraSpiker.ESZAMANLI_ARTIS" xml:space="preserve">
+    <value>Eşzamanlı kullanıcı sayısı {0} seviyesinden {1} seviyesine çıktı, işlem hızı {2}/sn.</value>
+  </data>
+  <data name="YoraSpiker.ESZAMANLI_DUSUS" xml:space="preserve">
+    <value>Eşzamanlı kullanıcı sayısı {0} seviyesinden {1} seviyesine indi, işlem hızı {2}/sn.</value>
+  </data>
+  <data name="YoraSpiker.GECIKME_ARTIS" xml:space="preserve">
+    <value>Ortalama gecikme {0} ms seviyesine yükseldi (+{1} ms).</value>
+  </data>
+  <data name="YoraSpiker.GECIKME_DUSUS" xml:space="preserve">
+    <value>Ortalama gecikme {0} ms seviyesine geriledi ({1} ms).</value>
+  </data>
+  <data name="YoraSpiker.ALARM_P95" xml:space="preserve">
+    <value>Alarm seviyesi {0}, P95 gecikme {1} ms.</value>
+  </data>
+  <data name="YoraSpiker.P95_KAPI" xml:space="preserve">
+    <value>P95 gecikme {0} ms, işlem kapısı %{1} dolulukta.</value>
+  </data>
+  <data name="YoraSpiker.KUYRUK_TPS" xml:space="preserve">
+    <value>Kuyrukta {0} istek bekliyor, işlem hızı {1}/sn.</value>
+  </data>
+  <data name="YoraSpiker.DEADLOCK" xml:space="preserve">
+    <value>Pencerede {0} deadlock/zaman aşımı yeniden denemesi ölçüldü.</value>
+  </data>
+  <data name="YoraSpiker.CPU_KAPI" xml:space="preserve">
+    <value>CPU %{0}, işlem kapısı %{1} dolulukta.</value>
+  </data>
+  <data name="YoraSpiker.SABIT_YUK" xml:space="preserve">
+    <value>Yük {0} eşzamanlı kullanıcıda sabit, ortalama gecikme {1} ms.</value>
+  </data>
+  <data name="YoraSpiker.GENEL" xml:space="preserve">
+    <value>Eşzamanlı kullanıcı {0}, işlem hızı {1}/sn.</value>
+  </data>
+  <data name="YoraSpiker.SADECE_TPS" xml:space="preserve">
+    <value>Son {0} saniyede işlem hızı {1}/sn.</value>
+  </data>
+  <data name="YoraSpiker.SADECE_ESZAMANLI" xml:space="preserve">
+    <value>Eşzamanlı kullanıcı {0}.</value>
+  </data>
+  <data name="YoraSpiker.AlarmCalm" xml:space="preserve">
+    <value>sakin</value>
+  </data>
+  <data name="YoraSpiker.AlarmWatch" xml:space="preserve">
+    <value>izleme</value>
+  </data>
+  <data name="YoraSpiker.AlarmHigh" xml:space="preserve">
+    <value>yüksek</value>
+  </data>
+  <data name="YoraSpiker.AlarmCritical" xml:space="preserve">
+    <value>kritik</value>
+  </data>
+  <data name="YoraSpiker.AlarmUnknown" xml:space="preserve">
+    <value>bilinmeyen</value>
+  </data>
+  <data name="Yeda.SessionNote" xml:space="preserve">
+    <value>Seans Notu</value>
+  </data>
+  <data name="YoraReport.RateCellEnd" xml:space="preserve">
+    <value> /sn |</value>
+  </data>
+  <data name="YoraReport.P95Row" xml:space="preserve">
+    <value>| P95 gecikme | </value>
+  </data>
+  <data name="YoraReport.P99Row" xml:space="preserve">
+    <value>| P99 gecikme | </value>
+  </data>
+  <data name="YoraReport.Code" xml:space="preserve">
+    <value>- Kod: `</value>
+  </data>
+  <data name="YoraReport.Findings" xml:space="preserve">
+    <value>Bulgular:</value>
+  </data>
+  <data name="YoraReport.P99" xml:space="preserve">
+    <value>P99 gecikme</value>
+  </data>
+  <data name="YoraReport.P95Narrative" xml:space="preserve">
+    <value>P95 gecikme </value>
+  </data>
+  <data name="YoraReport.SecondsSuffix" xml:space="preserve">
+    <value> sn</value>
+  </data>
+  <data name="YoraReport.BelowThreshold" xml:space="preserve">
+    <value> ile </value>
+  </data>
+  <data name="YoraReport.Percent" xml:space="preserve">
+    <value>%{0}</value>
+  </data>
+  <data name="YoraReport.NoteAnErrorMayHave" xml:space="preserve">
+    <value>&gt; **Not:** Bu rapor üretilirken bir hata oluştu ve rapor yarım kalmış olabilir. Eksik bölümler gizlenmemiştir.</value>
+  </data>
+  <data name="YoraReport.LatencyStatisticsAreCalculatedFrom" xml:space="preserve">
+    <value>Gecikme değerleri saniyelik örneklerin ortalamaları üzerinden hesaplanmıştır; tekil işlem süreleri kalıcı olarak tutulmadığı için bunlar dağılımın kendisi değil, saniyelik ortalamaların dağılımıdır.</value>
+  </data>
+  <data name="YoraReport.QueueDepthWasNotMeasured" xml:space="preserve">
+    <value>**Kuyruk derinliği bu koşuda ölçülmedi:** `YoraMetrikOrnekleri` şemasında `KuyrukDerinligi` kolonu bulunmamaktadır; değer yalnızca canlı RAM/SignalR akışında taşınır ve kapanış serisine girmez. Bu, kuyruk birikmediği anlamına **gelmez**; ölçülmediği anlamına gelir.</value>
+  </data>
+  <data name="YoraReport.RequestsRejectedByTheAtomic" xml:space="preserve">
+    <value>Atomik kontenjan sınırı (`UPDATE ... WHERE DoluKontenjan &lt; Kontenjan`) tarafından reddedilen istek sayısı [BR-08]: **</value>
+  </data>
+  <data name="YoraReport.NoScenarioRunsWereRecorded" xml:space="preserve">
+    <value>Bu koşuda kayda geçen senaryo çalıştırması bulunmamaktadır. Yukarıdaki iş kuralı reddi dağılımı kör yük üreticisinden gelmektedir; senaryo bazlı doğrulama yapılmamıştır.</value>
+  </data>
+  <data name="YoraReport.ThisRunDidNotExercise" xml:space="preserve">
+    <value>**[BR-32] (geçilmiş ders reddi) bu koşuda UYGULANMAMIŞTIR.** Gölge şemada `YoraSimOgrenciler.BasariliDersKodlari` kolonu bulunmadığı için kural simüle edilememiştir; yokluğu bir başarı bulgusu olarak okunamaz.</value>
+  </data>
+  <data name="YoraReport.NoSecurityScenarioLogsOr" xml:space="preserve">
+    <value>Bu koşuda güvenlik senaryosu logu veya ölçümü bulunamadı; güvenlik katmanı hakkında bu veriyle bir gözlem yapılamaz.</value>
+  </data>
+  <data name="YoraReport.TheLiveCoreCodeCreated" xml:space="preserve">
+    <value>`IslemLoglari` kayıtlarını YORA üretmemiştir; bunlar çağrılan gerçek çekirdek kodun kendi denetim çağrılarından doğmuştur. YORA bu tabloyu yalnızca okur.</value>
+  </data>
+  <data name="YoraReport.TheseObservationsDescribeBehaviorMeasured" xml:space="preserve">
+    <value>Bu bölüm yalnızca bu koşuda ölçülen davranışı tanımlar; sistemin genel güvenlik durumu hakkında bir hüküm içermez.</value>
+  </data>
+  <data name="YoraReport.TheseFindingsUseThresholdsDefined" xml:space="preserve">
+    <value>Aşağıdaki maddeler kural tabanlıdır: eşikleri kodda yazılıdır ve aynı ölçümlerle aynı sonucu verir. Hiçbiri bir model çıkarımı değildir ve tümü gerçek şemada **doğrulanmalıdır**.</value>
+  </data>
+  <data name="YoraReport.DeadlocksOrTimeoutsConsiderMaking" xml:space="preserve">
+    <value> deadlock/zaman aşımı ölçüldü. `YoraSimSecimleri` üzerindeki `IX_YoraSimSecimleri_Kosu_Ders` indeksi `DurumID` ve `AktifMi` kolonlarını INCLUDE edecek şekilde kapsayıcı indekse çevrilerek mükerrer/kredi sorgularının anahtar aramasından (key lookup) kurtarılması, kilit tutma süresini kısaltabilir — doğrulanmalı.</value>
+  </data>
+  <data name="YoraReport.MsThresholdStep8Schedule" xml:space="preserve">
+    <value> ms eşiğinin üzerindedir. Zincirdeki Adım 8 (saat çakışması) `YoraSimDersSaatleri` tablosunu `IX_YoraSimDersSaatleri_DersID` üzerinden döver; bu indekse `Gun`, `BaslangicSaati` ve `BitisSaati` kolonlarının INCLUDE edilmesi kapsayıcı hale getirir — doğrulanmalı.</value>
+  </data>
+  <data name="YoraReport.OrHigherPoolExhaustionTimeout" xml:space="preserve">
+    <value>) eşit veya ondan büyüktür. Bu yapılandırmada havuz tükenmesi ("Timeout expired") ölçülen yük davranışını değil aracın kendi sınırını yansıtır; `Yora.MaksimumDbEszamanli` düşürülmelidir.</value>
+  </data>
+  <data name="YoraReport.UseTheSection4Breakdown" xml:space="preserve">
+    <value> eşiğinin altındadır. Reddedilen işlemlerin çoğunluğu iş kuralı reddi mi (Seviye 2) yoksa altyapı hatası mı (Seviye 3) olduğu 4. bölümdeki dağılımdan ayrıştırılmalı; ikisi farklı sonuçlardır.</value>
+  </data>
+  <data name="YoraReport.RecordsBecauseItOverflowedIncrease" xml:space="preserve">
+    <value> kayıt taşma nedeniyle düşürüldü. `YoraSabitler.LogKuyrukBoyutu` yükseltilmeli veya tahliye periyodu kısaltılmalıdır; aksi hâlde yüksek yükte rapor girdisi eksilir.</value>
+  </data>
+  <data name="YoraReport.IdentifyWhichStepProducedThis" xml:space="preserve">
+    <value> Bu olayın hangi zincir adımından doğduğu izlenmelidir.</value>
+  </data>
+  <data name="YoraReport.NoRuleBasedThresholdWas" xml:space="preserve">
+    <value>Kural tabanlı eşiklerin hiçbiri bu koşuda aşılmadı. Bu, darboğaz olmadığı anlamına gelmez; yalnızca kodda tanımlı eşiklerin tetiklenmediği anlamına gelir.</value>
+  </data>
+  <data name="YoraReport.ThisTestRanOnShadow" xml:space="preserve">
+    <value>**Bu test gölge tablolarda koşmuştur.** Tüm yazma işlemleri `dbo.YoraSim*` / `dbo.Yora*` ön ekli izole tablolarda gerçekleşmiştir; gerçek üretim tablolarına (`DersSecimleri`, `Dersler`, `Ogrenciler`, `IslemLoglari` …) tek satır yazılmamıştır.</value>
+  </data>
+  <data name="YoraReport.TheShadowAndLiveSchemas" xml:space="preserve">
+    <value>**Gölge şema gerçek şemanın birebir kopyası değildir.** İndeks kümesi, tablo boyutu, veri dağılımı ve dolayısıyla sorgu planları ile istatistik davranışı **BİREBİR AYNI DEĞİLDİR**. Somut farklar:</value>
+  </data>
+  <data name="YoraReport.TheShadowTablesHaveNo" xml:space="preserve">
+    <value>- Gölge tablolarda gerçek tablolara **yabancı anahtar (FK) yoktur**; izolasyon kasıtlıdır ama FK doğrulama maliyeti de ölçüme girmemiştir.</value>
+  </data>
+  <data name="YoraReport.YoraSimDerslerHasACHECKConstraint" xml:space="preserve">
+    <value>- `YoraSimDersler` üzerinde gerçek `Dersler` tablosunda **bulunmayan** bir CHECK kısıtı vardır (`DoluKontenjan &lt;= Kontenjan`).</value>
+  </data>
+  <data name="YoraReport.ShadowTablesContainASingle" xml:space="preserve">
+    <value>- Gölge tablolar tek koşuluk veri taşır; gerçek tabloların satır sayısı ve kardinalitesi farklıdır, bu da optimizatörün indeks seçimini değiştirir.</value>
+  </data>
+  <data name="YoraReport.TheShadowSchemaLacksThe" xml:space="preserve">
+    <value>- Gölge şemada `OrtakMi` ve `BasariliDersKodlari` kolonları yoktur; ilgili kural dalları ya daha katı çalışmış ya da hiç çalışmamıştır.</value>
+  </data>
+  <data name="YoraReport.RevalidateTheLatencyBottleneckAnd" xml:space="preserve">
+    <value>**Bu nedenle bu rapordaki gecikme, darboğaz ve indeks bulguları gerçek şemaya taşınırken yeniden doğrulanmalıdır.** 7. bölümdeki hiçbir öneri, gerçek şemada ölçüm tekrarlanmadan uygulanmamalıdır.</value>
+  </data>
+  <data name="YoraReport.VirtualUsersWereInProcess" xml:space="preserve">
+    <value>Sahne olan diğer unsurlar: sanal kullanıcılar gerçek HTTP oturumu değil süreç içi iş parçacıklarıdır; kontenjanlar senaryolar için önceden ayarlanmıştır. Buna karşılık eşzamanlılık, `UPDLOCK/HOLDLOCK` kilitleri, atomik kontenjan `UPDATE`'i, deadlock yeniden denemesi, kredi limiti, saat çakışması ve ölçülen süreler gerçektir.</value>
+  </data>
+  <data name="YoraReport.AndDrawsNoFindingsFrom" xml:space="preserve">
+    <value>" ile gösterilmiştir ve hiçbir yargıya temel alınmamıştır.</value>
+  </data>
+  <data name="YoraReport.RecordsNeverReachedTheDatabase" xml:space="preserve">
+    <value>** kayıt veritabanına hiç ulaşamadan düşürülmüştür. 4. ve 7. bölümdeki log tabanlı sayımlar bu ölçüde eksiktir.</value>
+  </data>
+  <data name="YoraReport.VerifyTheSection7Index" xml:space="preserve">
+    <value>7. bölümdeki indeks önerilerini gerçek şemada, gerçek veri hacmiyle ve gerçek sorgu planlarıyla doğrula; gölge ölçümü tek başına gerekçe sayma.</value>
+  </data>
+  <data name="YoraReport.AddKuyrukDerinligiToYoraMetrikOrnekleriTo" xml:space="preserve">
+    <value>`YoraMetrikOrnekleri` şemasına `KuyrukDerinligi` kolonunu ekle; kuyruk davranışı şu anda kapanış raporunda hiç ölçülemiyor.</value>
+  </data>
+  <data name="YoraReport.AddBasariliDersKodlariToYoraSimOgrencilerAnd" xml:space="preserve">
+    <value>`YoraSimOgrenciler` tablosuna `BasariliDersKodlari` kolonunu ekleyip [BR-32] zincir adımını simülasyona dahil et; kural şu anda hiç doğrulanmıyor.</value>
+  </data>
+  <data name="YoraReport.RerunUnverifiedScenariosIndividuallySection" xml:space="preserve">
+    <value>Doğrulanamayan senaryoları (5. bölüm) tek tek tekrar çalıştır; "doğrulanamadı" sonucu ölçüm eksikliği de olabilir, gerçek bir kural ihlali de.</value>
+  </data>
+  <data name="YoraReport.LatencyMayIncludeTheTool" xml:space="preserve">
+    <value>Tavana yaklaşıldığı için ölçülen gecikmeler aracın kendi sınırını da içeriyor olabilir; tavan yükseltilerek ölçüm tekrarlanmalı.</value>
+  </data>
+  <data name="YoraReport.P95LatencyWasUnavailableSo" xml:space="preserve">
+    <value>P95 gecikme ölçülemediği için gecikme davranışı hakkında kural tabanlı bir değerlendirme yapılmadı.</value>
+  </data>
+  <data name="YoraReport.MsAndWasMetOr" xml:space="preserve">
+    <value> ms eşiğinin üzerindedir; 7. bölümdeki indeks önerileri bu bulguya dayanır.</value>
+  </data>
+  <data name="YoraReport.RequestsWereRejectedAfterCapacity" xml:space="preserve">
+    <value> istek, koşul ile `UPDATE`'in aynı ifadede olması sayesinde kontenjan dolduktan sonra reddedilmiştir. Bu, koşullu güncellemenin TOCTOU açığını kapattığının ölçülmüş kanıtıdır.</value>
+  </data>
+  <data name="YoraReport.NoCapacityRejectionsOrDeadlocks" xml:space="preserve">
+    <value>Bu koşuda ne kontenjan reddi ne de deadlock ölçüldü; kilitleme davranışı baskı altında sınanmamış olabilir. Yük seviyesi yükseltilerek ölçüm tekrarlanmalı.</value>
+  </data>
+  <data name="YoraReport.NoCapacityRejectionsWereObserved" xml:space="preserve">
+    <value>Kontenjan reddi ölçülmedi; kilitleme davranışı hakkındaki bulgular yalnızca deadlock sayacına dayanmaktadır.</value>
+  </data>
+  <data name="YoraReport.ComparingBeforeAndAfterThe" xml:space="preserve">
+    <value>Koşu öncesi ve sonrası karşılaştırmasında gerçek tabloların satır sayıları ve kontenjan toplamları **değişmemiştir** (tüm farklar 0).</value>
+  </data>
+  <data name="YoraReport.CAUTIONTheBeforeAndAfter" xml:space="preserve">
+    <value>**DİKKAT:** koşu öncesi/sonrası karşılaştırmasında gerçek tablo ölçümlerinde sıfırdan farklı değişim tespit edildi. Bu bulgu gizlenmemiştir; aşağıdaki fark tablosu incelenmelidir.</value>
+  </data>
+  <data name="YoraReport.NoMetricsAreAvailableBecause" xml:space="preserve">
+    <value>Bu koşu için rapor paketi bulunamadığından hiçbir metrik okunamamıştır. Aşağıdaki bölümler yapı gereği yazılmıştır; içerikleri ölçüm yokluğundan boştur.</value>
+  </data>
+  <data name="YoraReport.ThisTestUsesShadowTables" xml:space="preserve">
+    <value>Bu test gölge tablolarda (`dbo.YoraSim*`) koşar; gölge şema gerçek üretim şemasının birebir kopyası değildir ve indeks/istatistik davranışı birebir aynı değildir. Bu koşuda hiçbir ölçüm okunamadığı için raporun geçerliliği yoktur; koşu tekrarlanmalıdır.</value>
+  </data>
+  <data name="YoraReport.RunSummary" xml:space="preserve">
+    <value>Bu rapor, `{0}` kimlikli simülasyon koşusunun ölçülen telemetrisinden kural tabanlı olarak üretilmiştir. Koşu süresi {1}, ölçülen en yüksek eşzamanlılık {2}, toplam işlem {3} ({4} başarılı / {5} reddedilen), başarı oranı {6}.</value>
+  </data>
+  <data name="YoraReport.PeakSummary" xml:space="preserve">
+    <value>En yüksek işlem hızı {0}/sn, ortalama gecikme {1}, P95 gecikme {2}, ölçülen toplam deadlock/zaman aşımı {3}.</value>
+  </data>
+  <data name="Yeda.NoteUnstructured" xml:space="preserve">
+    <value>Yanıt, beklenen not biçiminde ayrıştırılamadı.</value>
+  </data>
+  <data name="Yeda.ProviderNetwork" xml:space="preserve">
+    <value>AI sağlayıcısına bağlanılamadı.</value>
+  </data>
+  <data name="Yeda.ProviderTimeout" xml:space="preserve">
+    <value>AI isteği zaman aşımına uğradı.</value>
+  </data>
+  <data name="Yeda.ProviderQuota" xml:space="preserve">
+    <value>AI sağlayıcısı kota sınırına ulaştı.</value>
+  </data>
+  <data name="Yeda.ProviderError" xml:space="preserve">
+    <value>AI sağlayıcısı isteği tamamlayamadı.</value>
+  </data>
+  <data name="Yaza.NumberRequired" xml:space="preserve">
+    <value>{0} için sayı gerekiyor. “{1}” bir sayı değil.</value>
+  </data>
+  <data name="Yaza.BooleanRequired" xml:space="preserve">
+    <value>{0} yalnızca açık ya da kapalı olabilir. “{1}” değerini anlayamadım.</value>
+  </data>
+  <data name="Yaza.DateRequired" xml:space="preserve">
+    <value>{0} için geçerli bir tarih gerekiyor. “{1}” bir tarih değil.</value>
+  </data>
+  <data name="Yaza.PromoteFailed" xml:space="preserve">
+    <value>Değişiklik canlıya alınamadı.</value>
+  </data>
+  <data name="Yaza.RollbackFailed" xml:space="preserve">
+    <value>Geri alma tamamlanamadı.</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-03" xml:space="preserve">
+    <value>Ekran E-03</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-01" xml:space="preserve">
+    <value>Ekran E-01</value>
+  </data>
+  <data name="Yaza.Impact.Ekran E-03, E-12" xml:space="preserve">
+    <value>Ekran E-03, E-12</value>
+  </data>
+  <data name="Yaza.Impact.Ekran: E-03 Ders Secimi, E-04 Secilen Dersler" xml:space="preserve">
+    <value>Ekran: E-03 Ders Secimi, E-04 Secilen Dersler</value>
+  </data>
+  <data name="Yaza.Impact.Ekran: Ders secim ekrani kredi limiti (E-03), E-04 Secilen Dersler" xml:space="preserve">
+    <value>Ekran: Ders secim ekrani kredi limiti (E-03), E-04 Secilen Dersler</value>
+  </data>
+  <data name="YoraScenarioTitle.ALTTAN_DERS_ONCELIK" xml:space="preserve">
+    <value>Alttan Ders ve Tekrar Mantığı</value>
+  </data>
+  <data name="YoraScenarioTitle.CIFT_SEKME" xml:space="preserve">
+    <value>Çift Sekme / Tekrarlanan Seçim</value>
+  </data>
+  <data name="YoraScenarioTitle.KONTENJAN_YARISI" xml:space="preserve">
+    <value>Kontenjan Savaşı</value>
+  </data>
+  <data name="YoraScenarioTitle.KREDI_LIMITI_KADEME" xml:space="preserve">
+    <value>GNO Kademeli Kredi Limiti</value>
+  </data>
+  <data name="YoraScenarioTitle.BRUTEFORCE" xml:space="preserve">
+    <value>Kaba Kuvvet ve Hız Sınırı</value>
+  </data>
+  <data name="YoraScenarioTitle.IDOR_DENEMESI" xml:space="preserve">
+    <value>Yetkisiz Veri Erişimi (IDOR)</value>
+  </data>
+  <data name="YoraScenarioTitle.SQL_ENJEKSIYON" xml:space="preserve">
+    <value>SQL Enjeksiyon Denemeleri</value>
+  </data>
+  <data name="YoraScenarioDescription.ALTTAN_DERS_ONCELIK" xml:space="preserve">
+    <value>Alttan ders ve tekrar kurallarını gölge verilerde doğrular.</value>
+  </data>
+  <data name="YoraScenarioDescription.CIFT_SEKME" xml:space="preserve">
+    <value>Birden fazla sekmeden gelen yinelenen ders seçimini sınar.</value>
+  </data>
+  <data name="YoraScenarioDescription.KONTENJAN_YARISI" xml:space="preserve">
+    <value>Eşzamanlı seçimler altında ders kontenjanı sınırını doğrular.</value>
+  </data>
+  <data name="YoraScenarioDescription.KREDI_LIMITI_KADEME" xml:space="preserve">
+    <value>GNO kademelerine göre kredi limitini doğrular.</value>
+  </data>
+  <data name="YoraScenarioDescription.BRUTEFORCE" xml:space="preserve">
+    <value>Başarısız girişlerde hız sınırının devreye girdiğini kontrol eder.</value>
+  </data>
+  <data name="YoraScenarioDescription.IDOR_DENEMESI" xml:space="preserve">
+    <value>Yetkisiz veri erişiminin reddedildiğini kontrol eder.</value>
+  </data>
+  <data name="YoraScenarioDescription.SQL_ENJEKSIYON" xml:space="preserve">
+    <value>Geçersiz veri girişlerinin mevcut korumalarla ele alındığını doğrular.</value>
+  </data>
+  <data name="YoraScript.AttemptFallback" xml:space="preserve">
+    <value>(deneme)</value>
+  </data>
+  <data name="YoraScript.NotionReportSaved" xml:space="preserve">
+    <value>Rapor Notion'a eklendi.</value>
+  </data>
+  <data name="YoraScript.DiagnosticHttpError" xml:space="preserve">
+    <value>HATA (HTTP {0})</value>
+  </data>
+  <data name="YoraScript.ApplyLabel" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="YoraScript.EmptyReport" xml:space="preserve">
+    <value>Rapor boş döndü.</value>
+  </data>
+  <data name="YoraScript.DiagnosticStatus" xml:space="preserve">
+    <value>Koşu durumu: </value>
+  </data>
+  <data name="Yora.NotionUnavailable" xml:space="preserve">
+    <value>Notion aktarımı devre dışı veya yapılandırılmamış. Rapor yerel diskte korunuyor.</value>
+  </data>
+  <data name="Yora.NotionFailed" xml:space="preserve">
+    <value>Rapor Notion'a gönderilemedi. Rapor yerel diskte korunuyor.</value>
+  </data>
+  <data name="YoraScript.TargetEquals" xml:space="preserve">
+    <value>Hedef=</value>
+  </data>
+  <data name="Yaza.UnsupportedExample" xml:space="preserve">
+    <value>Yetki dışı örnek</value>
+  </data>
+  <data name="Yaza.NoTargetRecord" xml:space="preserve">
+    <value>Değişikliğin uygulanacağı kayıt bulunamadı. Değişiklik yapılmadı.</value>
+  </data>
+  <data name="Yaza.RollbackSelectionRequired" xml:space="preserve">
+    <value>Geri alınacak işlemi seçin.</value>
+  </data>
+  <data name="Yaza.RollbackStateRejected" xml:space="preserve">
+    <value>Bu işlem geri alınabilir durumda değil ({0}). Yalnızca canlıya alınmış ve henüz kalıcı onaylanmamış değişiklikler geri alınabilir.</value>
+  </data>
+  <data name="Yaza.RollbackValueMissing" xml:space="preserve">
+    <value>Önceki değer kayıtlarda bulunamadı. Değeri elle düzeltmeniz gerekiyor.</value>
+  </data>
+  <data name="Yora.RemoteSessionInvalid" xml:space="preserve">
+    <value>Kumanda oturumu geçersiz. Lütfen kodu yeniden girin.</value>
+  </data>
+  <data name="Yora.RemoteRunRequired" xml:space="preserve">
+    <value>Şu anda çalışan bir koşu yok; kumanda devre dışı.</value>
+  </data>
+  <data name="Yora.RemoteRateLimit" xml:space="preserve">
+    <value>Çok fazla istek gönderildi, lütfen biraz bekleyin.</value>
+  </data>
 </root>

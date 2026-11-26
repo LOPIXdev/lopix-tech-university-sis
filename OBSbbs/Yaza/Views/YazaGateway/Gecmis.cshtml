@@ -20,28 +20,14 @@
         }
     }
 
-    static string DurumEtiketi(string durum)
-    {
-        switch ((durum ?? string.Empty).Trim())
-        {
-            case "Onerildi": return "Önerildi";
-            case "SandboxAktif": return "Test ortamı";
-            case "Canli": return "Canlı";
-            case "Onaylandi": return "Onaylandı";
-            case "GeriAlindi": return "Geri alındı";
-            case "OtomatikGeriAlindi": return "Otomatik geri alındı";
-            case "Reddedildi": return "Reddedildi";
-            default: return string.IsNullOrWhiteSpace(durum) ? "?" : durum;
-        }
-    }
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YAZA · İşlem Geçmişi</title>
+    <title>@Ui.Text("Yaza.YAZAActivityHistory")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <link href="@Url.Content("~/Yaza/Content/yaza.css")" rel="stylesheet" />
     <style>
@@ -175,10 +161,10 @@
         <div class="yaza-ustbar">
             <div class="yaza-ustbar-sol">
                 <span class="yaza-logo">YAZA</span>
-                <span class="yaza-surum">İŞLEM GEÇMİŞİ</span>
+                <span class="yaza-surum">@Ui.Text("Yaza.ACTIVITYHISTORY")</span>
             </div>
             <div class="yaza-ustbar-sag">
-                <a class="yaza-donus" href="@Url.Action("Konsol", "YazaGateway")">KONSOLA DÖN</a>
+                <a class="yaza-donus" href="@Url.Action("Konsol", "YazaGateway")">@Ui.Text("Yaza.BACKTOCONSOLE")</a>
             </div>
         </div>
 
@@ -187,19 +173,19 @@
         <div class="yaza-gecmis-govde">
             @if (kayitlar.Count == 0)
             {
-                <div class="yaza-gecmis-bos">Henüz işlem yapılmadı.</div>
+                <div class="yaza-gecmis-bos">@Ui.Text("Yaza.NoActivityYet")</div>
             }
             else
             {
                 <table class="yaza-gecmis-tablo">
                     <thead>
                         <tr>
-                            <th>Tarih</th>
-                            <th>Doğal Dil İsteği</th>
-                            <th>Ayar</th>
-                            <th>Değişim</th>
-                            <th>Durum</th>
-                            <th>İşlem</th>
+                            <th>@Ui.Text("Yaza.Date")</th>
+                            <th>@Ui.Text("Yaza.NaturalLanguageRequest")</th>
+                            <th>@Ui.Text("Yaza.Setting")</th>
+                            <th>@Ui.Text("Yaza.Change")</th>
+                            <th>@Ui.Text("Yaza.Status")</th>
+                            <th>@Ui.Text("Yaza.Action")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -208,19 +194,19 @@
                             <tr data-islem-kodu="@k.IslemKodu">
                                 <td>@k.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                                 <td class="yaza-gecmis-istek">@(string.IsNullOrWhiteSpace(k.DogalDilIstek) ? "—" : k.DogalDilIstek)</td>
-                                <td>@(string.IsNullOrWhiteSpace(k.Baslik) ? k.Anahtar : k.Baslik)</td>
+                                <td>@OBSbbs.Yaza.Models.YazaUi.Setting(k.Anahtar, k.Baslik)</td>
                                 <td class="yaza-gecmis-degisim">
                                     <span class="yaza-gecmis-eski">@(string.IsNullOrWhiteSpace(k.EskiDeger) ? "—" : k.EskiDeger)</span>
                                     <span class="yaza-gecmis-ok">→</span>
                                     <span class="yaza-gecmis-yeni">@(string.IsNullOrWhiteSpace(k.YeniDeger) ? "—" : k.YeniDeger)</span>
                                 </td>
                                 <td>
-                                    <span class="yaza-rozet @RozetSinifi(k.Durum)">@DurumEtiketi(k.Durum)</span>
+                                    <span class="yaza-rozet @RozetSinifi(k.Durum)">@OBSbbs.Yaza.Models.YazaUi.Status(k.Durum)</span>
                                 </td>
                                 <td>
                                     @if (k.GeriAlinabilirMi)
                                     {
-                                        <button type="button" class="yaza-geri-al" data-islem-kodu="@k.IslemKodu">Geri Al</button>
+                                        <button type="button" class="yaza-geri-al" data-islem-kodu="@k.IslemKodu">@Ui.Text("Yaza.RollBack")</button>
                                     }
                                 </td>
                             </tr>
@@ -259,7 +245,7 @@
                 if (!kod || !geriAlUrl) { return; }
 
                 btn.disabled = true;
-                btn.textContent = 'Geri alınıyor…';
+                btn.textContent = @Html.Raw(Ui.Js("YazaScript.RollingBack"));
 
                 var govde = 'islemKodu=' + encodeURIComponent(kod) +
                     '&__RequestVerificationToken=' + encodeURIComponent(token());
@@ -276,13 +262,13 @@
                         window.location.reload();
                     } else {
                         btn.disabled = false;
-                        btn.textContent = 'Geri Al';
-                        uyariGoster((veri && veri.mesaj) || 'İşlem geri alınamadı. Sayfayı yenileyip tekrar deneyin.');
+                        btn.textContent = @Html.Raw(Ui.Js("YazaScript.RollBack"));
+                        uyariGoster((veri && veri.mesaj) || @Html.Raw(Ui.Js("YazaScript.CouldNotRollBackReloadThePageAndTry")));
                     }
                 }).catch(function () {
                     btn.disabled = false;
-                    btn.textContent = 'Geri Al';
-                    uyariGoster('Sunucuya şu an ulaşılamadı. Birazdan tekrar deneyin.');
+                    btn.textContent = @Html.Raw(Ui.Js("YazaScript.RollBack"));
+                    uyariGoster(@Html.Raw(Ui.Js("YazaScript.TheServerIsUnavailableTryAgainShortly2")));
                 });
             });
         })();

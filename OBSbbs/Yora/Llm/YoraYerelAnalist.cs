@@ -40,7 +40,7 @@ namespace OBSbbs.Yora.Llm
     /// Hicbir metot exception firlatmaz; en kotu durumda kismi ama gecerli bir
     /// markdown doner.
     /// </summary>
-    public static class YoraYerelAnalist
+    public sealed class YoraYerelAnalist
     {
         /// <summary>Olculmemis degerin rapor karsiligi (Bolum 6).</summary>
         private const string Olculmemis = "—";
@@ -54,7 +54,24 @@ namespace OBSbbs.Yora.Llm
         /// <summary>Basari oraninda "dusuk" sayilan esik (0..1).</summary>
         private const double BasariOraniDusukEsigi = 0.50d;
 
-        private static readonly CultureInfo Kultur = KulturCoz();
+        private readonly string _language;
+        private readonly CultureInfo Kultur;
+
+        private YoraYerelAnalist(string language)
+        {
+            _language = language;
+            Kultur = CultureInfo.GetCultureInfo(language == "tr" ? "tr-TR" : "en-US");
+        }
+
+        private string Text(string key)
+        {
+            return Ui.Text(key, _language);
+        }
+
+        private string Format(string key, params object[] values)
+        {
+            return string.Format(Kultur, Text(key), values);
+        }
 
         // =====================================================================
         // Ana giris
@@ -66,7 +83,12 @@ namespace OBSbbs.Yora.Llm
         /// "olcum yok" diyen ama yine 9 baslik tasiyan bir iskelet doner
         /// (Katman 3 YOKTUR).
         /// </summary>
-        public static string Uret(YoraRaporPaketi paket)
+        public static string Uret(YoraRaporPaketi paket, string language)
+        {
+            return new YoraYerelAnalist(language).Render(paket);
+        }
+
+        private string Render(YoraRaporPaketi paket)
         {
             var sb = new StringBuilder();
 
@@ -92,8 +114,7 @@ namespace OBSbbs.Yora.Llm
                 Trace.TraceError(YoraSabitler.LOG_ONEKI_AI + " YoraYerelAnalist.Uret hatasi: " + ex.Message);
 
                 sb.AppendLine();
-                sb.AppendLine("> **Not:** Bu rapor üretilirken bir hata oluştu ve rapor yarım kalmış olabilir. " +
-                              "Eksik bölümler gizlenmemiştir.");
+                sb.AppendLine(Text("YoraReport.NoteAnErrorMayHave"));
             }
 
             string metin = sb.ToString().Trim();
@@ -104,27 +125,23 @@ namespace OBSbbs.Yora.Llm
         // 1. Yönetici Özeti
         // =====================================================================
 
-        private static void Bolum1(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum1(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 1. Yönetici Özeti");
+            sb.AppendLine(Text("YoraReport.1ExecutiveSummary"));
             sb.AppendLine();
 
-            sb.AppendLine("Bu rapor, `" + p.KosuID + "` kimlikli simülasyon koşusunun ölçülen telemetrisinden " +
-                          "kural tabanlı olarak üretilmiştir; serbest yorum içermez. Koşu süresi " +
-                          Sn(p.ToplamSureSn) + ", ölçülen en yüksek eşzamanlılık " + Say(p.MaksEszamanli) +
-                          ", toplam işlem " + SayUzun(p.ToplamIslem) + " (" + SayUzun(p.BasariliIslem) + " başarılı / " +
-                          SayUzun(p.HataliIslem) + " reddedilen), başarı oranı " + Oran(p.BasariOrani) + ".");
+            sb.AppendLine(Format("YoraReport.RunSummary", p.KosuID, Sn(p.ToplamSureSn), Say(p.MaksEszamanli),
+                SayUzun(p.ToplamIslem), SayUzun(p.BasariliIslem), SayUzun(p.HataliIslem), Oran(p.BasariOrani)));
 
             sb.AppendLine();
-            sb.AppendLine("En yüksek işlem hızı " + Ondalik(p.MaksTps) + "/sn, ortalama gecikme " +
-                          Ms(p.OrtalamaGecikmeMs) + ", P95 gecikme " + Ms(p.P95GecikmeMs) + ", ölçülen toplam " +
-                          "deadlock/zaman aşımı " + Say(p.ToplamDeadlock) + ".");
+            sb.AppendLine(Format("YoraReport.PeakSummary", Ondalik(p.MaksTps), Ms(p.OrtalamaGecikmeMs),
+                Ms(p.P95GecikmeMs), Say(p.ToplamDeadlock)));
 
             sb.AppendLine();
             sb.AppendLine(ButunlukCumlesi(p));
 
             sb.AppendLine();
-            sb.AppendLine("Ölçüm gölge tablolarda yapılmıştır; geçerlilik sınırları için 8. bölüme bakınız.");
+            sb.AppendLine(Text("YoraReport.MeasurementsUseShadowTablesSeeSection8ForValidity"));
             sb.AppendLine();
         }
 
@@ -132,26 +149,26 @@ namespace OBSbbs.Yora.Llm
         // 2. Yük Profili ve Doygunluk Analizi
         // =====================================================================
 
-        private static void Bolum2(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum2(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 2. Yük Profili ve Doygunluk Analizi");
+            sb.AppendLine(Text("YoraReport.2LoadProfileAndSaturationAnalysis"));
             sb.AppendLine();
 
-            sb.AppendLine("| Ölçüm | Değer |");
+            sb.AppendLine(Text("YoraReport.MetricValue"));
             sb.AppendLine("|---|---|");
-            sb.AppendLine("| Maksimum eşzamanlı sanal kullanıcı | " + Say(p.MaksEszamanli) + " |");
-            sb.AppendLine("| Ortalama eşzamanlı sanal kullanıcı | " + Ondalik2(p.OrtalamaEszamanli) + " |");
-            sb.AppendLine("| Maksimum işlem hızı | " + Ondalik(p.MaksTps) + " /sn |");
-            sb.AppendLine("| Ortalama işlem hızı | " + Ondalik(p.OrtalamaTps) + " /sn |");
-            sb.AppendLine("| Toplam / başarılı / reddedilen işlem | " + SayUzun(p.ToplamIslem) + " / " +
+            sb.AppendLine(Text("YoraReport.PeakConcurrentVirtualUsers") + Say(p.MaksEszamanli) + " |");
+            sb.AppendLine(Text("YoraReport.AverageConcurrentVirtualUsers") + Ondalik2(p.OrtalamaEszamanli) + " |");
+            sb.AppendLine(Text("YoraReport.PeakThroughput2") + Ondalik(p.MaksTps) + Text("YoraReport.RateCellEnd"));
+            sb.AppendLine(Text("YoraReport.AverageThroughput") + Ondalik(p.OrtalamaTps) + Text("YoraReport.RateCellEnd"));
+            sb.AppendLine(Text("YoraReport.TotalSuccessfulRejectedOperations") + SayUzun(p.ToplamIslem) + " / " +
                           SayUzun(p.BasariliIslem) + " / " + SayUzun(p.HataliIslem) + " |");
-            sb.AppendLine("| Başarı oranı | " + Oran(p.BasariOrani) + " |");
+            sb.AppendLine(Text("YoraReport.SuccessRate") + Oran(p.BasariOrani) + " |");
 
             if (p.Ortam != null)
             {
-                sb.AppendLine("| Yapılandırılmış eşzamanlılık tavanı | " + Say(p.Ortam.MaksimumEszamanli) + " |");
-                sb.AppendLine("| DB kapısı kapasitesi | " + Say(p.Ortam.MaksimumDbEszamanli) + " |");
-                sb.AppendLine("| Kumanda tavanı | " + Say(p.Ortam.KumandaTavani) + " |");
+                sb.AppendLine(Text("YoraReport.ConfiguredConcurrencyCeiling") + Say(p.Ortam.MaksimumEszamanli) + " |");
+                sb.AppendLine(Text("YoraReport.DatabaseGateCapacity") + Say(p.Ortam.MaksimumDbEszamanli) + " |");
+                sb.AppendLine(Text("YoraReport.RemoteControlCeiling") + Say(p.Ortam.KumandaTavani) + " |");
                 sb.AppendLine("| connectionString Max Pool Size | " + Say(p.Ortam.MaxPoolSize) + " |");
             }
 
@@ -159,19 +176,19 @@ namespace OBSbbs.Yora.Llm
             sb.AppendLine(DoygunlukCumlesi(p));
 
             sb.AppendLine();
-            sb.AppendLine("### Zaman serisi eğilimi");
+            sb.AppendLine(Text("YoraReport.TimeSeriesTrend"));
             sb.AppendLine();
 
             if (p.ZamanSerisiOzeti == null || p.ZamanSerisiOzeti.Count == 0)
             {
-                sb.AppendLine("Zaman serisi özeti bu koşu için ölçülemedi.");
+                sb.AppendLine(Text("YoraReport.NoTimeSeriesSummaryWasMeasuredForThisRun"));
             }
             else
             {
-                sb.AppendLine("Koşu " + p.ZamanSerisiOzeti.Count +
-                              " eşit dilime bölünmüştür (ham örnek serisi değil, dilim ortalamalarıdır).");
+                sb.AppendLine(Text("YoraReport.TheRunWasDividedInto") + p.ZamanSerisiOzeti.Count +
+                              Text("YoraReport.EqualWindowsValuesAreWindowAverages"));
                 sb.AppendLine();
-                sb.AppendLine("| # | Ort. eşzamanlı | Ort. tps | Ort. gecikme (ms) | Örnek |");
+                sb.AppendLine(Text("YoraReport.AvgConcurrencyAvgTPSAvgLatencyMsSamples"));
                 sb.AppendLine("|---|---|---|---|---|");
 
                 foreach (YoraZamanDilimi d in p.ZamanSerisiOzeti)
@@ -189,34 +206,29 @@ namespace OBSbbs.Yora.Llm
         // 3. Gecikme ve Kuyruk Davranışı
         // =====================================================================
 
-        private static void Bolum3(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum3(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 3. Gecikme ve Kuyruk Davranışı");
+            sb.AppendLine(Text("YoraReport.3LatencyAndQueueBehavior"));
             sb.AppendLine();
 
-            sb.AppendLine("| Ölçüm | Değer |");
+            sb.AppendLine(Text("YoraReport.MetricValue"));
             sb.AppendLine("|---|---|");
-            sb.AppendLine("| En düşük saniyelik ortalama gecikme | " + Ms(p.MinGecikmeMs) + " |");
-            sb.AppendLine("| Ortalama gecikme | " + Ms(p.OrtalamaGecikmeMs) + " |");
-            sb.AppendLine("| P95 gecikme | " + Ms(p.P95GecikmeMs) + " |");
-            sb.AppendLine("| P99 gecikme | " + Ms(p.P99GecikmeMs) + " |");
-            sb.AppendLine("| Ölçülen en yüksek gecikme | " + Ms(p.MaksGecikmeMs) + " |");
-            sb.AppendLine("| Maksimum kuyruk derinliği | " + Say(p.MaksKuyrukDerinligi) + " |");
-            sb.AppendLine("| Maksimum CPU | " + Yuzde(p.MaksCpuYuzde) + " |");
+            sb.AppendLine(Text("YoraReport.LowestPerSecondAverageLatency") + Ms(p.MinGecikmeMs) + " |");
+            sb.AppendLine(Text("YoraReport.AverageLatency") + Ms(p.OrtalamaGecikmeMs) + " |");
+            sb.AppendLine(Text("YoraReport.P95Row") + Ms(p.P95GecikmeMs) + " |");
+            sb.AppendLine(Text("YoraReport.P99Row") + Ms(p.P99GecikmeMs) + " |");
+            sb.AppendLine(Text("YoraReport.HighestMeasuredLatency") + Ms(p.MaksGecikmeMs) + " |");
+            sb.AppendLine(Text("YoraReport.MaximumQueueDepth") + Say(p.MaksKuyrukDerinligi) + " |");
+            sb.AppendLine(Text("YoraReport.PeakCPU") + Yuzde(p.MaksCpuYuzde) + " |");
 
             sb.AppendLine();
-            sb.AppendLine("Gecikme değerleri saniyelik örneklerin ortalamaları üzerinden hesaplanmıştır; " +
-                          "tekil işlem süreleri kalıcı olarak tutulmadığı için bunlar dağılımın kendisi " +
-                          "değil, saniyelik ortalamaların dağılımıdır.");
+            sb.AppendLine(Text("YoraReport.LatencyStatisticsAreCalculatedFrom"));
 
             sb.AppendLine();
 
             if (!p.MaksKuyrukDerinligi.HasValue)
             {
-                sb.AppendLine("**Kuyruk derinliği bu koşuda ölçülmedi:** `YoraMetrikOrnekleri` şemasında " +
-                              "`KuyrukDerinligi` kolonu bulunmamaktadır; değer yalnızca canlı RAM/SignalR " +
-                              "akışında taşınır ve kapanış serisine girmez. Bu, kuyruk birikmediği anlamına " +
-                              "**gelmez**; ölçülmediği anlamına gelir.");
+                sb.AppendLine(Text("YoraReport.QueueDepthWasNotMeasured"));
             }
 
             sb.AppendLine();
@@ -228,30 +240,29 @@ namespace OBSbbs.Yora.Llm
         // 4. Eşzamanlılık ve Kilitleme Bulguları
         // =====================================================================
 
-        private static void Bolum4(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum4(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 4. Eşzamanlılık ve Kilitleme Bulguları");
+            sb.AppendLine(Text("YoraReport.4ConcurrencyAndLockingFindings"));
             sb.AppendLine();
 
-            sb.AppendLine("Ölçülen toplam deadlock / zaman aşımı olayı: **" + Say(p.ToplamDeadlock) + "**. " +
-                          "Bu sayaç kümülatiftir ve yeniden deneme hakkı tükenmiş işlemleri de kapsar.");
+            sb.AppendLine(Text("YoraReport.TotalMeasuredDeadlocksOrTimeouts") + Say(p.ToplamDeadlock) + "**. " +
+                          Text("YoraReport.ThisCumulativeCountIncludesOperationsThatExhaustedTheirRetries"));
 
             sb.AppendLine();
 
             int br08 = BrSayisi(p, "BR-08");
             int br04 = BrSayisi(p, "BR-04");
 
-            sb.AppendLine("Atomik kontenjan sınırı (`UPDATE ... WHERE DoluKontenjan < Kontenjan`) tarafından " +
-                          "reddedilen istek sayısı [BR-08]: **" + br08 + "**. Mükerrer seçim reddi [BR-04]: **" +
+            sb.AppendLine(Text("YoraReport.RequestsRejectedByTheAtomic") + br08 + Text("YoraReport.DuplicateSelectionsRejectedUnderBR04") +
                           br04 + "**.");
 
             sb.AppendLine();
 
             if (p.HataBrDagilimi != null && p.HataBrDagilimi.Count > 0)
             {
-                sb.AppendLine("### İş kuralı reddi dağılımı");
+                sb.AppendLine(Text("YoraReport.BusinessRuleRejections"));
                 sb.AppendLine();
-                sb.AppendLine("| Kural | Sayı |");
+                sb.AppendLine(Text("YoraReport.RuleCount"));
                 sb.AppendLine("|---|---|");
 
                 foreach (KeyValuePair<string, int> kv in p.HataBrDagilimi.OrderByDescending(x => x.Value))
@@ -261,7 +272,7 @@ namespace OBSbbs.Yora.Llm
             }
             else
             {
-                sb.AppendLine("Bu koşuda BR kodu taşıyan iş kuralı reddi kaydedilmedi.");
+                sb.AppendLine(Text("YoraReport.NoBusinessRuleRejectionsWithABRCodeWere"));
             }
 
             sb.AppendLine();
@@ -273,16 +284,14 @@ namespace OBSbbs.Yora.Llm
         // 5. İş Kuralı Doğrulama Sonuçları
         // =====================================================================
 
-        private static void Bolum5(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum5(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 5. İş Kuralı Doğrulama Sonuçları");
+            sb.AppendLine(Text("YoraReport.5BusinessRuleVerificationResults"));
             sb.AppendLine();
 
             if (p.SenaryoSonuclari == null || p.SenaryoSonuclari.Count == 0)
             {
-                sb.AppendLine("Bu koşuda kayda geçen senaryo çalıştırması bulunmamaktadır. Yukarıdaki iş " +
-                              "kuralı reddi dağılımı kör yük üreticisinden gelmektedir; senaryo bazlı " +
-                              "doğrulama yapılmamıştır.");
+                sb.AppendLine(Text("YoraReport.NoScenarioRunsWereRecorded"));
                 sb.AppendLine();
                 return;
             }
@@ -294,7 +303,7 @@ namespace OBSbbs.Yora.Llm
                     continue;
                 }
 
-                string baslik = (s.Ad ?? s.Kod ?? "(adsız senaryo)");
+                string baslik = (s.Ad ?? s.Kod ?? Text("YoraReport.UnnamedScenario"));
                 if (!string.IsNullOrWhiteSpace(s.FazKodu))
                 {
                     baslik += " — " + s.FazKodu.Trim();
@@ -302,19 +311,19 @@ namespace OBSbbs.Yora.Llm
 
                 sb.AppendLine("### " + baslik);
                 sb.AppendLine();
-                sb.AppendLine("- Kod: `" + (s.Kod ?? Olculmemis) + "`");
-                sb.AppendLine("- Sonuç: **" + (s.Basarili ? "doğrulandı" : "doğrulanamadı") + "**");
-                sb.AppendLine("- Ölçülen süre: " + s.SureMs.ToString("N0", Kultur) + " ms");
+                sb.AppendLine(Text("YoraReport.Code") + (s.Kod ?? Olculmemis) + "`");
+                sb.AppendLine(Text("YoraReport.Result") + (s.Basarili ? Text("YoraReport.Verified") : Text("YoraReport.CouldNotVerify")) + "**");
+                sb.AppendLine(Text("YoraReport.MeasuredDuration") + s.SureMs.ToString("N0", Kultur) + " ms");
 
                 if (!s.Basarili && !string.IsNullOrWhiteSpace(s.HataMesaji))
                 {
-                    sb.AppendLine("- Gerekçe: " + TekSatir(s.HataMesaji));
+                    sb.AppendLine(Text("YoraReport.Reason") + TekSatir(s.HataMesaji));
                 }
 
                 if (s.Bulgular != null && s.Bulgular.Count > 0)
                 {
                     sb.AppendLine();
-                    sb.AppendLine("Bulgular:");
+                    sb.AppendLine(Text("YoraReport.Findings"));
                     sb.AppendLine();
 
                     foreach (string bulgu in s.Bulgular)
@@ -331,9 +340,7 @@ namespace OBSbbs.Yora.Llm
 
             if (!YoraSimSecimServisi.BR32_UYGULANDI)
             {
-                sb.AppendLine("**[BR-32] (geçilmiş ders reddi) bu koşuda UYGULANMAMIŞTIR.** Gölge şemada " +
-                              "`YoraSimOgrenciler.BasariliDersKodlari` kolonu bulunmadığı için kural " +
-                              "simüle edilememiştir; yokluğu bir başarı bulgusu olarak okunamaz.");
+                sb.AppendLine(Text("YoraReport.ThisRunDidNotExercise"));
                 sb.AppendLine();
             }
         }
@@ -342,31 +349,30 @@ namespace OBSbbs.Yora.Llm
         // 6. Güvenlik Katmanı Gözlemleri
         // =====================================================================
 
-        private static void Bolum6(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum6(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 6. Güvenlik Katmanı Gözlemleri");
+            sb.AppendLine(Text("YoraReport.6SecurityLayerObservations"));
             sb.AppendLine();
 
             bool veriVar = p.ReddedilenDenemeSayisi.HasValue || p.UretilenIslemLoglariKaydi.HasValue;
 
             if (!veriVar)
             {
-                sb.AppendLine("Bu koşuda güvenlik senaryosu logu veya ölçümü bulunamadı; güvenlik katmanı " +
-                              "hakkında bu veriyle bir gözlem yapılamaz.");
+                sb.AppendLine(Text("YoraReport.NoSecurityScenarioLogsOr"));
                 sb.AppendLine();
                 return;
             }
 
-            sb.AppendLine("| Ölçüm | Değer |");
+            sb.AppendLine(Text("YoraReport.MetricValue"));
             sb.AppendLine("|---|---|");
-            sb.AppendLine("| Reddedilen saldırı/yetkisiz erişim denemesi | " + Say(p.ReddedilenDenemeSayisi) + " |");
-            sb.AppendLine("| Çekirdeğin ürettiği gerçek `IslemLoglari` kaydı | " +
+            sb.AppendLine(Text("YoraReport.RejectedAttacksOrUnauthorizedAttempts") + Say(p.ReddedilenDenemeSayisi) + " |");
+            sb.AppendLine(Text("YoraReport.LiveIslemLoglariRecordsCreatedByTheCoreApplication") +
                           Say(p.UretilenIslemLoglariKaydi) + " |");
 
             if (p.ReddedilenTipDagilimi != null && p.ReddedilenTipDagilimi.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine("| Tip | Sayı |");
+                sb.AppendLine(Text("YoraReport.TypeCount"));
                 sb.AppendLine("|---|---|");
 
                 foreach (KeyValuePair<string, int> kv in p.ReddedilenTipDagilimi.OrderByDescending(x => x.Value))
@@ -376,11 +382,9 @@ namespace OBSbbs.Yora.Llm
             }
 
             sb.AppendLine();
-            sb.AppendLine("`IslemLoglari` kayıtlarını YORA üretmemiştir; bunlar çağrılan gerçek çekirdek " +
-                          "kodun kendi denetim çağrılarından doğmuştur. YORA bu tabloyu yalnızca okur.");
+            sb.AppendLine(Text("YoraReport.TheLiveCoreCodeCreated"));
             sb.AppendLine();
-            sb.AppendLine("Bu bölüm yalnızca bu koşuda ölçülen davranışı tanımlar; sistemin genel güvenlik " +
-                          "durumu hakkında bir hüküm içermez.");
+            sb.AppendLine(Text("YoraReport.TheseObservationsDescribeBehaviorMeasured"));
             sb.AppendLine();
         }
 
@@ -388,73 +392,53 @@ namespace OBSbbs.Yora.Llm
         // 7. Darboğaz Tespitleri ve Optimizasyon Önerileri
         // =====================================================================
 
-        private static void Bolum7(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum7(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 7. Darboğaz Tespitleri ve Optimizasyon Önerileri");
+            sb.AppendLine(Text("YoraReport.7BottleneckFindingsAndOptimizationSuggestions"));
             sb.AppendLine();
-            sb.AppendLine("Aşağıdaki maddeler kural tabanlıdır: eşikleri kodda yazılıdır ve aynı ölçümlerle " +
-                          "aynı sonucu verir. Hiçbiri bir model çıkarımı değildir ve tümü gerçek şemada " +
-                          "**doğrulanmalıdır**.");
+            sb.AppendLine(Text("YoraReport.TheseFindingsUseThresholdsDefined"));
             sb.AppendLine();
 
             var maddeler = new List<string>();
 
             if (p.ToplamDeadlock.HasValue && p.ToplamDeadlock.Value > 0)
             {
-                maddeler.Add("Koşuda " + p.ToplamDeadlock.Value + " deadlock/zaman aşımı ölçüldü. " +
-                             "`YoraSimSecimleri` üzerindeki `IX_YoraSimSecimleri_Kosu_Ders` indeksi " +
-                             "`DurumID` ve `AktifMi` kolonlarını INCLUDE edecek şekilde kapsayıcı indekse " +
-                             "çevrilerek mükerrer/kredi sorgularının anahtar aramasından (key lookup) " +
-                             "kurtarılması, kilit tutma süresini kısaltabilir — doğrulanmalı.");
+                maddeler.Add(Text("YoraReport.TheRunRecorded") + p.ToplamDeadlock.Value + Text("YoraReport.DeadlocksOrTimeoutsConsiderMaking"));
             }
 
             if (p.MaksGecikmeMs.HasValue && p.MaksGecikmeMs.Value >= GecikmeDikkatEsigiMs)
             {
-                maddeler.Add("Ölçülen en yüksek gecikme " + p.MaksGecikmeMs.Value + " ms ile " +
-                             GecikmeDikkatEsigiMs + " ms eşiğinin üzerindedir. Zincirdeki Adım 8 (saat " +
-                             "çakışması) `YoraSimDersSaatleri` tablosunu `IX_YoraSimDersSaatleri_DersID` " +
-                             "üzerinden döver; bu indekse `Gun`, `BaslangicSaati` ve `BitisSaati` " +
-                             "kolonlarının INCLUDE edilmesi kapsayıcı hale getirir — doğrulanmalı.");
+                maddeler.Add(Text("YoraReport.PeakMeasuredLatencyWas") + p.MaksGecikmeMs.Value + Text("YoraReport.MsAboveThe") +
+                             GecikmeDikkatEsigiMs + Text("YoraReport.MsThresholdStep8Schedule"));
             }
 
             if (p.Ortam != null && p.Ortam.MaxPoolSize.HasValue &&
                 p.Ortam.MaksimumDbEszamanli >= p.Ortam.MaxPoolSize.Value)
             {
-                maddeler.Add("DB kapısı kapasitesi (" + p.Ortam.MaksimumDbEszamanli + ") connectionString " +
-                             "Max Pool Size değerine (" + p.Ortam.MaxPoolSize.Value + ") eşit veya ondan " +
-                             "büyüktür. Bu yapılandırmada havuz tükenmesi (\"Timeout expired\") ölçülen yük " +
-                             "davranışını değil aracın kendi sınırını yansıtır; `Yora.MaksimumDbEszamanli` " +
-                             "düşürülmelidir.");
+                maddeler.Add(Text("YoraReport.DatabaseGateCapacity2") + p.Ortam.MaksimumDbEszamanli + ") connectionString " +
+                             Text("YoraReport.MaxPoolSize") + p.Ortam.MaxPoolSize.Value + Text("YoraReport.OrHigherPoolExhaustionTimeout"));
             }
 
             if (p.BasariOrani.HasValue && p.BasariOrani.Value < BasariOraniDusukEsigi)
             {
-                maddeler.Add("Başarı oranı " + Oran(p.BasariOrani) + " ile %" +
-                             (BasariOraniDusukEsigi * 100).ToString("N0", Kultur) + " eşiğinin altındadır. " +
-                             "Reddedilen işlemlerin çoğunluğu iş kuralı reddi mi (Seviye 2) yoksa altyapı " +
-                             "hatası mı (Seviye 3) olduğu 4. bölümdeki dağılımdan ayrıştırılmalı; ikisi " +
-                             "farklı sonuçlardır.");
+                maddeler.Add(Text("YoraReport.TheSuccessRateIs") + Oran(p.BasariOrani) + Text("YoraReport.BelowThreshold") + Oran(BasariOraniDusukEsigi) + Text("YoraReport.UseTheSection4Breakdown"));
             }
 
             if (p.DusurulenLogKaydiSayisi > 0)
             {
-                maddeler.Add("Log kuyruğunda " + p.DusurulenLogKaydiSayisi + " kayıt taşma nedeniyle " +
-                             "düşürüldü. `YoraSabitler.LogKuyrukBoyutu` yükseltilmeli veya tahliye " +
-                             "periyodu kısaltılmalıdır; aksi hâlde yüksek yükte rapor girdisi eksilir.");
+                maddeler.Add(Text("YoraReport.TheLogQueueDropped") + p.DusurulenLogKaydiSayisi + Text("YoraReport.RecordsBecauseItOverflowedIncrease"));
             }
 
             if (p.EnSikHatalar != null && p.EnSikHatalar.Count > 0)
             {
                 YoraHataMesajOzeti enSik = p.EnSikHatalar[0];
-                maddeler.Add("En sık kaydedilen olay (" + enSik.Sayi + " kez, seviye " + enSik.Seviye + "): " +
-                             TekSatir(enSik.Mesaj) + " Bu olayın hangi zincir adımından doğduğu " +
-                             "izlenmelidir.");
+                maddeler.Add(Text("YoraReport.MostFrequentEvent") + enSik.Sayi + Text("YoraReport.OccurrencesLevel") + enSik.Seviye + "): " +
+                             TekSatir(enSik.Mesaj) + Text("YoraReport.IdentifyWhichStepProducedThis"));
             }
 
             if (maddeler.Count == 0)
             {
-                sb.AppendLine("Kural tabanlı eşiklerin hiçbiri bu koşuda aşılmadı. Bu, darboğaz olmadığı " +
-                              "anlamına gelmez; yalnızca kodda tanımlı eşiklerin tetiklenmediği anlamına gelir.");
+                sb.AppendLine(Text("YoraReport.NoRuleBasedThresholdWas"));
             }
             else
             {
@@ -471,77 +455,60 @@ namespace OBSbbs.Yora.Llm
         // 8. Ölçüm Sınırlılıkları ve Geçerlilik Notu  (ZORUNLU — yumuşatılamaz)
         // =====================================================================
 
-        private static void Bolum8(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum8(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 8. Ölçüm Sınırlılıkları ve Geçerlilik Notu");
+            sb.AppendLine(Text("YoraReport.8MeasurementLimitsAndValidity"));
             sb.AppendLine();
 
-            sb.AppendLine("**Bu test gölge tablolarda koşmuştur.** Tüm yazma işlemleri `dbo.YoraSim*` / " +
-                          "`dbo.Yora*` ön ekli izole tablolarda gerçekleşmiştir; gerçek üretim tablolarına " +
-                          "(`DersSecimleri`, `Dersler`, `Ogrenciler`, `IslemLoglari` …) tek satır " +
-                          "yazılmamıştır.");
+            sb.AppendLine(Text("YoraReport.ThisTestRanOnShadow"));
             sb.AppendLine();
 
-            sb.AppendLine("**Gölge şema gerçek şemanın birebir kopyası değildir.** İndeks kümesi, tablo " +
-                          "boyutu, veri dağılımı ve dolayısıyla sorgu planları ile istatistik davranışı " +
-                          "**BİREBİR AYNI DEĞİLDİR**. Somut farklar:");
+            sb.AppendLine(Text("YoraReport.TheShadowAndLiveSchemas"));
             sb.AppendLine();
-            sb.AppendLine("- Gölge tablolarda gerçek tablolara **yabancı anahtar (FK) yoktur**; izolasyon " +
-                          "kasıtlıdır ama FK doğrulama maliyeti de ölçüme girmemiştir.");
-            sb.AppendLine("- `YoraSimDersler` üzerinde gerçek `Dersler` tablosunda **bulunmayan** bir CHECK " +
-                          "kısıtı vardır (`DoluKontenjan <= Kontenjan`).");
-            sb.AppendLine("- Gölge tablolar tek koşuluk veri taşır; gerçek tabloların satır sayısı ve " +
-                          "kardinalitesi farklıdır, bu da optimizatörün indeks seçimini değiştirir.");
-            sb.AppendLine("- Gölge şemada `OrtakMi` ve `BasariliDersKodlari` kolonları yoktur; ilgili kural " +
-                          "dalları ya daha katı çalışmış ya da hiç çalışmamıştır.");
+            sb.AppendLine(Text("YoraReport.TheShadowTablesHaveNo"));
+            sb.AppendLine(Text("YoraReport.YoraSimDerslerHasACHECKConstraint"));
+            sb.AppendLine(Text("YoraReport.ShadowTablesContainASingle"));
+            sb.AppendLine(Text("YoraReport.TheShadowSchemaLacksThe"));
             sb.AppendLine();
 
-            sb.AppendLine("**Bu nedenle bu rapordaki gecikme, darboğaz ve indeks bulguları gerçek şemaya " +
-                          "taşınırken yeniden doğrulanmalıdır.** 7. bölümdeki hiçbir öneri, gerçek şemada " +
-                          "ölçüm tekrarlanmadan uygulanmamalıdır.");
+            sb.AppendLine(Text("YoraReport.RevalidateTheLatencyBottleneckAnd"));
             sb.AppendLine();
 
-            sb.AppendLine("Sahne olan diğer unsurlar: sanal kullanıcılar gerçek HTTP oturumu değil süreç içi " +
-                          "iş parçacıklarıdır; kontenjanlar senaryolar için önceden ayarlanmıştır. Buna " +
-                          "karşılık eşzamanlılık, `UPDLOCK/HOLDLOCK` kilitleri, atomik kontenjan " +
-                          "`UPDATE`'i, deadlock yeniden denemesi, kredi limiti, saat çakışması ve ölçülen " +
-                          "süreler gerçektir.");
+            sb.AppendLine(Text("YoraReport.VirtualUsersWereInProcess"));
             sb.AppendLine();
 
             var eksikler = new List<string>();
-            if (!p.MaksKuyrukDerinligi.HasValue) eksikler.Add("maksimum kuyruk derinliği");
-            if (!p.MaksCpuYuzde.HasValue) eksikler.Add("CPU kullanımı");
-            if (!p.P99GecikmeMs.HasValue) eksikler.Add("P99 gecikme");
-            if (!p.ToplamSureSn.HasValue) eksikler.Add("toplam koşu süresi");
-            if (!p.BasariOrani.HasValue) eksikler.Add("başarı oranı");
+            if (!p.MaksKuyrukDerinligi.HasValue) eksikler.Add(Text("YoraReport.MaximumQueueDepth2"));
+            if (!p.MaksCpuYuzde.HasValue) eksikler.Add(Text("YoraReport.CPUUsage"));
+            if (!p.P99GecikmeMs.HasValue) eksikler.Add(Text("YoraReport.P99"));
+            if (!p.ToplamSureSn.HasValue) eksikler.Add(Text("YoraReport.TotalRunTime"));
+            if (!p.BasariOrani.HasValue) eksikler.Add(Text("YoraReport.SuccessRate2"));
 
             if (eksikler.Count > 0)
             {
-                sb.AppendLine("**Bu koşuda ölçülemeyen metrikler:** " + string.Join(", ", eksikler) +
-                              ". Bu metrikler rapor boyunca \"" + Olculmemis + "\" ile gösterilmiştir ve " +
-                              "hiçbir yargıya temel alınmamıştır.");
+                sb.AppendLine(Text("YoraReport.MetricsUnavailableForThisRun") + string.Join(", ", eksikler) +
+                              Text("YoraReport.ThisReportMarksThoseMetricsWith") + Olculmemis + Text("YoraReport.AndDrawsNoFindingsFrom"));
                 sb.AppendLine();
             }
 
             if (p.DusurulenLogKaydiSayisi > 0)
             {
-                sb.AppendLine("**Veri kaybı:** log kuyruğu taşması nedeniyle **" + p.DusurulenLogKaydiSayisi +
-                              "** kayıt veritabanına hiç ulaşamadan düşürülmüştür. 4. ve 7. bölümdeki log " +
-                              "tabanlı sayımlar bu ölçüde eksiktir.");
+                sb.AppendLine(Text("YoraReport.DataLossTheLogQueueOverflowedAnd") + p.DusurulenLogKaydiSayisi +
+                              Text("YoraReport.RecordsNeverReachedTheDatabase"));
                 sb.AppendLine();
             }
             else
             {
-                sb.AppendLine("Log kuyruğunda taşma nedeniyle düşürülen kayıt yoktur (0).");
+                sb.AppendLine(Text("YoraReport.TheLogQueueDroppedNoRecords0"));
                 sb.AppendLine();
             }
 
-            sb.AppendLine("**Bütünlük kanıtı.** " + ButunlukCumlesi(p));
+            sb.AppendLine(Text("YoraReport.IntegrityEvidence") + ButunlukCumlesi(p));
             sb.AppendLine();
 
             if (p.GercekTabloFarki != null && p.GercekTabloFarki.Count > 0)
             {
-                sb.AppendLine("| Gerçek tablo ölçümü | Koşu öncesi/sonrası fark |");
+                sb.AppendLine(Text("YoraReport.LiveTableMetricBeforeAfterDifference"));
                 sb.AppendLine("|---|---|");
 
                 foreach (KeyValuePair<string, long> kv in p.GercekTabloFarki)
@@ -557,45 +524,40 @@ namespace OBSbbs.Yora.Llm
         // 9. Sonraki Adımlar
         // =====================================================================
 
-        private static void Bolum9(StringBuilder sb, YoraRaporPaketi p)
+        private void Bolum9(StringBuilder sb, YoraRaporPaketi p)
         {
-            sb.AppendLine("## 9. Sonraki Adımlar");
+            sb.AppendLine(Text("YoraReport.9NextSteps"));
             sb.AppendLine();
 
             var adimlar = new List<string>();
 
-            adimlar.Add("7. bölümdeki indeks önerilerini gerçek şemada, gerçek veri hacmiyle ve " +
-                        "gerçek sorgu planlarıyla doğrula; gölge ölçümü tek başına gerekçe sayma.");
+            adimlar.Add(Text("YoraReport.VerifyTheSection7Index"));
 
             if (p.ToplamDeadlock.HasValue && p.ToplamDeadlock.Value > 0)
             {
-                adimlar.Add("Deadlock grafiğini (SQL Server extended events) açıp " + p.ToplamDeadlock.Value +
-                            " olayın hangi kilit çiftinden doğduğunu tespit et.");
+                adimlar.Add(Text("YoraReport.ReviewTheSQLServerExtendedEventsDeadlockGraphAnd") + p.ToplamDeadlock.Value +
+                            Text("YoraReport.CausedTheEventsObserved"));
             }
 
             if (!p.MaksKuyrukDerinligi.HasValue)
             {
-                adimlar.Add("`YoraMetrikOrnekleri` şemasına `KuyrukDerinligi` kolonunu ekle; kuyruk " +
-                            "davranışı şu anda kapanış raporunda hiç ölçülemiyor.");
+                adimlar.Add(Text("YoraReport.AddKuyrukDerinligiToYoraMetrikOrnekleriTo"));
             }
 
             if (!YoraSimSecimServisi.BR32_UYGULANDI)
             {
-                adimlar.Add("`YoraSimOgrenciler` tablosuna `BasariliDersKodlari` kolonunu ekleyip [BR-32] " +
-                            "zincir adımını simülasyona dahil et; kural şu anda hiç doğrulanmıyor.");
+                adimlar.Add(Text("YoraReport.AddBasariliDersKodlariToYoraSimOgrencilerAnd"));
             }
 
             if (p.DusurulenLogKaydiSayisi > 0)
             {
-                adimlar.Add("Log kuyruğu kapasitesini yükselt; bu koşuda " + p.DusurulenLogKaydiSayisi +
-                            " kayıt kaybedildi ve sayımlar eksik kaldı.");
+                adimlar.Add(Text("YoraReport.IncreaseTheLogQueueCapacityThisRunLost") + p.DusurulenLogKaydiSayisi +
+                            Text("YoraReport.RecordsLeavingCountsIncomplete"));
             }
 
             if (p.SenaryoSonuclari != null && p.SenaryoSonuclari.Any(s => s != null && !s.Basarili))
             {
-                adimlar.Add("Doğrulanamayan senaryoları (5. bölüm) tek tek tekrar çalıştır; " +
-                            "\"doğrulanamadı\" sonucu ölçüm eksikliği de olabilir, gerçek bir kural " +
-                            "ihlali de.");
+                adimlar.Add(Text("YoraReport.RerunUnverifiedScenariosIndividuallySection"));
             }
 
             int say = 0;
@@ -617,77 +579,67 @@ namespace OBSbbs.Yora.Llm
         // Kural tabanli degerlendirme cumleleri
         // =====================================================================
 
-        private static string DoygunlukCumlesi(YoraRaporPaketi p)
+        private string DoygunlukCumlesi(YoraRaporPaketi p)
         {
             if (p.Ortam == null || !p.MaksEszamanli.HasValue || p.Ortam.MaksimumEszamanli <= 0)
             {
-                return "Doygunluk değerlendirmesi için gereken tavan veya eşzamanlılık ölçümü eksik.";
+                return Text("YoraReport.SaturationCannotBeAssessedWithoutBothAConcurrencyMeasure");
             }
 
             decimal oran = (decimal)p.MaksEszamanli.Value * 100m / p.Ortam.MaksimumEszamanli;
 
-            return "Ölçülen en yüksek eşzamanlılık, yapılandırılmış tavanın %" +
-                   Math.Round(oran, 1).ToString("0.#", Kultur) + "'ine karşılık gelir. " +
+            return Text("YoraReport.PeakMeasuredConcurrencyReached") +
+                   Math.Round(oran, 1).ToString("0.#", Kultur) + Text("YoraReport.OfTheConfiguredCeiling") +
                    (oran >= KapiDoygunlukEsigiYuzde
-                       ? "Tavana yaklaşıldığı için ölçülen gecikmeler aracın kendi sınırını da içeriyor olabilir; " +
-                         "tavan yükseltilerek ölçüm tekrarlanmalı."
-                       : "Tavan bu koşuda sınırlayıcı olmamıştır.");
+                       ? Text("YoraReport.LatencyMayIncludeTheTool")
+                       : Text("YoraReport.TheCeilingDidNotLimitThisRun"));
         }
 
-        private static string GecikmeCumlesi(YoraRaporPaketi p)
+        private string GecikmeCumlesi(YoraRaporPaketi p)
         {
             if (!p.P95GecikmeMs.HasValue)
             {
-                return "P95 gecikme ölçülemediği için gecikme davranışı hakkında kural tabanlı bir " +
-                       "değerlendirme yapılmadı.";
+                return Text("YoraReport.P95LatencyWasUnavailableSo");
             }
 
-            return "P95 gecikme " + p.P95GecikmeMs.Value + " ms" +
-                   (p.MaksGecikmeMs.HasValue ? "; ölçülen tepe " + p.MaksGecikmeMs.Value + " ms" : string.Empty) +
+            return Text("YoraReport.P95Narrative") + p.P95GecikmeMs.Value + " ms" +
+                   (p.MaksGecikmeMs.HasValue ? Text("YoraReport.MeasuredPeak") + p.MaksGecikmeMs.Value + " ms" : string.Empty) +
                    ". " +
                    (p.P95GecikmeMs.Value >= GecikmeDikkatEsigiMs
-                       ? "Değer " + GecikmeDikkatEsigiMs + " ms eşiğinin üzerindedir; 7. bölümdeki indeks " +
-                         "önerileri bu bulguya dayanır."
-                       : "Değer " + GecikmeDikkatEsigiMs + " ms eşiğinin altındadır.");
+                       ? Text("YoraReport.TheValueIs") + GecikmeDikkatEsigiMs + Text("YoraReport.MsAndWasMetOr")
+                       : Text("YoraReport.TheValueIs") + GecikmeDikkatEsigiMs + Text("YoraReport.MsOrBelowTheConfiguredThreshold"));
         }
 
-        private static string KilitlemeCumlesi(YoraRaporPaketi p, int br08)
+        private string KilitlemeCumlesi(YoraRaporPaketi p, int br08)
         {
             if (br08 > 0)
             {
-                return "Atomik sınır çalışmıştır: " + br08 + " istek, koşul ile `UPDATE`'in aynı ifadede " +
-                       "olması sayesinde kontenjan dolduktan sonra reddedilmiştir. Bu, koşullu güncellemenin " +
-                       "TOCTOU açığını kapattığının ölçülmüş kanıtıdır.";
+                return Text("YoraReport.TheAtomicLimitWasEffective") + br08 + Text("YoraReport.RequestsWereRejectedAfterCapacity");
             }
 
             if (p.ToplamDeadlock.HasValue && p.ToplamDeadlock.Value == 0)
             {
-                return "Bu koşuda ne kontenjan reddi ne de deadlock ölçüldü; kilitleme davranışı baskı " +
-                       "altında sınanmamış olabilir. Yük seviyesi yükseltilerek ölçüm tekrarlanmalı.";
+                return Text("YoraReport.NoCapacityRejectionsOrDeadlocks");
             }
 
-            return "Kontenjan reddi ölçülmedi; kilitleme davranışı hakkındaki bulgular yalnızca deadlock " +
-                   "sayacına dayanmaktadır.";
+            return Text("YoraReport.NoCapacityRejectionsWereObserved");
         }
 
-        private static string ButunlukCumlesi(YoraRaporPaketi p)
+        private string ButunlukCumlesi(YoraRaporPaketi p)
         {
             if (p.GercekTabloFarki == null || p.GercekTabloFarki.Count == 0)
             {
-                return "Gerçek tablo bütünlük karşılaştırması bu koşuda ölçülemedi (koşu tabanı yakalanamamış olabilir).";
+                return Text("YoraReport.LiveTableIntegrityCouldNotBeMeasuredForThis");
             }
 
             bool hepsiSifir = p.GercekTabloFarki.Values.All(v => v == 0);
 
             if (hepsiSifir)
             {
-                return "Koşu öncesi ve sonrası karşılaştırmasında gerçek tabloların satır sayıları ve " +
-                       "kontenjan toplamları **değişmemiştir** (tüm farklar 0).";
+                return Text("YoraReport.ComparingBeforeAndAfterThe");
             }
 
-            return "**DİKKAT:** koşu öncesi/sonrası karşılaştırmasında gerçek tablo ölçümlerinde sıfırdan " +
-                   "farklı değişim tespit edildi. Bu bulgu gizlenmemiştir; aşağıdaki fark tablosu " +
-                   "incelenmelidir.";
+            return Text("YoraReport.CAUTIONTheBeforeAndAfter");
         }
 
         // =====================================================================
@@ -712,44 +664,40 @@ namespace OBSbbs.Yora.Llm
             return 0;
         }
 
-        private static string OlcumsuzIskelet()
+        private string OlcumsuzIskelet()
         {
             var sb = new StringBuilder();
 
-            sb.AppendLine("## 1. Yönetici Özeti");
+            sb.AppendLine(Text("YoraReport.1ExecutiveSummary"));
             sb.AppendLine();
-            sb.AppendLine("Bu koşu için rapor paketi bulunamadığından hiçbir metrik okunamamıştır. " +
-                          "Aşağıdaki bölümler yapı gereği yazılmıştır; içerikleri ölçüm yokluğundan boştur.");
+            sb.AppendLine(Text("YoraReport.NoMetricsAreAvailableBecause"));
             sb.AppendLine();
 
             string[] basliklar =
             {
-                "2. Yük Profili ve Doygunluk Analizi",
-                "3. Gecikme ve Kuyruk Davranışı",
-                "4. Eşzamanlılık ve Kilitleme Bulguları",
-                "5. İş Kuralı Doğrulama Sonuçları",
-                "6. Güvenlik Katmanı Gözlemleri",
-                "7. Darboğaz Tespitleri ve Optimizasyon Önerileri"
+                Text("YoraReport.2LoadProfileAndSaturationAnalysis"),
+                Text("YoraReport.3LatencyAndQueueBehavior"),
+                Text("YoraReport.4ConcurrencyAndLockingFindings"),
+                Text("YoraReport.5BusinessRuleVerificationResults"),
+                Text("YoraReport.6SecurityLayerObservations"),
+                Text("YoraReport.7BottleneckFindingsAndOptimizationSuggestions")
             };
 
             foreach (string baslik in basliklar)
             {
-                sb.AppendLine("## " + baslik);
+                sb.AppendLine(baslik);
                 sb.AppendLine();
-                sb.AppendLine("Ölçüm bulunmadığı için bu bölüm doldurulamadı.");
+                sb.AppendLine(Text("YoraReport.NoMeasurementsAreAvailableForThisSection"));
                 sb.AppendLine();
             }
 
-            sb.AppendLine("## 8. Ölçüm Sınırlılıkları ve Geçerlilik Notu");
+            sb.AppendLine(Text("YoraReport.8MeasurementLimitsAndValidity"));
             sb.AppendLine();
-            sb.AppendLine("Bu test gölge tablolarda (`dbo.YoraSim*`) koşar; gölge şema gerçek üretim " +
-                          "şemasının birebir kopyası değildir ve indeks/istatistik davranışı birebir aynı " +
-                          "değildir. Bu koşuda hiçbir ölçüm okunamadığı için raporun geçerliliği yoktur; " +
-                          "koşu tekrarlanmalıdır.");
+            sb.AppendLine(Text("YoraReport.ThisTestUsesShadowTables"));
             sb.AppendLine();
-            sb.AppendLine("## 9. Sonraki Adımlar");
+            sb.AppendLine(Text("YoraReport.9NextSteps"));
             sb.AppendLine();
-            sb.AppendLine("1. Koşuyu tekrar çalıştır ve rapor paketinin temizlikten ÖNCE dondurulduğunu doğrula.");
+            sb.AppendLine(Text("YoraReport.1RerunTheTestAndVerifyThatItCaptures"));
 
             return sb.ToString().Trim();
         }
@@ -764,7 +712,7 @@ namespace OBSbbs.Yora.Llm
             return metin.Replace("\r", " ").Replace("\n", " ").Replace("|", "/").Trim();
         }
 
-        private static string Say(int? deger)
+        private string Say(int? deger)
         {
             return deger.HasValue ? deger.Value.ToString("N0", Kultur) : Olculmemis;
         }
@@ -774,53 +722,45 @@ namespace OBSbbs.Yora.Llm
         /// <c>int</c> argumani hem <c>int?</c> hem <c>long</c> asiri yuklemesine
         /// esit uzaklikta oldugu icin cagri BELIRSIZ kalirdi.
         /// </summary>
-        private static string SayUzun(long deger)
+        private string SayUzun(long deger)
         {
             return deger.ToString("N0", Kultur);
         }
 
-        private static string Ms(int? deger)
+        private string Ms(int? deger)
         {
             return deger.HasValue ? deger.Value.ToString("N0", Kultur) + " ms" : Olculmemis;
         }
 
-        private static string Sn(double? deger)
+        private string Sn(double? deger)
         {
-            return deger.HasValue ? deger.Value.ToString("0.#", Kultur) + " sn" : Olculmemis;
+            return deger.HasValue ? deger.Value.ToString("0.#", Kultur) + Text("YoraReport.SecondsSuffix") : Olculmemis;
         }
 
-        private static string Ondalik(decimal? deger)
+        private string Ondalik(decimal? deger)
         {
             return deger.HasValue ? Math.Round(deger.Value, 2).ToString("0.##", Kultur) : Olculmemis;
         }
 
-        private static string Ondalik2(double? deger)
+        private string Ondalik2(double? deger)
         {
             return deger.HasValue ? Math.Round(deger.Value, 2).ToString("0.##", Kultur) : Olculmemis;
         }
 
-        private static string Yuzde(decimal? deger)
+        private string Percent(IFormattable value)
         {
-            return deger.HasValue ? "%" + Math.Round(deger.Value, 1).ToString("0.#", Kultur) : Olculmemis;
+            return string.Format(Kultur, Text("YoraReport.Percent"), value.ToString("0.#", Kultur));
         }
 
-        private static string Oran(double? oran)
+        private string Yuzde(decimal? deger)
         {
-            return oran.HasValue ? "%" + Math.Round(oran.Value * 100d, 1).ToString("0.#", Kultur) : Olculmemis;
+            return deger.HasValue ? Percent(Math.Round(deger.Value, 1)) : Olculmemis;
         }
 
-        private static CultureInfo KulturCoz()
+        private string Oran(double? oran)
         {
-            try
-            {
-                return CultureInfo.GetCultureInfo("tr-TR");
-            }
-            catch (Exception ex)
-            {
-                Trace.TraceWarning(YoraSabitler.LOG_ONEKI_AI +
-                    " tr-TR kulturu bulunamadi, Invariant kullaniliyor: " + ex.Message);
-                return CultureInfo.InvariantCulture;
-            }
+            return oran.HasValue ? Percent(Math.Round(oran.Value * 100d, 1)) : Olculmemis;
         }
+
     }
 }

@@ -2,12 +2,12 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YAZA · Test Ortamı</title>
+    <title>@Ui.Text("Yaza.YAZATestEnvironment")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <style>
         * { box-sizing: border-box; }
@@ -51,11 +51,9 @@
 </head>
 <body>
     <div class="kart">
-        <div class="baslik">AKTİF TEST OTURUMU YOK</div>
+        <div class="baslik">@Ui.Text("Yaza.NOACTIVETESTSESSION")</div>
         <div class="metin">
-            Şu anda YAZA üzerinden başlatılmış bir test (sandbox) oturumu bulunmuyor.
-            Bir test oturumu başlatıldığında bu sayfa otomatik olarak
-            ilgili değişikliğin özetini gösterecektir.
+            @Ui.Text("Yaza.ThereIsNoActiveYAZASandboxSessionWhenA")
         </div>
     </div>
 </body>

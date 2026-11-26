@@ -4,16 +4,17 @@
     string hata = ViewBag.Hata as string;
 }
 <!DOCTYPE html>
-<html lang="tr" class="yeda-html">
+<html lang="@Ui.Language" class="yeda-html">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YEDA — Okuyucu Paneli · Erişim</title>
+    <title>@Ui.Text("Yeda.YEDAReaderPanelAccess")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
 
     @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/language.css" rel="stylesheet" />
     <link href="~/Yeda/Content/yeda-gateway.css" rel="stylesheet" />
 </head>
 <body class="yeda-body">
@@ -36,32 +37,31 @@
                                autoplay muted loop playsinline preload="auto"
                                poster="@Url.Content("~/Yeda/Content/yeda-avatar.png")">
                             <source src="@Url.Content("~/images/yedalogoanimation.webm")" type="video/webm" />
-                            <img src="@Url.Content("~/Yeda/Content/yeda-avatar.png")" alt="YEDA asistan avatarı" />
+                            <img src="@Url.Content("~/Yeda/Content/yeda-avatar.png")" alt="@Ui.Text("Yeda.YEDAAssistantAvatar")" />
                         </video>
                     </div>
 
                     <h1 class="yeda-marka-ad">YEDA</h1>
                     <p class="yeda-marka-tanim">
-                        LTU SIS için sistem gözlem ve analiz asistanı. İşlemleri
-                        izler, sade ve teknik dille yorumlar, gerektiğinde teknik
-                        kaynaklara başvurur.
+                        @Ui.Text("Yeda.SystemMonitoringAndAnalysisAssistantForLTUSISIt")
                     </p>
 
                     <ul class="yeda-cip-liste">
-                        <li class="yeda-cip">Canlı ağ telemetrisi</li>
-                        <li class="yeda-cip">Çift kanallı AI analizi</li>
-                        <li class="yeda-cip">RAG kaynak referansı</li>
+                        <li class="yeda-cip">@Ui.Text("Yeda.LiveNetworkTelemetry2")</li>
+                        <li class="yeda-cip">@Ui.Text("Yeda.TwoChannelAIAnalysis2")</li>
+                        <li class="yeda-cip">@Ui.Text("Yeda.RAGSourceReferences2")</li>
                     </ul>
 
-                    <p class="yeda-marka-faz">Telemetri Konsolu</p>
+                    <p class="yeda-marka-faz">@Ui.Text("Yeda.TelemetryConsole")</p>
                 </aside>
 
                 @* ---------------- SAG: GIRIS ---------------- *@
                 <div class="yeda-gate-giris">
-                    <p class="yeda-giris-etiket-ust">Okuyucu Paneli</p>
-                    <h2 class="yeda-giris-baslik">Panele giriş</h2>
+                    @Html.Partial("~/Views/Shared/_LanguageSelector.cshtml")
+                    <p class="yeda-giris-etiket-ust">@Ui.Text("Yeda.ReaderPanel")</p>
+                    <h2 class="yeda-giris-baslik">@Ui.Text("Yeda.AccessThePanel")</h2>
                     <p class="yeda-giris-altmetin">
-                        Okuyucu paneline devam etmek için erişim şifresini girin.
+                        @Ui.Text("Yeda.EnterTheAccessPasswordToContinueToTheReader")
                     </p>
 
                     @if (!string.IsNullOrEmpty(hata))
@@ -86,7 +86,7 @@
                             <input type="hidden" name="donus" value="@donus" />
                         }
 
-                        <label class="yeda-etiket" for="yeda-sifre">Erişim şifresi</label>
+                        <label class="yeda-etiket" for="yeda-sifre">@Ui.Text("Yeda.AccessPassword")</label>
                         <div class="yeda-sifre-sar">
                             <input type="password"
                                    id="yeda-sifre"
@@ -96,7 +96,7 @@
                                    autocomplete="current-password"
                                    autofocus />
                             <button type="button" class="yeda-goster-btn" id="yeda-goster"
-                                    aria-label="Şifreyi göster" aria-pressed="false">
+                                    aria-label="@Ui.Text("Yeda.ShowPassword")" aria-pressed="false">
                                 <svg class="yeda-goz-ac" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
@@ -109,10 +109,10 @@
                             </button>
                         </div>
 
-                        <p class="yeda-capslock" id="yeda-capslock" hidden>Caps Lock açık.</p>
+                        <p class="yeda-capslock" id="yeda-capslock" hidden>@Ui.Text("Yeda.CapsLockIsOn")</p>
 
                         <button type="submit" class="yeda-btn">
-                            <span>Panele Gir</span>
+                            <span>@Ui.Text("Yeda.OpenPanel")</span>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M5 12h14"></path>
                                 <path d="M13 6l6 6-6 6"></path>
@@ -121,9 +121,7 @@
                     }
 
                     <p class="yeda-dipnot">
-                        Şifre kontrolü bir demo kapısıdır. Panel, LTU SIS hesabıyla
-                        giriş gereksinimini kaldırmaz. YEDA, LTU SIS üzerinde hiçbir
-                        değişiklik yapmaz.
+                        @Ui.Text("Yeda.ThePasswordIsForDemoAccessAnLTUSIS")
                     </p>
                 </div>
 
@@ -142,7 +140,7 @@
                     var goster = inp.type === 'password';
                     inp.type = goster ? 'text' : 'password';
                     tgl.setAttribute('aria-pressed', String(goster));
-                    tgl.setAttribute('aria-label', goster ? 'Şifreyi gizle' : 'Şifreyi göster');
+                    tgl.setAttribute('aria-label', goster ? @Html.Raw(Ui.Js("YedaScript.HidePassword")) : @Html.Raw(Ui.Js("YedaScript.ShowPassword")));
                     tgl.className = goster ? 'yeda-goster-btn yeda-goster--acik' : 'yeda-goster-btn';
                     inp.focus();
                 });

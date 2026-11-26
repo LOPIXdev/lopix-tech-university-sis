@@ -2,11 +2,11 @@
     Layout = null; // Bağımsız tam ekran HUD deneyimi
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YORA — Operasyon Merkezi Başlatılıyor</title>
+    <title>@Ui.Text("Yora.YORAStartingOperationsCenter")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <style>
         * {
@@ -221,7 +221,7 @@
                 <span id="typewriterTarget" style="margin-left: 8px;"></span>
                 <span class="typewriter-cursor"></span>
             </div>
-            <div class="sub-command-text" id="subText">Operasyon Merkezi Hazırlanıyor</div>
+            <div class="sub-command-text" id="subText">@Ui.Text("Yora.PreparingOperationsCenter")</div>
         </div>
 
         <!-- Gerçekçi İlerleme Çubuğu -->
@@ -230,7 +230,7 @@
                 <div class="loader-fill" id="loaderFill"></div>
             </div>
             <div class="loader-meta">
-                <span id="loadPhase">SİSTEM ÇEKİRDEĞİ</span>
+                <span id="loadPhase">@Ui.Text("Yora.SYSTEMCORE")</span>
                 <span id="loadPercent">0%</span>
             </div>
         </div>
@@ -292,12 +292,12 @@
 
         // 3. Yapay Olmayan / Kesintili Yükleme Zamanlaması (~11.8 sn)
         const loadTimeline = [
-            { target: 14,  duration: 1100, pause: 200, phase: "BAĞLANTI AĞI KURULUYOR" },
-            { target: 38,  duration: 1700, pause: 450, phase: "GÖLGE TABLOLAR YÜKLENİYOR" }, // Kısa takılma
-            { target: 62,  duration: 2100, pause: 300, phase: "TELEMETRİ MOTORU AKTİF" },
-            { target: 79,  duration: 1600, pause: 600, phase: "AI SPİKER BAĞLANIYOR" },    // Gerçekçi bekleme
-            { target: 94,  duration: 1800, pause: 200, phase: "KOMUTA KÖPRÜSÜ SENKRON" },
-            { target: 100, duration: 800,  pause: 400, phase: "SİSTEM HAZIR" }
+            { target: 14,  duration: 1100, pause: 200, phase: @Html.Raw(Ui.Js("YoraScript.ESTABLISHINGNETWORKCONNECTION")) },
+            { target: 38,  duration: 1700, pause: 450, phase: @Html.Raw(Ui.Js("YoraScript.LOADINGSHADOWTABLES")) }, // Kısa takılma
+            { target: 62,  duration: 2100, pause: 300, phase: @Html.Raw(Ui.Js("YoraScript.TELEMETRYENGINEACTIVE")) },
+            { target: 79,  duration: 1600, pause: 600, phase: @Html.Raw(Ui.Js("YoraScript.CONNECTINGAICOMMENTATOR")) },    // Gerçekçi bekleme
+            { target: 94,  duration: 1800, pause: 200, phase: @Html.Raw(Ui.Js("YoraScript.COMMANDBRIDGESYNCHRONIZED")) },
+            { target: 100, duration: 800,  pause: 400, phase: @Html.Raw(Ui.Js("YoraScript.SYSTEMREADY")) }
         ];
 
         let currentProgress = 0;
@@ -343,10 +343,10 @@
             // 700ms sonra video ve daktilo aynı anda tetiklenir
             setTimeout(() => {
                 video.play().catch(() => {
-                    console.log("Video otomatik oynatma engellendi, sessiz akış sürüyor.");
+                    console.log(@Html.Raw(Ui.Js("YoraScript.VideoAutoplayWasBlockedTheSilentSequenceWillContinue")));
                 });
 
-                typeWriter("Başlatılıyor...", 0, () => {
+                typeWriter(@Html.Raw(Ui.Js("YoraScript.Starting")), 0, () => {
                     subText.style.opacity = '1';
                 });
 

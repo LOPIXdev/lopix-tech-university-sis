@@ -161,8 +161,8 @@
 
     function panoyaKopyala(metin, btn) {
         function geriBildir(basarili) {
-            btn.textContent = basarili ? "Kopyalandı" : "Kopyalanamadı";
-            window.setTimeout(function () { btn.textContent = "Kopyala"; }, 1500);
+            btn.textContent = basarili ? window.YedaMessages.Copied : window.YedaMessages.CouldNotCopy;
+            window.setTimeout(function () { btn.textContent = window.YedaMessages.Copy; }, 1500);
         }
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -189,7 +189,7 @@
         modalEl.className = "yeda-modal";
         modalEl.setAttribute("role", "dialog");
         modalEl.setAttribute("aria-modal", "true");
-        modalEl.setAttribute("aria-label", "Telemetri kaydı detayı");
+        modalEl.setAttribute("aria-label", window.YedaMessages.TelemetryEventDetails);
         modalEl.setAttribute("tabindex", "-1");
 
         var baslikCubugu = document.createElement("div");
@@ -197,7 +197,7 @@
 
         var baslik = document.createElement("span");
         baslik.className = "yeda-modal-baslik";
-        baslik.textContent = "Telemetri Kaydı Detayı";
+        baslik.textContent = window.YedaMessages.TelemetryEventDetails2;
         baslikCubugu.appendChild(baslik);
 
         var eylemler = document.createElement("div");
@@ -206,7 +206,7 @@
         kopyalaBtn = document.createElement("button");
         kopyalaBtn.type = "button";
         kopyalaBtn.className = "yeda-modal-kopyala";
-        kopyalaBtn.textContent = "Kopyala";
+        kopyalaBtn.textContent = window.YedaMessages.Copy;
         kopyalaBtn.addEventListener("click", function () {
             if (!durum.sonKayit) { return; }
             panoyaKopyala(JSON.stringify(durum.sonKayit, null, 2), kopyalaBtn);
@@ -216,7 +216,7 @@
         var kapatBtnEl = document.createElement("button");
         kapatBtnEl.type = "button";
         kapatBtnEl.className = "yeda-modal-kapat";
-        kapatBtnEl.setAttribute("aria-label", "Kapat");
+        kapatBtnEl.setAttribute("aria-label", window.YedaMessages.Close);
         kapatBtnEl.textContent = "×";
         kapatBtnEl.addEventListener("click", kapat);
         eylemler.appendChild(kapatBtnEl);
@@ -301,23 +301,23 @@
         govdeyiBosalt();
 
         // --- a) OZET ---
-        govdeEl.appendChild(bolumBasligi("Özet"));
+        govdeEl.appendChild(bolumBasligi(window.YedaMessages.Summary));
 
         var tablo = document.createElement("table");
         tablo.className = "yeda-modal-ozet";
 
         ozetSatiri(tablo, "Route", alan(kayit, "Route"));
-        ozetSatiri(tablo, "Metot", alan(kayit, "HttpMetodu"));
-        ozetSatiri(tablo, "Durum Kodu", alan(kayit, "DurumKodu"));
+        ozetSatiri(tablo, window.YedaMessages.Method, alan(kayit, "HttpMetodu"));
+        ozetSatiri(tablo, window.YedaMessages.StatusCode, alan(kayit, "DurumKodu"));
 
         var sure = alan(kayit, "SureMs");
-        ozetSatiri(tablo, "Süre", (sure === undefined || sure === null) ? null : (sure + " ms"));
+        ozetSatiri(tablo, window.YedaMessages.Duration, (sure === undefined || sure === null) ? null : (sure + " ms"));
 
-        ozetSatiri(tablo, "Zaman", zamanBicimle(alan(kayit, "Zaman")));
+        ozetSatiri(tablo, window.YedaMessages.Time, zamanBicimle(alan(kayit, "Zaman")));
         ozetSatiri(tablo, "IP", alan(kayit, "Ip"));
-        ozetSatiri(tablo, "Simüle Rol", alan(kayit, "SimuleRol"));
-        ozetSatiri(tablo, "AJAX mi", alan(kayit, "AjaxMi") ? "Evet" : "Hayır");
-        ozetSatiri(tablo, "Seans Id", alan(kayit, "SeansId"));
+        ozetSatiri(tablo, window.YedaMessages.SimulatedRole, alan(kayit, "SimuleRol"));
+        ozetSatiri(tablo, window.YedaMessages.AJAXRequest, alan(kayit, "AjaxMi") ? window.YedaMessages.Yes : window.YedaMessages.No);
+        ozetSatiri(tablo, window.YedaMessages.SessionID, alan(kayit, "SeansId"));
 
         govdeEl.appendChild(tablo);
 
@@ -331,14 +331,14 @@
         }
 
         // --- b) PARAMETRELER ---
-        govdeEl.appendChild(bolumBasligi("Parametreler"));
+        govdeEl.appendChild(bolumBasligi(window.YedaMessages.Parameters));
 
         var pre = document.createElement("pre");
         pre.className = "yeda-jv";
 
         var ham = alan(kayit, "ParametrelerJson");
         if (ham === undefined || ham === null || String(ham).trim() === "") {
-            pre.textContent = "(parametre yok)";
+            pre.textContent = window.YedaMessages.NoParameters;
             govdeEl.appendChild(pre);
             return;
         }
@@ -399,7 +399,7 @@
         durum.tetikleyenId = kayitId;
         durum.sonKayit = null;
 
-        mesajGoster("Yükleniyor…");
+        mesajGoster(window.YedaMessages.Loading);
         goster();
 
         var url = detayUrl +
@@ -417,9 +417,9 @@
 
             if (!kayit) {
                 if (veri && veri.kapiKapali === true) {
-                    mesajGoster("Oturum sona erdi. Sayfayı yenileyin.");
+                    mesajGoster(window.YedaMessages.YourSessionHasEndedReloadThePage2);
                 } else {
-                    mesajGoster("Kayıt bulunamadı (tampon dönmüş olabilir).");
+                    mesajGoster(window.YedaMessages.EventUnavailableItMayHaveAgedOutOfThe);
                 }
                 return;
             }
@@ -427,7 +427,7 @@
             durum.sonKayit = kayit;
             icerikBas(kayit);
         }).catch(function (hata) {
-            mesajGoster("Detay yüklenemedi.");
+            mesajGoster(window.YedaMessages.CouldNotLoadEventDetails);
             if (window.console && window.console.error) {
                 window.console.error("[YEDA] detay yukleme hatasi:", hata);
             }

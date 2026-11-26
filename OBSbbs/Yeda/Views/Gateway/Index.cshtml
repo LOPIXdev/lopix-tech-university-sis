@@ -10,16 +10,17 @@
     string girisUrl = Url.Content("~/Hesap/Giris");
 }
 <!DOCTYPE html>
-<html lang="tr" class="yeda-html">
+<html lang="@Ui.Language" class="yeda-html">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YEDA — Panele Yönlendirme</title>
+    <title>@Ui.Text("Yeda.AccessTheYEDAReaderPanel")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
 
     @* Ana projedeki yerel Bootstrap 5 dosyasi (CDN yok) *@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/language.css" rel="stylesheet" />
     <link href="~/Yeda/Content/yeda-gateway.css" rel="stylesheet" />
 </head>
 <body class="yeda-body">
@@ -47,19 +48,16 @@
                         <path d="M16 17l5-5-5-5"></path>
                         <path d="M21 12H9"></path>
                     </svg>
-                    <span>Çıkış</span>
+                    <span>@Ui.Text("Yeda.Exit")</span>
                 </a>
+                @Html.Partial("~/Views/Shared/_LanguageSelector.cshtml")
             </header>
 
             @* ---------------- HERO ---------------- *@
             <section class="yeda-hero">
-                <h1 class="yeda-hero-baslik">Panele hoş geldiniz</h1>
+                <h1 class="yeda-hero-baslik">@Ui.Text("Yeda.WelcomeToThePanel")</h1>
                 <p class="yeda-hero-metin">
-                    YEDA, LTU SIS için çalışan bağımsız bir gözlem katmanıdır.
-                    Gezdiğiniz sayfaların HTTP trafiğini canlı olarak yakalar ve
-                    çift kanallı AI gözlemciliğiyle aynı isteği hem teknik hem de
-                    sade dille yorumlar. Ana sisteme dokunmaz; kapatıldığında LTU SIS
-                    aynen çalışmaya devam eder.
+                    @Ui.Text("Yeda.YEDAIsAnIndependentMonitoringLayerForLTUSIS")
                 </p>
 
                 @if (!string.IsNullOrEmpty(aktifRol))
@@ -67,11 +65,11 @@
                     <div class="yeda-serit">
                         <span class="yeda-serit-nokta" aria-hidden="true"></span>
                         <span class="yeda-serit-metin">
-                            Aktif simülasyon: <strong>@aktifRol</strong>
+                            @Ui.Text("Yeda.ActiveSession") <strong>@(aktifRol == "Ogrenci" ? Ui.Text("YedaScript.RoleStudent") : aktifRol == "OgretimGorevlisi" ? Ui.Text("YedaScript.RoleInstructor") : aktifRol == "Admin" ? Ui.Text("YedaScript.RoleAdmin") : aktifRol)</strong>
                             <span class="yeda-serit-ayrac" aria-hidden="true">·</span>
-                            Seans <span class="yeda-mono">@aktifSeans</span>
+                            @Ui.Text("Yeda.Session") <span class="yeda-mono">@aktifSeans</span>
                         </span>
-                        <a href="@cikisUrl" class="yeda-serit-link">Seansı sonlandır</a>
+                        <a href="@cikisUrl" class="yeda-serit-link">@Ui.Text("Yeda.EndSession")</a>
                     </div>
                 }
             </section>
@@ -82,7 +80,7 @@
 
             @if (gercekRolVar)
             {
-                <p class="yeda-bolum-baslik">Devam</p>
+                <p class="yeda-bolum-baslik">@Ui.Text("Yeda.Continue")</p>
 
                 <div class="yeda-devam-sar">
                     @using (Html.BeginForm("RolSec", "YedaGateway", FormMethod.Post, new { @class = "yeda-devam-form" }))
@@ -127,12 +125,10 @@
                             </span>
 
                             <span class="yeda-devam-govde">
-                                <span class="yeda-devam-ust">Oturumundaki rol</span>
-                                <span class="yeda-devam-ad">Devam et: @gercekRolAdi</span>
+                                <span class="yeda-devam-ust">@Ui.Text("Yeda.YourCurrentRole")</span>
+                                <span class="yeda-devam-ad">@Ui.Format("Yeda.ContinueAs", gercekRolAdi)</span>
                                 <span class="yeda-devam-aciklama">
-                                    YEDA panelini LTU SIS'teki mevcut rolünle açar. Rol seçimi
-                                    yapılmaz, kimlik doğrulama simüle edilmez; yalnızca hangi
-                                    panelin gösterileceği yönlendirilir.
+                                    @Ui.Text("Yeda.OpensYEDAWithYourCurrentLTUSISRoleAnd")
                                 </span>
                             </span>
 
@@ -148,7 +144,7 @@
             }
             else
             {
-                <p class="yeda-bolum-baslik">Giriş Gerekli</p>
+                <p class="yeda-bolum-baslik">@Ui.Text("Yeda.SignInRequired")</p>
 
                 <div class="yeda-giris-uyari">
                     <span class="yeda-giris-uyari-ikon" aria-hidden="true">
@@ -158,14 +154,12 @@
                         </svg>
                     </span>
                     <div>
-                        <p class="yeda-giris-uyari-baslik">Önce LTU SIS'e giriş yapın</p>
+                        <p class="yeda-giris-uyari-baslik">@Ui.Text("Yeda.SignInToLTUSISFirst")</p>
                         <p class="yeda-giris-uyari-metin">
-                            YEDA kendi kimlik doğrulamasını yapmaz ve rol simüle etmez.
-                            Panele geçmeden önce kendi hesabınızla giriş yapın; YEDA
-                            yalnızca oturumdaki gerçek rolü kullanır.
+                            @Ui.Text("Yeda.SignInWithYourOwnAccountBeforeOpeningThe")
                         </p>
                         <a class="yeda-giris-link" href="@girisUrl">
-                            <span>Giriş sayfasına git</span>
+                            <span>@Ui.Text("Yeda.GoToSignIn")</span>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M5 12h14"></path>
                                 <path d="M13 6l6 6-6 6"></path>
@@ -176,18 +170,16 @@
             }
 
             @* ---------------- MODUL YETENEKLERI ---------------- *@
-            <p class="yeda-bolum-baslik">Modül Yetenekleri</p>
+            <p class="yeda-bolum-baslik">@Ui.Text("Yeda.ModuleCapabilities")</p>
 
             <div class="yeda-bilgi-izgara">
                 <div class="yeda-bilgi-kutu">
                     <span class="yeda-bilgi-ikon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"></path></svg>
                     </span>
-                    <div class="yeda-bilgi-baslik">Canlı Ağ Telemetrisi</div>
+                    <div class="yeda-bilgi-baslik">@Ui.Text("Yeda.LiveNetworkTelemetry")</div>
                     <div class="yeda-bilgi-metin">
-                        Her isteğin rotası, süresi ve maskelenmiş parametreleri seans
-                        başına RAM'deki halka tampona (son 20 istek) yazılır; disk
-                        veya veritabanı kullanılmaz.
+                        @Ui.Text("Yeda.EachRequestSRouteDurationAndMaskedParametersAre")
                     </div>
                 </div>
 
@@ -195,10 +187,9 @@
                     <span class="yeda-bilgi-ikon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </span>
-                    <div class="yeda-bilgi-baslik">Çift Kanallı AI Analizi</div>
+                    <div class="yeda-bilgi-baslik">@Ui.Text("Yeda.TwoChannelAIAnalysis")</div>
                     <div class="yeda-bilgi-metin">
-                        Aynı istek hem teknik ayrıntılarıyla (rota, süre, iş kuralı)
-                        hem de sade dille yorumlanır.
+                        @Ui.Text("Yeda.TheSameRequestIsExplainedInPlainLanguageAnd")
                     </div>
                 </div>
 
@@ -206,29 +197,26 @@
                     <span class="yeda-bilgi-ikon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M19 3v18"></path></svg>
                     </span>
-                    <div class="yeda-bilgi-baslik">RAG Kaynak Referansı</div>
+                    <div class="yeda-bilgi-baslik">@Ui.Text("Yeda.RAGSourceReferences")</div>
                     <div class="yeda-bilgi-metin">
-                        Kaynak açıkça istendiğinde ilgili teknik doküman ve bölüm
-                        belirtilir.
+                        @Ui.Text("Yeda.AskForASourceToSeeTheRelevantTechnical")
                     </div>
                 </div>
             </div>
 
             @* ---------------- BILGILENDIRME NOTLARI ---------------- *@
             <div class="yeda-not-serit">
-                <span class="yeda-not-baslik">Bilgilendirme</span>
+                <span class="yeda-not-baslik">@Ui.Text("Yeda.AboutThisPanel")</span>
                 <ul class="yeda-not-liste">
-                    <li>Panel, mevcut oturumda toplanan telemetriyi gösterir.</li>
-                    <li>YEDA salt okuyucudur; LTU SIS üzerinde hiçbir kayıt oluşturmaz, güncellemez veya silmez.</li>
-                    <li>Modül devre dışı bırakıldığında LTU SIS'in davranışı birebir aynı kalır.</li>
-                    <li>Şifre, token gibi hassas alanlar telemetride otomatik olarak maskelenir.</li>
+                    <li>@Ui.Text("Yeda.ThePanelShowsTelemetryCollectedInTheCurrentSession")</li>
+                    <li>@Ui.Text("Yeda.YEDAHasReadOnlyAccessItCannotCreateUpdate")</li>
+                    <li>@Ui.Text("Yeda.LTUSISBehavesTheSameWhenTheModuleIs")</li>
+                    <li>@Ui.Text("Yeda.TelemetryAutomaticallyMasksSensitiveFieldsSuchAsPasswordsAnd")</li>
                 </ul>
             </div>
 
             <p class="yeda-alt-not">
-                YEDA · LTU SIS sistem gözlem ve analiz asistanı.
-                Çıkış yapıldığında seansın telemetri tamponu bellekten temizlenir;
-                LTU SIS oturumu açık kalır.
+                @Ui.Text("Yeda.YEDAMonitorsAndAnalyzesLTUSISExitingClearsTelemetry")
             </p>
 
         </div>

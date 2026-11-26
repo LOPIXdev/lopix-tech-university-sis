@@ -113,7 +113,7 @@ namespace OBSbbs.Yora.Filters
                 // PIN ekrani ve PIN dogrulama muaftir (bkz. sinif dokumantasyonu).
                 if (!BelirtecMuafiMi(filterContext) && !BelirtecGecerliMi(istek))
                 {
-                    Reddet(filterContext, 403, "Kumanda oturumu geçersiz. Lütfen kodu yeniden girin.",
+                    Reddet(filterContext, 403, Ui.Text("Yora.RemoteSessionInvalid"),
                         YoraPinYoneticisi.PinVarMi
                             ? "Katman 1 - belirtec gecersiz/eksik/suresi dolmus"
                             : "Katman 1 - aktif PIN yok, kapi kapali",
@@ -135,7 +135,7 @@ namespace OBSbbs.Yora.Filters
                 if (yazmaIstegi && YoraKosuDurumu.Durum != YoraKosuAsamasi.Calisiyor)
                 {
                     Reddet(filterContext, 409,
-                        "Şu anda çalışan bir koşu yok; kumanda devre dışı.",
+                        Ui.Text("Yora.RemoteRunRequired"),
                         "Katman 3 - kosu asamasi=" + YoraKosuDurumu.Durum,
                         jsonBekleniyor);
                     return;
@@ -149,7 +149,7 @@ namespace OBSbbs.Yora.Filters
                 if (!YoraKumandaHizSiniri.IzinVerilirMi(anahtar))
                 {
                     Reddet(filterContext, 429,
-                        "Çok fazla istek gönderildi, lütfen biraz bekleyin.",
+                        Ui.Text("Yora.RemoteRateLimit"),
                         "Katman 4 - hiz siniri (" + YoraAyar.KumandaSaniyeBasiIstek + "/sn)",
                         jsonBekleniyor);
                     return;

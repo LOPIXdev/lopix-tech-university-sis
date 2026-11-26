@@ -15,13 +15,14 @@
     string durumUrl = Url.Action("Durum", "YoraKumanda");
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     @* Zoom KAPATILMAZ (erisilebilirlik): maximum-scale/user-scalable=no YOK. *@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>YORA — Kumanda</title>
+    <title>@Ui.Text("Yora.YORARemote")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
+    <link href="~/Content/language.css" rel="stylesheet" />
 
     <style>
         /* =============================================================
@@ -710,41 +711,42 @@
 
     @* ================================================== EKRAN 1: PIN GIRISI *@
     <div id="ekranPin">
-        <div class="pin-logo">YORA KUMANDA</div>
+        <div class="pin-logo">@Ui.Text("Yora.RemoteBrand")</div>
         <div class="pin-aciklama">
-            Ekrandaki <strong>4 haneli kodu</strong> girin.
+            @Ui.Text("Yora.RemoteCodeInstruction")
         </div>
+        @Html.Partial("~/Views/Shared/_LanguageSelector.cshtml")
 
         @* Her hane AYRI input: type="tel" + inputmode="numeric" mobilde SADECE
            sayisal tus takimini acar (type="number" bilerek kullanilmadi). *@
         <div class="pin-kutular">
             <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
-                   autocomplete="off" aria-label="Kodun 1. hanesi" />
+                   autocomplete="off" aria-label="@Ui.Text("Yora.FirstDigitOfTheCode")" />
             <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
-                   autocomplete="off" aria-label="Kodun 2. hanesi" />
+                   autocomplete="off" aria-label="@Ui.Text("Yora.SecondDigitOfTheCode")" />
             <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
-                   autocomplete="off" aria-label="Kodun 3. hanesi" />
+                   autocomplete="off" aria-label="@Ui.Text("Yora.ThirdDigitOfTheCode")" />
             <input class="pin-hane" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1"
-                   autocomplete="off" aria-label="Kodun 4. hanesi" />
+                   autocomplete="off" aria-label="@Ui.Text("Yora.FourthDigitOfTheCode")" />
         </div>
 
         <div id="pinHata" role="alert"></div>
 
-        <button type="button" id="pinGirisBtn">Giriş</button>
+        <button type="button" id="pinGirisBtn">@Ui.Text("Yora.SignIn")</button>
     </div>
 
     @* =================================================== EKRAN 2: KUMANDA *@
     <div id="ekranKumanda" hidden>
 
         <div class="baslik">
-            <h1>YORA — Sistem Yük Kumandası</h1>
+            <h1>@Ui.Text("Yora.YORASystemLoadRemote")</h1>
             <span id="kosuRozet" class="rozet kosu-bosta">
                 <span class="nokta"></span>
-                <span id="kosuRozetMetin">Bağlanıyor…</span>
+                <span id="kosuRozetMetin">@Ui.Text("Yora.Connecting")</span>
             </span>
         </div>
 
-        <div id="baglantiUyari" hidden>Bağlantı bekleniyor…</div>
+        <div id="baglantiUyari" hidden>@Ui.Text("Yora.WaitingForConnection")</div>
 
         <div id="devreDisiMesaji" hidden></div>
 
@@ -754,13 +756,13 @@
                calisir. *@
             <div class="vites-yuva">
                 <input type="range" id="vitesSlider" min="0" max="100" step="1" value="0"
-                       aria-label="Yük seviyesi yüzdesi" disabled />
+                       aria-label="@Ui.Text("Yora.LoadPercentage")" disabled />
             </div>
 
             <div class="buyuk-sayi">
                 <div class="sayi" id="hedefSayi">—</div>
-                <div class="sayi-birim">eşzamanlı kullanıcı (hedef)</div>
-                <div class="yuzde" id="yuzdeMetin">%— güç</div>
+                <div class="sayi-birim">@Ui.Text("Yora.ConcurrentUsersTarget")</div>
+                <div class="yuzde" id="yuzdeMetin">@Ui.Text("Yora.Power")</div>
             </div>
         </div>
 
@@ -779,29 +781,29 @@
         <div class="feed" id="feed" hidden>
             <div class="feed-spark" id="feedSpark" aria-hidden="true"></div>
             <span class="feed-etiket">YORA AI</span>
-            <span class="feed-metin bos" id="feedMetin">Canlı yorum bekleniyor…</span>
+            <span class="feed-metin bos" id="feedMetin">@Ui.Text("Yora.WaitingForLiveCommentary")</span>
             <span class="feed-kaynak" id="feedKaynak" hidden></span>
         </div>
 
         <div class="geri-bildirim">
             <div class="metrik-kart">
-                <div class="etiket">Eşzamanlı Kullanıcı</div>
+                <div class="etiket">@Ui.Text("Yora.ConcurrentUsers")</div>
                 <div class="deger" id="metrikEszamanli">—</div>
             </div>
             <div class="metrik-kart">
-                <div class="etiket">İşlem / Saniye</div>
+                <div class="etiket">@Ui.Text("Yora.OperationsSecond")</div>
                 <div class="deger" id="metrikIslemSn">—</div>
             </div>
             <div class="metrik-kart durum-kart seviye-yok" id="durumKart">
                 <div>
-                    <div class="etiket">Sistem Durumu</div>
+                    <div class="etiket">@Ui.Text("Yora.SystemStatus")</div>
                     <div class="durum-metin" id="durumMetin">—</div>
                 </div>
             </div>
         </div>
 
         <div class="alt-bilgi">
-            Kumanda yalnızca yük seviyesini değiştirir. Sistem kontrolü operatördedir.
+            @Ui.Text("Yora.TheRemoteAdjustsTheLoadLevelTheOperatorRetains")
         </div>
 
     </div>
@@ -954,7 +956,7 @@
                 var kod = pinDegeri();
 
                 if (kod.length !== pinHaneleri.length) {
-                    pinHataGoster("Kodun 4 hanesini de girin.");
+                    pinHataGoster(@Html.Raw(Ui.Js("YoraScript.EnterAllFourDigitsOfTheCode")));
                     return;
                 }
 
@@ -985,13 +987,13 @@
 
                         // Teknik ayrinti YOK: sunucunun nazik mesaji ya da varsayilan.
                         pinTemizle(true);
-                        pinHataGoster((sonuc && sonuc.Mesaj) ? sonuc.Mesaj : "Kod geçersiz, tekrar deneyin.");
+                        pinHataGoster((sonuc && sonuc.Mesaj) ? sonuc.Mesaj : @Html.Raw(Ui.Js("YoraScript.InvalidCodeTryAgain")));
                     })
                     .catch(function () {
                         pinGonderiliyor = false;
                         pinGirisBtn.disabled = false;
                         pinTemizle(true);
-                        pinHataGoster("Bağlantı kurulamadı, tekrar deneyin.");
+                        pinHataGoster(@Html.Raw(Ui.Js("YoraScript.CouldNotConnectTryAgain")));
                     });
             }
 
@@ -1029,7 +1031,7 @@
                 // Kaynak etiketi (her zaman guncellenir).
                 if (feedKaynak) {
                     if (kaynak === "ai" || kaynak === "yerel") {
-                        feedKaynak.textContent = (kaynak === "ai") ? "AI" : "yerel";
+                        feedKaynak.textContent = (kaynak === "ai") ? "AI" : @Html.Raw(Ui.Js("YoraScript.SourceLocal"));
                         feedKaynak.className = "feed-kaynak feed-kaynak--" + kaynak;
                         feedKaynak.hidden = false;
                     } else {
@@ -1056,7 +1058,7 @@
                 feedSonCumle = null;
                 sparkVerisi = [];
                 if (feedMetin) {
-                    feedMetin.textContent = "Canlı yorum bekleniyor…";
+                    feedMetin.textContent = @Html.Raw(Ui.Js("YoraScript.WaitingForLiveCommentary"));
                     feedMetin.className = "feed-metin bos";
                 }
                 if (feedKaynak) { feedKaynak.hidden = true; }
@@ -1112,7 +1114,9 @@
 
             function buyukSayiGuncelle(hedef, yuzde) {
                 hedefSayi.textContent = (hedef === null || hedef === undefined) ? "—" : hedef;
-                yuzdeMetin.textContent = "%" + ((yuzde === null || yuzde === undefined) ? "—" : yuzde) + " güç";
+                var powerText = @Html.Raw(Ui.Js("Yora.RemotePower"));
+                yuzdeMetin.textContent = powerText.replace("{0}",
+                    (yuzde === null || yuzde === undefined) ? "—" : yuzde);
             }
 
             // -------------------------------------------------------------
@@ -1124,7 +1128,7 @@
                 durumKart.className = "metrik-kart durum-kart seviye-" +
                     (seviye === null || seviye === undefined ? "yok" : seviye);
 
-                var metinler = { 0: "SAKİN", 1: "YOĞUN", 2: "BASKI ALTINDA", 3: "KRİTİK" };
+                var metinler = { 0: @Html.Raw(Ui.Js("YoraScript.CALM")), 1: @Html.Raw(Ui.Js("YoraScript.BUSY")), 2: @Html.Raw(Ui.Js("YoraScript.UNDERPRESSURE")), 3: @Html.Raw(Ui.Js("YoraScript.CRITICAL")) };
                 durumMetin.textContent = (seviye === null || seviye === undefined)
                     ? "—"
                     : (metinler[seviye] || "—");
@@ -1139,7 +1143,16 @@
             function kosuRozetGuncelle(kosuDurumu) {
                 var kod = (kosuDurumu || "Bosta").toString();
                 kosuRozet.className = "rozet kosu-" + kod.toLowerCase();
-                kosuRozetMetin.textContent = kod;
+                var etiketler = {
+                    Bosta: @Html.Raw(Ui.Js("YoraScript.RunReady")),
+                    Hazirlaniyor: @Html.Raw(Ui.Js("YoraScript.RunPreparing")),
+                    Calisiyor: @Html.Raw(Ui.Js("YoraScript.RunRunning")),
+                    Durduruluyor: @Html.Raw(Ui.Js("YoraScript.RunStopping")),
+                    Durduruldu: @Html.Raw(Ui.Js("YoraScript.RunStopped")),
+                    Tamamlandi: @Html.Raw(Ui.Js("YoraScript.RunComplete")),
+                    Hata: @Html.Raw(Ui.Js("YoraScript.RunError"))
+                };
+                kosuRozetMetin.textContent = etiketler[kod] || kod;
             }
 
             function devreDisiUygula(vitesAcikMi, kosuDurumu) {
@@ -1160,18 +1173,18 @@
 
                 if (bitisDurumlari[kosuDurumu]) {
                     kosuBitti = true;
-                    devreDisiMesaji.textContent = "Simülasyon tamamlandı, kod artık geçersiz.";
+                    devreDisiMesaji.textContent = @Html.Raw(Ui.Js("YoraScript.TheSimulationHasFinishedAndTheCodeHasExpired"));
                     devreDisiMesaji.hidden = false;
                     return;
                 }
 
                 var mesajlar = {
-                    "Hazirlaniyor": "Simülasyon hazırlanıyor…",
-                    "Bosta": "Henüz bir koşu başlatılmadı.",
-                    "Hata": "Sistemde bir hata oluştu."
+                    "Hazirlaniyor": @Html.Raw(Ui.Js("YoraScript.PreparingTheSimulation")),
+                    "Bosta": @Html.Raw(Ui.Js("YoraScript.ARunHasNotStartedYet")),
+                    "Hata": @Html.Raw(Ui.Js("YoraScript.ASystemErrorOccurred"))
                 };
 
-                devreDisiMesaji.textContent = mesajlar[kosuDurumu] || "Kumanda şu anda devre dışı.";
+                devreDisiMesaji.textContent = mesajlar[kosuDurumu] || @Html.Raw(Ui.Js("YoraScript.TheRemoteIsCurrentlyDisabled"));
                 devreDisiMesaji.hidden = false;
             }
 
@@ -1200,8 +1213,8 @@
                         if (yanit.status === 403) {
                             // Kod degisti / suresi doldu / koşu kapandi.
                             pinEkraninaDon(kosuBitti
-                                ? "Simülasyon tamamlandı. Yeni kod gerekiyor."
-                                : "Oturum süresi doldu, kodu yeniden girin.");
+                                ? @Html.Raw(Ui.Js("YoraScript.TheSimulationIsCompleteANewCodeIsRequired"))
+                                : @Html.Raw(Ui.Js("YoraScript.YourSessionHasExpiredEnterTheCodeAgain")));
                             throw new Error("403");
                         }
                         if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }
@@ -1265,7 +1278,7 @@
                 }, MAKS_YENIDEN_DENEME)
                     .then(function (yanit) {
                         if (yanit.status === 403) {
-                            pinEkraninaDon("Oturum süresi doldu, kodu yeniden girin.");
+                            pinEkraninaDon(@Html.Raw(Ui.Js("YoraScript.YourSessionHasExpiredEnterTheCodeAgain")));
                             throw new Error("403");
                         }
                         if (!yanit.ok) { throw new Error("HTTP " + yanit.status); }

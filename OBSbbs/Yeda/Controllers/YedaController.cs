@@ -74,12 +74,12 @@ namespace OBSbbs.Yeda.Controllers
         {
             if (string.IsNullOrWhiteSpace(soru) || soru.Length > SoruMaksimumUzunluk)
             {
-                return Json(new { basarili = false, mesaj = "Soru boş veya çok uzun." });
+                return Json(new { basarili = false, mesaj = Ui.Text("Yeda.QuestionLength") });
             }
 
             if (HizSinirindaMi())
             {
-                return Json(new { basarili = false, mesaj = "Biraz yavaş, YEDA hâlâ düşünüyor." });
+                return Json(new { basarili = false, mesaj = Ui.Text("Yeda.AiBusy") });
             }
 
             SonIstekZamaniniGuncelle();
@@ -156,7 +156,7 @@ namespace OBSbbs.Yeda.Controllers
         {
             if (NotHizSinirindaMi())
             {
-                return Json(new { basarili = false, mesaj = "Az önce not aldın." });
+                return Json(new { basarili = false, mesaj = Ui.Text("Yeda.NoteRateLimit") });
             }
 
             SonNotZamaniniGuncelle();
@@ -165,7 +165,7 @@ namespace OBSbbs.Yeda.Controllers
 
             if (not == null)
             {
-                return Json(new { basarili = false, mesaj = "Not üretilemedi." });
+                return Json(new { basarili = false, mesaj = Ui.Text("Yeda.NoteFailed") });
             }
 
             // Notion yazimi baslamadan ONCE onceki sonucu sil; aksi halde
@@ -192,7 +192,7 @@ namespace OBSbbs.Yeda.Controllers
                 baslik = not.Baslik,
                 islemler = AciklamalariAl(not),
                 notionKuyrukta = kuyrukta,
-                mesaj = kuyrukta ? "Not hazır. Notion'a yazılıyor..." : "Not hazır."
+                mesaj = kuyrukta ? Ui.Text("Yeda.NotePending") : Ui.Text("Yeda.NoteReady")
             });
         }
 
@@ -215,8 +215,8 @@ namespace OBSbbs.Yeda.Controllers
                 tamamlandi = true,
                 basarili = sonuc.Basarili,
                 mesaj = sonuc.Basarili
-                    ? "Notion'a kaydedildi."
-                    : (sonuc.HataMesaji ?? "Notion'a yazılamadı.")
+                    ? Ui.Text("YedaScript.SavedToNotion")
+                    : Ui.Text("Yeda.NotionFailed")
             });
         }
 

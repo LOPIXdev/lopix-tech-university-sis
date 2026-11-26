@@ -142,6 +142,7 @@ namespace OBSbbs.Yora.Services
         private static Guid _kosuId;
 
         private static DateTime _pencereBaslangicUtc;
+        private static string _language;
         private static DateTime _sonOrnekZamani;
 
         /// <summary>Reentrancy korumasi: onceki tick bitmeden yenisi girmesin.</summary>
@@ -186,7 +187,7 @@ namespace OBSbbs.Yora.Services
         /// anahtari degil, Katman 1'in yedegidir.
         /// Zaten calisiyorsa yok sayilir (idempotent).
         /// </summary>
-        public static void Baslat(Guid kosuId)
+        public static void Baslat(Guid kosuId, string language)
         {
             try
             {
@@ -203,6 +204,7 @@ namespace OBSbbs.Yora.Services
                     }
 
                     _kosuId = kosuId;
+                    _language = language;
                     _ornekler.Clear();
                     _oncekiPencere = null;
                     _sonYayinlananOzet = null;
@@ -344,9 +346,11 @@ namespace OBSbbs.Yora.Services
             DateTime bitisUtc = DateTime.UtcNow;
             YoraPencereOzeti onceki;
 
+            string language;
             lock (_kilit)
             {
                 ornekler = new List<YoraTelemetriServisi.YoraTelemetriAnlikGoruntusu>(_ornekler);
+                language = _language;
                 baslangicUtc = _pencereBaslangicUtc;
                 onceki = _oncekiPencere;
 
@@ -383,11 +387,11 @@ namespace OBSbbs.Yora.Services
             if (Katman1KullanilabilirMi())
             {
                 // Pencere BLOKLANMAZ: cagri ayri gorevde calisir, bu tick doner.
-                Task.Run(() => Katman1Calistir(ozet, buPencere, pencereSn));
+                Task.Run(() => Katman1Calistir(ozet, buPencere, pencereSn, language));
             }
             else
             {
-                YerelYayinla(ozet, buPencere);
+                YerelYayinla(ozet, buPencere, language);
             }
         }
 
@@ -395,14 +399,21 @@ namespace OBSbbs.Yora.Services
         // Katman 1 — LLM
         // =====================================================================
 
-        private static async Task Katman1Calistir(YoraPencereOzeti ozet, long pencereNo, int pencereSn)
+        private static async Task Katman1Calistir(YoraPencereOzeti ozet, long pencereNo, int pencereSn, string language)
         {
             try
             {
                 int zamanAsimiMs = ZamanAsimiMs(pencereSn);
 
+                string persona = YoraPersona.Metin;
+                if (language == "en")
+                {
+                    persona += Environment.NewLine +
+                        "Write the live commentary in English. Preserve official phase and rule codes, identifiers, and measured values.";
+                }
+
                 AiCevap cevap = await YoraAiKapisi
-                    .SorAsync(YoraPersona.Metin, IstemMetni(ozet), ModelCoz(), zamanAsimiMs)
+                    .SorAsync(persona, IstemMetni(ozet), ModelCoz(), zamanAsimiMs)
                     .ConfigureAwait(false);
 
                 string cumle = cevap != null && cevap.Basarili ? Temizle(cevap.Metin) : null;
@@ -432,7 +443,7 @@ namespace OBSbbs.Yora.Services
                 // aitse (bkz. YayinPayiMs).
                 if (PencereGecerliMi(pencereNo))
                 {
-                    YerelYayinla(ozet, pencereNo);
+                    YerelYayinla(ozet, pencereNo, language);
                 }
             }
             catch (Exception ex)
@@ -541,7 +552,7 @@ namespace OBSbbs.Yora.Services
         // Katman 2 — yerel sablon
         // =====================================================================
 
-        private static void YerelYayinla(YoraPencereOzeti ozet, long pencereNo)
+        private static void YerelYayinla(YoraPencereOzeti ozet, long pencereNo, string language)
         {
             try
             {
@@ -550,7 +561,7 @@ namespace OBSbbs.Yora.Services
                     return;
                 }
 
-                string cumle = YoraYerelSpiker.Uret(ozet);
+                string cumle = YoraYerelSpiker.Uret(ozet, language);
 
                 // KATMAN 3: yerel uretici de bir sey uretemediyse SUSULUR.
                 if (string.IsNullOrWhiteSpace(cumle))

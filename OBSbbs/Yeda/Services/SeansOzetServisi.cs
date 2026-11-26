@@ -29,10 +29,8 @@ namespace OBSbbs.Yeda.Services
         private const string RagSorgusu = "seans özeti";
 
         /// <summary>Modelin talimata uymadigi durumda kullanilan baslik.</summary>
-        private const string YedekBaslik = "Seans Notu";
 
         /// <summary>Ayristirilamayan cevapta teknik detay yerine yazilan metin.</summary>
-        private const string AyristirilamadiMetni = "(ayrıştırılamadı)";
 
         /// <summary>
         /// Nota alinacak en fazla islem. Persona da modele "en fazla 6 islem"
@@ -60,6 +58,7 @@ namespace OBSbbs.Yeda.Services
         /// </param>
         public static async Task<NotVerisi> NotUretAsync(List<string> sohbetGecmisi)
         {
+            string language = Ui.Language;
             try
             {
                 // (a) Cift kanalli gozlem paketi. Topla() kendi hatalarini yutar.
@@ -81,7 +80,7 @@ namespace OBSbbs.Yeda.Services
                 }
 
                 // (e) Satir satir ayristir.
-                NotVerisi not = CevabiAyristir(cevap.Metin);
+                NotVerisi not = CevabiAyristir(cevap.Metin, language);
 
                 // (f) Tarih onekini KOD tarafinda ekle; modele guvenilmez.
                 not.Baslik = DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) +
@@ -202,9 +201,10 @@ namespace OBSbbs.Yeda.Services
         /// O AN ACIK olan maddeye yazilir.
         /// Hicbir ISLEM satiri yakalanamazsa TUM METIN tek bir maddeye konur.
         /// </summary>
-        private static NotVerisi CevabiAyristir(string metin)
+        private static NotVerisi CevabiAyristir(string metin, string language)
         {
             var not = new NotVerisi();
+            string yedekBaslik = Ui.Text("Yeda.SessionNote", language);
             string baslik = null;
             IslemMaddesi acikMadde = null;
 
@@ -272,18 +272,18 @@ namespace OBSbbs.Yeda.Services
             // Model talimata hic uymadiysa: ham metni TEK madde yap.
             if (not.Islemler.Count == 0)
             {
-                not.Baslik = YedekBaslik;
+                not.Baslik = yedekBaslik;
                 not.Islemler.Add(new IslemMaddesi
                 {
                     Aciklama = (metin ?? string.Empty).Trim(),
-                    TeknikDetay = AyristirilamadiMetni,
+                    TeknikDetay = Ui.Text("Yeda.NoteUnstructured", language),
                     KaynakReferans = null
                 });
 
                 return not;
             }
 
-            not.Baslik = string.IsNullOrWhiteSpace(baslik) ? YedekBaslik : baslik;
+            not.Baslik = string.IsNullOrWhiteSpace(baslik) ? yedekBaslik : baslik;
             return not;
         }
 

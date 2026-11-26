@@ -37,10 +37,18 @@ namespace OBSbbs.Yora.Llm
     public static class YoraYerelSpiker
     {
         /// <summary>Sayi bicimlendirmesi icin kultur; olusturulamazsa Invariant'a duser.</summary>
-        private static readonly CultureInfo Kultur = KulturCoz();
+        private static CultureInfo Culture(string language)
+        {
+            return CultureInfo.GetCultureInfo(language == "tr" ? "tr-TR" : "en-US");
+        }
+
+        private static string Format(string language, string key, params object[] values)
+        {
+            return string.Format(Culture(language), Ui.Text("YoraSpiker." + key, language), values);
+        }
 
         /// <summary>Alarm seviyesinin insan okunur karsiligi (0 = sakin, gosterilmez).</summary>
-        private static readonly string[] AlarmAdlari = { "sakin", "izleme", "yüksek", "kritik" };
+        private static readonly string[] AlarmAdlari = { "AlarmCalm", "AlarmWatch", "AlarmHigh", "AlarmCritical" };
 
         private static readonly object _kilit = new object();
 
@@ -52,7 +60,7 @@ namespace OBSbbs.Yora.Llm
         {
             public string Id;
             public Func<YoraPencereOzeti, bool> Uygun;
-            public Func<YoraPencereOzeti, string> Uret;
+            public Func<YoraPencereOzeti, string, string> Uret;
         }
 
         // =====================================================================
@@ -67,15 +75,15 @@ namespace OBSbbs.Yora.Llm
             {
                 Id = "SENARYO_RED",
                 Uygun = o => Doluysa(o.SenaryoKodu) && o.HataSayisi > 0,
-                Uret = o => o.SenaryoKodu + " senaryosu çalışıyor" + FazEki(o) + "; pencerede " +
-                            Tam(o.HataSayisi) + " kural reddi kaydedildi."
+                Uret = (o, language) => Format(language, "SENARYO_RED",
+                    o.SenaryoKodu, FazEki(o), Tam(o.HataSayisi, language))
             },
             new Sablon
             {
                 Id = "SENARYO_TPS",
                 Uygun = o => Doluysa(o.SenaryoKodu) && o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => o.SenaryoKodu + " senaryosu çalışıyor" + FazEki(o) + ", işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "SENARYO_TPS",
+                    o.SenaryoKodu, FazEki(o), Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
 
             // --- Eszamanlilik degisimi ---
@@ -83,17 +91,17 @@ namespace OBSbbs.Yora.Llm
             {
                 Id = "ESZAMANLI_ARTIS",
                 Uygun = o => EszamanliFarki(o) > 0 && o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => "Eşzamanlı kullanıcı sayısı " + Tam(o.EszamanliBaslangic.Value) +
-                            " seviyesinden " + Tam(o.EszamanliBitis.Value) + " seviyesine çıktı, işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "ESZAMANLI_ARTIS",
+                    Tam(o.EszamanliBaslangic.Value, language), Tam(o.EszamanliBitis.Value, language),
+                    Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
             new Sablon
             {
                 Id = "ESZAMANLI_DUSUS",
                 Uygun = o => EszamanliFarki(o) < 0 && o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => "Eşzamanlı kullanıcı sayısı " + Tam(o.EszamanliBaslangic.Value) +
-                            " seviyesinden " + Tam(o.EszamanliBitis.Value) + " seviyesine indi, işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "ESZAMANLI_DUSUS",
+                    Tam(o.EszamanliBaslangic.Value, language), Tam(o.EszamanliBitis.Value, language),
+                    Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
 
             // --- Gecikme degisimi ---
@@ -101,15 +109,15 @@ namespace OBSbbs.Yora.Llm
             {
                 Id = "GECIKME_ARTIS",
                 Uygun = o => o.OrtalamaGecikmeMs.HasValue && o.GecikmeDegisimMs.HasValue && o.GecikmeDegisimMs.Value > 0,
-                Uret = o => "Ortalama gecikme " + Tam(o.OrtalamaGecikmeMs.Value) + " ms seviyesine yükseldi (+" +
-                            Tam(o.GecikmeDegisimMs.Value) + " ms)."
+                Uret = (o, language) => Format(language, "GECIKME_ARTIS",
+                    Tam(o.OrtalamaGecikmeMs.Value, language), Tam(o.GecikmeDegisimMs.Value, language))
             },
             new Sablon
             {
                 Id = "GECIKME_DUSUS",
                 Uygun = o => o.OrtalamaGecikmeMs.HasValue && o.GecikmeDegisimMs.HasValue && o.GecikmeDegisimMs.Value < 0,
-                Uret = o => "Ortalama gecikme " + Tam(o.OrtalamaGecikmeMs.Value) + " ms seviyesine geriledi (" +
-                            Tam(o.GecikmeDegisimMs.Value) + " ms)."
+                Uret = (o, language) => Format(language, "GECIKME_DUSUS",
+                    Tam(o.OrtalamaGecikmeMs.Value, language), Tam(o.GecikmeDegisimMs.Value, language))
             },
 
             // --- Baski gostergeleri ---
@@ -117,36 +125,36 @@ namespace OBSbbs.Yora.Llm
             {
                 Id = "ALARM_P95",
                 Uygun = o => o.AlarmSeviyesi.HasValue && o.AlarmSeviyesi.Value > 0 && o.P95GecikmeMs.HasValue,
-                Uret = o => "Alarm seviyesi " + AlarmAdi(o.AlarmSeviyesi.Value) + ", P95 gecikme " +
-                            Tam(o.P95GecikmeMs.Value) + " ms."
+                Uret = (o, language) => Format(language, "ALARM_P95",
+                    AlarmAdi(o.AlarmSeviyesi.Value, language), Tam(o.P95GecikmeMs.Value, language))
             },
             new Sablon
             {
                 Id = "P95_KAPI",
                 Uygun = o => o.P95GecikmeMs.HasValue && o.IslemKapisiYuzde.HasValue,
-                Uret = o => "P95 gecikme " + Tam(o.P95GecikmeMs.Value) + " ms, işlem kapısı %" +
-                            Ondalik(o.IslemKapisiYuzde.Value) + " dolulukta."
+                Uret = (o, language) => Format(language, "P95_KAPI",
+                    Tam(o.P95GecikmeMs.Value, language), Ondalik(o.IslemKapisiYuzde.Value, language))
             },
             new Sablon
             {
                 Id = "KUYRUK_TPS",
                 Uygun = o => o.KuyrukDerinligi.HasValue && o.KuyrukDerinligi.Value > 0 && o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => "Kuyrukta " + Tam(o.KuyrukDerinligi.Value) + " istek bekliyor, işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "KUYRUK_TPS",
+                    Tam(o.KuyrukDerinligi.Value, language), Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
             new Sablon
             {
                 Id = "DEADLOCK",
                 Uygun = o => o.DeadlockArtisi.HasValue && o.DeadlockArtisi.Value > 0,
-                Uret = o => "Pencerede " + Tam(o.DeadlockArtisi.Value) +
-                            " deadlock/zaman aşımı yeniden denemesi ölçüldü."
+                Uret = (o, language) => Format(language, "DEADLOCK",
+                    Tam(o.DeadlockArtisi.Value, language))
             },
             new Sablon
             {
                 Id = "CPU_KAPI",
                 Uygun = o => o.CpuYuzde.HasValue && o.IslemKapisiYuzde.HasValue,
-                Uret = o => "CPU %" + Ondalik(o.CpuYuzde.Value) + ", işlem kapısı %" +
-                            Ondalik(o.IslemKapisiYuzde.Value) + " dolulukta."
+                Uret = (o, language) => Format(language, "CPU_KAPI",
+                    Ondalik(o.CpuYuzde.Value, language), Ondalik(o.IslemKapisiYuzde.Value, language))
             },
 
             // --- Sabit yuk / genel durum ---
@@ -154,28 +162,29 @@ namespace OBSbbs.Yora.Llm
             {
                 Id = "SABIT_YUK",
                 Uygun = o => EszamanliFarki(o) == 0 && o.EszamanliBitis.HasValue && o.OrtalamaGecikmeMs.HasValue,
-                Uret = o => "Yük " + Tam(o.EszamanliBitis.Value) + " eşzamanlı kullanıcıda sabit, ortalama gecikme " +
-                            Tam(o.OrtalamaGecikmeMs.Value) + " ms."
+                Uret = (o, language) => Format(language, "SABIT_YUK",
+                    Tam(o.EszamanliBitis.Value, language), Tam(o.OrtalamaGecikmeMs.Value, language))
             },
             new Sablon
             {
                 Id = "GENEL",
                 Uygun = o => o.EszamanliBitis.HasValue && o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => "Eşzamanlı kullanıcı " + Tam(o.EszamanliBitis.Value) + ", işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "GENEL",
+                    Tam(o.EszamanliBitis.Value, language), Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
             new Sablon
             {
                 Id = "SADECE_TPS",
                 Uygun = o => o.IslemSaniyedeOrtalama.HasValue,
-                Uret = o => "Son " + Tam(o.PencereSn) + " saniyede işlem hızı " +
-                            Ondalik(o.IslemSaniyedeOrtalama.Value) + "/sn."
+                Uret = (o, language) => Format(language, "SADECE_TPS",
+                    Tam(o.PencereSn, language), Ondalik(o.IslemSaniyedeOrtalama.Value, language))
             },
             new Sablon
             {
                 Id = "SADECE_ESZAMANLI",
                 Uygun = o => o.EszamanliBitis.HasValue,
-                Uret = o => "Eşzamanlı kullanıcı " + Tam(o.EszamanliBitis.Value) + "."
+                Uret = (o, language) => Format(language, "SADECE_ESZAMANLI",
+                    Tam(o.EszamanliBitis.Value, language))
             }
         };
 
@@ -188,7 +197,7 @@ namespace OBSbbs.Yora.Llm
         /// Hicbir sablon uygulanamazsa (veya ozet olcumsuzse) <c>null</c>
         /// doner — cagiran taraf o pencerede SUSAR, hata mesaji YAYINLAMAZ.
         /// </summary>
-        public static string Uret(YoraPencereOzeti ozet)
+        public static string Uret(YoraPencereOzeti ozet, string language)
         {
             try
             {
@@ -236,7 +245,7 @@ namespace OBSbbs.Yora.Llm
                         return null;
                     }
 
-                    string cumle = secilen.Uret(ozet);
+                    string cumle = secilen.Uret(ozet, language);
 
                     if (string.IsNullOrWhiteSpace(cumle))
                     {
@@ -313,14 +322,14 @@ namespace OBSbbs.Yora.Llm
             return string.IsNullOrWhiteSpace(o.SenaryoFazEtiketi) ? string.Empty : " " + o.SenaryoFazEtiketi.Trim();
         }
 
-        private static string AlarmAdi(int seviye)
+        private static string AlarmAdi(int seviye, string language)
         {
             if (seviye < 0 || seviye >= AlarmAdlari.Length)
             {
-                return "bilinmeyen";
+                return Ui.Text("YoraSpiker.AlarmUnknown", language);
             }
 
-            return AlarmAdlari[seviye];
+            return Ui.Text("YoraSpiker." + AlarmAdlari[seviye], language);
         }
 
         private static bool Doluysa(string metin)
@@ -328,9 +337,9 @@ namespace OBSbbs.Yora.Llm
             return !string.IsNullOrWhiteSpace(metin);
         }
 
-        private static string Tam(int deger)
+        private static string Tam(int deger, string language)
         {
-            return deger.ToString("N0", Kultur);
+            return deger.ToString("N0", Culture(language));
         }
 
         /// <summary>
@@ -338,30 +347,17 @@ namespace OBSbbs.Yora.Llm
         /// yuvarlanir (ekranda "84" yeterlidir), altinda tek ondalik gosterilir
         /// ("3,4"). Yuvarlama bir OLCUM KAYBI degildir, yalnizca gosterimdir.
         /// </summary>
-        private static string Ondalik(decimal deger)
+        private static string Ondalik(decimal deger, string language)
         {
             decimal mutlak = Math.Abs(deger);
 
             if (mutlak >= 10m)
             {
-                return Math.Round(deger, MidpointRounding.AwayFromZero).ToString("N0", Kultur);
+                return Math.Round(deger, MidpointRounding.AwayFromZero).ToString("N0", Culture(language));
             }
 
-            return Math.Round(deger, 1, MidpointRounding.AwayFromZero).ToString("0.#", Kultur);
+            return Math.Round(deger, 1, MidpointRounding.AwayFromZero).ToString("0.#", Culture(language));
         }
 
-        private static CultureInfo KulturCoz()
-        {
-            try
-            {
-                return CultureInfo.GetCultureInfo("tr-TR");
-            }
-            catch (Exception ex)
-            {
-                Trace.TraceWarning(YoraSabitler.LOG_ONEKI_AI +
-                    " tr-TR kulturu bulunamadi, Invariant kullaniliyor: " + ex.Message);
-                return CultureInfo.InvariantCulture;
-            }
-        }
     }
 }

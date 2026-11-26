@@ -18,6 +18,9 @@ namespace OBSbbs
         private static readonly ResourceManager Resources = new ResourceManager("OBSbbs.Localization.Strings", typeof(Ui).Assembly);
         private static readonly Lazy<Dictionary<string, string>> TurkishKeys = new Lazy<Dictionary<string, string>>(
             () => LocalizedEntries().Where(entry => !entry.Key.StartsWith("MessageFormat.", StringComparison.Ordinal) &&
+                !entry.Key.StartsWith("Yeda", StringComparison.Ordinal) &&
+                !entry.Key.StartsWith("Yaza", StringComparison.Ordinal) &&
+                !entry.Key.StartsWith("Yora", StringComparison.Ordinal) &&
                 !entry.Key.StartsWith("Activity.", StringComparison.Ordinal))
                 .GroupBy(entry => entry.Value, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First().Key, StringComparer.Ordinal));
@@ -51,7 +54,17 @@ namespace OBSbbs
 
         public static string Text(string key)
         {
-            return Resources.GetString(key, Language == "tr" ? Turkish : CultureInfo.InvariantCulture) ?? key;
+            return Text(key, Language);
+        }
+
+        internal static string Text(string key, string language)
+        {
+            return Resources.GetString(key, language == "tr" ? Turkish : CultureInfo.InvariantCulture) ?? key;
+        }
+
+        public static string Code(string prefix, string code, string fallback)
+        {
+            return Resources.GetString(prefix + code, Language == "tr" ? Turkish : CultureInfo.InvariantCulture) ?? fallback;
         }
 
         public static string Format(string key, params object[] values)
@@ -117,10 +130,12 @@ namespace OBSbbs
             return HttpUtility.JavaScriptStringEncode(prefix + Text(key) + suffix, addDoubleQuotes: true);
         }
 
-        public static string ScriptMessages()
+        public static string ScriptMessages(string prefix = "Script.")
         {
-            return Json.Encode(LocalizedEntries().Where(entry => entry.Key.StartsWith("Script.", StringComparison.Ordinal))
-                .ToDictionary(entry => entry.Key.Substring("Script.".Length), entry => Text(entry.Key)));
+            string language = Language;
+            return Json.Encode(LocalizedEntries().Where(entry => entry.Key.StartsWith(prefix, StringComparison.Ordinal))
+                .ToDictionary(entry => entry.Key.Substring(prefix.Length), entry => Text(entry.Key, language)))
+                .Replace("<", "\\u003c");
         }
 
         private static IEnumerable<KeyValuePair<string, string>> LocalizedEntries()

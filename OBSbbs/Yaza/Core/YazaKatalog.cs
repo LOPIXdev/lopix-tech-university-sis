@@ -155,8 +155,7 @@ namespace OBSbbs.Yaza.Core
                 if (string.IsNullOrWhiteSpace(anahtar))
                 {
                     return YazaDogrulamaSonucu.Hata("KATALOG_DISI",
-                        "Hangi iş kuralını değiştirmek istediğinizi anlayamadım. " +
-                        "Lütfen biraz daha açık belirtir misiniz?");
+                        Ui.Text("Yaza.CatalogRejected"));
                 }
 
                 // 2) Katalogda var mı?
@@ -164,8 +163,7 @@ namespace OBSbbs.Yaza.Core
                 if (tanim == null)
                 {
                     return YazaDogrulamaSonucu.Hata("KATALOG_DISI",
-                        "Bu işlem yetki sınırlarımın dışında. Yalnızca sistem yöneticisi " +
-                        "tarafından bana açıkça izin verilen iş kurallarını değiştirebilirim.");
+                        Ui.Text("Yaza.CatalogRejected"));
                 }
 
                 string ham = (yeniDeger ?? string.Empty).Trim();
@@ -179,8 +177,7 @@ namespace OBSbbs.Yaza.Core
                     if (!int.TryParse(ham, NumberStyles.Integer, CultureInfo.InvariantCulture, out sayi))
                     {
                         return YazaDogrulamaSonucu.Hata("TIP_HATASI",
-                            tanim.Baslik + " için sayı biçiminde bir değer gerekiyor. " +
-                            "\"" + ham + "\" bir sayıya benzemiyor.");
+                            Ui.Format("Yaza.NumberRequired", YazaUi.Setting(tanim.Anahtar, tanim.Baslik), ham));
                     }
 
                     int alt;
@@ -203,8 +200,7 @@ namespace OBSbbs.Yaza.Core
                     if (mantik == null)
                     {
                         return YazaDogrulamaSonucu.Hata("TIP_HATASI",
-                            tanim.Baslik + " yalnızca açık ya da kapalı olabilir. " +
-                            "\"" + ham + "\" değerini anlayamadım.");
+                            Ui.Format("Yaza.BooleanRequired", YazaUi.Setting(tanim.Anahtar, tanim.Baslik), ham));
                     }
 
                     normalize = mantik.Value ? "true" : "false";
@@ -215,8 +211,7 @@ namespace OBSbbs.Yaza.Core
                     if (!TarihCoz(ham, out tarih))
                     {
                         return YazaDogrulamaSonucu.Hata("TIP_HATASI",
-                            tanim.Baslik + " için geçerli bir tarih gerekiyor. " +
-                            "\"" + ham + "\" bir tarihe benzemiyor.");
+                            Ui.Format("Yaza.DateRequired", YazaUi.Setting(tanim.Anahtar, tanim.Baslik), ham));
                     }
 
                     DateTime altTarih;
@@ -243,8 +238,7 @@ namespace OBSbbs.Yaza.Core
                 if (AyniDegerMi(tip, tanim.Deger, normalize))
                 {
                     return YazaDogrulamaSonucu.Hata("AYNI_DEGER",
-                        tanim.Baslik + " zaten \"" + (tanim.Deger ?? string.Empty) + "\" " +
-                        "durumunda. Değiştirilecek bir şey yok.");
+                        Ui.Format("Yaza.ValueUnchanged", YazaUi.Setting(tanim.Anahtar, tanim.Baslik), tanim.Deger));
                 }
 
                 // 6) Her şey geçti
@@ -256,8 +250,7 @@ namespace OBSbbs.Yaza.Core
                                "(anahtar=" + anahtar + ").", ex);
 
                 return YazaDogrulamaSonucu.Hata("TIP_HATASI",
-                    "İsteğinizi işlerken beklenmedik bir sorun oluştu. " +
-                    "Lütfen değeri kontrol edip yeniden deneyin.");
+                    Ui.Text("Yaza.ValueRejected"));
             }
         }
 
@@ -355,9 +348,7 @@ namespace OBSbbs.Yaza.Core
             string max = string.IsNullOrWhiteSpace(tanim.MaxDeger) ? "?" : tanim.MaxDeger.Trim();
 
             return YazaDogrulamaSonucu.Hata("SINIR_ASIMI",
-                tanim.Baslik + " için izin verilen aralık " + min + " - " + max +
-                ". İstenen değer " + istenenDeger + " bu aralığın dışında olduğu için " +
-                "uygulayamıyorum.");
+                Ui.Format("Yaza.OutsideRange", YazaUi.Setting(tanim.Anahtar, tanim.Baslik), min + " - " + max, istenenDeger));
         }
 
         /// <summary>Metni int'e çözer; boş/geçersizse false döner.</summary>

@@ -169,6 +169,7 @@
     <Compile Include="Helpers\GradeScoreBinder.cs" />
     <Compile Include="Localization\Ui.cs" />
     <Compile Include="Localization\UiAnnotations.cs" />
+    <Compile Include="Yaza\Models\YazaUi.cs" />
     <Compile Include="Controllers\NotGirisController.cs" />
     <Compile Include="Controllers\OgrenciController.cs" />
     <Compile Include="Controllers\OgrenciDersController.cs" />

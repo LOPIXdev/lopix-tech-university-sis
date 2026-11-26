@@ -42,13 +42,13 @@
                 font-size:12px;line-height:38px;white-space:nowrap;">
         <span style="display:flex;align-items:center;gap:7px;flex:0 0 auto;font-weight:700;letter-spacing:0.5px;">
             <span aria-hidden="true">⚠</span>
-            <span>TEST ORTAMI AKTİF</span>
+            <span>@Ui.Text("Yaza.TESTENVIRONMENTACTIVE")</span>
         </span>
         <span style="flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;text-align:center;">
-            @baslik: @eskiDeger → @yeniDeger (geçici) — veritabanına yazılmadı
+            @Ui.Format("Yaza.SandboxBanner", OBSbbs.Yaza.Models.YazaUi.Setting(anahtar, baslik), eskiDeger, yeniDeger)
         </span>
         <span style="flex:0 0 auto;font-weight:700;">
-            Kalan: <span id="yaza-sandbox-bandi-sayac">@FormatSaniye(kalanSaniye)</span>
+            @Ui.Text("Yaza.TimeRemaining") <span id="yaza-sandbox-bandi-sayac">@FormatSaniye(kalanSaniye)</span>
         </span>
     </div>
     <script>

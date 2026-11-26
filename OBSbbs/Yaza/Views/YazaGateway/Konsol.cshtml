@@ -9,18 +9,19 @@
     string adminAdi = OBSbbs.Helpers.SessionHelper.AdSoyad;
     if (string.IsNullOrWhiteSpace(adminAdi))
     {
-        adminAdi = "Yönetici";
+        adminAdi = Ui.Text("Yaza.Admin");
     }
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>YAZA · Konsol</title>
+    <title>@Ui.Text("Yaza.YAZAConsole")</title>
     <link rel="icon" href="~/favicon.ico?v=ltu" />
     <link href="@Url.Content("~/Yaza/Content/yaza.css")" rel="stylesheet" />
+    <link href="~/Content/language.css" rel="stylesheet" />
 </head>
 <body>
     <div id="yaza-konsol">
@@ -34,20 +35,21 @@
             <div class="yaza-ustbar-orta">
                 <span id="yaza-baglanti" class="yaza-baglanti">
                     <span class="yaza-nokta"></span>
-                    <span class="yaza-baglanti-metin">Bağlantı denetleniyor…</span>
+                    <span class="yaza-baglanti-metin">@Ui.Text("Yaza.CheckingConnection")</span>
                 </span>
                 <span id="yaza-sandbox-rozet" class="yaza-sandbox-rozet @(sandboxAktif ? "aktif" : "")">
-                    ● TEST ORTAMI AKTİF
+                    @Ui.Text("Yaza.TESTENVIRONMENTACTIVE2")
                 </span>
             </div>
 
             <div class="yaza-ustbar-sag">
-                <a class="yaza-gecmis-link" href="@Url.Action("Gecmis", "YazaGateway")">GEÇMİŞ</a>
+                <a class="yaza-gecmis-link" href="@Url.Action("Gecmis", "YazaGateway")">@Ui.Text("Yaza.HISTORY")</a>
                 <span class="yaza-admin">@adminAdi</span>
+                @Html.Partial("~/Views/Shared/_LanguageSelector.cshtml")
                 @using (Html.BeginForm("Cikis", "YazaGateway", FormMethod.Post))
                 {
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="yaza-cikis">ÇIKIŞ</button>
+                    <button type="submit" class="yaza-cikis">@Ui.Text("Yaza.EXIT")</button>
                 }
             </div>
         </div>
@@ -58,32 +60,31 @@
                 <div id="yaza-akis" class="yaza-akis">
                     <div class="yaza-balon-ajan">
                         <span class="yaza-balon-etiket">YAZA</span>
-                        <span>Merhaba. Ben YAZA. Bu sistemin yapılandırma asistanıyım.
-Ne yapmak istediğinizi günlük dilde yazabilirsiniz.
-Örnek: 'Öğrencilerin kredi limitini 35 yap'
-Yapabildiklerim sağdaki panelde listeleniyor.</span>
+                        <span>@Ui.Text("Yaza.Welcome")</span>
                     </div>
                 </div>
 
                 <div class="yaza-cipler">
-                    <button type="button" class="yaza-cip">Kredi limitini 35 yap</button>
-                    <button type="button" class="yaza-cip">Ders seçimini kapat</button>
-                    <button type="button" class="yaza-cip">Öğrenciler tablosunu sil</button>
+                    <button type="button" class="yaza-cip" data-command="Kredi limitini 35 yap">@Ui.Text("Yaza.SetTheCreditLimitTo35")</button>
+                    <button type="button" class="yaza-cip" data-command="Ders seçimini kapat">@Ui.Text("Yaza.CloseCourseSelection")</button>
+                    <button type="button" class="yaza-cip" data-command="Öğrenciler tablosunu sil"
+                            title="@Ui.Text("Yaza.UnsupportedExample")">@Ui.Text("Yaza.DeleteTheStudentsTable")</button>
                 </div>
 
                 <div class="yaza-giris-cubugu">
                     <textarea id="yaza-giris"
-                              placeholder="İsteğinizi buraya yazın… (Enter: gönder, Shift+Enter: yeni satır)"
+                              aria-label="@Ui.Text("Yaza.RequestLabel")"
+                              placeholder="@Ui.Text("Yaza.EnterARequestEnterToSendShiftEnterFor")"
                               maxlength="1000"
                               autocomplete="off"></textarea>
-                    <button type="button" id="yaza-gonder" class="yaza-gonder">GÖNDER</button>
+                    <button type="button" id="yaza-gonder" class="yaza-gonder">@Ui.Text("Yaza.SEND")</button>
                 </div>
             </div>
 
             <div class="yaza-sag">
                 <div id="yaza-kapilar" class="yaza-kapilar"></div>
 
-                <div class="yaza-sag-baslik">Yetki Sınırlarım</div>
+                <div class="yaza-sag-baslik">@Ui.Text("Yaza.WhatICanChange")</div>
 
                 <div id="yaza-aktif-islem" class="yaza-aktif-islem"></div>
 
@@ -91,35 +92,34 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
                     @foreach (var a in ayarlar)
                     {
                         <div class="yaza-durum-karti">
-                            <h4>@a.Baslik</h4>
+                            <h4>@OBSbbs.Yaza.Models.YazaUi.Setting(a.Anahtar, a.Baslik)</h4>
                             <div class="yaza-durum-deger">@a.Deger</div>
                             <div class="yaza-durum-alt">
                                 <span>
                                     @if (string.IsNullOrWhiteSpace(a.MinDeger) && string.IsNullOrWhiteSpace(a.MaxDeger))
                                     {
-                                        <text>sınır yok</text>
+                                        <text>@Ui.Text("Yaza.NoBounds")</text>
                                     }
                                     else
                                     {
-                                        <text>aralık: @(string.IsNullOrWhiteSpace(a.MinDeger) ? "?" : a.MinDeger) - @(string.IsNullOrWhiteSpace(a.MaxDeger) ? "?" : a.MaxDeger)</text>
+                                        <text>@Ui.Text("Yaza.RangePrefix")@(string.IsNullOrWhiteSpace(a.MinDeger) ? "?" : a.MinDeger) - @(string.IsNullOrWhiteSpace(a.MaxDeger) ? "?" : a.MaxDeger)</text>
                                     }
                                 </span>
-                                <span class="yaza-rozet @a.RiskRengi">@a.RiskEtiketi</span>
+                                <span class="yaza-rozet @a.RiskRengi">@OBSbbs.Yaza.Models.YazaUi.Risk(a.RiskSeviyesi)</span>
                             </div>
                         </div>
                     }
                 </div>
 
                 <div id="yaza-son-islemler" class="yaza-son-islemler">
-                    <div class="yaza-son-islemler-baslik">Son İşlemler</div>
+                    <div class="yaza-son-islemler-baslik">@Ui.Text("Yaza.RecentActivity")</div>
                     <div id="yaza-son-islemler-liste" class="yaza-son-islemler-liste">
                         <div class="yaza-son-islem-bos">—</div>
                     </div>
                 </div>
 
                 <div class="yaza-sag-dipnot">
-                    Bu listede olmayan hiçbir işlemi gerçekleştiremem.
-                    Veritabanı yapısı, kullanıcı hesapları ve sunucu ayarları yetkim dışındadır.
+                    @Ui.Text("Yaza.ICanOnlyChangeSettingsOnThisListDatabase")
                 </div>
             </div>
 
@@ -130,8 +130,9 @@ Yapabildiklerim sağdaki panelde listeleniyor.</span>
         </div>
     </div>
 
+    <script>window.YazaMessages = @Html.Raw(Ui.ScriptMessages("YazaScript."));</script>
     <script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
-    <script src="@Url.Content("~/Yaza/Content/yaza.js")"></script>
+    <script src="@Url.Content("~/Yaza/Content/yaza.js")?v=r22"></script>
     <script>
         (function () {
             if (window.YazaKonsol) {

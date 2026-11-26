@@ -175,7 +175,8 @@
     function duraklatBtnGuncelle() {
         if (!duraklatBtn) { return; }
         duraklatBtn.setAttribute("aria-pressed", state.duraklatildi ? "true" : "false");
-        duraklatBtn.title = state.duraklatildi ? "Akışı devam ettir" : "Akışı duraklat";
+        duraklatBtn.title = state.duraklatildi ? window.YedaMessages.ResumeStream : window.YedaMessages.PauseStream;
+        duraklatBtn.setAttribute("aria-label", duraklatBtn.title);
     }
 
     function duraklatToggle() {
@@ -300,7 +301,7 @@
             if (!bosEl) {
                 var li = document.createElement("li");
                 li.className = "yeda-panel-bos";
-                li.textContent = "Henüz telemetri kaydı yok.";
+                li.textContent = window.YedaMessages.NoTelemetryEventsYet;
                 listeEl.appendChild(li);
             }
         } else if (bosEl) {

@@ -41,36 +41,38 @@
 
         <aside id="yeda-telemetri-panel">
             <button type="button" class="yeda-tutamak" id="yeda-tutamak"
-                    aria-label="Telemetri panelini ac/kapat" aria-expanded="false">
-                <span class="yeda-tutamak-metin">TELEMETRİ</span>
+                    aria-label="@Ui.Text("Yeda.ToggleTelemetryPanel")" aria-expanded="false">
+                <span class="yeda-tutamak-metin">@Ui.Text("Yeda.TELEMETRY")</span>
                 <span class="yeda-tutamak-rozet" id="yeda-tutamak-rozet">0</span>
             </button>
 
             <header class="yeda-panel-baslik">
                 <div>
-                    <span class="yeda-panel-ad">YEDA Telemetri</span>
+                    <span class="yeda-panel-ad">@Ui.Text("Yeda.YEDATelemetry")</span>
                     <span class="yeda-panel-meta">
                         <span class="yeda-mono" id="yeda-panel-seans">@YedaSeans.MevcutId()</span>
-                        · <span id="yeda-panel-sayac">0</span> kayıt
+                        · <span id="yeda-panel-sayac">0</span> @Ui.Text("Yeda.Events")
                     </span>
                 </div>
                 <div class="yeda-panel-eylemler">
                     <button type="button" class="yeda-icon-btn" id="yeda-btn-duraklat"
-                            aria-pressed="false" title="Akışı duraklat">
+                            aria-pressed="false" aria-label="@Ui.Text("Yeda.PauseStream")" title="@Ui.Text("Yeda.PauseStream")">
                         <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                         <span class="yeda-bekleyen-rozet" id="yeda-bekleyen-rozet" hidden>0</span>
                     </button>
-                    <button type="button" class="yeda-icon-btn" id="yeda-btn-temizle" title="Listeyi temizle">
+                    <button type="button" class="yeda-icon-btn" id="yeda-btn-temizle"
+                            aria-label="@Ui.Text("Yeda.ClearList")" title="@Ui.Text("Yeda.ClearList")">
                         <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
                     </button>
-                    <button type="button" class="yeda-icon-btn" id="yeda-btn-kapat" title="Paneli kapat">
+                    <button type="button" class="yeda-icon-btn" id="yeda-btn-kapat"
+                            aria-label="@Ui.Text("Yeda.ClosePanel")" title="@Ui.Text("Yeda.ClosePanel")">
                         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
             </header>
 
             <div class="yeda-oturum-bitti" id="yeda-oturum-bitti" hidden>
-                Oturum sona erdi. Sayfayı yenileyip tekrar giriş yapın.
+                @Ui.Text("Yeda.TheSessionHasEndedReloadThePageAndSign")
             </div>
 
             <ul class="yeda-panel-liste" id="yeda-panel-liste"></ul>
@@ -80,6 +82,7 @@
         <div id="yeda-json-modal"></div>
     </div>
 
+    <script>window.YedaMessages = @Html.Raw(Ui.ScriptMessages("YedaScript."));</script>
     <script src="@Url.Content("~/Yeda/Scripts/yeda-telemetry.js")?v=@yedaSurum" defer></script>
     <script src="@Url.Content("~/Yeda/Scripts/yeda-json-view.js")?v=@yedaSurum" defer></script>
     <script src="@Url.Content("~/Yeda/Scripts/yeda-assistant.js")?v=@yedaSurum" defer></script>

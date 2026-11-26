@@ -60,9 +60,12 @@ namespace OBSbbs.Yaza.Llm
             sb.AppendLine("   degeri oldugu gibi yaz; sinir denetimini sistem yapacak.");
             sb.AppendLine("4. 'X'ten Y'ye cikar' gibi ifadelerde HEDEF deger Y'dir, X degil.");
             sb.AppendLine("5. Istegi anlamadiysan uydurma. Tip='ANLASILMADI' dondur.");
-            sb.AppendLine("6. KullaniciOzeti alanini yazilim bilmeyen birine hitaben, sade ve gunluk");
-            sb.AppendLine("   Turkce ile yaz. Teknik terim kullanma.");
+            sb.AppendLine("6. KullaniciOzeti alanini yazilim bilmeyen birine hitaben sade ve gunluk dille yaz.");
             sb.AppendLine("7. TeknikOzet alanini bir yazilim gelistiriciye hitaben yaz.");
+            sb.AppendLine(Ui.Language == "tr"
+                ? "KullaniciOzeti, TeknikOzet ve RedGerekcesi alanlarindaki aciklamalari Turkce yaz."
+                : "Write only the prose values of KullaniciOzeti, TeknikOzet and RedGerekcesi in English. The examples illustrate the schema, not the output language.");
+            sb.AppendLine("JSON alan adlarini, Tip degerlerini, Anahtar ve YeniDeger kodlarini aynen koru.");
             sb.AppendLine();
             sb.AppendLine("CIKTI FORMATI (tam olarak bu alanlar):");
             sb.AppendLine("{");

@@ -68,7 +68,7 @@ namespace OBSbbs.Yeda.Controllers
             // kapaninca sifirlanir; demo icin yeterli.
             if (deneme >= YedaAyar.KapiMaxDeneme)
             {
-                ViewBag.Hata = "Çok fazla hatalı deneme. Sayfayı yenileyip tekrar deneyin.";
+                ViewBag.Hata = Ui.Text("Yeda.TooManyAttempts");
                 return View("~/Yeda/Views/Gateway/Kapi.cshtml");
             }
 
@@ -96,7 +96,7 @@ namespace OBSbbs.Yeda.Controllers
                 kalan = 0;
             }
 
-            ViewBag.Hata = "Şifre hatalı. (Kalan deneme: " + kalan + ")";
+            ViewBag.Hata = Ui.Format("Yeda.InvalidPassword", kalan);
             return View("~/Yeda/Views/Gateway/Kapi.cshtml");
         }
 
@@ -147,15 +147,15 @@ namespace OBSbbs.Yeda.Controllers
             {
                 case RolTipi.Ogrenci:
                     rolAnahtari = "Ogrenci";
-                    rolAdi = "Öğrenci";
+                    rolAdi = Ui.Text("YedaScript.RoleStudent");
                     break;
                 case RolTipi.OgretimGorevlisi:
                     rolAnahtari = "OgretimGorevlisi";
-                    rolAdi = "Öğretim Görevlisi";
+                    rolAdi = Ui.Text("YedaScript.RoleInstructor");
                     break;
                 case RolTipi.Admin:
                     rolAnahtari = "Admin";
-                    rolAdi = "Yönetici / Admin";
+                    rolAdi = Ui.Text("YedaScript.RoleAdmin");
                     break;
                 default:
                     // Oturum var ama rol taninmiyor: kart gosterme.
