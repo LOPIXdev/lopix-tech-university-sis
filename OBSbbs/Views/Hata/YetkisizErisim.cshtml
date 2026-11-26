@@ -1,5 +1,5 @@
 ﻿@{
-    ViewBag.Title = "403 - Yetkisiz Erişim";
+    ViewBag.Title = Ui.Text("Text403AccessDenied");
 }
 
 <div class="ydcu-hata-sahne">
@@ -9,15 +9,14 @@
         </div>
 
         <div class="ydcu-hata-kod uyari">403</div>
-        <h1 class="ydcu-hata-baslik">Erişim İzniniz Yok</h1>
+        <h1 class="ydcu-hata-baslik">@Ui.Text("YouDoNotHaveAccess")</h1>
         <p class="ydcu-hata-aciklama">
-            Bu sayfayı görüntülemek veya bu işlemi gerçekleştirmek için gerekli yetki rolüne
-            sahip değilsiniz. Bu erişim denemesi güvenlik amacıyla kayıt altına alınmıştır.
+            @Ui.Text("YourRoleDoesNotHavePermissionToView")
         </p>
 
         <div class="ydcu-hata-butonlar">
-            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
-            <a href="@Url.Action("Giris", "Hesap")" class="btn btn-outline-primary px-4">Giriş Ekranına Dön</a>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">@Ui.Text("BackToHome")</a>
+            <a href="@Url.Action("Giris", "Hesap")" class="btn btn-outline-primary px-4">@Ui.Text("BackToSignIn")</a>
         </div>
     </div>
 </div>

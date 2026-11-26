@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
@@ -130,6 +131,9 @@ namespace OBSbbs.Controllers
         [AjaxValidateAntiForgeryToken]
         public JsonResult Kaydet(int dersId, List<NotKayitSatiri> satirlar)
         {
+            if (ModelState.Any(field => field.Key.EndsWith("." + nameof(NotKayitSatiri.Puan), StringComparison.Ordinal) && field.Value.Errors.Count > 0))
+                return Json(new { Basarili = false, Mesaj = Ui.Text("InvalidGradeScore") });
+
             int kullaniciId = SessionHelper.KullaniciID;
             int rolId = SessionHelper.RolID;
 
@@ -141,7 +145,7 @@ namespace OBSbbs.Controllers
                 Response.TrySkipIisCustomErrors = true;
             }
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // FXB4.8 — Mühürlemeden ÖNCE ne olacağını gösterir. Salt okuma, GET yeterlidir.
@@ -159,7 +163,10 @@ namespace OBSbbs.Controllers
                 Response.TrySkipIisCustomErrors = true;
             }
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, Veri = sonuc.Veri }, JsonRequestBehavior.AllowGet);
+            if (sonuc.Veri != null)
+                sonuc.Veri.Engeller = sonuc.Veri.Engeller.Select(Ui.Message).ToList();
+
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj), Veri = sonuc.Veri }, JsonRequestBehavior.AllowGet);
         }
 
         // Dersi mühürler (geri dönülemez). Başarılı mühür sonrası GNO güncellemesi AYRI adımda,
@@ -181,7 +188,7 @@ namespace OBSbbs.Controllers
                     Response.TrySkipIisCustomErrors = true;
                 }
 
-                return Json(new { Basarili = false, Mesaj = sonuc.Mesaj });
+                return Json(new { Basarili = false, Mesaj = Ui.Message(sonuc.Mesaj) });
             }
 
             // Mühür başarıyla atıldı. GNO adımı burada başarısız olsa bile mühürleme
@@ -192,7 +199,7 @@ namespace OBSbbs.Controllers
             if (!gnoSonucu.Basarili)
                 uyari = "Notlar mühürlendi ancak bazı öğrencilerin ortalaması güncellenemedi. Admin panelinden yeniden hesaplama yapılabilir.";
 
-            return Json(new { Basarili = true, Mesaj = sonuc.Mesaj, Uyari = uyari });
+            return Json(new { Basarili = true, Mesaj = Ui.Message(sonuc.Mesaj), Uyari = Ui.Message(uyari) });
         }
     }
 }

@@ -1,6 +1,6 @@
 @model List<OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel>
 @{
-    ViewBag.Title = "Mezuniyet Denetimi";
+    ViewBag.Title = Ui.Text("GraduationEligibilityCheck");
 
     int? seciliBolumId = ViewBag.SeciliBolumId as int?;
     int sayfa = ViewBag.Sayfa is int ? (int)ViewBag.Sayfa : 1;
@@ -22,7 +22,7 @@
     Func<OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel, string> rozMetinBul = m =>
     {
         if (m.MezunOlabilirMi) { return "Mezun Olabilir"; }
-        if (m.DenetlenemeyenVar) { return "Kısmen Denetlendi"; }
+        if (m.DenetlenemeyenVar) { return Ui.Text("PartiallyAssessed"); }
         int eksik = m.Kriterler == null ? 0 : m.Kriterler.Count(k => k.Saglandi.HasValue && !k.Saglandi.Value);
         return eksik > 0 ? (eksik + " Kriter Eksik") : "Kriter Eksik";
     };
@@ -36,12 +36,12 @@
     <div class="card border-0 shadow-sm mb-3 ydmd-toolbar-kart">
         <div class="card-body p-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
             <div>
-                <h1 class="h4 font-weight-bold text-dark mb-1">Mezuniyet Denetimi</h1>
-                <p class="text-muted small mb-0">Bir bölümdeki aktif öğrencilerin mezuniyet koşullarının ön denetimi (salt okunur).</p>
+                <h1 class="h4 font-weight-bold text-dark mb-1">@Ui.Text("GraduationEligibilityCheck")</h1>
+                <p class="text-muted small mb-0">@Ui.Text("APreliminaryReadOnlyCheckOfGraduationRequirements")</p>
             </div>
             <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center ydmd-geri-btn">
                 <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-                <span>Öğrenciler</span>
+                <span>@Ui.Text("Students")</span>
             </a>
         </div>
     </div>
@@ -52,19 +52,19 @@
             <form method="get" action="@Url.Action("MezuniyetDenetim", "AdminOgrenci")" class="m-0" id="mezDenetimForm">
                 <div class="d-flex flex-column flex-md-row align-items-md-end gap-2 ydmd-filtre-satir">
                     <div class="ydmd-filtre-alan mr-sm-2">
-                        <div class="ydcu-filtre-mikro-baslik">BÖLÜM</div>
+                        <div class="ydcu-filtre-mikro-baslik">@Ui.Text("Department2")</div>
                         <div class="ydcu-filtre-kapsul-input">
                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" /></svg>
-                            @Html.DropDownList("bolumId", (IEnumerable<SelectListItem>)ViewBag.BolumlerListesi, "--- Bölüm seçiniz ---",
+                            @Html.DropDownList("bolumId", (IEnumerable<SelectListItem>)ViewBag.BolumlerListesi, Ui.Text("SelectADepartment3"),
                                 new { @class = "ydcu-kapsul-alan", id = "mezBolumId" })
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center ydmd-denetle-btn ml-md-2" id="mezDenetleBtn">
                         <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                        <span>Denetle</span>
+                        <span>@Ui.Text("CheckEligibility")</span>
                     </button>
                     <span id="mezYukleniyor" class="text-muted ydmd-yukleniyor" style="display:none;">
-                        Denetleniyor, bu işlem birkaç saniye sürebilir…
+                        @Ui.Text("CheckingEligibilityThisMightTakeAFewSeconds")
                     </span>
                 </div>
             </form>
@@ -77,8 +77,8 @@
             <div class="ydmd-bos-ikon">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></svg>
             </div>
-            <h2 class="ydmd-bos-baslik">Denetim için bölüm seçiniz</h2>
-            <p class="ydmd-bos-metin">Yukarıdan bir bölüm seçip “Denetle” butonuna bastığınızda, o bölümdeki aktif öğrencilerin mezuniyet koşulları listelenir.</p>
+            <h2 class="ydmd-bos-baslik">@Ui.Text("SelectADepartmentToCheck")</h2>
+            <p class="ydmd-bos-metin">@Ui.Text("SelectADepartmentAboveAndChooseCheckEligibility")</p>
         </div>
     }
     else if (liste.Count == 0)
@@ -87,8 +87,8 @@
             <div class="ydmd-bos-ikon">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
             </div>
-            <h2 class="ydmd-bos-baslik">Denetlenecek öğrenci yok</h2>
-            <p class="ydmd-bos-metin">Bu bölümde (bu sayfada) denetlenecek aktif öğrenci bulunmuyor.</p>
+            <h2 class="ydmd-bos-baslik">@Ui.Text("NoStudentsToAssess")</h2>
+            <p class="ydmd-bos-metin">@Ui.Text("ThereAreNoActiveStudentsToAssessIn")</p>
         </div>
     }
     else
@@ -98,10 +98,9 @@
                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
             </div>
             <div class="ydmd-ozet-metin">
-                Bölümde <strong>@toplamOgrenci</strong> aktif öğrenci,
-                bu sayfadaki <strong>@liste.Count</strong> öğrenciden <strong>@saglayanSayisi</strong> tanesi mezuniyet koşullarını sağlıyor.
+                @Ui.Text("TheDepartmentHas") <strong>@toplamOgrenci</strong> @Ui.Text("ActiveStudents2") <strong>@liste.Count</strong> @Ui.Text("StudentsOnThisPage") <strong>@saglayanSayisi</strong> @Ui.Text("MeetTheGraduationRequirements")
                 <span class="d-block text-muted mt-1" style="font-size:.78rem;">
-                    Bu ekran bilgilendirme amaçlıdır; resmi mezuniyet kararı öğrenci işleri tarafından verilir.
+                    @Ui.Text("ThisScreenIsForInformationStudentAffairsMakes")
                 </span>
             </div>
         </div>
@@ -112,14 +111,14 @@
                 <table class="table table-hover align-middle mb-0 ydmd-tablo">
                     <thead class="ydcu-tablo-baslik-kurumsal">
                         <tr>
-                            <th class="border-top-0">ÖĞRENCİ NO</th>
-                            <th class="border-top-0">AD SOYAD</th>
-                            <th class="border-top-0 text-center" style="width:80px;">SINIF</th>
-                            <th class="border-top-0 text-center" style="width:90px;">GNO</th>
-                            <th class="border-top-0 text-center" style="width:140px;">KAZANILAN AKTS</th>
-                            <th class="border-top-0 text-center" style="width:90px;">ALTTAN</th>
-                            <th class="border-top-0" style="width:180px;">DURUM</th>
-                            <th class="border-top-0 text-right pr-4" style="width:100px;">İŞLEM</th>
+                            <th class="border-top-0">@Ui.Text("StudentNo2")</th>
+                            <th class="border-top-0">@Ui.Text("FullName")</th>
+                            <th class="border-top-0 text-center" style="width:80px;">@Ui.Text("Year")</th>
+                            <th class="border-top-0 text-center" style="width:90px;">@Ui.Text("CumulativeGpa3")</th>
+                            <th class="border-top-0 text-center" style="width:140px;">@Ui.Text("EctsCreditsEarned")</th>
+                            <th class="border-top-0 text-center" style="width:90px;">@Ui.Text("RetakeRequired")</th>
+                            <th class="border-top-0" style="width:180px;">@Ui.Text("Status")</th>
+                            <th class="border-top-0 text-right pr-4" style="width:100px;">@Ui.Text("Action")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -129,7 +128,7 @@
                             <tr>
                                 <td class="font-weight-bold text-dark">@m.OgrenciNo</td>
                                 <td class="text-dark">@m.AdSoyad</td>
-                                <td class="text-center text-secondary">@(m.Sinif.HasValue ? m.Sinif.Value + ". Sınıf" : "—")</td>
+                                <td class="text-center text-secondary">@(m.Sinif.HasValue ? m.Sinif.Value + Ui.Text("Year6") : "—")</td>
                                 <td class="text-center">
                                     @if (m.Gno.HasValue)
                                     {
@@ -153,7 +152,7 @@
                                 </td>
                                 <td><span class="badge @rozSinifBul(m) ydmd-durum-rozet">@rozMetinBul(m)</span></td>
                                 <td class="text-right pr-4">
-                                    <a href="@Url.Action("MezuniyetDetay", "AdminOgrenci", new { id = m.OgrenciID })" class="btn btn-sm btn-outline-danger ydmd-detay-btn">Detay</a>
+                                    <a href="@Url.Action("MezuniyetDetay", "AdminOgrenci", new { id = m.OgrenciID })" class="btn btn-sm btn-outline-danger ydmd-detay-btn">@Ui.Text("Details")</a>
                                 </td>
                             </tr>
                         }
@@ -174,9 +173,9 @@
                         <div class="ydmd-satir-meta">
                             <span class="text-muted">@m.OgrenciNo</span>
                             <span class="ydmd-ayrac">·</span>
-                            <span class="text-muted">Sınıf: @(m.Sinif.HasValue ? m.Sinif.Value.ToString() : "—")</span>
+                            <span class="text-muted">@Ui.Text("Year7") @(m.Sinif.HasValue ? m.Sinif.Value.ToString() : "—")</span>
                             <span class="ydmd-ayrac">·</span>
-                            <span class="text-muted">GNO:</span>
+                            <span class="text-muted">@Ui.Text("CumulativeGpa4")</span>
                             @if (m.Gno.HasValue)
                             {
                                 <span class="@(gnoIyi ? "text-success" : "text-danger") font-weight-bold">@m.Gno.Value.ToString("0.00")</span>
@@ -186,18 +185,18 @@
                                 <span class="text-muted">—</span>
                             }
                             <span class="ydmd-ayrac">·</span>
-                            <span class="text-muted">AKTS:</span>
+                            <span class="text-muted">@Ui.Text("EctsCredits")</span>
                             <span class="text-dark">@m.KazanilanAkts/@gerekenAktsM</span>
                             @if (m.AlttanDersSayisi > 0)
                             {
                                 <span class="ydmd-ayrac">·</span>
-                                <span class="text-danger font-weight-bold">@m.AlttanDersSayisi Alttan</span>
+                                <span class="text-danger font-weight-bold">@m.AlttanDersSayisi @Ui.Text("RetakeRequired2")</span>
                             }
                         </div>
                     </div>
                     <div class="ydmd-satir-sag d-flex flex-column align-items-end flex-shrink-0">
                         <span class="badge @rozSinifBul(m) ydmd-durum-rozet">@rozMetinBul(m)</span>
-                        <a href="@Url.Action("MezuniyetDetay", "AdminOgrenci", new { id = m.OgrenciID })" class="btn btn-sm btn-outline-danger ydmd-detay-btn mt-2">Detay</a>
+                        <a href="@Url.Action("MezuniyetDetay", "AdminOgrenci", new { id = m.OgrenciID })" class="btn btn-sm btn-outline-danger ydmd-detay-btn mt-2">@Ui.Text("Details")</a>
                     </div>
                 </div>
             }
@@ -209,14 +208,14 @@
                 <div>
                     @if (oncekiVar)
                     {
-                        <a href="@Url.Action("MezuniyetDenetim", "AdminOgrenci", new { bolumId = seciliBolumId, sayfa = sayfa - 1 })" class="btn btn-outline-secondary btn-sm">&larr; Önceki</a>
+                        <a href="@Url.Action("MezuniyetDenetim", "AdminOgrenci", new { bolumId = seciliBolumId, sayfa = sayfa - 1 })" class="btn btn-outline-secondary btn-sm">@Ui.Text("Previous")</a>
                     }
                 </div>
-                <span class="text-muted small">Sayfa @sayfa</span>
+                <span class="text-muted small">@Ui.Text("Page") @sayfa</span>
                 <div>
                     @if (sonrakiVar)
                     {
-                        <a href="@Url.Action("MezuniyetDenetim", "AdminOgrenci", new { bolumId = seciliBolumId, sayfa = sayfa + 1 })" class="btn btn-outline-secondary btn-sm">Sonraki &rarr;</a>
+                        <a href="@Url.Action("MezuniyetDenetim", "AdminOgrenci", new { bolumId = seciliBolumId, sayfa = sayfa + 1 })" class="btn btn-outline-secondary btn-sm">@Ui.Text("Next")</a>
                     }
                 </div>
             </div>

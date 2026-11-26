@@ -14,31 +14,31 @@ namespace OBSbbs.Models.ViewModels
     {
         public int SinavID { get; set; }
 
-        [Display(Name = "Ağırlık (%)")]
+        [Display(Name = nameof(UiAnnotations.Weight), ResourceType = typeof(UiAnnotations))]
         public int AgirlikYuzdesi { get; set; }
 
-        [Display(Name = "Puan")]
+        [Display(Name = nameof(UiAnnotations.Score), ResourceType = typeof(UiAnnotations))]
         public decimal? Puan { get; set; }
     }
 
     // Bir öğrencinin bir dersteki hesaplama çıktısı.
     public class HesaplamaSonucu
     {
-        [Display(Name = "Ham Başarı Notu")]
+        [Display(Name = nameof(UiAnnotations.RawGrade4), ResourceType = typeof(UiAnnotations))]
         public decimal? HamBasariNotu { get; set; }
 
         public byte? HarfNotuID { get; set; }
 
-        [Display(Name = "Harf")]
+        [Display(Name = nameof(UiAnnotations.LetterGrade2), ResourceType = typeof(UiAnnotations))]
         public string Harf { get; set; }
 
-        [Display(Name = "Katsayı")]
+        [Display(Name = nameof(UiAnnotations.GradePoints), ResourceType = typeof(UiAnnotations))]
         public decimal? Katsayi { get; set; }
 
-        [Display(Name = "GNO'ya Katılır")]
+        [Display(Name = nameof(UiAnnotations.CountsTowardCumulativeGpa), ResourceType = typeof(UiAnnotations))]
         public bool GnoyaKatilir { get; set; }
 
-        [Display(Name = "Koşullu")]
+        [Display(Name = nameof(UiAnnotations.ConditionalPass3), ResourceType = typeof(UiAnnotations))]
         public bool KosulluMu { get; set; }
 
         // Bileşenlerden en az biri NULL'du; NULL olanlar 0 kabul edilerek hesaplandı.
@@ -48,7 +48,7 @@ namespace OBSbbs.Models.ViewModels
         public bool HicPuanYok { get; set; }
 
         // Çağıran tarafa (ve mühürleme ekranında hocaya) gösterilecek insan okunur açıklama.
-        [Display(Name = "Açıklama")]
+        [Display(Name = nameof(UiAnnotations.Description), ResourceType = typeof(UiAnnotations))]
         public string Aciklama { get; set; }
     }
 
@@ -63,38 +63,38 @@ namespace OBSbbs.Models.ViewModels
     {
         public int DonemID { get; set; }
 
-        [Display(Name = "Dönem")]
+        [Display(Name = nameof(UiAnnotations.Term), ResourceType = typeof(UiAnnotations))]
         public string DonemAd { get; set; }
 
         // O dönemde alınan derslerin toplam kredisi (GNO'ya katılmayanlar dahil).
-        [Display(Name = "Dönem Kredisi")]
+        [Display(Name = nameof(UiAnnotations.TermCredits), ResourceType = typeof(UiAnnotations))]
         public int DonemKredi { get; set; }
 
         // O dönemde BasariliMi == true olan derslerin toplam kredisi.
-        [Display(Name = "Kazanılan Kredi")]
+        [Display(Name = nameof(UiAnnotations.CreditsEarned), ResourceType = typeof(UiAnnotations))]
         public int KazanilanKredi { get; set; }
 
-        [Display(Name = "Dönem AKTS")]
+        [Display(Name = nameof(UiAnnotations.TermEctsCredits), ResourceType = typeof(UiAnnotations))]
         public int DonemAkts { get; set; }
 
-        [Display(Name = "Kazanılan AKTS")]
+        [Display(Name = nameof(UiAnnotations.EctsCreditsEarned3), ResourceType = typeof(UiAnnotations))]
         public int KazanilanAkts { get; set; }
 
         // Dönem not ortalaması. O dönemde GNO'ya katılan ders yoksa null (0 değil).
-        [Display(Name = "ANO")]
+        [Display(Name = nameof(UiAnnotations.TermGpa), ResourceType = typeof(UiAnnotations))]
         public decimal? Ano { get; set; }
 
         // O DÖNEME KADARKİ kümülatif genel not ortalaması (GNO trendi için).
-        [Display(Name = "GNO")]
+        [Display(Name = nameof(UiAnnotations.CumulativeGpa3), ResourceType = typeof(UiAnnotations))]
         public decimal? Gno { get; set; }
 
-        [Display(Name = "Kümülatif Kredi")]
+        [Display(Name = nameof(UiAnnotations.CumulativeCredits), ResourceType = typeof(UiAnnotations))]
         public int KumulatifKredi { get; set; }
 
-        [Display(Name = "Kümülatif AKTS")]
+        [Display(Name = nameof(UiAnnotations.CumulativeEctsCredits), ResourceType = typeof(UiAnnotations))]
         public int KumulatifAkts { get; set; }
 
-        [Display(Name = "Ders Sayısı")]
+        [Display(Name = nameof(UiAnnotations.Courses5), ResourceType = typeof(UiAnnotations))]
         public int DersSayisi { get; set; }
     }
 
@@ -108,15 +108,15 @@ namespace OBSbbs.Models.ViewModels
 
         public int OgrenciID { get; set; }
 
-        [Display(Name = "Güncel GNO")]
+        [Display(Name = nameof(UiAnnotations.CurrentCumulativeGpa), ResourceType = typeof(UiAnnotations))]
         public decimal? GuncelGno { get; set; }
 
-        [Display(Name = "Toplam Kazanılan AKTS")]
+        [Display(Name = nameof(UiAnnotations.TotalEctsCreditsEarned), ResourceType = typeof(UiAnnotations))]
         public int ToplamKazanilanAkts { get; set; }
 
         public List<DonemOzetSonucu> DonemOzetleri { get; set; }
 
-        [Display(Name = "Son Hesaplama")]
+        [Display(Name = nameof(UiAnnotations.LastCalculation), ResourceType = typeof(UiAnnotations))]
         public DateTime? SonHesaplama { get; set; }
     }
 
@@ -132,19 +132,19 @@ namespace OBSbbs.Models.ViewModels
         public int SecimID { get; set; }
         public int OgrenciID { get; set; }
 
-        [Display(Name = "Öğrenci No")]
+        [Display(Name = nameof(UiAnnotations.StudentNo), ResourceType = typeof(UiAnnotations))]
         public string OgrenciNo { get; set; }
 
-        [Display(Name = "Ad Soyad")]
+        [Display(Name = nameof(UiAnnotations.FullName2), ResourceType = typeof(UiAnnotations))]
         public string AdSoyad { get; set; }
 
-        [Display(Name = "Ham Not")]
+        [Display(Name = nameof(UiAnnotations.RawGrade), ResourceType = typeof(UiAnnotations))]
         public decimal? HamNot { get; set; }
 
-        [Display(Name = "Harf")]
+        [Display(Name = nameof(UiAnnotations.LetterGrade2), ResourceType = typeof(UiAnnotations))]
         public string Harf { get; set; }
 
-        [Display(Name = "Katsayı")]
+        [Display(Name = nameof(UiAnnotations.GradePoints), ResourceType = typeof(UiAnnotations))]
         public decimal? Katsayi { get; set; }
 
         // Bazı bileşenleri girilmemiş; mühürlenirse 0 kabul edilecek.
@@ -153,7 +153,7 @@ namespace OBSbbs.Models.ViewModels
         // Hiçbir bileşene girmemiş; GR olarak mühürlenecek.
         public bool HicPuanYok { get; set; }
 
-        [Display(Name = "Açıklama")]
+        [Display(Name = nameof(UiAnnotations.Description), ResourceType = typeof(UiAnnotations))]
         public string Aciklama { get; set; }
     }
 
@@ -168,29 +168,29 @@ namespace OBSbbs.Models.ViewModels
 
         public int DersID { get; set; }
 
-        [Display(Name = "Ders Kodu")]
+        [Display(Name = nameof(UiAnnotations.CourseCode2), ResourceType = typeof(UiAnnotations))]
         public string DersKodu { get; set; }
 
-        [Display(Name = "Ders Adı")]
+        [Display(Name = nameof(UiAnnotations.CourseName), ResourceType = typeof(UiAnnotations))]
         public string DersAd { get; set; }
 
-        [Display(Name = "Dönem")]
+        [Display(Name = nameof(UiAnnotations.Term), ResourceType = typeof(UiAnnotations))]
         public string DonemAd { get; set; }
 
         public List<MuhurOnizlemeSatiri> Satirlar { get; set; }
 
-        [Display(Name = "Toplam Öğrenci")]
+        [Display(Name = nameof(UiAnnotations.TotalStudents), ResourceType = typeof(UiAnnotations))]
         public int ToplamOgrenci { get; set; }
 
-        [Display(Name = "Eksik Puanlı Öğrenci")]
+        [Display(Name = nameof(UiAnnotations.StudentsMissingScores), ResourceType = typeof(UiAnnotations))]
         public int EksikPuanliOgrenciSayisi { get; set; }
 
-        [Display(Name = "Hiç Puanı Olmayan")]
+        [Display(Name = nameof(UiAnnotations.NoScores), ResourceType = typeof(UiAnnotations))]
         public int HicPuanYokSayisi { get; set; }
 
         // Engeller listesi hem ENGEL hem UYARI satırı taşır ("UYARI:" önekli olanlar
         // mühürlemeyi durdurmaz). Bu bayrak Engeller.Count'tan TÜRETİLMEZ.
-        [Display(Name = "Mühürlenebilir")]
+        [Display(Name = nameof(UiAnnotations.ReadyToSeal), ResourceType = typeof(UiAnnotations))]
         public bool MuhurlenebilirMi { get; set; }
 
         public List<string> Engeller { get; set; }

@@ -1,11 +1,11 @@
 ﻿@model OBSbbs.Models.ViewModels.DersViewModel
 @{
-    ViewBag.Title = "Yeni Ders Tanımla";
+    ViewBag.Title = Ui.Text("DefineANewCourse");
 }
 
 <div class="ydcu-form-sayfa">
     <div class="ydcu-form-karti">
-        <div class="ydcu-form-karti-header mavi">Yeni Ders Tanımla</div>
+        <div class="ydcu-form-karti-header mavi">@Ui.Text("DefineANewCourse")</div>
 
         @using (Html.BeginForm("Ekle", "AdminDers", FormMethod.Post, new { @class = "ydcu-ders-form", novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
@@ -13,18 +13,18 @@
             @Html.ValidationSummary(true, "", new { @class = "ydcu-form-hata-ozeti" })
 
             <div class="ydcu-form-govde">
-                <div class="ydcu-form-ayrac ydcu-ayrac-ilk">Temel Ders Bilgileri</div>
+                <div class="ydcu-form-ayrac ydcu-ayrac-ilk">@Ui.Text("BasicCourseInformation")</div>
 
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.DersKodu)
-                        @Html.TextBoxFor(m => m.DersKodu, new { @class = "form-control", placeholder = "Örn: BLM201", maxlength = "15", autocomplete = "off", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Ders Kodu" })
+                        @Html.TextBoxFor(m => m.DersKodu, new { @class = "form-control", placeholder = Ui.Text("EGBlm201"), maxlength = "15", autocomplete = "off", data_ydcu_zorunlu = "true", data_ydcu_etiket = Ui.Text("CourseCode2") })
                         <div class="ydcu-inline-durum" id="dersKoduDurum" aria-live="polite"></div>
                         @Html.ValidationMessageFor(m => m.DersKodu, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.DersAd)
-                        @Html.TextBoxFor(m => m.DersAd, new { @class = "form-control", placeholder = "Örn: Veri Yapıları ve Algoritmalar", maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Ders Adı" })
+                        @Html.TextBoxFor(m => m.DersAd, new { @class = "form-control", placeholder = Ui.Text("EGDataStructuresAndAlgorithms"), maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_etiket = Ui.Text("CourseName") })
                         @Html.ValidationMessageFor(m => m.DersAd, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -32,12 +32,12 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "— Bölüm Seçiniz —", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Bölüm" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, Ui.Text("SelectADepartment"), new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("Department") })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.OgretmenID)
-                        @Html.DropDownListFor(m => m.OgretmenID, Model.OgretmenlerListesi, "--- Öğretim Görevlisi Seçiniz ---", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Öğretim Görevlisi" })
+                        @Html.DropDownListFor(m => m.OgretmenID, Model.OgretmenlerListesi, Ui.Text("SelectAnInstructor"), new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("Instructor") })
                         @Html.ValidationMessageFor(m => m.OgretmenID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -45,22 +45,22 @@
                 <div class="ydcu-form-grid ydcu-grid-4">
                     <div class="form-group">
                         @Html.LabelFor(m => m.DonemID)
-                        @Html.DropDownListFor(m => m.DonemID, Model.DonemlerListesi, "— Dönem Seçiniz —", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Dönem" })
+                        @Html.DropDownListFor(m => m.DonemID, Model.DonemlerListesi, Ui.Text("SelectATerm"), new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("Term") })
                         @Html.ValidationMessageFor(m => m.DonemID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Sinif)
-                        @Html.DropDownListFor(m => m.Sinif, Model.SiniflarListesi, new { @class = "form-control" })
+                        @Html.DropDownListFor(m => m.Sinif, Model.SiniflarListesi.Select(item => new SelectListItem { Value = item.Value, Text = Ui.Label(item.Text), Selected = item.Selected }), new { @class = "form-control" })
                         @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Kredi)
-                        @Html.TextBoxFor(m => m.Kredi, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kredi", data_ydcu_min = "1", data_ydcu_max = "10", data_ydcu_etiket = "Kredi" })
+                        @Html.TextBoxFor(m => m.Kredi, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kredi", data_ydcu_min = "1", data_ydcu_max = "10", data_ydcu_etiket = Ui.Text("Credits2") })
                         @Html.ValidationMessageFor(m => m.Kredi, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
-                        @Html.LabelFor(m => m.Kontenjan, "Toplam Kontenjan")
-                        @Html.TextBoxFor(m => m.Kontenjan, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kontenjan", data_ydcu_min = "1", data_ydcu_max = "500", data_ydcu_etiket = "Toplam Kontenjan" })
+                        @Html.LabelFor(m => m.Kontenjan, Ui.Text("TotalCapacity"))
+                        @Html.TextBoxFor(m => m.Kontenjan, new { @class = "form-control", type = "number", inputmode = "numeric", data_ydcu_kural = "kontenjan", data_ydcu_min = "1", data_ydcu_max = "500", data_ydcu_etiket = Ui.Text("TotalCapacity") })
                         @Html.ValidationMessageFor(m => m.Kontenjan, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -68,15 +68,15 @@
                 <div class="form-group ydcu-checkbox-satir-grubu">
                     <label class="ydcu-checkbox-satir">
                         @Html.CheckBoxFor(m => m.ZorunluMu, new { id = "ZorunluMu" })
-                        <span>Bu ders zorunlu bir derstir</span>
+                        <span>@Ui.Text("ThisIsARequiredCourse")</span>
                     </label>
                 </div>
 
                 <div class="ydcu-form-ayrac ydcu-saatler-baslik">
-                    <span>Haftalık Ders Saatleri</span>
+                    <span>@Ui.Text("WeeklyCourseTimes")</span>
                     <button type="button" class="btn btn-sm btn-outline-success" id="saatEkleBtn">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-                        <span>Saat Ekle</span>
+                        <span>@Ui.Text("AddTime")</span>
                     </button>
                 </div>
 
@@ -84,11 +84,11 @@
                     <table class="table table-sm ydcu-saat-tablosu" id="saatTablosu">
                         <thead>
                             <tr>
-                                <th class="ydcu-s-gun">Gün</th>
-                                <th class="ydcu-s-bas">Başlangıç</th>
-                                <th class="ydcu-s-bit">Bitiş</th>
-                                <th class="ydcu-s-der">Derslik</th>
-                                <th class="ydcu-s-sil text-center">Sil</th>
+                                <th class="ydcu-s-gun">@Ui.Text("Day")</th>
+                                <th class="ydcu-s-bas">@Ui.Text("Start")</th>
+                                <th class="ydcu-s-bit">@Ui.Text("End")</th>
+                                <th class="ydcu-s-der">@Ui.Text("Classroom")</th>
+                                <th class="ydcu-s-sil text-center">@Ui.Text("Delete")</th>
                             </tr>
                         </thead>
                         <tbody id="saatTabloGovdesi"></tbody>
@@ -98,8 +98,8 @@
             </div>
 
             <div class="ydcu-form-alt-cubuk">
-                <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
-                <button type="submit" class="btn btn-success">Dersi Kaydet</button>
+                <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary">@Ui.Text("CancelBackToList")</a>
+                <button type="submit" class="btn btn-success">@Ui.Text("SaveCourse")</button>
             </div>
         }
     </div>
@@ -386,19 +386,19 @@
         $(function () {
             var satirIndex = 0;
             var gunSecenekleri = [
-                { deger: 1, ad: 'Pazartesi' },
-                { deger: 2, ad: 'Salı' },
-                { deger: 3, ad: 'Çarşamba' },
-                { deger: 4, ad: 'Perşembe' },
-                { deger: 5, ad: 'Cuma' },
-                { deger: 6, ad: 'Cumartesi' },
-                { deger: 7, ad: 'Pazar' }
+                { deger: 1, ad: @Html.Raw(Ui.Js("Monday")) },
+                { deger: 2, ad: @Html.Raw(Ui.Js("Tuesday")) },
+                { deger: 3, ad: @Html.Raw(Ui.Js("Wednesday")) },
+                { deger: 4, ad: @Html.Raw(Ui.Js("Thursday")) },
+                { deger: 5, ad: @Html.Raw(Ui.Js("Friday")) },
+                { deger: 6, ad: @Html.Raw(Ui.Js("Saturday")) },
+                { deger: 7, ad: @Html.Raw(Ui.Js("Sunday")) }
             ];
 
             function bosSatirGoster() {
                 if ($('#saatTabloGovdesi tr').length === 0) {
                     $('#saatTabloGovdesi').append(
-                        '<tr class="ydcu-saat-bos-satir"><td colspan="5">Henüz saat eklenmedi. "Saat Ekle" butonuna tıklayın.</td></tr>'
+                        '<tr class="ydcu-saat-bos-satir"><td colspan="5">@Ui.Text("NoTimesHaveBeenAddedClickAddTime")</td></tr>'
                     );
                 }
             }
@@ -422,8 +422,8 @@
                     '<td><input type="hidden" name="DersSaatleri.Index" value="' + idx + '" />' + gunHtml + '</td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BaslangicSaati" required /></td>' +
                     '<td><input type="time" class="form-control" name="DersSaatleri[' + idx + '].BitisSaati" required /></td>' +
-                    '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="Örn: D-103" maxlength="30" required /></td>' +
-                    '<td class="text-center"><button type="button" class="ydcu-satir-sil-btn ydcu-saat-sil-btn" title="Satırı Sil">&times;</button></td>' +
+                    '<td><input type="text" class="form-control" name="DersSaatleri[' + idx + '].Derslik" placeholder="@Ui.Text("EGD103")" maxlength="30" required /></td>' +
+                    '<td class="text-center"><button type="button" class="ydcu-satir-sil-btn ydcu-saat-sil-btn" title="@Ui.Text("DeleteRow")">&times;</button></td>' +
                     '</tr>';
 
                 $('#saatTabloGovdesi').append(satirHtml);
@@ -451,11 +451,11 @@
                     var der = $.trim($tr.find('input[name$=".Derslik"]').val() || '');
                     var no = i + 1;
                     if (!bas || !bit || !der) {
-                        $hata.text(no + '. satırda başlangıç, bitiş ve derslik alanlarının tümü doldurulmalıdır.');
+                        $hata.text(no + @Html.Raw(Ui.Js("EnterAStartTimeEndTimeAndClassroom")));
                         return false;
                     }
                     if (bas >= bit) {
-                        $hata.text(no + '. satırda bitiş saati başlangıç saatinden sonra olmalıdır.');
+                        $hata.text(no + @Html.Raw(Ui.Js("TheEndTimeMustBeAfterTheStart")));
                         return false;
                     }
                 }
@@ -472,7 +472,7 @@
                     e.stopImmediatePropagation();
                     $('#DersKodu').trigger('focus');
                     if (window.App && App.bildirimGoster) {
-                        App.bildirimGoster('Bu ders kodu bu dönemde kullanımda. Lütfen farklı bir kod girin.', 'warning');
+                        App.bildirimGoster(@Html.Raw(Ui.Js("ThisCourseCodeIsInUseForThis")), 'warning');
                     }
                     return;
                 }
@@ -482,7 +482,7 @@
                     var el = document.getElementById('saatHataAlani');
                     if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
                     if (window.App && App.bildirimGoster) {
-                        App.bildirimGoster('Ders saatleri hatalı: lütfen işaretli satırı düzeltin.', 'warning');
+                        App.bildirimGoster(@Html.Raw(Ui.Js("CorrectTheHighlightedCourseTime")), 'warning');
                     }
                 }
             });
@@ -505,22 +505,22 @@
                 var donem = $donem.val();
 
                 if (kod.length < 2) { kodDurumYaz('notr', ''); return; }
-                if (!donem) { kodDurumYaz('notr', 'Kod kontrolü için önce dönem seçiniz.'); return; }
+                if (!donem) { kodDurumYaz('notr', @Html.Raw(Ui.Js("SelectATermBeforeCheckingTheCode"))); return; }
 
-                kodDurumYaz('notr', 'Kontrol ediliyor…');
+                kodDurumYaz('notr', @Html.Raw(Ui.Js("Checking")));
 
                 App.ajaxGonder('@Url.Action("DersKoduMusaitMi", "AdminDers")',
                     { dersKodu: kod, donemId: donem },
                     null,
                     function (res) {
                         if (!res || res.Kontrol === false) {
-                            kodDurumYaz('notr', 'Ders kodu şu an kontrol edilemedi (kayıt sırasında doğrulanır).');
+                            kodDurumYaz('notr', @Html.Raw(Ui.Js("CouldNotCheckTheCourseCodeNowWill")));
                             return;
                         }
                         if (res.Musait) {
-                            kodDurumYaz('uygun', '✓ ' + (res.Mesaj || 'Bu ders kodu kullanılabilir.'));
+                            kodDurumYaz('uygun', '✓ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisCourseCodeIsAvailable"))));
                         } else {
-                            kodDurumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu ders kodu kullanımda.'));
+                            kodDurumYaz('dolu', '✗ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisCourseCodeIsInUse"))));
                         }
                     });
             }

@@ -1,7 +1,7 @@
 ﻿@model OBSbbs.Models.ViewModels.OgrenciViewModel
 @using OBSbbs.Ortak
 @{
-    ViewBag.Title = Model.AdSoyad + " - Öğrenci Akademik Profili";
+    ViewBag.Title = Model.AdSoyad + Ui.Text("StudentAcademicProfile");
 
     var trKultur = new System.Globalization.CultureInfo("tr-TR");
 
@@ -26,7 +26,7 @@
 
     string basHarfler = (!string.IsNullOrEmpty(Model.Ad) && !string.IsNullOrEmpty(Model.Soyad))
         ? (Model.Ad.Substring(0, 1) + Model.Soyad.Substring(0, 1)).ToUpper()
-        : "ÖĞ";
+        : Ui.Text("St");
 
     Func<int, string> barTon = y => y >= 90 ? "kritik" : (y >= 65 ? "orta" : "normal");
 
@@ -62,7 +62,7 @@
     <div class="d-flex align-items-center mb-3">
         <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center">
             <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:14px;height:14px;"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-            Öğrenci Listesine Dön
+            @Ui.Text("BackToStudentList")
         </a>
     </div>
 
@@ -78,30 +78,30 @@
                 <h1 class="ydash-kimlik-ad">@Model.Ad @Model.Soyad</h1>
 
                 <div class="ydash-kimlik-rozetler mb-3">
-                    <span class="ydcu-soft-badge soft-indigo">@(Model.Sinif). Sınıf</span>
+                    <span class="ydcu-soft-badge soft-indigo">@(Model.Sinif)@Ui.Text("Year6")</span>
                     @if (Model.AktifMi)
                     {
-                        <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span>Aktif Öğrenci</span>
+                        <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span>@Ui.Text("ActiveStudent")</span>
                     }
                     else
                     {
-                        <span class="ydcu-soft-badge soft-slate"><span class="badge-dot dot-slate"></span>Pasif</span>
+                        <span class="ydcu-soft-badge soft-slate"><span class="badge-dot dot-slate"></span>@Ui.Text("Inactive2")</span>
                     }
                 </div>
 
                 <a href="@Url.Action("Duzenle", "AdminOgrenci", new { id = Model.OgrenciID })" class="btn btn-primary btn-block ydcu-profil-aksiyon-btn mb-2">
                     <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
-                    Öğrenciyi Düzenle
+                    @Ui.Text("EditStudent")
                 </a>
 
                 <div class="ydash-hizli-aksiyon">
                     <a href="@Url.Action("Akademik", "AdminOgrenci", new { id = Model.OgrenciID })" class="ydash-mini-btn">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg>
-                        Transkript
+                        @Ui.Text("Transcript")
                     </a>
                     <a href="@Url.Action("OnayPaneli", "AdminOgrenci", new { ogrenciId = Model.OgrenciID })" class="ydash-mini-btn">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                        Seçim Yönet
+                        @Ui.Text("ManageSelections")
                     </a>
                 </div>
 
@@ -109,28 +109,28 @@
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M15 8h4M15 12h4M7 15.5c.5-1.5 3.5-1.5 4 0" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Öğrenci Numarası</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("StudentNumber")</span>
                             <span class="ydash-meta-deger font-monospace">@Model.OgrenciNo</span>
                         </div>
                     </div>
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Kayıtlı Bölüm</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("EnrolledDepartment")</span>
                             <span class="ydash-meta-deger">@Model.BolumAd</span>
                         </div>
                     </div>
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2z" /><path d="M3 12.5 12 17l9-4.5M3 17.5 12 22l9-4.5" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Fakülte</span>
-                            <span class="ydash-meta-deger">@(string.IsNullOrWhiteSpace(Model.FakulteAd) ? "Tanımlı değil" : Model.FakulteAd)</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("Faculty3")</span>
+                            <span class="ydash-meta-deger">@(string.IsNullOrWhiteSpace(Model.FakulteAd) ? Ui.Text("Unspecified") : Model.FakulteAd)</span>
                         </div>
                     </div>
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Akademik Danışman</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("AcademicAdvisor")</span>
                             <span class="ydash-meta-deger">
                                 @if (Model.DanismanID > 0 && !string.IsNullOrWhiteSpace(Model.DanismanAdSoyad) && Model.DanismanAdSoyad != "Atanmamış")
                                 {
@@ -138,7 +138,7 @@
                                 }
                                 else
                                 {
-                                    <text>Atanmamış</text>
+                                    <text>@Ui.Text("Unassigned")</text>
                                 }
                             </span>
                         </div>
@@ -146,14 +146,14 @@
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Kayıt Yılı</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("EnrollmentYear")</span>
                             <span class="ydash-meta-deger">@Model.KayitYili</span>
                         </div>
                     </div>
                     <div class="ydash-meta-satir">
                         <span class="ydash-meta-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m2 7 10 6 10-6" /></svg></span>
                         <div class="ydash-meta-govde">
-                            <span class="ydash-meta-etiket">Öğrenci E-posta</span>
+                            <span class="ydash-meta-etiket">@Ui.Text("StudentEmail")</span>
                             <span class="ydash-meta-deger"><a href="mailto:@Model.Eposta" class="ydash-meta-link">@Model.Eposta</a></span>
                         </div>
                     </div>
@@ -173,16 +173,16 @@
                         @if (Model.GuncelGno.HasValue)
                         {
                             <span class="ydash-trend @(Model.GuncelGno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI ? "iyi" : "uyari")">
-                                @(Model.GuncelGno.Value >= Sabitler.USTUN_BASARI_GNO_BARAJI ? "Üstün Başarı" : (Model.GuncelGno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI ? "Başarılı" : "Sınamalı"))
+                                @(Model.GuncelGno.Value >= Sabitler.USTUN_BASARI_GNO_BARAJI ? Ui.Text("HighHonors") : (Model.GuncelGno.Value >= Sabitler.MEZUNIYET_GNO_BARAJI ? Ui.Text("Passed") : Ui.Text("OnProbation")))
                             </span>
                         }
                         else
                         {
-                            <span class="ydash-trend notr">hesaplanmadı</span>
+                            <span class="ydash-trend notr">@Ui.Text("NotCalculated")</span>
                         }
                     </div>
                     <span class="ydash-kpi-deger">@(Model.GuncelGno.HasValue ? Model.GuncelGno.Value.ToString("0.00") : "—")</span>
-                    <span class="ydash-kpi-etiket">Güncel GNO</span>
+                    <span class="ydash-kpi-etiket">@Ui.Text("CurrentCumulativeGpa")</span>
                     <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 30 Q25 12 50 24 T100 20 T150 27 T200 15 V46 H0 Z" fill="currentColor" /></svg>
                 </div>
 
@@ -192,7 +192,7 @@
                         <span class="ydash-trend @(krediYuzde >= 100 ? "iyi" : "notr")">%@krediYuzde</span>
                     </div>
                     <span class="ydash-kpi-deger">@aktifKredi <span class="ydash-kpi-alt">/ @maxKredi</span></span>
-                    <span class="ydash-kpi-etiket">Aktif Dönem Kredi Yükü</span>
+                    <span class="ydash-kpi-etiket">@Ui.Text("ActiveTermCreditLoad")</span>
                     <div class="ydash-kpi-bar @barTon(krediYuzde)"><i style="width:@(krediYuzde)%"></i></div>
                 </div>
 
@@ -202,7 +202,7 @@
                         <span class="ydash-trend notr">%@aktsYuzde</span>
                     </div>
                     <span class="ydash-kpi-deger">@akts <span class="ydash-kpi-alt">/ @hedefAkts</span></span>
-                    <span class="ydash-kpi-etiket">Mezuniyet İlerlemesi (AKTS)</span>
+                    <span class="ydash-kpi-etiket">@Ui.Text("GraduationProgressEctsCredits")</span>
                     <div class="ydash-kpi-bar @barTon(aktsYuzde)"><i style="width:@(aktsYuzde)%"></i></div>
                 </div>
 
@@ -214,7 +214,7 @@
                         </span>
                     </div>
                     <span class="ydash-kpi-deger">@secilenler.Count</span>
-                    <span class="ydash-kpi-etiket">@(string.IsNullOrWhiteSpace(secimDurumu) ? "Ders Seçim Durumu" : secimDurumu)</span>
+                    <span class="ydash-kpi-etiket">@(string.IsNullOrWhiteSpace(secimDurumu) ? Ui.Text("CourseSelectionStatus") : Ui.Message(secimDurumu))</span>
                     <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 28 Q25 18 50 26 T100 22 T150 28 T200 18 V46 H0 Z" fill="currentColor" /></svg>
                 </div>
 
@@ -223,15 +223,15 @@
                         <span class="ydash-kpi-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></svg></span>
                         @if (Model.AlttanSartliDersSayisi > 0)
                         {
-                            <span class="ydash-trend uyari">Takip Gerekli</span>
+                            <span class="ydash-trend uyari">@Ui.Text("FollowUpNeeded")</span>
                         }
                         else
                         {
-                            <span class="ydash-trend iyi">Temiz</span>
+                            <span class="ydash-trend iyi">@Ui.Text("Clear")</span>
                         }
                     </div>
                     <span class="ydash-kpi-deger">@Model.AlttanSartliDersSayisi</span>
-                    <span class="ydash-kpi-etiket">Alttan / Şartlı Ders</span>
+                    <span class="ydash-kpi-etiket">@Ui.Text("RetakeRequiredConditionalPass")</span>
                     <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 24 Q25 30 50 20 T100 26 T150 18 T200 26 V46 H0 Z" fill="currentColor" /></svg>
                 </div>
             </div>
@@ -239,7 +239,7 @@
             <!-- ---- ANALİTİK GRAFİKLER ---- -->
             <div id="ydashGrafikHata" class="ydcu-uyari-panel warning" style="display:none;">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-                <div>Grafik motoru yüklenemedi. Aşağıdaki sayısal özetler ve tablolar etkilenmez.</div>
+                <div>@Ui.Text("ChartsCouldNotLoadTheSummariesAndTables")</div>
             </div>
 
             <div class="ydash-ikili charts">
@@ -248,7 +248,7 @@
                     <div class="ydash-panel-bas">
                         <h2>
                             <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="m19 6-6 6-4-4-4 4" /></svg>
-                            Dönemsel ANO / GNO Gelişimi
+                            @Ui.Text("TermGpaAndCumulativeGpaByTerm")
                         </h2>
                         <span class="ydash-panel-etiket">0.00 – 4.00</span>
                     </div>
@@ -263,7 +263,7 @@
                         {
                             <div class="ydash-bos">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="m19 6-6 6-4-4-4 4" /></svg>
-                                <p>Henüz hesaplanmış dönem ortalaması bulunmuyor.</p>
+                                <p>@Ui.Text("NoTermAveragesHaveBeenCalculatedYet")</p>
                             </div>
                         }
                     </div>
@@ -273,9 +273,9 @@
                     <div class="ydash-panel-bas">
                         <h2>
                             <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M21 15.5A9 9 0 1 1 8.5 3" /><path d="M21 12A9 9 0 0 0 12 3v9z" /></svg>
-                            Ders Başarı Dağılımı
+                            @Ui.Text("CourseOutcomeBreakdown")
                         </h2>
-                        <span class="ydash-panel-etiket">@harfToplam ders</span>
+                        <span class="ydash-panel-etiket">@harfToplam @Ui.Text("Courses2")</span>
                     </div>
                     <div class="ydash-panel-govde">
                         @if (harfToplam > 0)
@@ -284,20 +284,20 @@
                                 <canvas id="ydashHarfChart"></canvas>
                                 <div class="ydash-donut-merkez">
                                     <span class="sayi">@harfToplam</span>
-                                    <span class="etk">Değerlendirilmiş</span>
+                                    <span class="etk">@Ui.Text("Assessed")</span>
                                 </div>
                             </div>
                             <div class="ydash-donut-legend">
-                                <div class="satir"><span class="kod" style="background:#10B981;"></span><span class="ad">Başarılı</span><span class="sy">@harfB</span></div>
-                                <div class="satir"><span class="kod" style="background:#F59E0B;"></span><span class="ad">Şartlı (DC/DD)</span><span class="sy">@harfS</span></div>
-                                <div class="satir"><span class="kod" style="background:#EF4444;"></span><span class="ad">Başarısız</span><span class="sy">@harfF</span></div>
+                                <div class="satir"><span class="kod" style="background:#10B981;"></span><span class="ad">@Ui.Text("Passed")</span><span class="sy">@harfB</span></div>
+                                <div class="satir"><span class="kod" style="background:#F59E0B;"></span><span class="ad">@Ui.Text("ConditionalPassDcDd")</span><span class="sy">@harfS</span></div>
+                                <div class="satir"><span class="kod" style="background:#EF4444;"></span><span class="ad">@Ui.Text("Failed")</span><span class="sy">@harfF</span></div>
                             </div>
                         }
                         else
                         {
                             <div class="ydash-bos">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M21 15.5A9 9 0 1 1 8.5 3" /><path d="M21 12A9 9 0 0 0 12 3v9z" /></svg>
-                                <p>İlan edilmiş (mühürlenmiş) not bulunmuyor.</p>
+                                <p>@Ui.Text("NoSealedAndPublishedGrades")</p>
                             </div>
                         }
                     </div>
@@ -310,17 +310,17 @@
                     <div class="ydcu-underline-sekmeler">
                         <button type="button" class="sekme-oge aktif" data-tab="tabAktif">
                             <svg class="svg-ikon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10M6 10h10" /></svg>
-                            <span>Aktif Dönem Seçimleri</span>
+                            <span>@Ui.Text("ActiveTermSelections")</span>
                             <span class="sekme-sayac">@secilenler.Count</span>
                         </button>
                         <button type="button" class="sekme-oge" data-tab="tabGecmis">
                             <svg class="svg-ikon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></svg>
-                            <span>Geçmiş Dönemler</span>
+                            <span>@Ui.Text("PreviousTerms")</span>
                             <span class="sekme-sayac">@gecmisDonemler.Count</span>
                         </button>
                         <button type="button" class="sekme-oge" data-tab="tabTekrar">
                             <svg class="svg-ikon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M3 2v6h6M21 12A9 9 0 0 0 6 5.3L3 8" /><path d="M21 22v-6h-6M3 12a9 9 0 0 0 15 6.7l3-2.7" /></svg>
-                            <span>Tekrar / Alttan Dersler</span>
+                            <span>@Ui.Text("RepeatedCoursesRetakeRequired")</span>
                             <span class="sekme-sayac">@tekrarlar.Count</span>
                         </button>
                     </div>
@@ -332,11 +332,11 @@
                         <table class="table align-middle mb-0 ydcu-cizgisiz-tablo ydash-tablo">
                             <thead>
                                 <tr>
-                                    <th>DERS</th>
-                                    <th class="ydash-gizle-sm">ÖĞRETİM GÖREVLİSİ</th>
-                                    <th class="text-center" style="width:80px;">KREDİ</th>
-                                    <th class="text-center" style="width:150px;">DURUM</th>
-                                    <th class="text-right" style="width:110px;">İŞLEM</th>
+                                    <th>@Ui.Text("Course2")</th>
+                                    <th class="ydash-gizle-sm">@Ui.Text("Instructor2")</th>
+                                    <th class="text-center" style="width:80px;">@Ui.Text("Credits")</th>
+                                    <th class="text-center" style="width:150px;">@Ui.Text("Status")</th>
+                                    <th class="text-right" style="width:110px;">@Ui.Text("Action")</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -364,21 +364,21 @@
                                             <td class="text-center">
                                                 @if (d.Durum == "Onaylandı")
                                                 {
-                                                    <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span>Onaylandı</span>
+                                                    <span class="ydcu-soft-badge soft-emerald"><span class="badge-dot dot-emerald"></span>@Ui.Text("Approved")</span>
                                                 }
                                                 else if (d.Durum == "Reddedildi")
                                                 {
-                                                    <span class="ydcu-soft-badge soft-rose"><span class="badge-dot dot-rose"></span>Reddedildi</span>
+                                                    <span class="ydcu-soft-badge soft-rose"><span class="badge-dot dot-rose"></span>@Ui.Text("Rejected")</span>
                                                 }
                                                 else
                                                 {
-                                                    <span class="ydcu-soft-badge soft-amber"><span class="badge-dot dot-amber"></span>Onay Bekliyor</span>
+                                                    <span class="ydcu-soft-badge soft-amber"><span class="badge-dot dot-amber"></span>@Ui.Text("PendingApproval")</span>
                                                 }
                                             </td>
                                             <td class="text-right">
-                                                <a class="ydash-mini-btn kompakt" href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })" title="Dersi incele">
+                                                <a class="ydash-mini-btn kompakt" href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })" title="@Ui.Text("ViewCourse")">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-                                                    İncele
+                                                    @Ui.Text("View")
                                                 </a>
                                             </td>
                                         </tr>
@@ -390,7 +390,7 @@
                                         <td colspan="5">
                                             <div class="ydash-bos">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10M6 10h10" /></svg>
-                                                <p>@(string.IsNullOrWhiteSpace(secimDurumu) ? "Aktif dönem ders seçimi bulunmuyor." : secimDurumu)</p>
+                                                <p>@(string.IsNullOrWhiteSpace(secimDurumu) ? Ui.Text("NoActiveTermSelections") : Ui.Message(secimDurumu))</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -401,7 +401,7 @@
                     @if (secilenler.Count > 0)
                     {
                         <div class="ydash-tablo-alt">
-                            <span class="ydash-hucre-alt">Toplam @aktifKredi kredi · @secilenler.Count ders</span>
+                            <span class="ydash-hucre-alt">@Ui.Text("Total") @aktifKredi @Ui.Text("Credits3") @secilenler.Count @Ui.Text("Courses2")</span>
                         </div>
                     }
                 </div>
@@ -413,7 +413,7 @@
                         {
                             <div class="d-flex justify-content-end mb-2">
                                 <a href="@Url.Action("Akademik", "AdminOgrenci", new { id = Model.OgrenciID })" class="ydash-link">
-                                    Detaylı Transkript İçin Tıklayınız
+                                    @Ui.Text("ViewDetailedTranscript")
                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                                 </a>
                             </div>
@@ -424,26 +424,26 @@
                                     <div class="ydash-donem-kart-bas">
                                         <span class="ydash-donem-ad">@don.GosterimAdi</span>
                                         <span class="ydash-donem-meta">
-                                            ANO <strong>@(don.Ano.HasValue ? don.Ano.Value.ToString("0.00") : "—")</strong>
-                                            &nbsp;·&nbsp; GNO <strong>@(don.Gno.HasValue ? don.Gno.Value.ToString("0.00") : "—")</strong>
-                                            &nbsp;·&nbsp; @don.KazanilanKredi / @don.DonemKredi kredi
+                                            @Ui.Text("TermGpa") <strong>@(don.Ano.HasValue ? don.Ano.Value.ToString("0.00") : "—")</strong>
+                                            @Ui.Text("CumulativeGpa") <strong>@(don.Gno.HasValue ? don.Gno.Value.ToString("0.00") : "—")</strong>
+                                            &nbsp;·&nbsp; @don.KazanilanKredi / @don.DonemKredi @Ui.Text("Credits4")
                                         </span>
                                     </div>
                                     <div class="table-responsive">
                                         <table class="table align-middle mb-0 ydcu-cizgisiz-tablo ydash-tablo">
                                             <thead>
                                                 <tr>
-                                                    <th style="width:110px;">KOD</th>
-                                                    <th>DERS ADI</th>
-                                                    <th class="text-center ydash-gizle-sm" style="width:70px;">KREDİ</th>
-                                                    <th class="text-center" style="width:70px;">HARF</th>
-                                                    <th class="text-center ydash-gizle-sm" style="width:120px;">DURUM</th>
+                                                    <th style="width:110px;">@Ui.Text("Code")</th>
+                                                    <th>@Ui.Text("CourseName2")</th>
+                                                    <th class="text-center ydash-gizle-sm" style="width:70px;">@Ui.Text("Credits")</th>
+                                                    <th class="text-center" style="width:70px;">@Ui.Text("LetterGrade")</th>
+                                                    <th class="text-center ydash-gizle-sm" style="width:120px;">@Ui.Text("Status")</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 @foreach (var ders in don.Dersler)
                                                 {
-                                                    string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
+                                                    string durumMetni = ders.BasariliMi == true ? Ui.Text("Passed") : (ders.BasariliMi == false ? Ui.Text("Failed") : Ui.Text("NotAssessed"));
                                                     <tr class="@(ders.TekrarEdildi ? "ydash-soluk" : "")">
                                                         <td><span class="ydcu-kod-badge">@ders.DersKodu</span></td>
                                                         <td class="ydash-hucre-bas">@ders.DersAd</td>
@@ -453,7 +453,7 @@
                                                             @durumMetni
                                                             @if (ders.TekrarEdildi)
                                                             {
-                                                                <span class="ydash-etiket-mini">tekrar edildi</span>
+                                                                <span class="ydash-etiket-mini">@Ui.Text("Repeated")</span>
                                                             }
                                                         </td>
                                                     </tr>
@@ -468,7 +468,7 @@
                         {
                             <div class="ydash-bos">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></svg>
-                                <p>Öğrencinin ilan edilmiş (mühürlenmiş) geçmiş dönem notu bulunmuyor.</p>
+                                <p>@Ui.Text("TheStudentHasNoSealedAndPublishedGrades")</p>
                             </div>
                         }
                     </div>
@@ -480,12 +480,12 @@
                         <table class="table align-middle mb-0 ydcu-cizgisiz-tablo ydash-tablo">
                             <thead>
                                 <tr>
-                                    <th style="width:110px;">KOD</th>
-                                    <th>DERS ADI</th>
-                                    <th class="ydash-gizle-sm" style="width:170px;">SON ALINDIĞI DÖNEM</th>
-                                    <th class="text-center" style="width:70px;">HARF</th>
-                                    <th class="text-center ydash-gizle-sm" style="width:70px;">KREDİ</th>
-                                    <th class="text-center" style="width:120px;">DURUM</th>
+                                    <th style="width:110px;">@Ui.Text("Code")</th>
+                                    <th>@Ui.Text("CourseName2")</th>
+                                    <th class="ydash-gizle-sm" style="width:170px;">@Ui.Text("LastTermTaken")</th>
+                                    <th class="text-center" style="width:70px;">@Ui.Text("LetterGrade")</th>
+                                    <th class="text-center ydash-gizle-sm" style="width:70px;">@Ui.Text("Credits")</th>
+                                    <th class="text-center" style="width:120px;">@Ui.Text("Status")</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -502,11 +502,11 @@
                                             <td class="text-center">
                                                 @if (d.SartliMi)
                                                 {
-                                                    <span class="ydcu-soft-badge soft-amber"><span class="badge-dot dot-amber"></span>Şartlı</span>
+                                                    <span class="ydcu-soft-badge soft-amber"><span class="badge-dot dot-amber"></span>@Ui.Text("ConditionalPass")</span>
                                                 }
                                                 else
                                                 {
-                                                    <span class="ydcu-soft-badge soft-rose"><span class="badge-dot dot-rose"></span>Başarısız</span>
+                                                    <span class="ydcu-soft-badge soft-rose"><span class="badge-dot dot-rose"></span>@Ui.Text("Failed")</span>
                                                 }
                                             </td>
                                         </tr>
@@ -518,7 +518,7 @@
                                         <td colspan="6">
                                             <div class="ydash-bos ydash-bos-iyi">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
-                                                <p>Tekrar veya alttan alınması gereken ders bulunmamaktadır.</p>
+                                                <p>@Ui.Text("ThereAreNoCoursesToRepeatOrRetake")</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -530,7 +530,7 @@
                     {
                         <div class="ydash-tablo-alt">
                             <span class="ydash-hucre-alt">
-                                @tekrarBasarisiz başarısız · @tekrarSartli şartlı (DC/DD)
+                                @tekrarBasarisiz @Ui.Text("Failed2") @tekrarSartli @Ui.Text("ConditionalPassDcDd2")
                             </span>
                         </div>
                     }
@@ -1346,7 +1346,7 @@
                         labels: etiketler,
                         datasets: [
                             {
-                                label: 'GNO (kümülatif)',
+                                label: @Html.Raw(Ui.Js("CumulativeGpa2")),
                                 data: gnoSerisi,
                                 borderColor: '#2563EB',
                                 backgroundColor: gnoGrad,
@@ -1358,7 +1358,7 @@
                                 spanGaps: false
                             },
                             {
-                                label: 'ANO (dönem)',
+                                label: @Html.Raw(Ui.Js("TermGpa2")),
                                 data: anoSerisi,
                                 borderColor: '#10B981',
                                 backgroundColor: '#10B981',
@@ -1369,7 +1369,7 @@
                                 spanGaps: false
                             },
                             {
-                                label: 'Baraj (2.00)',
+                                label: @Html.Raw(Ui.Js("Threshold200")),
                                 data: barajSerisi,
                                 borderColor: '#94A3B8',
                                 borderWidth: 1.5,
@@ -1410,7 +1410,7 @@
                 new Chart(harfKutu.getContext('2d'), {
                     type: 'doughnut',
                     data: {
-                        labels: ['Başarılı', 'Şartlı', 'Başarısız'],
+                        labels: [@Html.Raw(Ui.Js("Passed")), @Html.Raw(Ui.Js("ConditionalPass")), @Html.Raw(Ui.Js("Failed"))],
                         datasets: [{
                             data: [@harfB, @harfS, @harfF],
                             backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],

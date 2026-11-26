@@ -1,12 +1,12 @@
 ﻿@model OBSbbs.Models.ViewModels.FakulteViewModel
 @{
-    ViewBag.Title = "Yeni Fakülte Ekle";
+    ViewBag.Title = Ui.Text("AddFaculty");
     var fakulteTipleri = ViewBag.FakulteTipleri as IEnumerable<SelectListItem>;
 }
 
 <div class="ydcu-form-sayfa">
     <div class="ydcu-form-karti">
-        <div class="ydcu-form-karti-header mavi">Yeni Fakülte Tanımla</div>
+        <div class="ydcu-form-karti-header mavi">@Ui.Text("DefineANewFaculty")</div>
 
         @using (Html.BeginForm("Ekle", "AdminFakulte", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
@@ -16,27 +16,27 @@
             <div class="ydcu-form-govde">
                 <div class="form-group">
                     @Html.LabelFor(m => m.FakulteKodu)
-                    @Html.TextBoxFor(m => m.FakulteKodu, new { @class = "form-control ydcu-buyuk-harf", placeholder = "Örn: MUH, FEF, SBF", autocomplete = "off", maxlength = "20", data_ydcu_zorunlu = "true", data_ydcu_min = "2", data_ydcu_etiket = "Fakülte Kodu" })
+                    @Html.TextBoxFor(m => m.FakulteKodu, new { @class = "form-control ydcu-buyuk-harf", placeholder = Ui.Text("EGMuhFefSbf"), autocomplete = "off", maxlength = "20", data_ydcu_zorunlu = "true", data_ydcu_min = "2", data_ydcu_etiket = Ui.Text("FacultyCode") })
                     <div class="ydcu-inline-durum" id="fakulteKoduDurum" aria-live="polite"></div>
                     @Html.ValidationMessageFor(m => m.FakulteKodu, "", new { @class = "text-danger small" })
                 </div>
 
                 <div class="form-group">
                     @Html.LabelFor(m => m.FakulteAd)
-                    @Html.TextBoxFor(m => m.FakulteAd, new { @class = "form-control", placeholder = "Örn: Mühendislik Fakültesi", maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_min = "3", data_ydcu_etiket = "Fakülte Adı" })
+                    @Html.TextBoxFor(m => m.FakulteAd, new { @class = "form-control", placeholder = Ui.Text("EGFacultyOfEngineering"), maxlength = "150", data_ydcu_zorunlu = "true", data_ydcu_min = "3", data_ydcu_etiket = Ui.Text("FacultyName") })
                     @Html.ValidationMessageFor(m => m.FakulteAd, "", new { @class = "text-danger small" })
                 </div>
 
                 <div class="form-group">
                     @Html.LabelFor(m => m.FakulteTipi)
-                    @Html.DropDownListFor(m => m.FakulteTipi, fakulteTipleri, "Fakülte Tipi Seçiniz", new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = "Fakülte Tipi" })
+                    @Html.DropDownListFor(m => m.FakulteTipi, fakulteTipleri, Ui.Text("SelectAFacultyType"), new { @class = "form-control", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("FacultyType") })
                     @Html.ValidationMessageFor(m => m.FakulteTipi, "", new { @class = "text-danger small" })
                 </div>
             </div>
 
             <div class="ydcu-form-alt-cubuk">
-                <a href="@Url.Action("Index", "AdminFakulte")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
-                <button type="submit" class="btn btn-success">Kaydet</button>
+                <a href="@Url.Action("Index", "AdminFakulte")" class="btn btn-outline-secondary">@Ui.Text("CancelBackToList")</a>
+                <button type="submit" class="btn btn-success">@Ui.Text("Save")</button>
             </div>
         }
     </div>
@@ -160,11 +160,11 @@
             function kodKontrol() {
                 var kod = ($kod.val() || '').trim();
                 if (kod.length < 2) { durumYaz('notr', ''); return; }
-                durumYaz('notr', 'Kontrol ediliyor…');
+                durumYaz('notr', @Html.Raw(Ui.Js("Checking")));
                 App.ajaxGonder('@Url.Action("KoduMusaitMi", "AdminFakulte")', { fakulteKodu: kod }, null, function (res) {
-                    if (!res || res.Kontrol === false) { durumYaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
-                    if (res.Musait) { durumYaz('uygun', '✓ ' + (res.Mesaj || 'Kullanılabilir.')); }
-                    else { durumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu kod kullanımda.')); }
+                    if (!res || res.Kontrol === false) { durumYaz('notr', @Html.Raw(Ui.Js("CouldNotCheckNowWillBeVerifiedWhen"))); return; }
+                    if (res.Musait) { durumYaz('uygun', '✓ ' + (res.Mesaj || @Html.Raw(Ui.Js("Available")))); }
+                    else { durumYaz('dolu', '✗ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisCodeIsInUse")))); }
                 });
             }
             $kod.on('input', function () { clearTimeout(zaman); zaman = setTimeout(kodKontrol, 400); });
@@ -173,7 +173,7 @@
                 if ($durum.hasClass('dolu')) {
                     e.preventDefault(); e.stopImmediatePropagation();
                     $kod.trigger('focus');
-                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Bu fakülte kodu kullanımda. Lütfen farklı bir kod girin.', 'warning'); }
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster(@Html.Raw(Ui.Js("ThisFacultyCodeIsInUseEnterA")), 'warning'); }
                 }
             });
         });

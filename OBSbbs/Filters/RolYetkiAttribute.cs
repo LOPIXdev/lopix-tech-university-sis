@@ -75,7 +75,7 @@ namespace OBSbbs.Filters
                         Data = new
                         {
                             yetkisiz = true,
-                            hata = "Bu işlem için yetkiniz bulunmamaktadır."
+                            hata = Ui.Message("Bu işlem için yetkiniz bulunmamaktadır.")
                         },
                         JsonRequestBehavior = JsonRequestBehavior.AllowGet
                     };

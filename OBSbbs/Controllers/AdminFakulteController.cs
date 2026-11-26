@@ -34,7 +34,7 @@ namespace OBSbbs.Controllers
                 .Select(t => new SelectListItem
                 {
                     Value = ((byte)t).ToString(),
-                    Text = FakulteTipiMetni(t),
+                    Text = Ui.Label(FakulteTipiMetni(t)),
                     Selected = secili.HasValue && (byte)t == secili.Value
                 })
                 .ToList();
@@ -73,7 +73,7 @@ namespace OBSbbs.Controllers
         public JsonResult KoduMusaitMi(string fakulteKodu, int? haricId)
         {
             var s = _fakulteServisi.KoduMusaitMi(fakulteKodu, haricId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         // 3. Yeni Fakülte Kaydet

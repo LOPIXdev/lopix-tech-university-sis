@@ -1,14 +1,14 @@
 ﻿@model OBSbbs.Models.ViewModels.GirisViewModel
 @{
     Layout = null;
-    ViewBag.Title = "LTU SIS — Giriş";
+    ViewBag.Title = Ui.Text("LtuSisSignIn");
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LTU SIS — Giriş · LOPIX Tech University</title>
+    <title>@Ui.Text("LtuSisSignInLopixTechUniversity")</title>
 
     <link rel="icon" href="~/favicon.ico?v=ltu" />
 
@@ -389,7 +389,9 @@
                 margin-top: 3px;
                 opacity: .85;
             }
+        .login-language { display: flex; justify-content: center; margin: 0 0 1rem; }
     </style>
+    <link href="~/Content/language.css" rel="stylesheet" />
 </head>
 <body>
     <div class="login-wrapper">
@@ -397,8 +399,10 @@
             <!-- Logo & Başlık -->
             <div class="login-header">
                 <img src="~/images/ltu-university-wordmark.png" alt="LOPIX Tech University" width="1122" height="1402" />
-                <p>Öğrenci Bilgi Sistemi</p>
+                <p>@Ui.Text("StudentInformationSystem")</p>
             </div>
+
+            <div class="login-language">@Html.Partial("_LanguageSelector")</div>
 
             @using (Html.BeginForm("Giris", "Hesap", FormMethod.Post, new { id = "girisFormu", autocomplete = "off" }))
             {
@@ -411,14 +415,14 @@
                 {
                     <div class="inline-uyari" role="alert">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
-                        <span>@TempData["Hata"]</span>
+                        <span>@Ui.Message(Convert.ToString(TempData["Hata"]))</span>
                     </div>
                 }
 
                 <!-- Captcha Uyarısı: alert() KESİNLİKLE kullanılmaz, animasyonlu inline banner -->
                 <div class="inline-uyari" id="captchaUyari" role="alert">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-                    <span>Lütfen robot olmadığınızı doğrulayınız.</span>
+                    <span>@Ui.Text("PleaseConfirmThatYouAreNotARobot")</span>
                 </div>
 
                 <!-- 1. E-posta Giriş Alanı -->
@@ -432,8 +436,8 @@
                         @Html.TextBoxFor(m => m.Eposta, new
                         {
                             @class = "form-control",
-                            placeholder = "E-posta Adresi",
-                            aria_label = "E-posta Adresi",
+                            placeholder = Ui.Text("EmailAddress"),
+                            aria_label = Ui.Text("EmailAddress"),
                             autocomplete = "email",
                             type = "email",
                             required = "required"
@@ -450,9 +454,9 @@
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
                             </span>
                         </div>
-                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = "Şifre / Parola", autocomplete = "current-password", required = "required" })
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", placeholder = Ui.Text("Password"), aria_label = Ui.Text("Password"), autocomplete = "current-password", required = "required" })
                         <div class="input-group-append">
-                            <button type="button" class="input-group-text sifre-goster-btn" id="sifreGosterBtn" tabindex="-1" aria-label="Şifreyi Göster/Gizle">
+                            <button type="button" class="input-group-text sifre-goster-btn" id="sifreGosterBtn" aria-label="@Ui.Text("ShowOrHidePassword")">
                                 <svg class="svg-ikon" id="sifreIkonAcik" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></svg>
                                 <svg class="svg-ikon" id="sifreIkonKapali" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a20.3 20.3 0 0 1 5.06-5.94M9.9 4.24A9.13 9.13 0 0 1 12 4c7 0 11 8 11 8a20.4 20.4 0 0 1-2.16 3.19" /><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" /><path d="M1 1l22 22" /></svg>
                             </button>
@@ -468,11 +472,11 @@
                             <div class="captcha-spinner" id="captchaSpinner"></div>
                             <svg class="svg-ikon" id="captchaSuccessIcon" viewBox="0 0 24 24" style="display:none; color:#059669; width:16px; height:16px;"><path d="M20 6 9 17l-5-5" /></svg>
                         </div>
-                        <span style="font-size: 13px; color: #555;" id="captchaLabel">Ben robot değilim</span>
+                        <span style="font-size: 13px; color: #555;" id="captchaLabel">@Ui.Text("IAmNotARobot")</span>
                     </div>
                     <div class="captcha-marka">
                         <svg class="svg-ikon" viewBox="0 0 24 24" style="width:22px;height:22px;color:#9AA0A6;"><path d="M3 12a9 9 0 1 1 9 9" /><path d="M3 12a9 9 0 0 1 9-9" /><circle cx="12" cy="12" r="2.5" /></svg>
-                        <div>GÜVENLİK<br />DOĞRULAMA</div>
+                        <div>@Ui.Text("Security")<br />@Ui.Text("Verification")</div>
                     </div>
                 </div>
 
@@ -480,7 +484,7 @@
                 <div class="beni-hatirla-satir">
                     <label for="beniHatirla">
                         @Html.CheckBoxFor(m => m.BeniHatirla, new { id = "beniHatirla" })
-                        <span>Beni Hatırla</span>
+                        <span>@Ui.Text("RememberMe")</span>
                     </label>
                 </div>
 
@@ -493,7 +497,7 @@
                 <!-- Giriş Butonu -->
                 <button type="submit" class="btn btn-ydcu-primary w-100">
                     <svg class="svg-ikon" viewBox="0 0 24 24" style="color:#fff;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
-                    <span>Giriş Yap</span>
+                    <span>@Ui.Text("SignIn")</span>
                 </button>
             }
         </div>
@@ -501,12 +505,14 @@
         <!-- Alt Bilgi -->
         <div class="footer-text">
             <div class="kalin">LOPIX Tech</div>
-            <div class="ince">LOPIX Tech University · Öğrenci Bilgi Sistemi &copy; @DateTime.Now.Year</div>
+            <div class="ince">@Ui.Text("LopixTechUniversityStudentInformationSystem") @DateTime.Now.Year</div>
         </div>
     </div>
 
     <!-- JS: Sadece proje içinden (self-hosted) yüklenir, harici CDN yok -->
     <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
     <script>
         (function ($) {
             var isCaptchaVerified = false;
@@ -525,7 +531,7 @@
                     $spinner.css('display', 'none');
                     $icon.css('display', 'block');
                     isCaptchaVerified = true;
-                    $('#captchaLabel').text('Doğrulandı');
+                    $('#captchaLabel').text(@Html.Raw(Ui.Js("Verified")));
                     $box.addClass('captcha-onayli').removeClass('captcha-hata');
                     $('#captchaUyari').slideUp(150);
                 }, 600);

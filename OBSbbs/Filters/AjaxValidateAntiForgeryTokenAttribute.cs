@@ -43,7 +43,7 @@ namespace OBSbbs.Filters
                 // Hata durumunda 500 yerine kontrollü 403 (Yasak) ve JSON dönüyoruz
                 filterContext.Result = new JsonResult
                 {
-                    Data = new { Basarili = false, Mesaj = "Güvenlik doğrulaması başarısız (CSRF). Lütfen sayfayı yenileyin." },
+                    Data = new { Basarili = false, Mesaj = Ui.Message("Güvenlik doğrulaması başarısız (CSRF). Lütfen sayfayı yenileyin.") },
                     JsonRequestBehavior = JsonRequestBehavior.AllowGet
                 };
                 filterContext.HttpContext.Response.StatusCode = 403;

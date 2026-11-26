@@ -1,54 +1,54 @@
 @model List<OBSbbs.Models.ViewModels.DanisanOgrenciViewModel>
 @{
-    ViewBag.Title = "Danışanlarım (Liste B)";
+    ViewBag.Title = Ui.Text("MyAdviseesListB");
 }
 
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik-satir">
-        <h1>Danışan Listesi (Liste B)</h1>
+        <h1>@Ui.Text("AdviseesListB")</h1>
         <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-            <span>Dashboard'a Dön</span>
+            <span>@Ui.Text("BackToDashboard")</span>
         </a>
     </div>
 
     <div class="ydcu-uyari-panel info mb-3">
         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-        <div><strong>Onay ve Ret İşlemleri:</strong> Sadece bu listedeki kendi danışanlarınıza ait ders seçimlerini yönetebilirsiniz. Öğrencinin detaylarına girmek için satırdaki "Onay Paneli" butonunu kullanın.</div>
+        <div><strong>@Ui.Text("ApprovalsAndRejections")</strong> @Ui.Text("YouCanManageCourseSelectionsOnlyForYour")</div>
     </div>
 
     <div class="card">
         <div class="card-header ydcu-danisanlar-header">
-            <span class="ydcu-danisanlar-baslik">Danışanlarım</span>
+            <span class="ydcu-danisanlar-baslik">@Ui.Text("MyAdvisees")</span>
         </div>
         <div class="card-body">
 
             <div class="ydcu-tablo-arac-cubugu">
                 <div class="ydcu-arac-sol">
                     <div class="ydcu-sayfa-uzunluk">
-                        <span>Sayfada</span>
+                        <span>@Ui.Text("Show2")</span>
                         <select id="danisanSayfaUzunluk">
                             <option value="10">10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
-                            <option value="-1">Tümü</option>
+                            <option value="-1">@Ui.Text("All")</option>
                         </select>
-                        <span>kayıt göster</span>
+                        <span>@Ui.Text("RecordsPerPage")</span>
                     </div>
 
-                    <label class="ydcu-bekleyen-filtre" title="Yalnızca onay bekleyen ders seçimi olan danışanları listele">
+                    <label class="ydcu-bekleyen-filtre" title="@Ui.Text("ShowOnlyAdviseesWithCourseSelectionsPendingApproval")">
                         <input type="checkbox" id="sadeceBekleyenlerToggle" />
                         <span class="ydcu-bekleyen-filtre-kutu">
                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
                         </span>
-                        <span class="ydcu-bekleyen-filtre-metin">Sadece onay bekleyenler</span>
+                        <span class="ydcu-bekleyen-filtre-metin">@Ui.Text("PendingApprovalOnly")</span>
                     </label>
                 </div>
 
                 <div class="ydcu-arama-kutusu">
-                    <span>Ara:</span>
-                    <input type="text" id="danisanArama" placeholder="Öğrenci no veya ad soyad..." />
+                    <span>@Ui.Text("Search")</span>
+                    <input type="text" id="danisanArama" placeholder="@Ui.Text("StudentNumberOrFullName")" />
                 </div>
             </div>
 
@@ -56,14 +56,14 @@
                 <table class="table table-sm table-hover ydcu-veri-tablosu" id="danisanlarTablosu">
                     <thead>
                         <tr>
-                            <th class="d-md-none">Danışan</th>
-                            <th data-sort="metin" class="d-none d-md-table-cell">Öğrenci No</th>
-                            <th data-sort="metin" class="d-none d-md-table-cell">Ad Soyad</th>
-                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Sınıf</th>
-                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Ders Sayısı</th>
-                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Toplam Kredi</th>
-                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">Onay Bekleyen Ders</th>
-                            <th class="text-center d-none d-md-table-cell">İşlem</th>
+                            <th class="d-md-none">@Ui.Text("Advisee")</th>
+                            <th data-sort="metin" class="d-none d-md-table-cell">@Ui.Text("StudentNo")</th>
+                            <th data-sort="metin" class="d-none d-md-table-cell">@Ui.Text("FullName2")</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">@Ui.Text("Year9")</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">@Ui.Text("Courses5")</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">@Ui.Text("TotalCredits")</th>
+                            <th data-sort="sayi" class="text-center d-none d-md-table-cell">@Ui.Text("CoursesPendingApproval2")</th>
+                            <th class="text-center d-none d-md-table-cell">@Ui.Text("Action2")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,28 +84,28 @@
                                                 </div>
                                                 @if (ogr.BekleyenOnaySayisi > 0)
                                                 {
-                                                    <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
+                                                    <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi @Ui.Text("CoursesPending")</span>
                                                 }
                                             </div>
 
                                             <div class="ydcu-mk-bilgi">
-                                                <div><span class="ydcu-mk-etiket">Sınıf</span><span class="ydcu-mk-deger">@ogr.Sinif</span></div>
-                                                <div><span class="ydcu-mk-etiket">Ders Sayısı</span><span class="ydcu-mk-deger">@ogr.SecilenDersSayisi</span></div>
-                                                <div><span class="ydcu-mk-etiket">Toplam Kredi</span><span class="ydcu-mk-deger">@ogr.ToplamKredi</span></div>
+                                                <div><span class="ydcu-mk-etiket">@Ui.Text("Year9")</span><span class="ydcu-mk-deger">@ogr.Sinif</span></div>
+                                                <div><span class="ydcu-mk-etiket">@Ui.Text("Courses5")</span><span class="ydcu-mk-deger">@ogr.SecilenDersSayisi</span></div>
+                                                <div><span class="ydcu-mk-etiket">@Ui.Text("TotalCredits")</span><span class="ydcu-mk-deger">@ogr.ToplamKredi</span></div>
                                             </div>
 
                                             <div class="ydcu-mk-islem">
                                                 <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-primary ydcu-islem-btn">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                                                    <span>Onay Paneli</span>
+                                                    <span>@Ui.Text("ApprovalPanel")</span>
                                                 </a>
                                                 <a href="@Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-outline-secondary ydcu-islem-btn">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
-                                                    <span>Akademik Durum</span>
+                                                    <span>@Ui.Text("AcademicStatus2")</span>
                                                 </a>
                                                 <a href="@Url.Action("DanisanProgram", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-outline-secondary ydcu-islem-btn">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
-                                                    <span>Ders Programı</span>
+                                                    <span>@Ui.Text("CourseSchedule")</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -120,7 +120,7 @@
                                     <td class="text-center d-none d-md-table-cell">
                                         @if (ogr.BekleyenOnaySayisi > 0)
                                         {
-                                            <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi Ders Bekliyor</span>
+                                            <span class="ydcu-bekleyen-rozet">@ogr.BekleyenOnaySayisi @Ui.Text("CoursesPending")</span>
                                         }
                                         else
                                         {
@@ -131,15 +131,15 @@
                                         <div class="ydcu-islem-grup">
                                             <a href="@Url.Action("OnayPaneli", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-primary ydcu-islem-btn">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                                                <span>Onay Paneli</span>
+                                                <span>@Ui.Text("ApprovalPanel")</span>
                                             </a>
                                             <a href="@Url.Action("OgrenciAkademik", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-outline-secondary ydcu-islem-btn">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /></svg>
-                                                <span>Akademik Durum</span>
+                                                <span>@Ui.Text("AcademicStatus2")</span>
                                             </a>
                                             <a href="@Url.Action("DanisanProgram", "Ogretmen", new { ogrenciId = ogr.OgrenciID })" class="btn btn-sm btn-outline-secondary ydcu-islem-btn">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
-                                                <span>Ders Programı</span>
+                                                <span>@Ui.Text("CourseSchedule")</span>
                                             </a>
                                         </div>
                                     </td>
@@ -149,7 +149,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Danışanlığınızda kayıtlı öğrenci bulunmuyor.</td>
+                                <td colspan="8" class="text-center text-muted py-4">@Ui.Text("YouHaveNoRegisteredAdvisees")</td>
                             </tr>
                         }
                     </tbody>
@@ -159,9 +159,9 @@
             <div class="ydcu-tablo-alt-cubuk">
                 <span id="danisanKayitBilgisi" class="text-muted"></span>
                 <div class="ydcu-sayfalama">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanOnceki">Önceki</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanOnceki">@Ui.Text("Previous2")</button>
                     <span id="danisanSayfaNo" class="ydcu-sayfa-no"></span>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanSonraki">Sonraki</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="danisanSonraki">@Ui.Text("Next2")</button>
                 </div>
             </div>
 
@@ -608,11 +608,11 @@
 
                 if (ayar.kayitBilgisi) {
                     if (filtreli.length === 0) {
-                        $(ayar.kayitBilgisi).text('Kayıt bulunamadı.');
+                        $(ayar.kayitBilgisi).text(@Html.Raw(Ui.Js("NoRecordsFound")));
                     } else {
                         var bas = baslangicIdx + 1;
                         var bit = Math.min(baslangicIdx + etkinUzunluk, filtreli.length);
-                        $(ayar.kayitBilgisi).text(filtreli.length + ' kayıttan ' + bas + ' - ' + bit + ' arasındaki kayıtlar gösteriliyor');
+                        $(ayar.kayitBilgisi).text(filtreli.length + @Html.Raw(Ui.Js("Records", " ", " ")) + bas + ' - ' + bit + @Html.Raw(Ui.Js("Displayed2", " ", "")));
                     }
                 }
                 if (ayar.sayfaNo) { $(ayar.sayfaNo).text(sayfa + ' / ' + toplamSayfa); }

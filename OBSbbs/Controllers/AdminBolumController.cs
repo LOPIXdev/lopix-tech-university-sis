@@ -61,7 +61,7 @@ namespace OBSbbs.Controllers
         public JsonResult KoduMusaitMi(string bolumKodu, int? haricId)
         {
             var s = _bolumServisi.KoduMusaitMi(bolumKodu, haricId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         // 3. Yeni Bölüm Kaydet

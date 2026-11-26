@@ -1,0 +1,7 @@
+@using (Html.BeginForm("Set", "Language", new { area = "" }, FormMethod.Post, new { @class = "ltu-language", role = "group", aria_label = Ui.Text("Language") }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+    <button type="submit" name="language" value="en" lang="en" aria-label="English" aria-pressed="@(Ui.Language == "en" ? "true" : "false")">EN</button>
+    <button type="submit" name="language" value="tr" lang="tr" aria-label="Türkçe" aria-pressed="@(Ui.Language == "tr" ? "true" : "false")">TR</button>
+}

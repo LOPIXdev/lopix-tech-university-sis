@@ -1,7 +1,7 @@
 @model OBSbbs.Models.ViewModels.MezuniyetDurumuViewModel
 @using OBSbbs.Ortak
 @{
-    ViewBag.Title = "Mezuniyet Durumu";
+    ViewBag.Title = Ui.Text("GraduationStatus");
 
     var alttanDersler = (ViewBag.AlttanDersler as System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>)
         ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.DersDurumuViewModel>();
@@ -27,26 +27,26 @@
     if (Model.MezunOlabilirMi)
     {
         bandSinifi = "mz-band--yesil";
-        bandBaslik = "Mezuniyet koşullarını sağlıyorsunuz.";
+        bandBaslik = Ui.Text("YouMeetTheGraduationRequirements");
     }
     else if (eksikSayisi == 0 && Model.DenetlenemeyenVar)
     {
         bandSinifi = "mz-band--gri";
-        bandBaslik = "Denetim kısmen yapılabildi.";
+        bandBaslik = Ui.Text("EligibilityWasPartiallyAssessed");
     }
     else
     {
         bandSinifi = "mz-band--sari";
-        bandBaslik = "Mezuniyet için " + eksikSayisi + " koşul eksik.";
+        bandBaslik = Ui.Text("GraduationRequirementsUnmet") + eksikSayisi + Ui.Text("Text4");
     }
 }
 
 <div class="container-fluid mz-sayfa">
 
     <div class="mz-sayfa-baslik">
-        <a href="@Url.Action("Notlarim", "Ogrenci")" class="mz-geri-link">&#8592; Notlarım</a>
-        <h1>Mezuniyet Durumu</h1>
-        <p>Mezuniyet koşullarınızın ön denetimi. Bu ekran bilgilendirme amaçlıdır.</p>
+        <a href="@Url.Action("Notlarim", "Ogrenci")" class="mz-geri-link">@Ui.Text("MyGrades2")</a>
+        <h1>@Ui.Text("GraduationStatus")</h1>
+        <p>@Ui.Text("PreliminaryAssessmentOfYourGraduationEligibilityThisScreen")</p>
     </div>
 
     <!-- ============ ÖĞRENCİ KİMLİK + DURUM BANDI ============ -->
@@ -54,31 +54,31 @@
         <div class="mz-kimlik-karti">
             <div class="mz-kimlik-meta">
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Öğrenci No</span>
+                    <span class="mz-meta-etiket">@Ui.Text("StudentNo")</span>
                     <strong class="mz-meta-deger">@Model.OgrenciNo</strong>
                 </div>
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Ad Soyad</span>
+                    <span class="mz-meta-etiket">@Ui.Text("FullName2")</span>
                     <strong class="mz-meta-deger">@Model.AdSoyad</strong>
                 </div>
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Sınıf</span>
+                    <span class="mz-meta-etiket">@Ui.Text("Year9")</span>
                     <strong class="mz-meta-deger">@Model.Sinif</strong>
                 </div>
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Fakülte</span>
+                    <span class="mz-meta-etiket">@Ui.Text("Faculty3")</span>
                     <strong class="mz-meta-deger">@Model.FakulteAd</strong>
                 </div>
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Bölüm</span>
+                    <span class="mz-meta-etiket">@Ui.Text("Department")</span>
                     <strong class="mz-meta-deger">@Model.BolumAd</strong>
                 </div>
                 <div class="mz-meta-hucre">
-                    <span class="mz-meta-etiket">Kayıt Yılı</span>
+                    <span class="mz-meta-etiket">@Ui.Text("EnrollmentYear")</span>
                     <strong class="mz-meta-deger">@Model.KayitYili</strong>
                 </div>
                 <div class="mz-meta-hucre mz-meta-hucre--genis">
-                    <span class="mz-meta-etiket">Danışman</span>
+                    <span class="mz-meta-etiket">@Ui.Text("Advisor")</span>
                     <strong class="mz-meta-deger">@Model.DanismanAdSoyad</strong>
                 </div>
             </div>
@@ -103,14 +103,14 @@
                 <strong>@bandBaslik</strong>
                 @if (Model.DenetlenemeyenVar && !Model.MezunOlabilirMi && bandSinifi != "mz-band--gri")
                 {
-                    <span class="mz-band-alt">Ayrıca denetlenemeyen kriter(ler) var.</span>
+                    <span class="mz-band-alt">@Ui.Text("SomeCriteriaCouldNotBeAssessed")</span>
                 }
                 <div class="mz-band-sayaclar">
-                    <span class="mz-sayac mz-sayac--yesil">@saglananSayisi sağlandı</span>
-                    <span class="mz-sayac mz-sayac--kirmizi">@eksikSayisi eksik</span>
+                    <span class="mz-sayac mz-sayac--yesil">@saglananSayisi @Ui.Text("Met")</span>
+                    <span class="mz-sayac mz-sayac--kirmizi">@eksikSayisi @Ui.Text("Unmet")</span>
                     @if (denetlenemeyenSayisi > 0)
                     {
-                        <span class="mz-sayac mz-sayac--gri">@denetlenemeyenSayisi denetlenemedi</span>
+                        <span class="mz-sayac mz-sayac--gri">@denetlenemeyenSayisi @Ui.Text("NotAssessed2")</span>
                     }
                 </div>
             </div>
@@ -118,14 +118,14 @@
     </div>
 
     <p class="mz-uyari-notu">
-        Bu sayfa bilgilendirme amaçlıdır. Resmi mezuniyet kararı öğrenci işleri tarafından verilir.
+        @Ui.Text("ThisPageIsForInformationStudentAffairsMakes")
     </p>
 
     @if (hicVeriYok)
     {
         <div class="mz-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <p>Mezuniyet denetimi için ders notlarınızın açıklanmış olması gerekir. Aşağıdaki kriterler, mevcut durumunuzla birlikte yine de gösterilmektedir.</p>
+            <p>@Ui.Text("GradesMustBePublishedBeforeGraduationEligibilityCan")</p>
         </div>
     }
 
@@ -152,30 +152,30 @@
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
                         }
                     </span>
-                    <h3>@k.KriterAd</h3>
+                    <h3>@Ui.Label(k.KriterAd)</h3>
                     @if (k.Saglandi == null)
                     {
-                        <span class="mz-rozet mz-rozet--gri">Denetlenemedi</span>
+                        <span class="mz-rozet mz-rozet--gri">@Ui.Text("NotAssessed3")</span>
                     }
                     else if (k.Saglandi == true)
                     {
-                        <span class="mz-rozet mz-rozet--yesil">Sağlandı</span>
+                        <span class="mz-rozet mz-rozet--yesil">@Ui.Text("Met2")</span>
                     }
                     else
                     {
-                        <span class="mz-rozet mz-rozet--kirmizi">Eksik</span>
+                        <span class="mz-rozet mz-rozet--kirmizi">@Ui.Text("Unmet2")</span>
                     }
                 </div>
 
                 <div class="mz-kriter-durum">
                     <div class="mz-durum-hucre">
-                        <span class="mz-etiket">Mevcut</span>
-                        <strong>@k.MevcutDurum</strong>
+                        <span class="mz-etiket">@Ui.Text("Current2")</span>
+                        <strong>@Ui.Message(k.MevcutDurum)</strong>
                     </div>
                     <span class="mz-durum-ok">&#8594;</span>
                     <div class="mz-durum-hucre">
-                        <span class="mz-etiket">Hedef</span>
-                        <strong>@k.HedefDurum</strong>
+                        <span class="mz-etiket">@Ui.Text("Target")</span>
+                        <strong>@Ui.Message(k.HedefDurum)</strong>
                     </div>
                 </div>
 
@@ -194,7 +194,7 @@
 
                 @if (!string.IsNullOrEmpty(k.Aciklama))
                 {
-                    <p class="mz-kriter-aciklama">@k.Aciklama</p>
+                    <p class="mz-kriter-aciklama">@Ui.Message(k.Aciklama)</p>
                 }
             </div>
         }
@@ -203,8 +203,8 @@
     <!-- ============ AKTS İLERLEME ÇUBUĞU ============ -->
     <div class="mz-kart mz-akts-karti">
         <div class="mz-kart-baslik">
-            <h2>AKTS İlerlemesi</h2>
-            <span class="mz-akts-ozet"><strong>@Model.KazanilanAkts</strong> / @hedefAkts AKTS &nbsp;&middot;&nbsp; <strong>%@(aktsYuzde.ToString("0.#"))</strong></span>
+            <h2>@Ui.Text("EctsCreditProgress")</h2>
+            <span class="mz-akts-ozet"><strong>@Model.KazanilanAkts</strong> / @hedefAkts @Ui.Text("EctsCredits2") <strong>%@(aktsYuzde.ToString("0.#"))</strong></span>
         </div>
         <div class="progress mz-akts-bar">
             <div class="progress-bar" role="progressbar"
@@ -216,10 +216,10 @@
     <!-- ============ EKSİK DERSLER ============ -->
     <div class="mz-kart">
         <div class="mz-kart-baslik">
-            <h2>Eksik Dersler</h2>
+            <h2>@Ui.Text("MissingCourses")</h2>
             @if (alttanDersler.Count > 0)
             {
-                <span class="mz-akts-ozet">Toplam <strong>@alttanDersler.Count</strong> ders, <strong>@alttanKredi</strong> kredi</span>
+                <span class="mz-akts-ozet">@Ui.Text("Total") <strong>@alttanDersler.Count</strong> @Ui.Text("Courses4") <strong>@alttanKredi</strong> @Ui.Text("Credits4")</span>
             }
         </div>
 
@@ -227,7 +227,7 @@
         {
             <div class="mz-alttan-bos">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                <span>Tekrar alınması gereken (alttan) dersiniz bulunmamaktadır.</span>
+                <span>@Ui.Text("YouHaveNoCoursesToRetake")</span>
             </div>
         }
         else
@@ -237,12 +237,12 @@
                     <table class="table table-sm table-hover mz-alttan-tablosu">
                         <thead>
                             <tr>
-                                <th>Ders Kodu</th>
-                                <th>Ders Adı</th>
-                                <th>Kredi</th>
-                                <th>Son Not</th>
-                                <th>Deneme Sayısı</th>
-                                <th>Son Alındığı Dönem</th>
+                                <th>@Ui.Text("CourseCode2")</th>
+                                <th>@Ui.Text("CourseName")</th>
+                                <th>@Ui.Text("Credits2")</th>
+                                <th>@Ui.Text("LatestGrade")</th>
+                                <th>@Ui.Text("Attempts")</th>
+                                <th>@Ui.Text("LastTermTaken2")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -263,7 +263,7 @@
                 @if (kosulluAlttanVarMi)
                 {
                     <div class="mz-kosullu-not">
-                        Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                        @Ui.Text("CoursesWithAConditionalPassDcDdMust")
                     </div>
                 }
             </div>
@@ -275,7 +275,7 @@
         @if (zorunluKriter != null && zorunluKriter.Saglandi == null)
         {
             <div class="mz-denetlenemedi-not">
-                <strong>Eksik zorunlu dersler:</strong> @zorunluKriter.Aciklama
+                <strong>@Ui.Text("MissingRequiredCourses")</strong> @Ui.Message(zorunluKriter.Aciklama)
             </div>
         }
     </div>

@@ -250,7 +250,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersOnayla(secimId, kullaniciId, rolId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // 7.3.2 & 7.3.3: Ders Reddetme (AJAX)
@@ -262,7 +262,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersReddet(secimId, redNedeni, kullaniciId, rolId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // 7.3.1: Toplu Onay İşlemi (AJAX)
@@ -274,7 +274,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.TopluOnayla(ogrenciId, kullaniciId, rolId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
     }
 }

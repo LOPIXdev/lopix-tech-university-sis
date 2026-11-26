@@ -1,11 +1,11 @@
 ﻿@{
-    ViewBag.Title = "Hakkımızda";
+    ViewBag.Title = Ui.Text("About");
 }
 
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik">
-        <h1>Hakkımızda</h1>
+        <h1>@Ui.Text("About")</h1>
         <p>LOPIX Tech University · LTU SIS</p>
     </div>
 
@@ -16,30 +16,26 @@
             <div class="ydcu-about-ikon">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 9h1" /><path d="M14 9h1" /><path d="M9 13h1" /><path d="M14 13h1" /><path d="M9 17h1" /><path d="M14 17h1" /></svg>
             </div>
-            <h2>LTU SIS · Öğrenci Bilgi Sistemi</h2>
+            <h2>@Ui.Text("LtuSisStudentInformationSystem")</h2>
             <p>
-                LTU SIS, kurgusal LOPIX Tech University kimliğiyle sunulan bir portföy uygulamasıdır.
-                Ders kayıt, danışman onayı, dönem yönetimi ve akademik takip gibi öğrenci bilgi
-                sistemi iş akışlarını bir araya getirir.
+                @Ui.Text("LtuSisIsAPortfolioApplicationPresentedUnder")
             </p>
             <p>
-                Sistem; öğrenci, öğretim görevlisi ve yönetim birimlerinin ihtiyaçlarını tek çatı
-                altında birleştirerek kredi sınırı kontrolü, ders çakışma denetimi ve danışman onay
-                akışı gibi kritik iş kurallarını otomatikleştirir.
+                @Ui.Text("TheSystemServesStudentsInstructorsAndAdministratorsBy")
             </p>
 
             <ul class="ydcu-madde-listesi">
                 <li>
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                    <span>Rol tabanlı erişim kontrolü (Admin / Öğretim Görevlisi / Öğrenci)</span>
+                    <span>@Ui.Text("RoleBasedAccessControlAdministratorInstructorStudent")</span>
                 </li>
                 <li>
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                    <span>Anlık kredi ve çakışma denetimli ders seçim motoru</span>
+                    <span>@Ui.Text("CourseSelectionWithLiveCreditLimitAndSchedule")</span>
                 </li>
                 <li>
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                    <span>Danışman onay / red iş akışı ve işlem günlüğü (log) kayıtları</span>
+                    <span>@Ui.Text("AdvisorApprovalAndRejectionWorkflowWithAnAudit")</span>
                 </li>
             </ul>
         </div>
@@ -50,40 +46,38 @@
             <div class="ydcu-about-mini-kart">
                 <div class="ydcu-about-mini-baslik">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 2" /></svg>
-                    <span>Projenin Amacı</span>
+                    <span>@Ui.Text("ProjectPurpose")</span>
                 </div>
                 <p>
-                    Akademik süreçleri dijitalleştirerek öğrenci ve akademisyenlere hızlı, şeffaf ve
-                    hatasız bir bilgi sistemi deneyimi sunmak.
+                    @Ui.Text("DigitizeAcademicWorkflowsSoStudentsAndInstructorsCan")
                 </p>
             </div>
 
             <div class="ydcu-about-mini-kart">
                 <div class="ydcu-about-mini-baslik">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></svg>
-                    <span>Portföy Kapsamı</span>
+                    <span>@Ui.Text("PortfolioScope")</span>
                 </div>
                 <p>
-                    Öğrenci, öğretim görevlisi ve yönetici akışlarını çalışan bir öğrenci bilgi
-                    sistemi örneği üzerinden göstermek.
+                    @Ui.Text("DemonstrateStudentInstructorAndAdministratorWorkflowsInA")
                 </p>
             </div>
 
             <div class="ydcu-about-mini-kart">
                 <div class="ydcu-about-mini-baslik">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 9h20" /></svg>
-                    <span>Sistem Bilgisi</span>
+                    <span>@Ui.Text("SystemInformation")</span>
                 </div>
                 <div class="ydcu-surum-satir">
-                    <span>Uygulama</span>
+                    <span>@Ui.Text("Application")</span>
                     <span class="ydcu-surum-rozet">LTU SIS</span>
                 </div>
                 <div class="ydcu-surum-satir">
-                    <span>Altyapı</span>
-                    <span>.NET Kurumsal Web Platformu</span>
+                    <span>@Ui.Text("Platform")</span>
+                    <span>@Ui.Text("NetEnterpriseWebPlatform")</span>
                 </div>
                 <div class="ydcu-surum-satir">
-                    <span>Portföy</span>
+                    <span>@Ui.Text("Portfolio")</span>
                     <span>LOPIX Tech</span>
                 </div>
             </div>

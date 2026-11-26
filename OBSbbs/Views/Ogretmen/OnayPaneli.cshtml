@@ -1,6 +1,6 @@
 ﻿@model OBSbbs.Models.ViewModels.OnayPaneliViewModel
 @{
-    ViewBag.Title = "Ders Onay Paneli";
+    ViewBag.Title = Ui.Text("CourseApprovalPanel");
     byte bekliyor = (byte)OBSbbs.Ortak.SecimDurumu.Bekliyor;
     byte onaylandi = (byte)OBSbbs.Ortak.SecimDurumu.Onaylandi;
     byte reddedildi = (byte)OBSbbs.Ortak.SecimDurumu.Reddedildi;
@@ -41,10 +41,10 @@
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik-satir">
-        <h1>Ders Onay Paneli</h1>
+        <h1>@Ui.Text("CourseApprovalPanel")</h1>
         <a href="@listeyeDonUrl" class="btn btn-outline-secondary">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-            <span>Listeye Dön</span>
+            <span>@Ui.Text("BackToList")</span>
         </a>
     </div>
 
@@ -52,38 +52,38 @@
     <div class="ydcu-ogrenci-serit">
         <div class="ydcu-ogrenci-serit-header">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-            <span>Öğrenci Bilgileri</span>
+            <span>@Ui.Text("StudentInformation2")</span>
         </div>
         <div class="ydcu-ogrenci-serit-body">
             <div class="ydcu-serit-sol">
-                <p><strong>Öğrenci No:</strong> @Model.OgrenciNo</p>
-                <p><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
-                <p><strong>Bölüm / Sınıf:</strong> @Model.BolumAd / @Model.Sinif. Sınıf</p>
-                <p class="mb-0"><strong>Danışman:</strong> @Model.DanismanAdSoyad</p>
+                <p><strong>@Ui.Text("StudentNo3")</strong> @Model.OgrenciNo</p>
+                <p><strong>@Ui.Text("FullName3")</strong> @Model.AdSoyad</p>
+                <p><strong>@Ui.Text("DepartmentYear")</strong> @Model.BolumAd / @Model.Sinif@Ui.Text("Year6")</p>
+                <p class="mb-0"><strong>@Ui.Text("Advisor3")</strong> @Model.DanismanAdSoyad</p>
 
                 <!-- FXB14.4 — Akademik durum özeti (salt okunur) -->
                 <p class="ydcu-akademik-ozet mb-0">
-                    <strong>GNO:</strong>
+                    <strong>@Ui.Text("CumulativeGpa4")</strong>
                     <span class="ydcu-akademik-gno @gnoSinifi">@(ogrenciGno.HasValue ? ogrenciGno.Value.ToString("0.00") : "—")</span>
                     <span class="text-muted">|</span>
-                    <strong>Kazanılan AKTS:</strong>
+                    <strong>@Ui.Text("EctsCreditsEarned2")</strong>
                     <span>@(ogrenciKazanilanAkts.HasValue ? ogrenciKazanilanAkts.Value.ToString() : "—")</span>
                     @if (Model.KrediLimiti != null)
                     {
                         <span class="text-muted">|</span>
-                        <strong>Kademe:</strong>
-                        <span>@Model.KrediLimiti.KademeAd</span>
+                        <strong>@Ui.Text("Tier")</strong>
+                        <span>@Ui.Label(Model.KrediLimiti.KademeAd)</span>
                         <span class="text-muted">|</span>
-                        <strong>Limit:</strong>
-                        <span>@Model.KrediLimiti.EtkinLimit kredi</span>
+                        <strong>@Ui.Text("Limit")</strong>
+                        <span>@Model.KrediLimiti.EtkinLimit @Ui.Text("Credits4")</span>
                     }
                     @if (alttanDersSayisi > 0)
                     {
                         <span class="text-muted">|</span>
-                        <strong>Alttan ders:</strong>
+                        <strong>@Ui.Text("RetakeRequired5")</strong>
                         <span class="ydcu-gno-kirmizi">@alttanDersSayisi</span>
                     }
-                    <a href="@akademikUrl" class="ydcu-akademik-link">Akademik Durum</a>
+                    <a href="@akademikUrl" class="ydcu-akademik-link">@Ui.Text("AcademicStatus2")</a>
                 </p>
             </div>
             <div class="ydcu-serit-orta">
@@ -94,13 +94,13 @@
             </div>
             <div class="ydcu-serit-sag">
                 <div class="ydcu-kredi-kutu">
-                    <strong>Bekleyen / Onaylı Kredi</strong>
+                    <strong>@Ui.Text("PendingApprovedCredits")</strong>
                     <h2>
                         <span id="krediBekleyenDeger" class="text-warning font-weight-bold">@bekleyenKredi</span>
                         <span class="text-muted">/</span>
                         <span id="krediOnayliDeger" class="text-success font-weight-bold">@onayliKredi</span>
                     </h2>
-                    <small>Toplam Ders: @(Model.Dersler?.Count ?? Model.ToplamDersSayisi)</small>
+                    <small>@Ui.Text("TotalCourses") @(Model.Dersler?.Count ?? Model.ToplamDersSayisi)</small>
                 </div>
             </div>
         </div>
@@ -109,12 +109,12 @@
     <!-- ============ DERS SEÇİMLERİ TABLOSU ============ -->
     <div class="card">
         <div class="card-header ydcu-onay-tablo-header">
-            <span>Ders Seçimleri</span>
+            <span>@Ui.Text("CourseSelections")</span>
             @if (Model.Dersler != null && Model.Dersler.Any(d => d.DurumID == bekliyor))
             {
                 <button type="button" class="btn btn-success btn-sm" id="topluOnaylaBtn" data-ogrenci-id="@Model.OgrenciID">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                    <span>Tüm Bekleyenleri Onayla</span>
+                    <span>@Ui.Text("ApproveAllPending")</span>
                 </button>
             }
         </div>
@@ -123,20 +123,20 @@
                 <table class="table table-sm table-hover ydcu-onay-tablosu" id="onayTablosu">
                     <thead>
                         <tr>
-                            <th>Ders Kodu</th>
-                            <th>Ders Adı</th>
-                            <th class="text-center">Kredi</th>
-                            <th>Gün / Saat Bilgisi</th>
-                            <th>Seçim Tarihi</th>
-                            <th class="text-center">Durum</th>
-                            <th class="text-center" style="min-width:130px;">İşlemler</th>
+                            <th>@Ui.Text("CourseCode2")</th>
+                            <th>@Ui.Text("CourseName")</th>
+                            <th class="text-center">@Ui.Text("Credits2")</th>
+                            <th>@Ui.Text("DayTime3")</th>
+                            <th>@Ui.Text("SelectionDate")</th>
+                            <th class="text-center">@Ui.Text("Status2")</th>
+                            <th class="text-center" style="min-width:130px;">@Ui.Text("Actions2")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (Model.Dersler == null || !Model.Dersler.Any())
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">Bu öğrencinin aktif dönemde ders seçimi bulunmamaktadır.</td>
+                                <td colspan="7" class="text-center text-muted py-4">@Ui.Text("ThisStudentHasNoCourseSelectionsForThe")</td>
                             </tr>
                         }
                         else
@@ -148,29 +148,29 @@
                                         <strong>@ders.DersKodu</strong>
                                         @if (alttanDersKodlari.Contains(ders.DersKodu))
                                         {
-                                            <span class="ydcu-alttan-rozet">ALTTAN</span>
+                                            <span class="ydcu-alttan-rozet">@Ui.Text("RetakeRequired")</span>
                                         }
                                     </td>
                                     <td class="ydcu-ders-ad-hucre">
                                         @ders.DersAd
                                         @if (ders.DurumID == reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
                                         {
-                                            <div class="ydcu-red-nedeni-metin"><strong>Neden:</strong> @ders.RedNedeni</div>
+                                            <div class="ydcu-red-nedeni-metin"><strong>@Ui.Text("Reason")</strong> @ders.RedNedeni</div>
                                         }
                                     </td>
                                     <td class="text-center"><strong>@ders.Kredi</strong></td>
-                                    <td class="text-muted">@ders.GunSaatBilgisi</td>
+                                    <td class="text-muted">@Ui.Schedule(ders.GunSaatBilgisi)</td>
                                     <td class="text-muted">@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                                     <td class="text-center ydcu-durum-hucre">
-                                        <span class="@ders.DurumCss">@ders.DurumMetni</span>
+                                        <span class="@ders.DurumCss">@Ui.Label(ders.DurumMetni)</span>
                                     </td>
                                     <td class="text-center ydcu-islem-hucre">
                                         @if (ders.DurumID == bekliyor)
                                         {
-                                            <button type="button" class="btn btn-sm btn-success ydcu-onayla-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" title="Onayla">
+                                            <button type="button" class="btn btn-sm btn-success ydcu-onayla-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" title="@Ui.Text("Approve")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-danger ydcu-reddet-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" data-ders-adi="@ders.DersKodu - @ders.DersAd" title="Reddet">
+                                            <button type="button" class="btn btn-sm btn-danger ydcu-reddet-btn" data-secim-id="@ders.SecimID" data-ogrenci-id="@Model.OgrenciID" data-kredi="@ders.Kredi" data-ders-adi="@ders.DersKodu - @ders.DersAd" title="@Ui.Text("Reject")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                                             </button>
                                         }
@@ -194,35 +194,35 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-white" id="redModalLabel">Ders Seçimini Reddet</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                <h5 class="modal-title text-white" id="redModalLabel">@Ui.Text("RejectCourseSelection")</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="@Ui.Text("Close")">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
                 <div class="ydcu-uyari-panel warning mb-3">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-                    <div><strong>Dikkat:</strong> Reddedilen dersin kontenjanı anında sisteme iade edilecektir.</div>
+                    <div><strong>@Ui.Text("Attention")</strong> @Ui.Text("TheSeatForARejectedSelectionWillBe")</div>
                 </div>
 
                 <div class="form-group">
-                    <label>Reddedilecek Ders:</label>
+                    <label>@Ui.Text("CourseToReject")</label>
                     <input type="text" class="form-control" id="redDersAdi" readonly />
                 </div>
 
                 <div class="form-group mb-0">
-                    <label for="redNedeni">Red Nedeni (Öğrenciye Gösterilecek): <span class="text-danger">*</span></label>
-                    <textarea class="form-control" id="redNedeni" rows="3" placeholder="Örn: Ders programınızda saat çakışması riski bulunmaktadır..."></textarea>
-                    <small class="text-muted">En az 10 karakter girmelisiniz.</small>
+                    <label for="redNedeni">@Ui.Text("RejectionReasonVisibleToTheStudent") <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="redNedeni" rows="3" placeholder="@Ui.Text("EGThisCourseCouldConflictWithYour")"></textarea>
+                    <small class="text-muted">@Ui.Text("EnterAtLeast10Characters")</small>
                     <div class="ydcu-inline-uyari-metin" id="redNedeniHata" style="display:none;">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
-                        <span>Lütfen en az 10 karakterlik geçerli bir red nedeni giriniz.</span>
+                        <span>@Ui.Text("EnterAValidRejectionReasonOfAtLeast")</span>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Vazgeç</button>
-                <button type="button" class="btn btn-danger" id="redOnaylaBtn">Reddet ve Kontenjanı İade Et</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">@Ui.Text("Cancel")</button>
+                <button type="button" class="btn btn-danger" id="redOnaylaBtn">@Ui.Text("RejectAndReleaseSeat")</button>
             </div>
         </div>
     </div>
@@ -493,7 +493,7 @@
 
                 App.ajaxGonder('/' + currentCtrl + '/DersOnayla', { secimId: secimId, ogrenciId: ogrenciId }, $btn, function (response) {
                     if (response.Basarili) {
-                        durumHucresiGuncelle($tr, 'badge badge-success', 'Onaylandı');
+                        durumHucresiGuncelle($tr, 'badge badge-success', @Html.Raw(Ui.Js("Approved")));
 
                         // Kredi Sayaçlarını Güncelle
                         var bekleyen = parseInt($('#krediBekleyenDeger').text()) || 0;
@@ -542,7 +542,7 @@
                         $redModal.modal('hide');
 
                         var $tr = $('tr[data-secim-id="' + aktifSecimId + '"]');
-                        durumHucresiGuncelle($tr, 'badge badge-danger', 'Reddedildi');
+                        durumHucresiGuncelle($tr, 'badge badge-danger', @Html.Raw(Ui.Js("Rejected")));
                         // FIX: Red gerekcesi kullanici girdisidir; string birlestirmeyle
                         // innerHTML'e yaziliyordu (projenin "tum alanlar .text() ile yazilir"
                         // kuralina aykiri, XSS/markup kirilmasi riski). Artik .text() ile basilir.
@@ -570,7 +570,7 @@
                 App.ajaxGonder('/' + currentCtrl + '/TopluOnayla', { ogrenciId: ogrenciId }, $btn, function (response) {
                     if (response.Basarili) {
                         $('.ydcu-onayla-btn').each(function () {
-                            durumHucresiGuncelle($(this).closest('tr'), 'badge badge-success', 'Onaylandı');
+                            durumHucresiGuncelle($(this).closest('tr'), 'badge badge-success', @Html.Raw(Ui.Js("Approved")));
                         });
 
                         // Tüm bekleyen krediyi onaylıya aktar

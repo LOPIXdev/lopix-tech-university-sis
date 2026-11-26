@@ -59,7 +59,7 @@ namespace OBSbbs.Controllers
                 }
                 else
                 {
-                    hatalar.Add(secimSonucu.Mesaj);
+                    hatalar.Add(Ui.Message(secimSonucu.Mesaj));
                 }
             }
 
@@ -70,11 +70,11 @@ namespace OBSbbs.Controllers
             }
             else if (basariliSayisi > 0 && hatalar.Count > 0)
             {
-                TempData["Uyari"] = $"{basariliSayisi} ders eklendi ancak bazı dersler eklenemedi: " + string.Join(" • ", hatalar);
+                TempData["Uyari"] = Ui.Message($"{basariliSayisi} ders eklendi ancak bazı dersler eklenemedi: ") + string.Join(" • ", hatalar);
             }
             else if (basariliSayisi == 0 && hatalar.Count > 0)
             {
-                TempData["Hata"] = "Hiçbir ders eklenemedi. " + string.Join(" • ", hatalar);
+                TempData["Hata"] = Ui.Message("Hiçbir ders eklenemedi. ") + string.Join(" • ", hatalar);
             }
 
             return RedirectToAction("Sec");
@@ -152,7 +152,7 @@ namespace OBSbbs.Controllers
                 kademeAd = krediLimiti.KademeAd;
             }
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, DersID = dersId, GuncelKredi = guncelKredi, DoluKontenjan = guncelKontenjan, EtkinLimit = etkinLimit, KademeAd = kademeAd });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj), DersID = dersId, GuncelKredi = guncelKredi, DoluKontenjan = guncelKontenjan, EtkinLimit = etkinLimit, KademeAd = kademeAd });
         }
 
         // 7.2.4: Toplu Ders Seçimi (AJAX)
@@ -164,7 +164,7 @@ namespace OBSbbs.Controllers
             int kullaniciId = SessionHelper.KullaniciID;
 
             if (secilenDersler == null || !secilenDersler.Any())
-                return Json(new { Basarili = false, Mesaj = "Lütfen en az bir ders seçin." });
+                return Json(new { Basarili = false, Mesaj = Ui.Message("Lütfen en az bir ders seçin.") });
 
             var sonuclar = new List<object>();
 
@@ -179,7 +179,7 @@ namespace OBSbbs.Controllers
                     if (d != null) guncelKontenjan = d.DoluKontenjan;
                 }
 
-                sonuclar.Add(new { DersID = dersId, Basarili = islem.Basarili, Mesaj = islem.Mesaj, DoluKontenjan = guncelKontenjan });
+                sonuclar.Add(new { DersID = dersId, Basarili = islem.Basarili, Mesaj = Ui.Message(islem.Mesaj), DoluKontenjan = guncelKontenjan });
             }
 
             int guncelKredi = 0;

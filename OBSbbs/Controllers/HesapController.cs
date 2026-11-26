@@ -8,12 +8,19 @@ using System.Linq;
 using System.Web.SessionState;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.Routing;
 using System.Web.Security;
 
 namespace OBSbbs.Controllers
 {
     public class HesapController : Controller
     {
+        protected override void Initialize(RequestContext requestContext)
+        {
+            base.Initialize(requestContext);
+            Ui.ApplyFrameworkLanguage();
+        }
+
         // GET: /Hesap/Giris
         [HttpGet]
         public ActionResult Giris()

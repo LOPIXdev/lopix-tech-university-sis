@@ -1,5 +1,5 @@
 ﻿@{
-    ViewBag.Title = "500 - Sunucu Hatası";
+    ViewBag.Title = Ui.Text("Text500ServerError");
 }
 
 <div class="ydcu-hata-sahne">
@@ -9,17 +9,16 @@
         </div>
 
         <div class="ydcu-hata-kod hata">500</div>
-        <h1 class="ydcu-hata-baslik">Beklenmedik Bir Hata Oluştu</h1>
+        <h1 class="ydcu-hata-baslik">@Ui.Text("AnUnexpectedErrorOccurred")</h1>
         <p class="ydcu-hata-aciklama">
-            İşleminiz gerçekleştirilirken sistemsel bir sorun meydana geldi. Hata, teknik ekip
-            tarafından incelenmek üzere log kayıtlarına otomatik olarak işlendi.
+            @Ui.Text("ASystemErrorOccurredWhileProcessingYourRequest")
         </p>
 
         <div class="ydcu-hata-butonlar">
             <button type="button" class="btn btn-outline-secondary px-4" onclick="window.location.reload();">
-                Tekrar Dene
+                @Ui.Text("TryAgain")
             </button>
-            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">@Ui.Text("BackToHome")</a>
         </div>
     </div>
 </div>

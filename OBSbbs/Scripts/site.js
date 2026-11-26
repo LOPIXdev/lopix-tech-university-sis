@@ -1,6 +1,18 @@
 ﻿// =====================================================================
 // LTU SIS — ORTAK AJAX, TOAST, MODAL VE TABLO SIRALAMA MOTORU
 // =====================================================================
+var ltuUiMessages = document.getElementById("ltu-ui-messages");
+var ltuUiText = ltuUiMessages ? JSON.parse(ltuUiMessages.textContent) : {};
+
+function ltuText(key, fallback) {
+    return ltuUiText[key] || fallback;
+}
+
+if (ltuUiMessages) {
+    $('input[data-val-number]').attr('data-val-number', ltuText("EnterAValidNumber", "Geçerli bir sayı giriniz."));
+    $('input[data-val-date]').attr('data-val-date', ltuText("EnterAValidDate", "Geçerli bir tarih giriniz."));
+}
+
 var App = {
 
     // -------------------------------------------------------------
@@ -32,7 +44,7 @@ var App = {
             '<div class="ydcu-toast ' + tip + '" role="alert">' +
             this._toastIkon(tip) +
             '<div class="ydcu-toast-metin"></div>' +
-            '<button type="button" class="ydcu-toast-kapat" aria-label="Kapat">&times;</button>' +
+            '<button type="button" class="ydcu-toast-kapat" >&times;</button>' +
             '</div>'
         );
 
@@ -44,7 +56,7 @@ var App = {
             setTimeout(function () { $toast.remove(); }, 220);
         };
 
-        $toast.find('.ydcu-toast-kapat').on('click', kapat);
+        $toast.find('.ydcu-toast-kapat').attr('aria-label', ltuText("Close", "Kapat")).on('click', kapat);
         setTimeout(kapat, 4000);
     },
 
@@ -60,7 +72,7 @@ var App = {
             originalBtnHtml = $btn.html();
             $btn.prop('disabled', true).html(
                 '<svg class="svg-ikon" viewBox="0 0 24 24" style="animation:spin .7s linear infinite;width:14px;height:14px;">' +
-                '<path d="M21 12a9 9 0 1 1-9-9"/></svg> İşleniyor...'
+                '<path d="M21 12a9 9 0 1 1-9-9"/></svg> ' + ltuText("Processing", "İşleniyor...")
             );
         }
 
@@ -85,12 +97,12 @@ var App = {
                 if ($btn) {
                     $btn.prop('disabled', false).html(originalBtnHtml);
                 }
-                if (xhr.status === 401 || (xhr.responseText && xhr.responseText.indexOf('Login') !== -1)) {
-                    App.bildirimGoster("Oturumunuz sona erdi. Giriş sayfasına yönlendiriliyorsunuz...", "warning");
+                if (xhr.status === 401 || (xhr.responseText && xhr.responseText.indexOf('id="girisFormu"') !== -1)) {
+                    App.bildirimGoster(ltuText("YourSessionHasEndedRedirectingToSignIn", "Oturumunuz sona erdi. Giriş sayfasına yönlendiriliyorsunuz..."), "warning");
                     setTimeout(function () { window.location.href = '/Hesap/Giris'; }, 2000);
                     return;
                 }
-                var hataMesaji = "İşlem sırasında sunucu hatası oluştu.";
+                var hataMesaji = ltuText("AServerErrorOccurredDuringTheOperation", "İşlem sırasında sunucu hatası oluştu.");
                 if (xhr.responseJSON && xhr.responseJSON.Mesaj) {
                     hataMesaji = xhr.responseJSON.Mesaj;
                 } else if (xhr.responseJSON && xhr.responseJSON.hata) {
@@ -125,8 +137,8 @@ var App = {
         var $modal = $('#ortakOnayModal');
         if ($modal.length === 0) { return; }
 
-        $('#onayModalBaslik').text(baslik || 'İşlem Onayı');
-        $('#onayModalMesaj').text(mesaj || 'Bu işlemi gerçekleştirmek istediğinize emin misiniz?');
+        $('#onayModalBaslik').text(baslik || ltuText("ConfirmAction", 'İşlem Onayı'));
+        $('#onayModalMesaj').text(mesaj || ltuText("AreYouSureYouWantToProceed", 'Bu işlemi gerçekleştirmek istediğinize emin misiniz?'));
 
         var $altModal = $('.modal.show').not($modal);
         var altModalVarMi = $altModal.length > 0;
@@ -487,8 +499,8 @@ App.Dogrulama = (function () {
             kurallar.push(function (v) {
                 if (trimx(v).length === 0) {
                     return $alan.is("select")
-                        ? "Lütfen listeden bir seçim yapın."
-                        : etiket + " alanı boş bırakılamaz.";
+                        ? ltuText("PleaseSelectAnOptionFromTheList", "Lütfen listeden bir seçim yapın.")
+                        : etiket + ltuText("IsRequired", " alanı boş bırakılamaz.");
                 }
                 return null;
             });
@@ -498,7 +510,7 @@ App.Dogrulama = (function () {
         if ($alan.is("select") && (kural === "secim" || zorunlu)) {
             kurallar.push(function (v) {
                 var tt = trimx(v);
-                if (tt === "" || tt === "0" || tt === "-1") { return "Lütfen listeden geçerli bir seçenek seçin."; }
+                if (tt === "" || tt === "0" || tt === "-1") { return ltuText("PleaseSelectAValidOptionFromTheList", "Lütfen listeden geçerli bir seçenek seçin."); }
                 return null;
             });
         }
@@ -511,10 +523,10 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (RAKAM_RE.test(t)) { return etiket + " alanında rakam kullanılamaz."; }
-                    if (t.length < 2) { return etiket + " en az 2 karakter olmalıdır."; }
-                    if (t.length > 50) { return etiket + " en fazla 50 karakter olabilir."; }
-                    if (!AD_RE.test(t)) { return etiket + " yalnızca harf, boşluk ve kısa çizgi içerebilir (özel karakter/simge olamaz)."; }
+                    if (RAKAM_RE.test(t)) { return etiket + ltuText("MustNotContainDigits", " alanında rakam kullanılamaz."); }
+                    if (t.length < 2) { return etiket + ltuText("MustContainAtLeast2Characters", " en az 2 karakter olmalıdır."); }
+                    if (t.length > 50) { return etiket + ltuText("CannotExceed50Characters", " en fazla 50 karakter olabilir."); }
+                    if (!AD_RE.test(t)) { return etiket + ltuText("MayContainOnlyLettersSpacesAndHyphens", " yalnızca harf, boşluk ve kısa çizgi içerebilir (özel karakter/simge olamaz)."); }
                     return null;
                 });
                 break;
@@ -523,9 +535,9 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (!/^\d+$/.test(t)) { return "TC Kimlik No yalnızca rakamlardan oluşur."; }
-                    if (t.length !== 11) { return "TC Kimlik No tam 11 hane olmalıdır (girilen: " + t.length + ")."; }
-                    if (!tcKimlikGecerli(t)) { return "Girilen TC Kimlik No doğrulama algoritmasından geçmedi."; }
+                    if (!/^\d+$/.test(t)) { return ltuText("TheTurkishNationalIdNumberMustContainOnly", "TC Kimlik No yalnızca rakamlardan oluşur."); }
+                    if (t.length !== 11) { return ltuText("TheTurkishNationalIdNumberMustBeExactly", "TC Kimlik No tam 11 hane olmalıdır (girilen: ") + t.length + ")."; }
+                    if (!tcKimlikGecerli(t)) { return ltuText("TheTurkishNationalIdNumberEnteredDidNot", "Girilen TC Kimlik No doğrulama algoritmasından geçmedi."); }
                     return null;
                 });
                 break;
@@ -534,8 +546,8 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (t.indexOf(" ") !== -1) { return "E-posta adresi boşluk içeremez."; }
-                    if (!EPOSTA_RE.test(t)) { return "Geçerli bir e-posta adresi girin (örn. ad.soyad@kurum.edu.tr)."; }
+                    if (t.indexOf(" ") !== -1) { return ltuText("TheEmailAddressMustNotContainSpaces", "E-posta adresi boşluk içeremez."); }
+                    if (!EPOSTA_RE.test(t)) { return ltuText("EnterAValidEmailAddressEGAd", "Geçerli bir e-posta adresi girin (örn. ad.soyad@kurum.edu.tr)."); }
                     return null;
                 });
                 break;
@@ -545,8 +557,8 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (t.indexOf("@") !== -1) { return "Yalnızca kullanıcı adını girin; alan adı (@...) otomatik eklenir."; }
-                    if (!EPOSTA_YEREL_RE.test(t)) { return "Kullanıcı adı yalnızca harf, rakam, nokta, alt çizgi ve tire içerebilir."; }
+                    if (t.indexOf("@") !== -1) { return ltuText("EnterOnlyTheUsernameTheDomainWillBe", "Yalnızca kullanıcı adını girin; alan adı (@...) otomatik eklenir."); }
+                    if (!EPOSTA_YEREL_RE.test(t)) { return ltuText("TheUsernameMayContainOnlyLettersDigitsPeriods", "Kullanıcı adı yalnızca harf, rakam, nokta, alt çizgi ve tire içerebilir."); }
                     return null;
                 });
                 break;
@@ -555,8 +567,8 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v).replace(/[ ()\-]/g, "");
                     if (!t) { return null; }
-                    if (!/^\d+$/.test(t)) { return "Telefon numarası yalnızca rakam içermelidir."; }
-                    if (!TELEFON_RE.test(t)) { return "Geçerli bir cep telefonu girin (örn. 05XX XXX XX XX)."; }
+                    if (!/^\d+$/.test(t)) { return ltuText("ThePhoneNumberMustContainOnlyDigits", "Telefon numarası yalnızca rakam içermelidir."); }
+                    if (!TELEFON_RE.test(t)) { return ltuText("EnterAValidMobileNumberEG05", "Geçerli bir cep telefonu girin (örn. 05XX XXX XX XX)."); }
                     return null;
                 });
                 break;
@@ -565,10 +577,10 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (!/^\d+$/.test(t)) { return "Öğrenci numarası yalnızca rakamlardan oluşur."; }
+                    if (!/^\d+$/.test(t)) { return ltuText("TheStudentNumberMustContainOnlyDigits", "Öğrenci numarası yalnızca rakamlardan oluşur."); }
                     var lo = parseInt(d("ydcuMin", 4), 10), hi = parseInt(d("ydcuMax", 15), 10);
-                    if (t.length < lo) { return "Öğrenci numarası en az " + lo + " hane olmalıdır."; }
-                    if (t.length > hi) { return "Öğrenci numarası en fazla " + hi + " hane olabilir."; }
+                    if (t.length < lo) { return ltuText("TheStudentNumberMustBeAtLeast", "Öğrenci numarası en az ") + lo + ltuText("DigitsLong", " hane olmalıdır."); }
+                    if (t.length > hi) { return ltuText("TheStudentNumberMustBeAtMost", "Öğrenci numarası en fazla ") + hi + ltuText("DigitsLong2", " hane olabilir."); }
                     return null;
                 });
                 break;
@@ -578,12 +590,12 @@ App.Dogrulama = (function () {
                     var t = String(v == null ? "" : v);
                     if (!t) { return null; }
                     var lo = parseInt(d("ydcuMin", 6), 10);
-                    if (t.length < lo) { return "Şifre en az " + lo + " karakter olmalıdır."; }
-                    if (t.length > 64) { return "Şifre en fazla 64 karakter olabilir."; }
-                    if (/\s/.test(t)) { return "Şifre boşluk karakteri içeremez."; }
-                    if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) { return "Şifre en az 1 harf içermelidir."; }
-                    if (!/[0-9]/.test(t)) { return "Şifre en az 1 rakam içermelidir."; }
-                    if ((d("ydcuBuyukHarf", false) === true || d("ydcuBuyukHarf", "") === "true") && !/[A-ZÇĞİÖŞÜ]/.test(t)) { return "Şifre en az 1 büyük harf içermelidir."; }
+                    if (t.length < lo) { return ltuText("ThePasswordMustBeAtLeast", "Şifre en az ") + lo + ltuText("CharactersLong", " karakter olmalıdır."); }
+                    if (t.length > 64) { return ltuText("ThePasswordCanContainUpTo64Characters", "Şifre en fazla 64 karakter olabilir."); }
+                    if (/\s/.test(t)) { return ltuText("ThePasswordMustNotContainSpaces", "Şifre boşluk karakteri içeremez."); }
+                    if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) { return ltuText("ThePasswordMustContainAtLeastOneLetter", "Şifre en az 1 harf içermelidir."); }
+                    if (!/[0-9]/.test(t)) { return ltuText("ThePasswordMustContainAtLeastOneDigit", "Şifre en az 1 rakam içermelidir."); }
+                    if ((d("ydcuBuyukHarf", false) === true || d("ydcuBuyukHarf", "") === "true") && !/[A-ZÇĞİÖŞÜ]/.test(t)) { return ltuText("ThePasswordMustContainAtLeastOneUppercase", "Şifre en az 1 büyük harf içermelidir."); }
                     return null;
                 });
                 break;
@@ -597,19 +609,19 @@ App.Dogrulama = (function () {
                 kurallar.push(function (v) {
                     var t = trimx(v);
                     if (!t) { return null; }
-                    if (!/^-?\d+([.,]\d+)?$/.test(t)) { return etiket + " sayısal bir değer olmalıdır (harf/simge içeremez)."; }
+                    if (!/^-?\d+([.,]\d+)?$/.test(t)) { return etiket + ltuText("MustBeNumericAndCannotContainLettersOr", " sayısal bir değer olmalıdır (harf/simge içeremez)."); }
                     var n = parseFloat(t.replace(",", "."));
                     var tamsayi = (d("ydcuTamsayi", (kural === "kredi" || kural === "akts" || kural === "kontenjan")) === true)
                         || (d("ydcuTamsayi", "") === "true");
                     var lo = d("ydcuMin", kuralVarsayilanMin(kural));
                     var hi = d("ydcuMax", kuralVarsayilanMax(kural));
                     if (lo !== undefined && lo !== null && lo !== "" && n < parseFloat(lo)) {
-                        return etiket + " en az " + lo + " olmalıdır.";
+                        return etiket + ltuText("MustBeAtLeast", " en az ") + lo + ltuText("Text", " olmalıdır.");
                     }
                     if (hi !== undefined && hi !== null && hi !== "" && n > parseFloat(hi)) {
-                        return etiket + " en fazla " + hi + " olabilir.";
+                        return etiket + ltuText("MustBeAtMost", " en fazla ") + hi + ltuText("Text2", " olabilir.");
                     }
-                    if (tamsayi && !/^-?\d+$/.test(t)) { return etiket + " tam sayı olmalıdır (ondalık kabul edilmez)."; }
+                    if (tamsayi && !/^-?\d+$/.test(t)) { return etiket + ltuText("MustBeAWholeNumber", " tam sayı olmalıdır (ondalık kabul edilmez)."); }
                     return null;
                 });
                 break;
@@ -620,7 +632,7 @@ App.Dogrulama = (function () {
                     if (!t) { return null; }
                     var izin = (d("ydcuKume", "AA,BA,BB,CB,CC,DC,DD,FD,FF,DZ,YT,YZ,MU,GR") + "").toUpperCase().split(",");
                     for (var i = 0; i < izin.length; i++) { if (trimx(izin[i]) === t) { return null; } }
-                    return "Geçersiz harf notu. İzin verilenler: " + izin.join(", ") + ".";
+                    return ltuText("InvalidLetterGradeAllowedValues", "Geçersiz harf notu. İzin verilenler: ") + izin.join(", ") + ".";
                 });
                 break;
         }
@@ -630,10 +642,10 @@ App.Dogrulama = (function () {
             kurallar.push(function (v) {
                 var t = trimx(v);
                 if (!t) { return null; }
-                if (isNaN(parseFloat(t))) { return etiket + " geçerli bir sayı olmalıdır."; }
+                if (isNaN(parseFloat(t))) { return etiket + ltuText("MustBeAValidNumber", " geçerli bir sayı olmalıdır."); }
                 var n = parseFloat(t);
-                if (el.min !== "" && n < parseFloat(el.min)) { return etiket + " en az " + el.min + " olmalıdır."; }
-                if (el.max !== "" && n > parseFloat(el.max)) { return etiket + " en fazla " + el.max + " olabilir."; }
+                if (el.min !== "" && n < parseFloat(el.min)) { return etiket + ltuText("MustBeAtLeast", " en az ") + el.min + ltuText("Text", " olmalıdır."); }
+                if (el.max !== "" && n > parseFloat(el.max)) { return etiket + ltuText("MustBeAtMost", " en fazla ") + el.max + ltuText("Text2", " olabilir."); }
                 return null;
             });
         }
@@ -641,7 +653,7 @@ App.Dogrulama = (function () {
             kurallar.push(function (v) {
                 var t = trimx(v);
                 if (!t) { return null; }
-                if (!EPOSTA_RE.test(t)) { return "Geçerli bir e-posta adresi girin."; }
+                if (!EPOSTA_RE.test(t)) { return ltuText("EnterAValidEmailAddress", "Geçerli bir e-posta adresi girin."); }
                 return null;
             });
         }
@@ -651,8 +663,8 @@ App.Dogrulama = (function () {
             kurallar.push(function (v) {
                 var t = trimx(v);
                 if (!t) { return null; }
-                if (min && t.length < parseInt(min, 10)) { return etiket + " en az " + min + " karakter olmalıdır."; }
-                if (max && t.length > parseInt(max, 10)) { return etiket + " en fazla " + max + " karakter olabilir."; }
+                if (min && t.length < parseInt(min, 10)) { return etiket + ltuText("MustBeAtLeast", " en az ") + min + ltuText("CharactersLong", " karakter olmalıdır."); }
+                if (max && t.length > parseInt(max, 10)) { return etiket + ltuText("MustBeAtMost", " en fazla ") + max + ltuText("CharactersLong2", " karakter olabilir."); }
                 return null;
             });
         }
@@ -663,7 +675,7 @@ App.Dogrulama = (function () {
             kurallar.push(function (v) {
                 var $hedef = $(eslesir);
                 if ($hedef.length === 0) { return null; }
-                if (String(v) !== String($hedef.val())) { return $alan.data("ydcuEslesirMesaj") || "Alanlar birbiriyle eşleşmiyor."; }
+                if (String(v) !== String($hedef.val())) { return $alan.data("ydcuEslesirMesaj") || ltuText("TheFieldsDoNotMatch", "Alanlar birbiriyle eşleşmiyor."); }
                 return null;
             });
         }
@@ -676,7 +688,7 @@ App.Dogrulama = (function () {
                 var b = tarihParse($(sonra).val());
                 if (!t || !b) { return null; }
                 if (t.getTime() < b.getTime()) {
-                    return $alan.data("ydcuSonraMesaj") || (etiket + ", başlangıç tarihinden önce olamaz.");
+                    return $alan.data("ydcuSonraMesaj") || (etiket + ltuText("CannotBeBeforeTheStartDate", ", başlangıç tarihinden önce olamaz."));
                 }
                 return null;
             });
@@ -689,7 +701,7 @@ App.Dogrulama = (function () {
                 var n = parseFloat(trimx(v).replace(",", "."));
                 var r = parseFloat($(enAz).val());
                 if (isNaN(n) || isNaN(r)) { return null; }
-                if (n < r) { return $alan.data("ydcuEnAzAlanMesaj") || (etiket + " bu alandan küçük olamaz."); }
+                if (n < r) { return $alan.data("ydcuEnAzAlanMesaj") || (etiket + ltuText("CannotBeLessThanThisField", " bu alandan küçük olamaz.")); }
                 return null;
             });
         }
@@ -828,7 +840,7 @@ App.Dogrulama = (function () {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 if (App && App.bildirimGoster) {
-                    App.bildirimGoster("Form gönderilemedi: lütfen işaretli alanları düzeltin.", "warning");
+                    App.bildirimGoster(ltuText("TheFormCouldNotBeSubmittedCorrectThe", "Form gönderilemedi: lütfen işaretli alanları düzeltin."), "warning");
                 }
                 return false;
             }

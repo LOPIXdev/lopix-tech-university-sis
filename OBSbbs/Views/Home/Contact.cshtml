@@ -1,11 +1,11 @@
 ﻿@{
-    ViewBag.Title = "İletişim";
+    ViewBag.Title = Ui.Text("Contact");
 }
 
 <div class="container-fluid">
     <div class="ydcu-sayfa-baslik">
-        <h1>İletişim</h1>
-        <p>LOPIX Tech University, LTU SIS portföy uygulamasının kurgusal üniversite kimliğidir.</p>
+        <h1>@Ui.Text("Contact")</h1>
+        <p>@Ui.Text("LopixTechUniversityIsTheFictionalUniversityIdentity")</p>
     </div>
 
     <div class="ydcu-iletisim-kart">
@@ -14,7 +14,7 @@
         </div>
         <div>
             <h2>LOPIX Tech</h2>
-            <p>Proje ve portföy hakkında bilgi için <a href="https://lopix.dev">lopix.dev</a> adresini ziyaret edin.</p>
+            <p>@Ui.Text("ForProjectAndPortfolioInformationVisit") <a href="https://lopix.dev">lopix.dev</a>@Ui.Text("ContactLinkSuffix")</p>
         </div>
     </div>
 </div>

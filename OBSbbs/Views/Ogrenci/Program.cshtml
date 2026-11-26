@@ -2,7 +2,7 @@
 @using OBSbbs.Ortak
 @using OBSbbs.Models.ViewModels
 @{
-    ViewBag.Title = "Ders Programım";
+    ViewBag.Title = Ui.Text("MyCourseSchedule");
 
     bool sadeceOnayli = ViewBag.SadeceOnayli != null && (bool)ViewBag.SadeceOnayli;
 
@@ -36,55 +36,55 @@
 
     <div class="dp-baslik d-flex justify-content-between align-items-start flex-wrap">
         <div>
-            <h1>Ders Programım</h1>
-            <p class="text-muted">Seçtiğiniz derslerin haftalık dağılımı. @Model.DonemAd</p>
+            <h1>@Ui.Text("MyCourseSchedule")</h1>
+            <p class="text-muted">@Ui.Text("WeeklyScheduleOfYourSelectedCourses") @Model.DonemAd</p>
         </div>
         <button type="button" class="btn btn-outline-secondary btn-sm dp-yazdir-btn" onclick="window.print();">
             <svg class="svg-ikon" viewBox="0 0 24 24" width="16" height="16"><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
-            Yazdır
+            @Ui.Text("Print")
         </button>
     </div>
 
     <!-- ===== Filtre çubuğu ===== -->
     <form method="get" action="@Url.Action("Program", "Ogrenci")" class="dp-filtre card card-body flex-row align-items-end flex-wrap">
         <div class="form-group mr-3 mb-2">
-            <label class="small font-weight-bold mb-1">Dönem</label>
+            <label class="small font-weight-bold mb-1">@Ui.Text("Term")</label>
             @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, new { @class = "form-control form-control-sm", onchange = "this.form.submit();" })
         </div>
         <div class="form-group mb-2">
             <div class="custom-control custom-checkbox">
                 <input type="checkbox" class="custom-control-input" id="sadeceOnayli" name="sadeceOnayli" value="true"
                        @(sadeceOnayli ? "checked" : "") onchange="this.form.submit();" />
-                <label class="custom-control-label" for="sadeceOnayli">Sadece onaylanmış dersler</label>
+                <label class="custom-control-label" for="sadeceOnayli">@Ui.Text("ApprovedCoursesOnly")</label>
             </div>
         </div>
     </form>
 
     @if (bos)
     {
-        <div class="alert alert-info dp-bos">Bu dönem için seçtiğiniz ders bulunmamaktadır.</div>
+        <div class="alert alert-info dp-bos">@Ui.Text("YouHaveNotSelectedAnyCoursesForThis")</div>
     }
     else
     {
         <!-- ===== Özet (tablo üstünde, kompakt) ===== -->
         <div class="dp-ozet card card-body">
             <div class="dp-ozet-blok">
-                <span class="dp-ozet-etiket">Ders Sayısı</span>
+                <span class="dp-ozet-etiket">@Ui.Text("Courses5")</span>
                 <span class="dp-ozet-deger">@dersSayisi</span>
             </div>
             <div class="dp-ozet-blok">
-                <span class="dp-ozet-etiket">Toplam Kredi</span>
+                <span class="dp-ozet-etiket">@Ui.Text("TotalCredits")</span>
                 <span class="dp-ozet-deger">@Model.ToplamKredi</span>
             </div>
             <div class="dp-ozet-blok">
-                <span class="dp-ozet-etiket">Haftalık Ders Saati</span>
+                <span class="dp-ozet-etiket">@Ui.Text("WeeklyClassHours")</span>
                 <span class="dp-ozet-deger">@Model.ToplamDersSaati</span>
             </div>
         </div>
 
         <div class="dp-kaydir-ipucu d-lg-none">
             <svg class="svg-ikon" viewBox="0 0 24 24" width="13" height="13"><polyline points="9 18 15 12 9 6" /></svg>
-            Takvimi yana kaydırarak tüm günleri görebilirsiniz
+            @Ui.Text("ScrollTheScheduleSidewaysToSeeAllDays")
         </div>
 
         <!-- ===== Program tablosu ===== -->
@@ -92,10 +92,10 @@
             <table class="table table-bordered dp-tablo mb-0">
                 <thead>
                     <tr>
-                        <th class="dp-saat-kolon">Saat</th>
+                        <th class="dp-saat-kolon">@Ui.Text("Time2")</th>
                         @foreach (var gun in gunAdlari)
                         {
-                            <th>@gun</th>
+                            <th>@Ui.Label(gun)</th>
                         }
                     </tr>
                 </thead>
@@ -115,9 +115,9 @@
                                 <td class="dp-hucre @(cakisma ? "dp-cakisma" : "")">
                                     @if (cakisma)
                                     {
-                                        <div class="dp-cakisma-uyari" title="Bu saatte birden fazla ders var">
+                                        <div class="dp-cakisma-uyari" title="@Ui.Text("MultipleClassesAreScheduledAtThisTime")">
                                             <svg class="svg-ikon" viewBox="0 0 24 24" width="14" height="14"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
-                                            Çakışma
+                                            @Ui.Text("Conflict")
                                         </div>
                                     }
                                     @foreach (var d in hucre)
@@ -130,7 +130,7 @@
                                             <div class="dp-ders-meta text-muted">@d.Baslangic.ToString(@"hh\:mm")-@d.Bitis.ToString(@"hh\:mm")</div>
                                             @if (bekliyor)
                                             {
-                                                <span class="badge badge-warning dp-rozet">Onay bekliyor</span>
+                                                <span class="badge badge-warning dp-rozet">@Ui.Text("PendingApproval4")</span>
                                             }
                                         </div>
                                     }

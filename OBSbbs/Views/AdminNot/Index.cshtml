@@ -1,7 +1,7 @@
 @using OBSbbs.Ortak
 @model List<OBSbbs.Models.ViewModels.NotGirisDersViewModel>
 @{
-    ViewBag.Title = "Not Yönetimi";
+    ViewBag.Title = Ui.Text("GradeManagement");
 
     var donemler = ViewBag.Donemler as List<OBSbbs.Models.ViewModels.DonemViewModel>
                    ?? new List<OBSbbs.Models.ViewModels.DonemViewModel>();
@@ -21,8 +21,8 @@
     <!-- ============ SAYFA BAŞLIĞI ============ -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
-            <h1 class="h4 font-weight-bold text-dark mb-1">Not Yönetimi</h1>
-            <p class="text-muted small mb-0">Mühürlü derslerde mühür açma ve yeniden hesaplama — yalnızca Admin.</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1">@Ui.Text("GradeManagement")</h1>
+            <p class="text-muted small mb-0">@Ui.Text("ReopenAndRecalculateSealedCoursesAdministratorsOnly")</p>
         </div>
     </div>
 
@@ -30,7 +30,7 @@
     {
         <div class="ydcu-uyari-panel danger mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
-            <div>@TempData["Hata"]</div>
+            <div>@Ui.Message(Convert.ToString(TempData["Hata"]))</div>
         </div>
     }
 
@@ -41,14 +41,13 @@
                 <div class="d-flex align-items-start gap-2 flex-grow-1">
                     <svg class="svg-ikon flex-shrink-0 text-warning" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
                     <span class="small text-muted">
-                        Mühürleme sırasında GNO adımı bazı öğrenciler için başarısız kalabilir. Bu işlem seçili
-                        dönemdeki tüm öğrencilerin genel ortalamasını (GNO/ANO) yeniden hesaplar.
-                        <strong>Uzun sürebilir</strong>, sayfadan ayrılmayın.
+                        @Ui.Text("CumulativeGpaUpdatesMayFailForSomeStudents")
+                        <strong>@Ui.Text("ThisMayTakeAWhile")</strong>@Ui.Text("StayOnThisPage")
                     </span>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm flex-shrink-0" id="topluGnoBtn" @(seciliDonemId.HasValue ? "" : "disabled")>
                     <svg class="svg-ikon" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M21 12a9 9 0 1 1-9-9" /></svg>
-                    <span>Tüm Ortalamaları Yeniden Hesapla</span>
+                    <span>@Ui.Text("RecalculateAllGpas")</span>
                 </button>
             </div>
             <div id="topluGnoSonuc" style="display:none;"></div>
@@ -61,7 +60,7 @@
         <!-- Kart Üst Barı: Başlık + Tek Satır Filtre -->
         <div class="card-header bg-white border-bottom p-3">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-                <span class="font-weight-bold text-dark">Ders Listesi</span>
+                <span class="font-weight-bold text-dark">@Ui.Text("CourseList")</span>
 
                 <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 ydcu-not-filtre-bar">
                     <!-- Arama (istemci tarafı) -->
@@ -71,12 +70,12 @@
                                 <svg class="svg-ikon text-muted" viewBox="0 0 24 24" style="width:13px;height:13px;"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
                             </span>
                         </div>
-                        <input type="text" id="dersAra" class="form-control form-control-sm border-left-0 bg-light" placeholder="Ders adı veya kodu ara..." autocomplete="off">
+                        <input type="text" id="dersAra" class="form-control form-control-sm border-left-0 bg-light" placeholder="@Ui.Text("SearchByCourseNameOrCode")" autocomplete="off">
                     </div>
 
                     <!-- Dönem + Durum (sunucu tarafı) -->
                     <form method="get" action="@Url.Action("Index", "AdminNot")" class="d-flex align-items-center gap-2 m-0 ydcu-not-server-filtre">
-                        <select name="donemId" id="donemSecici" class="form-control form-control-sm custom-select custom-select-sm" onchange="this.form.submit()" title="Dönem">
+                        <select name="donemId" id="donemSecici" class="form-control form-control-sm custom-select custom-select-sm" onchange="this.form.submit()" title="@Ui.Text("Term")">
                             @foreach (var d in donemler)
                             {
                                 if (seciliDonemId.HasValue && d.DonemID == seciliDonemId.Value)
@@ -90,24 +89,24 @@
                             }
                         </select>
 
-                        <select name="durum" id="durumSecici" class="form-control form-control-sm custom-select custom-select-sm" onchange="this.form.submit()" title="Mühür Durumu">
+                        <select name="durum" id="durumSecici" class="form-control form-control-sm custom-select custom-select-sm" onchange="this.form.submit()" title="@Ui.Text("SealStatus")">
                             @if (seciliDurum == "muhurlu")
                             {
-                                <option value="">Tüm Durumlar</option>
-                                <option value="muhurlu" selected>Mühürlü</option>
-                                <option value="muhursuz">Mühürsüz</option>
+                                <option value="">@Ui.Text("AllStatuses")</option>
+                                <option value="muhurlu" selected>@Ui.Text("Sealed")</option>
+                                <option value="muhursuz">@Ui.Text("Unsealed")</option>
                             }
                             else if (seciliDurum == "muhursuz")
                             {
-                                <option value="">Tüm Durumlar</option>
-                                <option value="muhurlu">Mühürlü</option>
-                                <option value="muhursuz" selected>Mühürsüz</option>
+                                <option value="">@Ui.Text("AllStatuses")</option>
+                                <option value="muhurlu">@Ui.Text("Sealed")</option>
+                                <option value="muhursuz" selected>@Ui.Text("Unsealed")</option>
                             }
                             else
                             {
-                                <option value="" selected>Tüm Durumlar</option>
-                                <option value="muhurlu">Mühürlü</option>
-                                <option value="muhursuz">Mühürsüz</option>
+                                <option value="" selected>@Ui.Text("AllStatuses")</option>
+                                <option value="muhurlu">@Ui.Text("Sealed")</option>
+                                <option value="muhursuz">@Ui.Text("Unsealed")</option>
                             }
                         </select>
                     </form>
@@ -121,22 +120,22 @@
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
                         <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 9%;">
-                            <div class="ydcu-baslik-sarmal"><span>DERS KODU</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
+                            <div class="ydcu-baslik-sarmal"><span>@Ui.Text("CourseCode")</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
                         </th>
                         <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 24%;">
-                            <div class="ydcu-baslik-sarmal"><span>DERS ADI</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
+                            <div class="ydcu-baslik-sarmal"><span>@Ui.Text("CourseName2")</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
                         </th>
                         <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 16%;">
-                            <div class="ydcu-baslik-sarmal"><span>ÖĞRETİM GÖREVLİSİ</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
+                            <div class="ydcu-baslik-sarmal"><span>@Ui.Text("Instructor2")</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
                         </th>
                         <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 7%;">
-                            <div class="ydcu-baslik-sarmal justify-content-center"><span>ÖĞRENCİ</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
+                            <div class="ydcu-baslik-sarmal justify-content-center"><span>@Ui.Text("Student2")</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
                         </th>
                         <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="metin" style="width: 10%;">
-                            <div class="ydcu-baslik-sarmal justify-content-center"><span>DURUM</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
+                            <div class="ydcu-baslik-sarmal justify-content-center"><span>@Ui.Text("Status")</span><span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span></div>
                         </th>
-                        <th class="border-top-0" style="width: 16%;">MÜHÜR BİLGİSİ</th>
-                        <th class="border-top-0 text-right pr-3" style="width: 18%;">İŞLEMLER</th>
+                        <th class="border-top-0" style="width: 16%;">@Ui.Text("SealInformation")</th>
+                        <th class="border-top-0 text-right pr-3" style="width: 18%;">@Ui.Text("Actions")</th>
                     </tr>
                 </thead>
                 <tbody id="notTabloGovde">
@@ -149,15 +148,15 @@
                             string durumAnahtar;
                             if (!ders.BilesenlerHazirMi)
                             {
-                                rozetSinif = "ydcu-rozet-sari"; rozetMetin = "Bileşen eksik"; durumAnahtar = "eksik";
+                                rozetSinif = "ydcu-rozet-sari"; rozetMetin = Ui.Text("MissingComponents"); durumAnahtar = "eksik";
                             }
                             else if (ders.MuhurluMu)
                             {
-                                rozetSinif = "ydcu-rozet-yesil"; rozetMetin = "Mühürlü"; durumAnahtar = "muhurlu";
+                                rozetSinif = "ydcu-rozet-yesil"; rozetMetin = Ui.Text("Sealed"); durumAnahtar = "muhurlu";
                             }
                             else
                             {
-                                rozetSinif = "ydcu-rozet-gri"; rozetMetin = "Mühürsüz"; durumAnahtar = "muhursuz";
+                                rozetSinif = "ydcu-rozet-gri"; rozetMetin = Ui.Text("Unsealed"); durumAnahtar = "muhursuz";
                             }
                             string muhurMetin = muhurBilgiMetni(ders);
 
@@ -178,7 +177,7 @@
                                     }
                                     else
                                     {
-                                        <span class="text-black-50">Mühür kaydı yok</span>
+                                        <span class="text-black-50">@Ui.Text("NoSealRecord")</span>
                                     }
                                 </td>
                                 <td class="text-right pr-3">
@@ -187,17 +186,17 @@
                                         <div class="d-inline-flex flex-column flex-xl-row align-items-stretch align-items-xl-center justify-content-end ydcu-islem-btn-grup">
                                             <button type="button" class="btn btn-outline-danger btn-sm ydcu-islem-btn js-muhur-ac-btn"
                                                     data-ders-id="@ders.DersID" data-ders-kodu="@ders.DersKodu">
-                                                Mührü Aç
+                                                @Ui.Text("Unseal")
                                             </button>
                                             <button type="button" class="btn btn-outline-secondary btn-sm ydcu-islem-btn js-yeniden-hesapla-btn"
                                                     data-ders-id="@ders.DersID" data-ders-kodu="@ders.DersKodu">
-                                                Yeniden Hesapla
+                                                @Ui.Text("Recalculate")
                                             </button>
                                         </div>
                                     }
                                     else
                                     {
-                                        <span class="text-black-50 small">İşlem yok</span>
+                                        <span class="text-black-50 small">@Ui.Text("NoActions")</span>
                                     }
                                 </td>
                             </tr>
@@ -205,7 +204,7 @@
                     }
                     else
                     {
-                        <tr><td colspan="7" class="text-center text-muted py-4">Bu filtreye uyan ders bulunamadı.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">@Ui.Text("NoCoursesMatchThisFilter")</td></tr>
                     }
                 </tbody>
             </table>
@@ -222,15 +221,15 @@
                     string durumAnahtar;
                     if (!ders.BilesenlerHazirMi)
                     {
-                        rozetSinif = "ydcu-rozet-sari"; rozetMetin = "Bileşen eksik"; durumAnahtar = "eksik";
+                        rozetSinif = "ydcu-rozet-sari"; rozetMetin = Ui.Text("MissingComponents"); durumAnahtar = "eksik";
                     }
                     else if (ders.MuhurluMu)
                     {
-                        rozetSinif = "ydcu-rozet-yesil"; rozetMetin = "Mühürlü"; durumAnahtar = "muhurlu";
+                        rozetSinif = "ydcu-rozet-yesil"; rozetMetin = Ui.Text("Sealed"); durumAnahtar = "muhurlu";
                     }
                     else
                     {
-                        rozetSinif = "ydcu-rozet-gri"; rozetMetin = "Mühürsüz"; durumAnahtar = "muhursuz";
+                        rozetSinif = "ydcu-rozet-gri"; rozetMetin = Ui.Text("Unsealed"); durumAnahtar = "muhursuz";
                     }
                     string muhurMetin = muhurBilgiMetni(ders);
 
@@ -250,11 +249,11 @@
                                     <span class="text-muted small">@(string.IsNullOrEmpty(ders.OgretmenAdSoyad) ? "—" : ders.OgretmenAdSoyad)</span>
                                 </div>
 
-                                <div class="text-muted small mt-1">@ders.OnayliOgrenciSayisi öğrenci</div>
+                                <div class="text-muted small mt-1">@ders.OnayliOgrenciSayisi @Ui.Text("Students2")</div>
 
                                 @if (!string.IsNullOrEmpty(muhurMetin))
                                 {
-                                    <div class="text-black-50 ydcu-nk-muhur mt-1">Mühürleyen: @muhurMetin</div>
+                                    <div class="text-black-50 ydcu-nk-muhur mt-1">@Ui.Text("SealedBy") @muhurMetin</div>
                                 }
                             </div>
 
@@ -266,11 +265,11 @@
                                 {
                                     <button type="button" class="btn btn-sm btn-outline-danger btn-block mb-1 js-muhur-ac-btn"
                                             data-ders-id="@ders.DersID" data-ders-kodu="@ders.DersKodu">
-                                        Mührü Aç
+                                        @Ui.Text("Unseal")
                                     </button>
                                     <button type="button" class="btn btn-sm btn-outline-secondary btn-block m-0 js-yeniden-hesapla-btn"
                                             data-ders-id="@ders.DersID" data-ders-kodu="@ders.DersKodu">
-                                        Yeniden Hesapla
+                                        @Ui.Text("Recalculate")
                                     </button>
                                 }
                             </div>
@@ -280,7 +279,7 @@
             }
             else
             {
-                <div class="text-center text-muted py-4">Bu filtreye uyan ders bulunamadı.</div>
+                <div class="text-center text-muted py-4">@Ui.Text("NoCoursesMatchThisFilter")</div>
             }
         </div>
 
@@ -296,28 +295,28 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-white" id="muhurAcBaslik">Mühür Aç</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                <h5 class="modal-title text-white" id="muhurAcBaslik">@Ui.Text("Unseal2")</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="@Ui.Text("Close")">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
                 <div class="ydcu-uyari-panel danger mb-3">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
-                    <div>Mühür açmak, ilan edilmiş notların yeniden düzenlenebilir hale gelmesi demektir. Bu işlem denetim kaydına gerekçenizle birlikte işlenir.</div>
+                    <div>@Ui.Text("UnsealingMakesPublishedGradesEditableAgainTheAudit")</div>
                 </div>
 
-                <p class="small mb-2">Ders: <strong id="muhurAcDersKodu"></strong></p>
+                <p class="small mb-2">@Ui.Text("Course3") <strong id="muhurAcDersKodu"></strong></p>
 
                 <div class="form-group mb-1">
-                    <label for="muhurAcGerekce" class="ydcu-mikro-label">GEREKÇE (en az 10 karakter)</label>
-                    <textarea id="muhurAcGerekce" class="form-control" rows="3" maxlength="1000" placeholder="Mühürün neden açıldığını açıkça yazın..."></textarea>
+                    <label for="muhurAcGerekce" class="ydcu-mikro-label">@Ui.Text("ReasonAtLeast10Characters")</label>
+                    <textarea id="muhurAcGerekce" class="form-control" rows="3" maxlength="1000" placeholder="@Ui.Text("ExplainWhyYouAreUnsealingTheseGrades")"></textarea>
                 </div>
                 <div class="small text-muted text-right" id="muhurAcSayac">0 / 10</div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Vazgeç</button>
-                <button type="button" class="btn btn-danger" id="muhurAcOnaylaBtn" disabled>Mührü Aç</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">@Ui.Text("Cancel")</button>
+                <button type="button" class="btn btn-danger" id="muhurAcOnaylaBtn" disabled>@Ui.Text("Unseal")</button>
             </div>
         </div>
     </div>
@@ -369,9 +368,9 @@
                 $('.ydcu-not-mobil-liste .ydcu-arama-yok-kart').remove();
 
                 if (toplamKayit === 0) {
-                    $('#notTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="7" class="text-center py-5 text-muted">Arama kriterlerine uyan ders bulunamadı.</td></tr>');
+                    $('#notTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="7" class="text-center py-5 text-muted">@Ui.Text("NoCoursesMatchTheSearch")</td></tr>');
                     if (tumKartlar.length > 0) {
-                        $('.ydcu-not-mobil-liste').append('<div class="ydcu-arama-yok-kart text-center py-5 text-muted">Arama kriterlerine uyan ders bulunamadı.</div>');
+                        $('.ydcu-not-mobil-liste').append('<div class="ydcu-arama-yok-kart text-center py-5 text-muted">@Ui.Text("NoCoursesMatchTheSearch")</div>');
                     }
                     $('#sayfalamaButonlari').empty();
                 } else {
@@ -469,8 +468,8 @@
                 var dersKodu = $('#muhurAcDersKodu').text();
 
                 App.onayModal(
-                    'Mühür Açma Onayı',
-                    dersKodu + ' dersinin mührünü açmak üzeresiniz. Bu işlem geri alınamaz ve denetim kaydına geçer. Devam edilsin mi?',
+                    @Html.Raw(Ui.Js("ConfirmUnsealing")),
+                    dersKodu + @Html.Raw(Ui.Js("WillBeUnsealedTheActionCannotBeUndone", " ", "")),
                     function () {
                         muhurAcGonderiliyor = true;
                         var $btn = $('#muhurAcOnaylaBtn');
@@ -502,8 +501,8 @@
                 var dersKodu = $btn.data('ders-kodu');
 
                 App.onayModal(
-                    'Yeniden Hesaplama Onayı',
-                    dersKodu + ' dersinin harf notları ve etkilenen öğrencilerin ortalamaları yeniden hesaplanacak. Mühür durumu değişmeyecek. Devam edilsin mi?',
+                    @Html.Raw(Ui.Js("ConfirmRecalculation")),
+                    dersKodu + @Html.Raw(Ui.Js("WillHaveItsLetterGradesAndTheAffected", " ", "")),
                     function () {
                         yenidenHesaplaGonderiliyor = true;
 
@@ -532,8 +531,8 @@
                 if (!donemId) { return; }
 
                 App.onayModal(
-                    'Dönem Geneli Yeniden Hesaplama',
-                    'Seçili dönemdeki TÜM öğrencilerin genel ortalaması yeniden hesaplanacak. Öğrenci sayısına göre uzun sürebilir. Devam edilsin mi?',
+                    @Html.Raw(Ui.Js("TermWideRecalculation")),
+                    @Html.Raw(Ui.Js("RecalculateTheGpasOfAllStudentsInThe")),
                     function () {
                         topluGnoGonderiliyor = true;
                         var $btn = $('#topluGnoBtn');
@@ -541,7 +540,7 @@
                         $('#topluGnoSonuc').hide().empty();
 
                         $btn.prop('disabled', true).html(
-                            '<svg class="svg-ikon" viewBox="0 0 24 24" style="animation:spin .7s linear infinite;"><path d="M21 12a9 9 0 1 1-9-9"/></svg> İşleniyor...'
+                            '<svg class="svg-ikon" viewBox="0 0 24 24" style="animation:spin .7s linear infinite;"><path d="M21 12a9 9 0 1 1-9-9"/></svg> @Ui.Text("Processing")'
                         );
 
                         App.ajaxGonder('@Url.Action("TopluGnoHesapla", "AdminNot")',

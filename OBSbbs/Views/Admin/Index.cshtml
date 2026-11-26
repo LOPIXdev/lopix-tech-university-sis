@@ -1,11 +1,11 @@
 @model OBSbbs.Models.ViewModels.AdminDashboardViewModel
 @{
-    ViewBag.Title = "Yönetim Paneli";
+    ViewBag.Title = Ui.Text("AdminDashboard");
 
-    var trKultur = new System.Globalization.CultureInfo("tr-TR");
+    var calendarCulture = Ui.CalendarCulture;
     var simdi = DateTime.Now;
-    string bugunUzun = simdi.ToString("dd MMMM yyyy", trKultur);
-    string bugunGun = trKultur.TextInfo.ToTitleCase(simdi.ToString("dddd", trKultur));
+    string bugunUzun = simdi.ToString("dd MMMM yyyy", calendarCulture);
+    string bugunGun = calendarCulture.TextInfo.ToTitleCase(simdi.ToString("dddd", calendarCulture));
     string saatDamga = simdi.ToString("HH:mm");
 
     var bekleyenler = Model.BekleyenSecimler ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.BekleyenSecimOzetViewModel>();
@@ -59,31 +59,31 @@
     <!-- ================= 1. KARŞILAMA ŞERİDİ ================= -->
     <div class="ydash-hero mb-3 mb-md-4">
         <div class="ydash-hero-sol">
-            <h1 class="h4 font-weight-bold text-dark mb-1 ydcu-mobil-baslik">Yönetim Paneli</h1>
-            <p class="text-muted small mb-0 d-none d-md-block">Kurum genelinde canlı özet, analitik göstergeler ve son sistem hareketleri</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1 ydcu-mobil-baslik">@Ui.Text("AdminDashboard")</h1>
+            <p class="text-muted small mb-0 d-none d-md-block">@Ui.Text("InstitutionWideSummaryAnalyticsAndRecentSystemActivity")</p>
             <div class="ydash-hero-durumlar">
                 <span class="ydcu-dashboard-donem-bilgi">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>
-                    <span class="donem-etiket">Aktif Dönem:</span>
-                    <span class="donem-deger font-weight-bold">@(Model.AktifDonemVarMi ? Model.AktifDonemAdi : "Tanımlı Değil")</span>
+                    <span class="donem-etiket">@Ui.Text("ActiveTerm2")</span>
+                    <span class="donem-deger font-weight-bold">@(Model.AktifDonemVarMi ? Model.AktifDonemAdi : Ui.Text("Unspecified2"))</span>
                 </span>
 
                 @if (Model.AktifDonemVarMi)
                 {
                     if (Model.DersSecimiAcikMi)
                     {
-                        <span class="ydash-durum-pill acik"><span class="n"></span>Ders Seçimi Açık</span>
+                        <span class="ydash-durum-pill acik"><span class="n"></span>@Ui.Text("CourseSelectionOpen2")</span>
                     }
                     else
                     {
-                        <span class="ydash-durum-pill kapali"><span class="n"></span>Ders Seçimi Kapalı</span>
+                        <span class="ydash-durum-pill kapali"><span class="n"></span>@Ui.Text("CourseSelectionClosed")</span>
                     }
                 }
             </div>
         </div>
 
         <div class="ydash-hero-sag">
-            <span class="ydash-sistem-pill"><span class="nokta"></span>Sistem Çevrimiçi</span>
+            <span class="ydash-sistem-pill"><span class="nokta"></span>@Ui.Text("SystemOnline")</span>
             <div class="ydash-tarih-kutu">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>
                 <div class="ydash-tarih-govde">
@@ -99,7 +99,7 @@
     {
         <div class="ydcu-uyari-panel danger mb-3 mb-md-4">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-            <div><strong>Aktif Dönem Tanımlı Değil.</strong> Ders seçim işlemlerinin başlayabilmesi için Dönem Yönetimi ekranından bir dönemi aktif hale getirmelisiniz.</div>
+            <div><strong>@Ui.Text("NoActiveTermSet")</strong> @Ui.Text("ActivateATermInTermManagementBeforeCourse")</div>
         </div>
     }
     else if (!Model.DersSecimiAcikMi)
@@ -107,10 +107,10 @@
         <div class="ydcu-uyari-panel warning mb-3 mb-md-4">
             <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
             <div>
-                <strong>Ders Seçim Penceresi Şu An Kapalı.</strong>
+                <strong>@Ui.Text("TheCourseSelectionWindowIsClosed")</strong>
                 @if (Model.SecimBaslangicTarihi.HasValue && Model.SecimBitisTarihi.HasValue)
                 {
-                    <text> Planlanan seçim aralığı: @Model.SecimBaslangicTarihi.Value.ToString("dd.MM.yyyy") - @Model.SecimBitisTarihi.Value.ToString("dd.MM.yyyy")</text>
+                    <text> @Ui.Text("PlannedCourseSelectionWindow") @Model.SecimBaslangicTarihi.Value.ToString("dd.MM.yyyy") - @Model.SecimBitisTarihi.Value.ToString("dd.MM.yyyy")</text>
                 }
             </div>
         </div>
@@ -131,9 +131,9 @@
                 </span>
             </div>
             <span class="ydash-kpi-deger">@Model.ToplamAktifOgrenci</span>
-            <span class="ydash-kpi-etiket">Aktif Öğrenci</span>
+            <span class="ydash-kpi-etiket">@Ui.Text("ActiveStudent")</span>
             <span class="ydash-kpi-link">
-                Öğrencileri Yönet
+                @Ui.Text("ManageStudents")
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </span>
             <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 30 Q25 12 50 24 T100 20 T150 27 T200 15 V46 H0 Z" fill="currentColor" /></svg>
@@ -151,9 +151,9 @@
                 </span>
             </div>
             <span class="ydash-kpi-deger">@Model.ToplamAktifOgretmen</span>
-            <span class="ydash-kpi-etiket">Aktif Öğretim Görevlisi</span>
+            <span class="ydash-kpi-etiket">@Ui.Text("ActiveInstructor")</span>
             <span class="ydash-kpi-link">
-                Öğretim Kadrosu
+                @Ui.Text("TeachingStaff")
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </span>
             <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 26 Q25 34 50 22 T100 26 T150 16 T200 24 V46 H0 Z" fill="currentColor" /></svg>
@@ -171,9 +171,9 @@
                 </span>
             </div>
             <span class="ydash-kpi-deger">@Model.ToplamAktifDers</span>
-            <span class="ydash-kpi-etiket">Aktif Ders Kataloğu</span>
+            <span class="ydash-kpi-etiket">@Ui.Text("ActiveCourseCatalog")</span>
             <span class="ydash-kpi-link">
-                Ders Kataloğu
+                @Ui.Text("CourseCatalog2")
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </span>
             <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 22 Q25 14 50 24 T100 18 T150 25 T200 12 V46 H0 Z" fill="currentColor" /></svg>
@@ -185,12 +185,12 @@
                 <span class="ydash-kpi-ikon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 2h6a1 1 0 0 1 1 1v1H8V3a1 1 0 0 1 1-1z" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg>
                 </span>
-                <span class="ydash-trend notr">%88 Tamamlandı</span>
+                <span class="ydash-trend notr">@Ui.Text("Text88Complete")</span>
             </div>
             <span class="ydash-kpi-deger">@Model.ToplamSinavSayisi</span>
-            <span class="ydash-kpi-etiket">Tanımlı Sınav</span>
+            <span class="ydash-kpi-etiket">@Ui.Text("DefinedAssessments")</span>
             <span class="ydash-kpi-link">
-                Not Yönetimi
+                @Ui.Text("GradeManagement")
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </span>
             <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 28 Q25 18 50 26 T100 22 T150 28 T200 18 V46 H0 Z" fill="currentColor" /></svg>
@@ -204,17 +204,17 @@
                 </span>
                 @if (secBekle > 0)
                 {
-                    <span class="ydash-trend uyari">Aksiyon Gerekli</span>
+                    <span class="ydash-trend uyari">@Ui.Text("ActionNeeded")</span>
                 }
                 else
                 {
-                    <span class="ydash-trend iyi">Kuyruk Temiz</span>
+                    <span class="ydash-trend iyi">@Ui.Text("QueueClear")</span>
                 }
             </div>
             <span class="ydash-kpi-deger">@Model.OnayBekleyenSecimSayisi</span>
-            <span class="ydash-kpi-etiket">Onay Bekleyen Seçim</span>
+            <span class="ydash-kpi-etiket">@Ui.Text("SelectionPendingApproval")</span>
             <span class="ydash-kpi-link">
-                Seçimleri İncele
+                @Ui.Text("ReviewSelections")
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </span>
             <svg class="ydash-kpi-dalga" viewBox="0 0 200 46" preserveAspectRatio="none"><path d="M0 24 Q25 30 50 20 T100 26 T150 18 T200 26 V46 H0 Z" fill="currentColor" /></svg>
@@ -224,29 +224,29 @@
     <!-- ================= 3. HIZLI TANIMLAMA İŞLEMLERİ ================= -->
     <div class="card mb-3 mb-md-4 border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-2 px-3">
-            <span class="ydcu-kart-alt-baslik">Hızlı Tanımlama İşlemleri</span>
+            <span class="ydcu-kart-alt-baslik">@Ui.Text("QuickSetup")</span>
         </div>
         <div class="card-body p-2 p-md-3">
             <div class="ydcu-hizli-aksiyon-bar">
                 <a href="@Url.Action("Ekle", "AdminBolum")" class="btn-hizli-aksiyon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-                    <span>Yeni Bölüm Ekle</span>
+                    <span>@Ui.Text("AddDepartment")</span>
                 </a>
                 <a href="@Url.Action("Index", "AdminDonem")" class="btn-hizli-aksiyon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>
-                    <span>Dönem Ayarları</span>
+                    <span>@Ui.Text("TermSettings")</span>
                 </a>
                 <a href="@Url.Action("Ekle", "AdminOgretmen")" class="btn-hizli-aksiyon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>
-                    <span>Öğretmen Ekle</span>
+                    <span>@Ui.Text("AddInstructor3")</span>
                 </a>
                 <a href="@Url.Action("Ekle", "AdminOgrenci")" class="btn-hizli-aksiyon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M12 5v14M5 12h14" /></svg>
-                    <span>Öğrenci Ekle</span>
+                    <span>@Ui.Text("AddStudent2")</span>
                 </a>
                 <a href="@Url.Action("Ekle", "AdminDers")" class="btn-hizli-aksiyon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><line x1="12" x2="12" y1="7" y2="13" /><line x1="9" x2="15" y1="10" y2="10" /></svg>
-                    <span>Ders Tanımla</span>
+                    <span>@Ui.Text("DefineCourse")</span>
                 </a>
             </div>
         </div>
@@ -255,7 +255,7 @@
     <!-- ================= 4. ANALİTİK GRAFİK ALANI ================= -->
     <div id="ydashGrafikHata" class="ydcu-uyari-panel warning mb-3" style="display:none;">
         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-        <div>Grafik motoru yüklenemedi. Aşağıdaki sayısal özetler ve tablolar etkilenmez.</div>
+        <div>@Ui.Text("ChartsCouldNotLoadTheSummariesAndTables")</div>
     </div>
 
     <div class="ydash-ikili charts mb-3 mb-md-4">
@@ -265,9 +265,9 @@
             <div class="ydash-panel-bas">
                 <h2>
                     <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><rect x="7" y="10" width="3" height="7" rx="1" /><rect x="12" y="6" width="3" height="11" rx="1" /><rect x="17" y="13" width="3" height="4" rx="1" /></svg>
-                    Fakülte Öğrenci Dağılımı
+                    @Ui.Text("StudentsByFaculty")
                 </h2>
-                <span class="ydash-panel-etiket">@fakulteDagilim.Count fakülte</span>
+                <span class="ydash-panel-etiket">@fakulteDagilim.Count @Ui.Text("Faculties2")</span>
             </div>
             <div class="ydash-panel-govde">
                 @if (fakulteDagilim.Count > 0)
@@ -280,7 +280,7 @@
                 {
                     <div class="ydash-bos">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M18 9l-5 5-2-2-4 4" /></svg>
-                        <p>Grafik için yeterli fakülte / öğrenci verisi bulunmuyor.</p>
+                        <p>@Ui.Text("ThereIsInsufficientFacultyOrStudentDataFor")</p>
                     </div>
                 }
             </div>
@@ -291,9 +291,9 @@
             <div class="ydash-panel-bas">
                 <h2>
                     <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M21 15.5A9 9 0 1 1 8.5 3" /><path d="M21 12A9 9 0 0 0 12 3v9z" /></svg>
-                    Ders Seçim Dağılımı
+                    @Ui.Text("CourseSelectionBreakdown")
                 </h2>
-                <span class="ydash-panel-etiket">Aktif dönem</span>
+                <span class="ydash-panel-etiket">@Ui.Text("ActiveTerm3")</span>
             </div>
             <div class="ydash-panel-govde">
                 @if (secToplam > 0)
@@ -302,23 +302,23 @@
                         <canvas id="ydashSecimChart"></canvas>
                         <div class="ydash-donut-merkez">
                             <span class="sayi">@secToplam</span>
-                            <span class="etk">Toplam Seçim</span>
+                            <span class="etk">@Ui.Text("TotalSelections")</span>
                         </div>
                     </div>
                     <div class="ydash-donut-legend">
                         <div class="satir">
                             <span class="kod" style="background:#10B981;"></span>
-                            <span class="ad">Onaylanan</span>
+                            <span class="ad">@Ui.Text("Approved2")</span>
                             <span class="sy">@secOnay</span>
                         </div>
                         <div class="satir">
                             <span class="kod" style="background:#F59E0B;"></span>
-                            <span class="ad">Onay Bekleyen</span>
+                            <span class="ad">@Ui.Text("PendingApproval3")</span>
                             <span class="sy">@secBekle</span>
                         </div>
                         <div class="satir">
                             <span class="kod" style="background:#EF4444;"></span>
-                            <span class="ad">Reddedilen</span>
+                            <span class="ad">@Ui.Text("Rejected2")</span>
                             <span class="sy">@secRed</span>
                         </div>
                     </div>
@@ -327,7 +327,7 @@
                 {
                     <div class="ydash-bos">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M21 15.5A9 9 0 1 1 8.5 3" /><path d="M21 12A9 9 0 0 0 12 3v9z" /></svg>
-                        <p>Aktif dönemde henüz ders seçimi yapılmamış.</p>
+                        <p>@Ui.Text("NoCoursesHaveBeenSelectedInTheActive")</p>
                     </div>
                 }
             </div>
@@ -342,10 +342,10 @@
             <div class="ydash-panel-bas">
                 <h2>
                     <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
-                    Son Onay Bekleyen Ders Seçimleri
+                    @Ui.Text("RecentCourseSelectionsPendingApproval")
                 </h2>
                 <a href="@Url.Action("Index", "AdminOgrenci")" class="ydash-link">
-                    Tümünü İncele
+                    @Ui.Text("ViewAll")
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </a>
             </div>
@@ -356,9 +356,9 @@
                     <table class="ydash-mini-tablo">
                         <thead>
                             <tr>
-                                <th>Öğrenci</th>
-                                <th>Ders</th>
-                                <th class="text-right">İşlem</th>
+                                <th>@Ui.Text("Student")</th>
+                                <th>@Ui.Text("Course")</th>
+                                <th class="text-right">@Ui.Text("Action2")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -373,14 +373,14 @@
                                         <div><span class="ydash-kod-etiket">@item.DersKodu</span></div>
                                         <div class="ydash-hucre-alt">@item.DersAd</div>
                                         <div class="ydash-satir-durum">
-                                            <span class="ydcu-soft-rozet amber">Onay Bekliyor</span>
+                                            <span class="ydcu-soft-rozet amber">@Ui.Text("PendingApproval")</span>
                                             <span class="ydash-hucre-alt">@item.SecimTarihi.ToString("dd.MM HH:mm")</span>
                                         </div>
                                     </td>
                                     <td class="text-right">
                                         <a class="ydash-incele-btn" href="@Url.Action("OnayPaneli", "AdminOgrenci", new { ogrenciId = item.OgrenciID })">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-                                            İncele
+                                            @Ui.Text("View")
                                         </a>
                                     </td>
                                 </tr>
@@ -393,7 +393,7 @@
             {
                 <div class="ydash-bos">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
-                    <p>Onay bekleyen ders seçimi bulunmuyor.</p>
+                    <p>@Ui.Text("NoCourseSelectionsArePendingApproval")</p>
                 </div>
             }
         </div>
@@ -403,10 +403,10 @@
             <div class="ydash-panel-bas">
                 <h2>
                     <svg class="svg-ikon ydash-panel-ikon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
-                    Son Sistem İşlem Logları
+                    @Ui.Text("RecentSystemActivity")
                 </h2>
                 <a href="@Url.Action("Index", "AdminLog")" class="ydash-link">
-                    Tüm Loglar
+                    @Ui.Text("AllSystemActivity")
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
                 </a>
             </div>
@@ -417,9 +417,9 @@
                     <table class="ydash-mini-tablo">
                         <thead>
                             <tr>
-                                <th style="width:64px;">Zaman</th>
-                                <th style="width:38%;">Kullanıcı &amp; İşlem</th>
-                                <th>Açıklama</th>
+                                <th style="width:64px;">@Ui.Text("Time")</th>
+                                <th style="width:38%;">@Ui.Text("UserAction")</th>
+                                <th>@Ui.Text("Description")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -460,7 +460,7 @@
             {
                 <div class="ydash-bos">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
-                    <p>Görüntülenecek sistem işlem kaydı bulunmuyor.</p>
+                    <p>@Ui.Text("NoSystemActivityToDisplay")</p>
                 </div>
             }
         </div>
@@ -1334,7 +1334,7 @@
                     data: {
                         labels: fLabels,
                         datasets: [{
-                            label: 'Öğrenci',
+                            label: @Html.Raw(Ui.Js("Student")),
                             data: fData,
                             backgroundColor: grad,
                             hoverBackgroundColor: 'rgba(79, 70, 229, 1)',
@@ -1351,7 +1351,7 @@
                             legend: { display: false },
                             tooltip: Object.assign({}, ortakTooltip, {
                                 callbacks: {
-                                    label: function (c) { return ' ' + c.parsed.y + ' öğrenci'; }
+                                    label: function (c) { return ' ' + c.parsed.y + @Html.Raw(Ui.Js("Students2", " ", "")); }
                                 }
                             })
                         },
@@ -1384,7 +1384,7 @@
                 new Chart(donutKutu.getContext('2d'), {
                     type: 'doughnut',
                     data: {
-                        labels: ['Onaylanan', 'Onay Bekleyen', 'Reddedilen'],
+                        labels: [@Html.Raw(Ui.Js("Approved2")), @Html.Raw(Ui.Js("PendingApproval3")), @Html.Raw(Ui.Js("Rejected2"))],
                         datasets: [{
                             data: [@secOnay, @secBekle, @secRed],
                             backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],

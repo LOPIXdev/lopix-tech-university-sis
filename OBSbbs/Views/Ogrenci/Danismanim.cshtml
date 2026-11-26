@@ -1,6 +1,6 @@
 @model OBSbbs.Models.ViewModels.DanismanimViewModel
 @{
-    ViewBag.Title = "Danışmanım";
+    ViewBag.Title = Ui.Text("MyAdvisor");
     var profil = Model.Profil ?? new OBSbbs.Models.ViewModels.OgrenciProfilViewModel();
     var kararlar = (Model.KararGecmisi != null && Model.KararGecmisi.Kararlar != null)
         ? Model.KararGecmisi.Kararlar
@@ -12,10 +12,10 @@
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik-satir">
-        <h1>Akademik Danışmanım</h1>
+        <h1>@Ui.Text("MyAcademicAdvisor")</h1>
         <a href="@Url.Action("Profilim", "Ogrenci")" class="btn btn-outline-secondary">
             <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></svg>
-            <span>Profilim</span>
+            <span>@Ui.Text("MyProfile")</span>
         </a>
     </div>
 
@@ -46,24 +46,24 @@
     {
         <div class="ydcu-uyari-panel ydcu-uyari-panel-warn mb-4">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-            <div>Henüz bir akademik danışman atanmamış. Ders seçimleriniz onaylanamaz; öğrenci işleri ile görüşünüz.</div>
+            <div>@Ui.Text("YouHaveNoAcademicAdvisorAssignedContactStudent")</div>
         </div>
     }
 
     <div class="ydcu-ozet-grid">
         <div class="ydcu-ozet-karti is-basari">
-            <span class="ydcu-ozet-etiket">Onaylanan Seçim</span>
+            <span class="ydcu-ozet-etiket">@Ui.Text("ApprovedSelections")</span>
             <span class="ydcu-ozet-deger">@toplamOnay</span>
         </div>
         <div class="ydcu-ozet-karti is-hata">
-            <span class="ydcu-ozet-etiket">Reddedilen Seçim</span>
+            <span class="ydcu-ozet-etiket">@Ui.Text("RejectedSelections")</span>
             <span class="ydcu-ozet-deger">@toplamRed</span>
         </div>
     </div>
 
     <div class="card">
         <div class="card-header ydcu-danisanlar-header">
-            <span class="ydcu-danisanlar-baslik">Ders Seçimi Karar Geçmişi</span>
+            <span class="ydcu-danisanlar-baslik">@Ui.Text("CourseSelectionDecisionHistory")</span>
         </div>
         <div class="card-body">
 
@@ -71,15 +71,15 @@
                 <div class="ydcu-arac-sol">
                     <label class="ydcu-bekleyen-filtre">
                         <select id="kararDurumFiltre" style="border:0; background:transparent; font-size:.8rem; font-weight:600;">
-                            <option value="">Tüm kararlar</option>
-                            <option value="onay">Sadece onaylar</option>
-                            <option value="red">Sadece redler</option>
+                            <option value="">@Ui.Text("AllDecisions")</option>
+                            <option value="onay">@Ui.Text("ApprovalsOnly")</option>
+                            <option value="red">@Ui.Text("RejectionsOnly")</option>
                         </select>
                     </label>
                 </div>
                 <div class="ydcu-arama-kutusu">
-                    <span>Ara:</span>
-                    <input type="text" id="kararArama" placeholder="Ders, dönem..." />
+                    <span>@Ui.Text("Search")</span>
+                    <input type="text" id="kararArama" placeholder="@Ui.Text("CourseTerm")" />
                 </div>
             </div>
 
@@ -87,13 +87,13 @@
                 <table class="table table-sm table-hover ydcu-veri-tablosu" id="kararTablosu">
                     <thead>
                         <tr>
-                            <th data-sort="tarih">Karar Tarihi</th>
-                            <th data-sort="metin">Ders</th>
-                            <th data-sort="sayi" class="text-center">Kredi</th>
-                            <th data-sort="metin">Dönem</th>
-                            <th data-sort="metin" class="text-center">Karar</th>
-                            <th data-sort="metin">Karar Veren</th>
-                            <th>Red Nedeni</th>
+                            <th data-sort="tarih">@Ui.Text("DecisionDate")</th>
+                            <th data-sort="metin">@Ui.Text("Course")</th>
+                            <th data-sort="sayi" class="text-center">@Ui.Text("Credits2")</th>
+                            <th data-sort="metin">@Ui.Text("Term")</th>
+                            <th data-sort="metin" class="text-center">@Ui.Text("Decision")</th>
+                            <th data-sort="metin">@Ui.Text("DecidedBy")</th>
+                            <th>@Ui.Text("RejectionReason")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -110,7 +110,7 @@
                                     <td><strong>@k.DersKodu</strong> <span class="text-muted">@k.DersAd</span></td>
                                     <td class="text-center">@k.Kredi</td>
                                     <td class="text-muted">@k.DonemAd</td>
-                                    <td class="text-center"><span class="@rozetCss">@k.DurumMetni</span></td>
+                                    <td class="text-center"><span class="@rozetCss">@Ui.Label(k.DurumMetni)</span></td>
                                     <td>@(string.IsNullOrWhiteSpace(k.KararVeren) ? "—" : k.KararVeren)</td>
                                     <td class="text-muted">@(string.IsNullOrWhiteSpace(k.RedNedeni) ? "—" : k.RedNedeni)</td>
                                 </tr>
@@ -118,7 +118,7 @@
                         }
                         else
                         {
-                            <tr><td colspan="7" class="text-center text-muted py-4">Ders seçimleriniz hakkında henüz bir onay/red kararı verilmemiş.</td></tr>
+                            <tr><td colspan="7" class="text-center text-muted py-4">@Ui.Text("ThereAreNoApprovalOrRejectionDecisionsFor")</td></tr>
                         }
                     </tbody>
                 </table>
@@ -205,7 +205,7 @@
                     gosterilen++;
                 });
                 if (gosterilen === 0) {
-                    $tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>');
+                    $tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">@Ui.Text("NoRecordsFound")</td></tr>');
                 }
             }
 

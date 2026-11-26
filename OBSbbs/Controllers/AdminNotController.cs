@@ -80,7 +80,7 @@ namespace OBSbbs.Controllers
 
             var sonuc = _notServisi.MuhruAc(dersId, gerekce, kullaniciId, rolId);
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // Mühürlü bir dersin hesaplanmış alanlarını (Notlar tablosuna dokunmadan)
@@ -95,7 +95,7 @@ namespace OBSbbs.Controllers
 
             var sonuc = _notServisi.YenidenHesapla(dersId, kullaniciId, rolId);
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // Dönem genelinde, sonucu olan tüm öğrencilerin GNO/ANO'sunu yeniden hesaplar.
@@ -110,7 +110,7 @@ namespace OBSbbs.Controllers
 
             var sonuc = _gnoServisi.TopluHesapla(donemId, kullaniciId);
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
     }
 }

@@ -44,7 +44,7 @@ namespace OBSbbs.Controllers
         {
             var sonuc = _denetimLogServisi.Getir(id);
             if (!sonuc.Basarili)
-                return Json(new { Basarili = false, Mesaj = sonuc.Mesaj });
+                return Json(new { Basarili = false, Mesaj = Ui.Message(sonuc.Mesaj) });
 
             var s = sonuc.Veri;
             return Json(new

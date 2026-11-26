@@ -2,15 +2,16 @@
 @using OBSbbs.Ortak
 @{
     string ktAdSoyad = SessionHelper.AdSoyad;
-    if (string.IsNullOrWhiteSpace(ktAdSoyad)) { ktAdSoyad = "Kullanıcı"; }
+    bool hasAccountName = !string.IsNullOrWhiteSpace(ktAdSoyad);
+    if (!hasAccountName) { ktAdSoyad = Ui.Text("User"); }
 
-    string ktRolGoster = "Kullanıcı";
-    if (SessionHelper.AdminMi) { ktRolGoster = "Sistem Yöneticisi"; }
-    else if (SessionHelper.OgretmenMi) { ktRolGoster = "Öğretim Görevlisi"; }
-    else if (SessionHelper.OgrenciMi) { ktRolGoster = "Öğrenci"; }
+    string ktRolGoster = Ui.Text("User");
+    if (SessionHelper.AdminMi) { ktRolGoster = Ui.Text("SystemAdministrator"); }
+    else if (SessionHelper.OgretmenMi) { ktRolGoster = Ui.Text("Instructor"); }
+    else if (SessionHelper.OgrenciMi) { ktRolGoster = Ui.Text("Student"); }
 
-    string ktBasHarfler = "K";
-    if (!string.IsNullOrWhiteSpace(ktAdSoyad) && ktAdSoyad != "Kullanıcı")
+    string ktBasHarfler = Ui.Text("User").Substring(0, 1);
+    if (hasAccountName)
     {
         var parcalar = ktAdSoyad.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         if (parcalar.Length >= 2)
@@ -24,11 +25,11 @@
     }
 }
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@Ui.Language">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewBag.Title != null ? ViewBag.Title + " — LTU SIS" : "LTU SIS — Öğrenci Bilgi Sistemi")</title>
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " — LTU SIS" : Ui.Text("LtuSisStudentInformationSystem2"))</title>
 
     <link rel="icon" href="~/favicon.ico?v=ltu" />
 
@@ -37,6 +38,8 @@
     @* --- STİL DOSYALARI --- *@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <link href="~/Content/Site.css?v=9" rel="stylesheet" />
+
+    <link href="~/Content/language.css" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
 </head>
@@ -62,19 +65,20 @@
         @* --- ÜST TOPBAR --- *@
         <header class="topbar">
             <div class="topbar-sol">
-                <button type="button" class="topbar-mobil-btn d-lg-none" id="sidebarMobilToggle" aria-label="Menü">
+                <button type="button" class="topbar-mobil-btn d-lg-none" id="sidebarMobilToggle" aria-label="@Ui.Text("Menu")">
                     <svg viewBox="0 0 24 24" class="svg-ikon"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
-                <span class="topbar-sayfa-baslik">@(ViewBag.Title ?? "Öğrenci Bilgi Sistemi")</span>
+                <span class="topbar-sayfa-baslik">@(ViewBag.Title ?? Ui.Text("StudentInformationSystem"))</span>
             </div>
 
             <div class="topbar-sag">
+                @Html.Partial("_LanguageSelector")
                 @if (SessionHelper.OturumAcikMi)
                 {
                     <!-- 1. ÇIKIŞ YAP (İkon + Metin) -->
-                    <a href="@Url.Action("Cikis", "Hesap")" class="topbar-cikis-btn" title="Güvenli Çıkış Yap">
+                    <a href="@Url.Action("Cikis", "Hesap")" class="topbar-cikis-btn" title="@Ui.Text("SignOutSecurely")">
                         <svg class="cikis-ikon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Çıkış Yap</span>
+                        <span>@Ui.Text("SignOut")</span>
                     </a>
 
                     <div class="topbar-dikey-ayrac"></div>
@@ -102,29 +106,29 @@
                             {
                                 <a class="gh-dropdown-item" href="@Url.Action("Index", "Ogrenci")">
                                     <svg viewBox="0 0 24 24" class="gh-item-icon"><path d="M3 9.5 12 3l9 6.5" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" /></svg>
-                                    <span>Panelim</span>
+                                    <span>@Ui.Text("MyDashboard")</span>
                                 </a>
                                 <a class="gh-dropdown-item" href="@Url.Action("Profilim", "Ogrenci")">
                                     <svg viewBox="0 0 24 24" class="gh-item-icon"><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a7 7 0 0 1 14 0v1" /></svg>
-                                    <span>Profilim</span>
+                                    <span>@Ui.Text("MyProfile")</span>
                                 </a>
                             }
                             else if (SessionHelper.OgretmenMi)
                             {
                                 <a class="gh-dropdown-item" href="@Url.Action("Index", "Ogretmen")">
                                     <svg viewBox="0 0 24 24" class="gh-item-icon"><path d="M3 9.5 12 3l9 6.5" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" /></svg>
-                                    <span>Panelim</span>
+                                    <span>@Ui.Text("MyDashboard")</span>
                                 </a>
                                 <a class="gh-dropdown-item" href="@Url.Action("Profilim", "Ogretmen")">
                                     <svg viewBox="0 0 24 24" class="gh-item-icon"><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a7 7 0 0 1 14 0v1" /></svg>
-                                    <span>Profilim</span>
+                                    <span>@Ui.Text("MyProfile")</span>
                                 </a>
                             }
                             else if (SessionHelper.AdminMi)
                             {
                                 <a class="gh-dropdown-item" href="@Url.Action("Index", "Admin")">
                                     <svg viewBox="0 0 24 24" class="gh-item-icon"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg>
-                                    <span>Yönetim Paneli</span>
+                                    <span>@Ui.Text("AdminDashboard")</span>
                                 </a>
                             }
 
@@ -132,7 +136,7 @@
 
                             <a class="gh-dropdown-item gh-cikis" href="@Url.Action("Cikis", "Hesap")">
                                 <svg viewBox="0 0 24 24" class="gh-item-icon"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
-                                <span>Çıkış Yap</span>
+                                <span>@Ui.Text("SignOut")</span>
                             </a>
 
                         </div>
@@ -140,7 +144,7 @@
                 }
                 else
                 {
-                    <a href="@Url.Action("Giris", "Hesap")" class="btn btn-sm btn-primary">Giriş Yap</a>
+                    <a href="@Url.Action("Giris", "Hesap")" class="btn btn-sm btn-primary">@Ui.Text("SignIn")</a>
                 }
             </div>
         </header>
@@ -158,7 +162,7 @@
 
         @* --- FOOTER --- *@
         <footer class="ydcu-footer">
-            <p>&copy; @DateTime.Now.Year · <strong>LOPIX Tech University</strong> · Öğrenci Bilgi Sistemi (LTU SIS)</p>
+            <p>&copy; @DateTime.Now.Year · <strong>LOPIX Tech University</strong> @Ui.Text("StudentInformationSystemLtuSis")</p>
         </footer>
     </div>
 
@@ -175,7 +179,8 @@
     <script src="~/Scripts/bootstrap.bundle.min.js"></script>
     <script src="~/Scripts/jquery.validate.min.js"></script>
     <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
-    <script src="~/Scripts/site.js?v=5"></script>
+    <script id="ltu-ui-messages" type="application/json">@Html.Raw(Ui.ScriptMessages())</script>
+    <script src="~/Scripts/site.js?v=6"></script>
 
     @RenderSection("scripts", required: false)
 

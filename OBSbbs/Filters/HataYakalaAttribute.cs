@@ -22,7 +22,7 @@ namespace OBSbbs.Filters
             {
                 filterContext.Result = new JsonResult
                 {
-                    Data = new { Basarili = false, refCode = refCode, Mesaj = $"Sistem hatası oluştu. Referans No: {refCode}" },
+                    Data = new { Basarili = false, refCode = refCode, Mesaj = Ui.Message($"Sistem hatası oluştu. Referans No: {refCode}") },
                     JsonRequestBehavior = JsonRequestBehavior.AllowGet
                 };
                 filterContext.HttpContext.Response.StatusCode = 500;

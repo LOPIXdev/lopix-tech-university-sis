@@ -1,22 +1,22 @@
 @model OBSbbs.Models.ViewModels.KararGecmisiViewModel
 @{
-    ViewBag.Title = "Karar Geçmişim";
+    ViewBag.Title = Ui.Text("MyDecisionHistory");
     var kararlar = Model.Kararlar ?? new System.Collections.Generic.List<OBSbbs.Models.ViewModels.KararSatiriViewModel>();
 }
 
 <div class="container-fluid px-0 ydash-karar-gecmis">
 
     <div class="ydcu-sayfa-baslik-satir">
-        <h1>Onay / Red Karar Geçmişim</h1>
+        <h1>@Ui.Text("MyApprovalAndRejectionHistory")</h1>
         <a href="@Url.Action("Index", "Ogretmen")" class="btn btn-outline-secondary btn-sm">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-            <span>Panele Dön</span>
+            <span>@Ui.Text("BackToDashboard2")</span>
         </a>
     </div>
 
     <div class="ydash-not-serit">
         <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-        <div>Yalnızca <strong>sizin</strong> verdiğiniz onay ve red kararları listelenir; tüm dönemleri kapsar. Bu ekran salt-okunurdur.</div>
+        <div>@Ui.Text("Only") <strong>@Ui.Text("Your")</strong> @Ui.Text("ApprovalsAndRejectionsAcrossAllTermsAreShown")</div>
     </div>
 
     <div class="ydash-ozet-grid">
@@ -25,7 +25,7 @@
                 <span class="ydash-ozet-ikon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
                 </span>
-                <span class="ydash-ozet-etiket">Toplam Onay</span>
+                <span class="ydash-ozet-etiket">@Ui.Text("TotalApprovals")</span>
             </div>
             <span class="ydash-ozet-deger">@Model.ToplamOnay</span>
         </div>
@@ -34,7 +34,7 @@
                 <span class="ydash-ozet-ikon">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
                 </span>
-                <span class="ydash-ozet-etiket">Toplam Red</span>
+                <span class="ydash-ozet-etiket">@Ui.Text("TotalRejections")</span>
             </div>
             <span class="ydash-ozet-deger">@Model.ToplamRed</span>
         </div>
@@ -42,35 +42,35 @@
 
     <div class="card ydash-tablo-kart">
         <div class="card-header ydcu-danisanlar-header">
-            <span class="ydcu-danisanlar-baslik">Kararlar</span>
+            <span class="ydcu-danisanlar-baslik">@Ui.Text("Decisions")</span>
         </div>
         <div class="card-body">
 
             <div class="ydcu-tablo-arac-cubugu">
                 <div class="ydcu-arac-sol">
                     <div class="ydcu-sayfa-uzunluk">
-                        <span>Sayfada</span>
+                        <span>@Ui.Text("Show2")</span>
                         <select id="kararSayfaUzunluk">
                             <option value="10">10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
-                            <option value="-1">Tümü</option>
+                            <option value="-1">@Ui.Text("All")</option>
                         </select>
-                        <span>kayıt göster</span>
+                        <span>@Ui.Text("RecordsPerPage")</span>
                     </div>
 
                     <label class="ydcu-bekleyen-filtre">
                         <select id="kararDurumFiltre" style="border:0; background:transparent; font-size:.8rem; font-weight:600;">
-                            <option value="">Tüm kararlar</option>
-                            <option value="onay">Sadece onaylar</option>
-                            <option value="red">Sadece redler</option>
+                            <option value="">@Ui.Text("AllDecisions")</option>
+                            <option value="onay">@Ui.Text("ApprovalsOnly")</option>
+                            <option value="red">@Ui.Text("RejectionsOnly")</option>
                         </select>
                     </label>
                 </div>
 
                 <div class="ydcu-arama-kutusu">
-                    <span>Ara:</span>
-                    <input type="text" id="kararArama" placeholder="Öğrenci, ders, dönem..." />
+                    <span>@Ui.Text("Search")</span>
+                    <input type="text" id="kararArama" placeholder="@Ui.Text("StudentCourseTerm")" />
                 </div>
             </div>
 
@@ -78,14 +78,14 @@
                 <table class="table table-sm table-hover ydcu-veri-tablosu" id="kararTablosu">
                     <thead>
                         <tr>
-                            <th data-sort="tarih">Karar Tarihi</th>
-                            <th data-sort="metin">Öğrenci No</th>
-                            <th data-sort="metin">Ad Soyad</th>
-                            <th data-sort="metin">Ders</th>
-                            <th data-sort="sayi" class="text-center">Kredi</th>
-                            <th data-sort="metin">Dönem</th>
-                            <th data-sort="metin" class="text-center">Karar</th>
-                            <th>Red Nedeni</th>
+                            <th data-sort="tarih">@Ui.Text("DecisionDate")</th>
+                            <th data-sort="metin">@Ui.Text("StudentNo")</th>
+                            <th data-sort="metin">@Ui.Text("FullName2")</th>
+                            <th data-sort="metin">@Ui.Text("Course")</th>
+                            <th data-sort="sayi" class="text-center">@Ui.Text("Credits2")</th>
+                            <th data-sort="metin">@Ui.Text("Term")</th>
+                            <th data-sort="metin" class="text-center">@Ui.Text("Decision")</th>
+                            <th>@Ui.Text("RejectionReason")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -101,7 +101,7 @@
                                     <td><strong>@k.DersKodu</strong> <span class="text-muted">@k.DersAd</span></td>
                                     <td class="text-center">@k.Kredi</td>
                                     <td class="text-muted">@k.DonemAd</td>
-                                    <td class="text-center"><span class="@k.DurumCss">@k.DurumMetni</span></td>
+                                    <td class="text-center"><span class="@k.DurumCss">@Ui.Label(k.DurumMetni)</span></td>
                                     <td class="text-muted">@(string.IsNullOrWhiteSpace(k.RedNedeni) ? "—" : k.RedNedeni)</td>
                                 </tr>
                             }
@@ -109,7 +109,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Henüz onay veya red kararınız bulunmuyor.</td>
+                                <td colspan="8" class="text-center text-muted py-4">@Ui.Text("YouHaveNoApprovalOrRejectionDecisionsYet")</td>
                             </tr>
                         }
                     </tbody>
@@ -119,9 +119,9 @@
             <div class="ydcu-tablo-alt-cubuk">
                 <span id="kararKayitBilgisi" class="text-muted"></span>
                 <div class="ydcu-sayfalama">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararOnceki">Önceki</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararOnceki">@Ui.Text("Previous2")</button>
                     <span id="kararSayfaNo" class="ydcu-sayfa-no"></span>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararSonraki">Sonraki</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="kararSonraki">@Ui.Text("Next2")</button>
                 </div>
             </div>
 
@@ -226,11 +226,11 @@
 
                 if (ayar.kayitBilgisi) {
                     if (filtreli.length === 0) {
-                        $(ayar.kayitBilgisi).text('Kayıt bulunamadı.');
+                        $(ayar.kayitBilgisi).text(@Html.Raw(Ui.Js("NoRecordsFound")));
                     } else {
                         var bas = baslangicIdx + 1;
                         var bit = Math.min(baslangicIdx + etkinUzunluk, filtreli.length);
-                        $(ayar.kayitBilgisi).text(filtreli.length + ' kayıttan ' + bas + ' - ' + bit + ' arasındaki kayıtlar gösteriliyor');
+                        $(ayar.kayitBilgisi).text(filtreli.length + @Html.Raw(Ui.Js("Records", " ", " ")) + bas + ' - ' + bit + @Html.Raw(Ui.Js("Displayed2", " ", "")));
                     }
                 }
                 if (ayar.sayfaNo) { $(ayar.sayfaNo).text(sayfa + ' / ' + toplamSayfa); }

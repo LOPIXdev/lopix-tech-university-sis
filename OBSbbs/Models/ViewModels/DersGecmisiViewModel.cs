@@ -17,10 +17,10 @@ namespace OBSbbs.Models.ViewModels
     // Öğrencinin bir dersi bir dönemde alma denemesinin tek satırlık özeti.
     public class DersGecmisiKaydi
     {
-        [Display(Name = "Ders Kodu")]
+        [Display(Name = nameof(UiAnnotations.CourseCode2), ResourceType = typeof(UiAnnotations))]
         public string DersKodu { get; set; }
 
-        [Display(Name = "Ders Adı")]
+        [Display(Name = nameof(UiAnnotations.CourseName), ResourceType = typeof(UiAnnotations))]
         public string DersAd { get; set; }
 
         // O dönem açılan dersin kimliği. Kimlik ölçütü DEĞİLDİR, sadece bilgidir.
@@ -28,63 +28,63 @@ namespace OBSbbs.Models.ViewModels
 
         public int DonemID { get; set; }
 
-        [Display(Name = "Dönem")]
+        [Display(Name = nameof(UiAnnotations.Term), ResourceType = typeof(UiAnnotations))]
         public string DonemAd { get; set; }
 
         // Donemler.AkademikYil kolonu nvarchar'dır ("2024-2025"), int DEĞİLDİR.
         // GnoServisi ve TranskriptServisi de bu alanı string olarak sıralar.
-        [Display(Name = "Akademik Yıl")]
+        [Display(Name = nameof(UiAnnotations.AcademicYear), ResourceType = typeof(UiAnnotations))]
         public string AkademikYil { get; set; }
 
         // 1=Güz, 2=Bahar, 3=Yaz (DonemServisi.TipToByte ile aynı anlam).
         public byte DonemTipi { get; set; }
 
-        [Display(Name = "Harf")]
+        [Display(Name = nameof(UiAnnotations.LetterGrade2), ResourceType = typeof(UiAnnotations))]
         public string Harf { get; set; }
 
-        [Display(Name = "Katsayı")]
+        [Display(Name = nameof(UiAnnotations.GradePoints), ResourceType = typeof(UiAnnotations))]
         public decimal? Katsayi { get; set; }
 
         // null = henüz değerlendirilmemiş. BAŞARISIZ ANLAMINA GELMEZ.
-        [Display(Name = "Başarılı")]
+        [Display(Name = nameof(UiAnnotations.Passed), ResourceType = typeof(UiAnnotations))]
         public bool? BasariliMi { get; set; }
 
-        [Display(Name = "Kredi")]
+        [Display(Name = nameof(UiAnnotations.Credits2), ResourceType = typeof(UiAnnotations))]
         public int Kredi { get; set; }
 
-        [Display(Name = "Mühür Tarihi")]
+        [Display(Name = nameof(UiAnnotations.SealDate3), ResourceType = typeof(UiAnnotations))]
         public DateTime? MuhurTarihi { get; set; }
     }
 
     // "Öğrenci bu ders koduyla ne yapmış" sorusunun tek nesnedeki cevabı.
     public class DersDurumuViewModel
     {
-        [Display(Name = "Ders Kodu")]
+        [Display(Name = nameof(UiAnnotations.CourseCode2), ResourceType = typeof(UiAnnotations))]
         public string DersKodu { get; set; }
 
-        [Display(Name = "Daha Önce Alındı")]
+        [Display(Name = nameof(UiAnnotations.PreviouslyTaken), ResourceType = typeof(UiAnnotations))]
         public bool DahaOnceAlindi { get; set; }
 
         // SADECE SON DENEMEYE bakılarak belirlenir (GNO'daki "son not geçerli"
         // kuralıyla tutarlıdır): ilk denemede geçip not yükseltmede kalan öğrenci
         // için bu alan false'tur.
-        [Display(Name = "Başarıyla Tamamlandı")]
+        [Display(Name = nameof(UiAnnotations.SuccessfullyCompleted3), ResourceType = typeof(UiAnnotations))]
         public bool BasariylaTamamlandi { get; set; }
 
-        [Display(Name = "Deneme Sayısı")]
+        [Display(Name = nameof(UiAnnotations.Attempts), ResourceType = typeof(UiAnnotations))]
         public int DenemeSayisi { get; set; }
 
         // Hiç kayıt yoksa null.
         public DersGecmisiKaydi SonDeneme { get; set; }
 
-        [Display(Name = "Son Harf")]
+        [Display(Name = nameof(UiAnnotations.LatestLetterGrade), ResourceType = typeof(UiAnnotations))]
         public string SonHarf { get; set; }
 
         // Alındı ama (son denemede) başarıyla tamamlanmadı.
-        [Display(Name = "Alttan Ders")]
+        [Display(Name = nameof(UiAnnotations.RetakeRequired3), ResourceType = typeof(UiAnnotations))]
         public bool AlttanDersMi { get; set; }
 
-        [Display(Name = "Durum")]
+        [Display(Name = nameof(UiAnnotations.Status2), ResourceType = typeof(UiAnnotations))]
         public string DurumAciklama { get; set; }
     }
 

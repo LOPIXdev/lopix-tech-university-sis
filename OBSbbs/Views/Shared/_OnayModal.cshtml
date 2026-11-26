@@ -5,22 +5,22 @@
 
             <!-- Modal Başlık Kısmı -->
             <div class="modal-header">
-                <h5 class="modal-title text-white" id="onayModalBaslik">İşlem Onayı</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                <h5 class="modal-title text-white" id="onayModalBaslik">@Ui.Text("ConfirmAction")</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="@Ui.Text("Close")">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
             <!-- Modal İçerik (Mesaj) Kısmı -->
             <div class="modal-body">
-                <p id="onayModalMesaj" class="mb-0">Bu işlemi gerçekleştirmek istediğinize emin misiniz?</p>
+                <p id="onayModalMesaj" class="mb-0">@Ui.Text("AreYouSureYouWantToProceed")</p>
             </div>
 
             <!-- Modal Butonlar -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Hayır</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">@Ui.Text("No")</button>
                 <!-- Asıl işlemi App.onayModal() içindeki callback tetikler -->
-                <a href="#" id="btnOnayIslemi" class="btn btn-danger">Evet, Onaylıyorum</a>
+                <a href="#" id="btnOnayIslemi" class="btn btn-danger">@Ui.Text("YesConfirm")</a>
             </div>
 
         </div>

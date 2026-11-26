@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.Routing;
 using System.Web.Security;
 
 namespace OBSbbs.Controllers
@@ -15,6 +16,12 @@ namespace OBSbbs.Controllers
     /// </summary>
     public class BaseController : Controller
     {
+        protected override void Initialize(RequestContext requestContext)
+        {
+            base.Initialize(requestContext);
+            Ui.ApplyFrameworkLanguage();
+        }
+
         protected override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             // 1. ADIM: Çerez varsa Session'ı DB'den onarmayı dene (3.3.3)
@@ -38,7 +45,7 @@ namespace OBSbbs.Controllers
                         Data = new
                         {
                             oturumBitti = true,
-                            mesaj = "Oturum süreniz dolmuştur. Lütfen tekrar giriş yapınız.",
+                            mesaj = Ui.Message("Oturum süreniz dolmuştur. Lütfen tekrar giriş yapınız."),
                             yonlendirUrl = Url.Action("Giris", "Hesap")
                         },
                         JsonRequestBehavior = JsonRequestBehavior.AllowGet
@@ -108,7 +115,7 @@ namespace OBSbbs.Controllers
             if (!bindingHatasi) return;
 
             girdi.Errors.Clear();
-            ModelState.AddModelError(alanAdi, turkceMesaj);
+            ModelState.AddModelError(alanAdi, Ui.Message(turkceMesaj));
         }
 
         /// <summary>

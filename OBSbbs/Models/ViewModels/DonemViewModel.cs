@@ -8,65 +8,65 @@ namespace OBSbbs.Models.ViewModels
     {
         public int DonemID { get; set; }
 
-        [Display(Name = "Dönem Adı")]
-        [Required(ErrorMessage = "Dönem adı zorunludur.")]
-        [StringLength(100, ErrorMessage = "Dönem adı en fazla 100 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.TermName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.TermNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(100, ErrorMessageResourceName = nameof(UiAnnotations.TermNameCannotExceed100Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string DonemAd { get; set; } // Örn: 2026-2027 Güz
 
-        [Display(Name = "Akademik Yıl")]
-        [Required(ErrorMessage = "Akademik yıl zorunludur.")]
-        [StringLength(20, ErrorMessage = "Akademik yıl en fazla 20 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.AcademicYear), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.AcademicYearIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(20, ErrorMessageResourceName = nameof(UiAnnotations.AcademicYearCannotExceed20Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string AkademikYil { get; set; } // Örn: 2026-2027
 
-        [Display(Name = "Dönem Tipi")]
-        [Required(ErrorMessage = "Dönem tipi seçilmelidir.")]
-        [StringLength(20, ErrorMessage = "Dönem tipi en fazla 20 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.TermType), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.SelectATermType2), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(20, ErrorMessageResourceName = nameof(UiAnnotations.TermTypeCannotExceed20Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string DonemTipi { get; set; } // Güz, Bahar, Yaz
 
-        [Display(Name = "Dönem Başlangıç Tarihi")]
-        [Required(ErrorMessage = "Dönem başlangıç tarihi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.TermStartDate), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.TheTermStartDateIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime BaslangicTarihi { get; set; } = DateTime.Today;
 
-        [Display(Name = "Dönem Bitiş Tarihi")]
-        [Required(ErrorMessage = "Dönem bitiş tarihi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.TermEndDate), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.TheTermEndDateIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime BitisTarihi { get; set; } = DateTime.Today.AddMonths(4);
 
-        [Display(Name = "Ders Seçimi Başlangıç Tarihi")]
-        [Required(ErrorMessage = "Ders seçimi başlangıç tarihi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.CourseSelectionStartDate), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.TheCourseSelectionStartDateIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime SecimBaslangicTarihi { get; set; } = DateTime.Today;
 
-        [Display(Name = "Ders Seçimi Bitiş Tarihi")]
-        [Required(ErrorMessage = "Ders seçimi bitiş tarihi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.CourseSelectionEndDate), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.TheCourseSelectionEndDateIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime SecimBitisTarihi { get; set; } = DateTime.Today.AddDays(14);
 
         // FXB3 — Not girişi takvimi (DB'de NULL olabilir, forma zorunlu değil)
-        [Display(Name = "Not Girişi Başlangıç")]
+        [Display(Name = nameof(UiAnnotations.GradeEntryStart), ResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime? NotGirisBaslangicTarihi { get; set; }
 
-        [Display(Name = "Not Girişi Bitiş")]
+        [Display(Name = nameof(UiAnnotations.GradeEntryEnd), ResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime? NotGirisBitisTarihi { get; set; }
 
-        [Display(Name = "Aktif Dönem")]
+        [Display(Name = nameof(UiAnnotations.ActiveTerm), ResourceType = typeof(UiAnnotations))]
         public bool AktifMi { get; set; }
 
         // 4.3.5 Sunum Manuel Kapatma Anahtarı
-        [Display(Name = "Ders Seçimini Manuel Kapat")]
+        [Display(Name = nameof(UiAnnotations.CloseCourseSelectionManually), ResourceType = typeof(UiAnnotations))]
         public bool SecimManuelKapali { get; set; }
 
         // İstatistik Bilgileri (Index tablosunda gösterim için)
-        [Display(Name = "Seçim Yapan Öğrenci Sayısı")]
+        [Display(Name = nameof(UiAnnotations.StudentsWithCourseSelections), ResourceType = typeof(UiAnnotations))]
         public int SecimYapanOgrenciSayisi { get; set; }
 
         // 4.3.4 Anlık Tarihe Göre Rozet ve Durum Hesaplaması

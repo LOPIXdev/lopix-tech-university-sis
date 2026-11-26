@@ -9,25 +9,25 @@ namespace OBSbbs.Models.ViewModels
     {
         public byte HarfNotuID { get; set; }
 
-        [Display(Name = "Harf")]
+        [Display(Name = nameof(UiAnnotations.LetterGrade2), ResourceType = typeof(UiAnnotations))]
         public string Harf { get; set; }
 
-        [Display(Name = "Katsayı")]
+        [Display(Name = nameof(UiAnnotations.GradePoints), ResourceType = typeof(UiAnnotations))]
         public decimal? Katsayi { get; set; }
 
-        [Display(Name = "Alt Barem")]
+        [Display(Name = nameof(UiAnnotations.LowerThreshold), ResourceType = typeof(UiAnnotations))]
         public decimal? AltBarem { get; set; }
 
-        [Display(Name = "Üst Barem")]
+        [Display(Name = nameof(UiAnnotations.UpperThreshold), ResourceType = typeof(UiAnnotations))]
         public decimal? UstBarem { get; set; }
 
-        [Display(Name = "Başarılı")]
+        [Display(Name = nameof(UiAnnotations.Passed), ResourceType = typeof(UiAnnotations))]
         public bool BasariliMi { get; set; }
 
-        [Display(Name = "Koşullu")]
+        [Display(Name = nameof(UiAnnotations.ConditionalPass3), ResourceType = typeof(UiAnnotations))]
         public bool KosulluMu { get; set; }
 
-        [Display(Name = "GNO'ya Katılır")]
+        [Display(Name = nameof(UiAnnotations.CountsTowardCumulativeGpa), ResourceType = typeof(UiAnnotations))]
         public bool GnoyaKatilirMi { get; set; }
 
         public byte Sira { get; set; }
@@ -37,7 +37,7 @@ namespace OBSbbs.Models.ViewModels
     {
         public byte SinavTipiID { get; set; }
 
-        [Display(Name = "Sınav Tipi")]
+        [Display(Name = nameof(UiAnnotations.AssessmentType), ResourceType = typeof(UiAnnotations))]
         public string SinavTipiAd { get; set; }
 
         public byte Sira { get; set; }
@@ -49,18 +49,18 @@ namespace OBSbbs.Models.ViewModels
         public int DersID { get; set; }
         public byte SinavTipiID { get; set; }
 
-        [Display(Name = "Sınav Tipi")]
+        [Display(Name = nameof(UiAnnotations.AssessmentType), ResourceType = typeof(UiAnnotations))]
         public string SinavTipiAd { get; set; }
 
-        [Display(Name = "Ağırlık (%)")]
-        [Range(1, 100, ErrorMessage = "Ağırlık yüzdesi 1-100 aralığında olmalıdır.")]
+        [Display(Name = nameof(UiAnnotations.Weight), ResourceType = typeof(UiAnnotations))]
+        [Range(1, 100, ErrorMessageResourceName = nameof(UiAnnotations.TheWeightMustBeBetween1And100), ErrorMessageResourceType = typeof(UiAnnotations))]
         public byte AgirlikYuzdesi { get; set; }
 
-        [Display(Name = "Tarih")]
+        [Display(Name = nameof(UiAnnotations.Date), ResourceType = typeof(UiAnnotations))]
         [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy}")]
         public DateTime? Tarih { get; set; }
 
-        [Display(Name = "Derslik")]
+        [Display(Name = nameof(UiAnnotations.Classroom), ResourceType = typeof(UiAnnotations))]
         public string Derslik { get; set; }
     }
 }

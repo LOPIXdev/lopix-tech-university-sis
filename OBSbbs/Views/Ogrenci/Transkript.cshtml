@@ -1,7 +1,7 @@
 @model OBSbbs.Models.ViewModels.TranskriptViewModel
 @using OBSbbs.Ortak
 @{
-    ViewBag.Title = "Transkript";
+    ViewBag.Title = Ui.Text("Transcript");
 
     Func<string, string> harfRozetSinifi = (harf) =>
     {
@@ -92,47 +92,47 @@
 <div class="container-fluid ydcu-transkript">
 
     <div class="ydcu-sayfa-baslik ydcu-baski-gizle">
-        <a href="@Url.Action("Notlarim", "Ogrenci")" class="ydcu-geri-link">&#8592; Notlarım</a>
-        <h1>Transkript</h1>
-        <p>Tüm akademik geçmişiniz, dönem dönem notlarınız ve ANO/GNO gelişiminiz bu sayfadadır.</p>
+        <a href="@Url.Action("Notlarim", "Ogrenci")" class="ydcu-geri-link">@Ui.Text("MyGrades2")</a>
+        <h1>@Ui.Text("Transcript")</h1>
+        <p>@Ui.Text("ViewYourFullAcademicHistoryGradesByTerm")</p>
     </div>
 
     <!-- ============ ÖĞRENCİ AKADEMİK KİMLİK KARTI ============ -->
     <div class="ydcu-kunye-karti tr-kimlik">
         <div class="tr-kimlik-meta">
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Öğrenci No</span>
+                <span class="tr-meta-etiket">@Ui.Text("StudentNo")</span>
                 <strong class="tr-meta-deger">@Model.OgrenciNo</strong>
             </div>
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Ad Soyad</span>
+                <span class="tr-meta-etiket">@Ui.Text("FullName2")</span>
                 <strong class="tr-meta-deger">@Model.AdSoyad</strong>
             </div>
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Sınıf</span>
+                <span class="tr-meta-etiket">@Ui.Text("Year9")</span>
                 <strong class="tr-meta-deger">@Model.Sinif</strong>
             </div>
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Fakülte</span>
+                <span class="tr-meta-etiket">@Ui.Text("Faculty3")</span>
                 <strong class="tr-meta-deger">@Model.FakulteAd</strong>
             </div>
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Bölüm</span>
+                <span class="tr-meta-etiket">@Ui.Text("Department")</span>
                 <strong class="tr-meta-deger">@Model.BolumAd</strong>
             </div>
             <div class="tr-meta-hucre">
-                <span class="tr-meta-etiket">Kayıt Yılı</span>
+                <span class="tr-meta-etiket">@Ui.Text("EnrollmentYear")</span>
                 <strong class="tr-meta-deger">@Model.KayitYili</strong>
             </div>
             <div class="tr-meta-hucre tr-meta-hucre--genis">
-                <span class="tr-meta-etiket">Danışman</span>
+                <span class="tr-meta-etiket">@Ui.Text("Advisor")</span>
                 <strong class="tr-meta-deger">@Model.DanismanAdSoyad</strong>
             </div>
         </div>
 
         <div class="tr-kimlik-ozet">
             <div class="tr-gno-kart @gnoRozetSinifi(Model.GuncelGno)">
-                <span class="tr-gno-etiket">Güncel GNO</span>
+                <span class="tr-gno-etiket">@Ui.Text("CurrentCumulativeGpa")</span>
                 @if (Model.GuncelGno.HasValue)
                 {
                     <span class="tr-gno-deger">@Model.GuncelGno.Value.ToString("0.00")</span>
@@ -140,24 +140,24 @@
                 else
                 {
                     <span class="tr-gno-deger">—</span>
-                    <small class="tr-gno-not">Ortalama henüz hesaplanmadı.</small>
+                    <small class="tr-gno-not">@Ui.Text("TheAverageHasNotBeenCalculatedYet")</small>
                 }
             </div>
 
-            <div class="tr-hap-grup" title="Kazanılan Kredi / AKTS">
+            <div class="tr-hap-grup" title="@Ui.Text("EarnedCreditsEctsCredits2")">
                 <span class="tr-hap">
-                    <span class="tr-hap-etiket">Kredi</span>
+                    <span class="tr-hap-etiket">@Ui.Text("Credits2")</span>
                     <span class="tr-hap-deger">@Model.ToplamKazanilanKredi</span>
                 </span>
                 <span class="tr-hap">
-                    <span class="tr-hap-etiket">AKTS</span>
+                    <span class="tr-hap-etiket">@Ui.Text("EctsCredits3")</span>
                     <span class="tr-hap-deger">@Model.ToplamKazanilanAkts</span>
                 </span>
             </div>
 
             <button type="button" id="btnYazdir" class="tr-yazdir-btn ydcu-baski-gizle">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
-                Yazdır
+                @Ui.Text("Print")
             </button>
         </div>
     </div>
@@ -166,7 +166,7 @@
     {
         <div class="ydcu-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <p>Henüz açıklanmış notunuz bulunmamaktadır.</p>
+            <p>@Ui.Text("YouHaveNoPublishedGradesYet")</p>
         </div>
     }
     else
@@ -174,8 +174,8 @@
         <!-- ============ GNO TREND GRAFİĞİ ============ -->
         <div class="ydcu-kart ydcu-grafik-karti ydcu-baski-gizle">
             <div class="ydcu-kart-baslik">
-                <h2>ANO / GNO Gelişimi</h2>
-                <small class="text-muted">Ölçek 0.00 – 4.00 aralığında sabittir.</small>
+                <h2>@Ui.Text("TermGpaAndCumulativeGpaTrend")</h2>
+                <small class="text-muted">@Ui.Text("TheScaleIsFixedFrom000To")</small>
             </div>
 
             @if (grafikCizilebilir)
@@ -183,11 +183,11 @@
                 <div class="ydcu-grafik-kutu">
                     <canvas id="gnoTrendGrafik"></canvas>
                 </div>
-                <div id="grafikHataMesaji" class="ydcu-grafik-bilgi" style="display:none;">Grafik yüklenemedi.</div>
+                <div id="grafikHataMesaji" class="ydcu-grafik-bilgi" style="display:none;">@Ui.Text("CouldNotLoadTheChart")</div>
             }
             else
             {
-                <div class="ydcu-grafik-bilgi">Trend grafiği için en az iki dönem verisi gerekiyor.</div>
+                <div class="ydcu-grafik-bilgi">@Ui.Text("TheTrendChartRequiresAtLeastTwoTerms")</div>
             }
         </div>
 
@@ -196,16 +196,16 @@
         {
             <div class="ydcu-kart ydcu-donem-karti">
                 <div class="ydcu-kart-baslik">
-                    <h2>@donem.GosterimAdi Dönemi</h2>
+                    <h2>@donem.GosterimAdi @Ui.Text("Term2")</h2>
                     <div class="ydcu-donem-ortalama">
-                        <span>ANO: <strong>@(donem.Ano.HasValue ? donem.Ano.Value.ToString("0.00") : "—")</strong></span>
-                        <span>GNO: <strong class="@gnoRozetSinifi(donem.Gno)">@(donem.Gno.HasValue ? donem.Gno.Value.ToString("0.00") : "—")</strong></span>
+                        <span>@Ui.Text("TermGpa4") <strong>@(donem.Ano.HasValue ? donem.Ano.Value.ToString("0.00") : "—")</strong></span>
+                        <span>@Ui.Text("CumulativeGpa4") <strong class="@gnoRozetSinifi(donem.Gno)">@(donem.Gno.HasValue ? donem.Gno.Value.ToString("0.00") : "—")</strong></span>
                     </div>
                 </div>
 
                 @if (donem.Dersler == null || donem.Dersler.Count == 0)
                 {
-                    <p class="ydcu-grafik-bilgi">Bu döneme ait açıklanmış not bulunmamaktadır.</p>
+                    <p class="ydcu-grafik-bilgi">@Ui.Text("ThereAreNoPublishedGradesForThisTerm")</p>
                 }
                 else
                 {
@@ -213,19 +213,19 @@
                         <table class="table table-sm ydcu-not-tablosu">
                             <thead>
                                 <tr>
-                                    <th>Ders Kodu</th>
-                                    <th>Ders Adı</th>
-                                    <th>Kredi</th>
-                                    <th>AKTS</th>
-                                    <th>Harf</th>
-                                    <th>Katsayı</th>
-                                    <th>Durum</th>
+                                    <th>@Ui.Text("CourseCode2")</th>
+                                    <th>@Ui.Text("CourseName")</th>
+                                    <th>@Ui.Text("Credits2")</th>
+                                    <th>@Ui.Text("EctsCredits3")</th>
+                                    <th>@Ui.Text("LetterGrade2")</th>
+                                    <th>@Ui.Text("GradePoints")</th>
+                                    <th>@Ui.Text("Status2")</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var ders in donem.Dersler)
                                 {
-                                    string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
+                                    string durumMetni = ders.BasariliMi == true ? Ui.Text("Passed") : (ders.BasariliMi == false ? Ui.Text("Failed") : Ui.Text("NotAssessed"));
                                     <tr class="@(ders.TekrarEdildi ? "ydcu-tekrar-edilen" : "")">
                                         <td><strong class="@(ders.TekrarEdildi ? "ydcu-uzeri-cizili" : "")">@ders.DersKodu</strong></td>
                                         <td>@ders.DersAd</td>
@@ -238,7 +238,7 @@
                                             @if (ders.TekrarEdildi)
                                             {
                                                 <span class="ydcu-tekrar-etiket" data-toggle="tooltip"
-                                                      title="Bu ders daha sonra tekrar alınmıştır; genel ortalamaya son alınan not dahil edilir.">Tekrar edildi</span>
+                                                      title="@Ui.Text("ThisCourseWasRetakenLaterTheMostRecent")">@Ui.Text("Retaken")</span>
                                             }
                                         </td>
                                     </tr>
@@ -247,12 +247,12 @@
                             <tfoot>
                                 <tr class="ydcu-donem-ozet-satiri">
                                     <td colspan="7">
-                                        <strong>Dönem Özeti:</strong>
-                                        Dönem Kredi/AKTS: @donem.DonemKredi / @donem.DonemAkts
-                                        &nbsp;|&nbsp; Kazanılan Kredi/AKTS: @donem.KazanilanKredi / @donem.KazanilanAkts
+                                        <strong>@Ui.Text("TermSummary")</strong>
+                                        @Ui.Text("TermCreditsEctsCredits2") @donem.DonemKredi / @donem.DonemAkts
+                                        @Ui.Text("EarnedCreditsEctsCredits") @donem.KazanilanKredi / @donem.KazanilanAkts
                                         @if (!donem.OzetHazirMi)
                                         {
-                                            <span class="text-muted">&nbsp;|&nbsp; Dönem ortalaması henüz hesaplanmamıştır.</span>
+                                            <span class="text-muted">@Ui.Text("TermGpaHasNotBeenCalculatedYet")</span>
                                         }
                                     </td>
                                 </tr>
@@ -266,36 +266,36 @@
         <!-- ============ GENEL ÖZET ============ -->
         <div class="ydcu-kart">
             <div class="ydcu-kart-baslik">
-                <h2>Genel Özet</h2>
+                <h2>@Ui.Text("OverallSummary")</h2>
                 @if (Model.SonGuncelleme.HasValue)
                 {
-                    <small class="text-muted">Son güncelleme: @Model.SonGuncelleme.Value.ToString("dd.MM.yyyy HH:mm")</small>
+                    <small class="text-muted">@Ui.Text("LastUpdated") @Model.SonGuncelleme.Value.ToString("dd.MM.yyyy HH:mm")</small>
                 }
             </div>
 
             <div class="tr-kpi-grid">
                 <div class="tr-kpi">
-                    <span class="tr-kpi-etiket">Toplam Alınan Ders</span>
+                    <span class="tr-kpi-etiket">@Ui.Text("TotalCoursesTaken")</span>
                     <span class="tr-kpi-deger">@Model.ToplamDersSayisi</span>
                 </div>
                 <div class="tr-kpi tr-kpi--basarili">
-                    <span class="tr-kpi-etiket">Başarılı</span>
+                    <span class="tr-kpi-etiket">@Ui.Text("Passed")</span>
                     <span class="tr-kpi-deger">@Model.BasariliDersSayisi</span>
                 </div>
                 <div class="tr-kpi tr-kpi--basarisiz">
-                    <span class="tr-kpi-etiket">Başarısız</span>
+                    <span class="tr-kpi-etiket">@Ui.Text("Failed")</span>
                     <span class="tr-kpi-deger">@Model.BasarisizDersSayisi</span>
                 </div>
                 <div class="tr-kpi">
-                    <span class="tr-kpi-etiket">Dönem Sayısı</span>
+                    <span class="tr-kpi-etiket">@Ui.Text("Terms")</span>
                     <span class="tr-kpi-deger">@Model.Donemler.Count</span>
                 </div>
             </div>
 
-            <h3 class="ydcu-alt-baslik">Harf Notu Dağılımı</h3>
+            <h3 class="ydcu-alt-baslik">@Ui.Text("LetterGradeDistribution")</h3>
             @if (harfDagilimi.Count == 0)
             {
-                <p class="ydcu-grafik-bilgi">Dağılım için harf notu bulunmuyor.</p>
+                <p class="ydcu-grafik-bilgi">@Ui.Text("NoLetterGradesToShowInTheDistribution")</p>
             }
             else
             {
@@ -311,13 +311,13 @@
                         </div>
                     }
                 </div>
-                <small class="text-muted d-block mt-2">Tekrar edilen (eski) denemeler bu dağılıma dahil değildir.</small>
+                <small class="text-muted d-block mt-2">@Ui.Text("ThisDistributionExcludesEarlierAttemptsAtRetakenCourses")</small>
             }
 
-            <h3 class="ydcu-alt-baslik">Mezuniyet İlerlemesi</h3>
+            <h3 class="ydcu-alt-baslik">@Ui.Text("GraduationProgress")</h3>
             <div class="tr-mezuniyet">
                 <div class="tr-mezuniyet-ust">
-                    <span>Kazanılan AKTS: <strong>@Model.ToplamKazanilanAkts</strong> / @hedefAkts</span>
+                    <span>@Ui.Text("EctsCreditsEarned2") <strong>@Model.ToplamKazanilanAkts</strong> / @hedefAkts</span>
                     <span class="tr-mezuniyet-yuzde">%@(ilerlemeYuzde.ToString("0.#"))</span>
                 </div>
                 <div class="progress tr-mezuniyet-bar">
@@ -329,7 +329,7 @@
         </div>
     }
 
-    <p class="ydcu-belge-notu">Bu belge bilgilendirme amaçlıdır, resmi transkript yerine geçmez.</p>
+    <p class="ydcu-belge-notu">@Ui.Text("ThisDocumentIsForInformationAnOfficialTranscript")</p>
 
 </div>
 
@@ -929,7 +929,7 @@
                     labels: etiketler,
                     datasets: [
                         {
-                            label: 'ANO (dönem ortalaması)',
+                            label: @Html.Raw(Ui.Js("TermGpa5")),
                             data: anoSerisi,
                             borderColor: '#60A5FA',
                             backgroundColor: '#60A5FA',
@@ -938,7 +938,7 @@
                             spanGaps: false
                         },
                         {
-                            label: 'GNO (kümülatif)',
+                            label: @Html.Raw(Ui.Js("CumulativeGpa2")),
                             data: gnoSerisi,
                             borderColor: '#8B1E28',
                             backgroundColor: '#8B1E28',
@@ -947,7 +947,7 @@
                             spanGaps: false
                         },
                         {
-                            label: 'Mezuniyet barajı',
+                            label: @Html.Raw(Ui.Js("GraduationThreshold")),
                             data: barajSerisi,
                             borderColor: '#94A3B8',
                             backgroundColor: '#94A3B8',
@@ -971,10 +971,10 @@
                             min: 0,
                             max: 4,
                             ticks: { stepSize: 0.5 },
-                            title: { display: true, text: 'Ortalama (0.00 - 4.00)' }
+                            title: { display: true, text: @Html.Raw(Ui.Js("Gpa000400")) }
                         },
                         x: {
-                            title: { display: true, text: 'Dönem' }
+                            title: { display: true, text: @Html.Raw(Ui.Js("Term")) }
                         }
                     },
                     plugins: {

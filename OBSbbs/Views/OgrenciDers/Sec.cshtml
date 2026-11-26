@@ -1,6 +1,6 @@
 ﻿@model OBSbbs.Models.ViewModels.DersSecimViewModel
 @{
-    ViewBag.Title = "Ders Seçimi";
+    ViewBag.Title = Ui.Text("CourseSelection");
     // FXB7.3: Sabit Ayarlar.MaksimumKredi yerine öğrenciye özel, GNO kademesine göre
     // hesaplanmış Model.EtkinLimit kullanılır (Services/DersSecimServisi.GetirSecilebilirDersler).
     // FIX: Servis hata dondugunde Controller bos DersSecimViewModel gonderir ve
@@ -41,7 +41,7 @@
     <!-- ============ ÜST KONTROL BARI ============ -->
     <div class="ydcu-sec-ust-bar">
         <div class="ydcu-sec-baslik">
-            <h1>Ders Seçimi</h1>
+            <h1>@Ui.Text("CourseSelection")</h1>
             <span class="ydcu-donem-rozet">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
                 @Model.DonemBilgisi
@@ -51,13 +51,13 @@
         <div class="ydcu-canli-kredi-kutu">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="ydcu-kredi-etiket">
-                    Canlı Kredi Durumu
+                    @Ui.Text("LiveCreditLoad")
                     @if (krediLimiti != null)
                     {
-                        <span class="ydcu-kademe-rozet @kademeRozetSinifi" id="kademeRozeti" data-toggle="tooltip" title="@krediLimiti.Aciklama">@krediLimiti.KademeAd</span>
+                        <span class="ydcu-kademe-rozet @kademeRozetSinifi" id="kademeRozeti" data-toggle="tooltip" title="@Ui.Message(krediLimiti.Aciklama)">@Ui.Label(krediLimiti.KademeAd)</span>
                     }
                 </span>
-                <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / @maksKredi Kredi</span>
+                <span class="ydcu-kredi-deger" id="canliKrediMetin">@Model.MevcutToplamKredi / @maksKredi @Ui.Text("Credits2")</span>
             </div>
             <div class="ydcu-kredi-bar-disi">
                 <div class="ydcu-kredi-bar-ici @baslangicRenk @(baslangicYuzde >= 100 ? "ydcu-bar-dolu" : "")" id="canliKrediBar" style="width:@(baslangicYuzde)%;"></div>
@@ -66,7 +66,7 @@
 
         <button type="button" class="btn btn-success ydcu-toplu-btn" id="topluEkleBtn" disabled>
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-            <span>Seçilenleri Toplu Ekle</span>
+            <span>@Ui.Text("AddSelectedCourses")</span>
         </button>
     </div>
 
@@ -76,10 +76,9 @@
         <div class="ydcu-uyari-panel warning mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
             <div>
-                <strong>Kredi Limitiniz Kısıtlı</strong>
+                <strong>@Ui.Text("CreditLimitRestricted")</strong>
                 <div>
-                    Genel not ortalamanız @(krediLimiti.Gno.HasValue ? krediLimiti.Gno.Value.ToString("0.00") : "—") olduğu için bu dönem en fazla @krediLimiti.EtkinLimit kredi ders alabilirsiniz.
-                    Ortalamanız 2.00'a ulaştığında standart limite döneceksiniz.
+                    @Ui.Text("YourCumulativeGpaIs") @(krediLimiti.Gno.HasValue ? krediLimiti.Gno.Value.ToString("0.00") : "—") @Ui.Text("SoTheMaximumYouCanTakeThisTerm") @krediLimiti.EtkinLimit @Ui.Text("CreditsTheStandardLimitAppliesAgainWhenYour")
                 </div>
             </div>
         </div>
@@ -88,7 +87,7 @@
     {
         <div class="ydcu-uyari-panel success mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-            <div>Üstün başarınız sayesinde bu dönem kredi limitiniz @krediLimiti.EtkinLimit krediye yükseltildi.</div>
+            <div>@Ui.Text("YourHighAcademicPerformanceHasRaisedYourCredit") @krediLimiti.EtkinLimit @Ui.Text("Credits5")</div>
         </div>
     }
 
@@ -98,8 +97,8 @@
         <div class="ydcu-uyari-panel danger mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
             <div>
-                <strong>Ders Seçim Penceresi Kapalı</strong>
-                <div>@Model.KapanmaMesaji</div>
+                <strong>@Ui.Text("CourseSelectionWindowClosed")</strong>
+                <div>@Ui.Message(Model.KapanmaMesaji)</div>
             </div>
         </div>
     }
@@ -107,7 +106,7 @@
     {
         <div class="ydcu-uyari-panel info mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-            <div>Seçmek istediğiniz dersleri tek tek "Seç" butonuyla veya kutucukları işaretleyerek toplu olarak ekleyebilirsiniz.</div>
+            <div>@Ui.Text("UseSelectToAddCoursesIndividuallyOrCheck")</div>
         </div>
     }
 
@@ -117,12 +116,12 @@
         <div class="ydcu-uyari-panel warning mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
             <div>
-                <strong>Başarısız olduğunuz @alttanDersSayisi ders bulunmaktadır.</strong>
-                Alttan derslerinizi öncelikli olarak almanız önerilir.
+                <strong>@Ui.Text("YouHave") @alttanDersSayisi @Ui.Text("FailedCourses")</strong>
+                @Ui.Text("PrioritizeCoursesThatYouNeedToRetake")
                 @if (kosulluAlttanVarMi)
                 {
                     <div class="ydcu-kosullu-not">
-                        Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                        @Ui.Text("CoursesWithAConditionalPassDcDdMust")
                     </div>
                 }
             </div>
@@ -130,7 +129,7 @@
 
         <div class="ydcu-alttan-filtre">
             <input type="checkbox" id="sadeceAlttanFiltre" />
-            <label for="sadeceAlttanFiltre">Sadece alttan dersler</label>
+            <label for="sadeceAlttanFiltre">@Ui.Text("RetakesOnly")</label>
         </div>
     }
 
@@ -151,13 +150,13 @@
             <thead>
                 <tr>
                     <th class="ydcu-col-chk"></th>
-                    <th>Ders Kodu</th>
-                    <th class="d-none d-md-table-cell">Ders Adı</th>
-                    <th class="d-none d-md-table-cell">Öğretim Görevlisi</th>
-                    <th class="d-none d-md-table-cell">Kredi</th>
-                    <th class="d-none d-md-table-cell">Kontenjan</th>
-                    <th class="d-none d-md-table-cell">Gün / Saat</th>
-                    <th class="text-md-right">Aksiyon</th>
+                    <th>@Ui.Text("CourseCode2")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("CourseName")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("Instructor")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("Credits2")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("Capacity")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("DayTime2")</th>
+                    <th class="text-md-right">@Ui.Text("Action3")</th>
                 </tr>
             </thead>
             <tbody id="dersTabloGovdesi">
@@ -178,7 +177,7 @@
                                 <strong>@ders.DersKodu</strong>
                                 @if (ders.AlttanDersMi)
                                 {
-                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">ALTTAN</span>
+                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">@Ui.Text("RetakeRequired")</span>
                                 }
 
                                 <!-- MOBİL DETAY (yalnızca < 768px) -->
@@ -189,11 +188,11 @@
                                         {
                                             <span class="ydcu-hap ydcu-hap-hoca">@ders.OgretmenAd</span>
                                         }
-                                        <span class="ydcu-hap">@ders.Kredi kredi</span>
-                                        <span class="ydcu-hap">Kont. @ders.DoluKontenjan/@ders.Kontenjan</span>
+                                        <span class="ydcu-hap">@ders.Kredi @Ui.Text("Credits4")</span>
+                                        <span class="ydcu-hap">@Ui.Text("Capacity2") @ders.DoluKontenjan/@ders.Kontenjan</span>
                                         @if (!string.IsNullOrEmpty(ders.GunSaatBilgisi))
                                         {
-                                            <span class="ydcu-hap">@ders.GunSaatBilgisi</span>
+                                            <span class="ydcu-hap">@Ui.Schedule(ders.GunSaatBilgisi)</span>
                                         }
                                     </div>
                                 </div>
@@ -206,23 +205,23 @@
                                     <span class="ydcu-dolu-deger">@ders.DoluKontenjan</span> / @ders.Kontenjan
                                 </span>
                             </td>
-                            <td class="d-none d-md-table-cell align-middle text-muted">@ders.GunSaatBilgisi</td>
+                            <td class="d-none d-md-table-cell align-middle text-muted">@Ui.Schedule(ders.GunSaatBilgisi)</td>
                             <td class="text-md-right align-middle ydcu-col-aksiyon">
                                 @if (ders.ZatenSecildiMi)
                                 {
                                     <span class="ydcu-eklendi-rozet">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                                        Eklendi
+                                        @Ui.Text("Added")
                                     </span>
                                 }
                                 else if (ders.KontenjanDoluMu)
                                 {
-                                    <span class="badge badge-danger">Kontenjan Dolu</span>
+                                    <span class="badge badge-danger">@Ui.Text("Full")</span>
                                 }
                                 else
                                 {
                                     <button type="button" class="btn btn-sm ydcu-sec-btn" data-id="@ders.DersID" data-kredi="@ders.Kredi" data-ders-kod="@ders.DersKodu">
-                                        Seç
+                                        @Ui.Text("Select")
                                     </button>
                                 }
                             </td>
@@ -232,7 +231,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4 ydcu-bos-satir">Görüntülenecek ders bulunamadı.</td>
+                        <td colspan="8" class="text-center text-muted py-4 ydcu-bos-satir">@Ui.Text("NoCoursesToDisplay")</td>
                     </tr>
                 }
             </tbody>
@@ -785,7 +784,7 @@
                 $tr.find('td').last().html(
                     '<span class="ydcu-eklendi-rozet">' +
                     '<svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' +
-                    'Eklendi</span>'
+                    '@Ui.Text("Added")</span>'
                 );
 
                 topluBtnDurumGuncelle();
@@ -832,7 +831,7 @@
 
                 App.ajaxGonder('/OgrenciDers/TopluSecAjax', veri, $btn, function (response) {
                     if (!response.Basarili) {
-                        App.bildirimGoster(response.Mesaj || 'İşlem gerçekleştirilemedi.', 'danger');
+                        App.bildirimGoster(response.Mesaj || @Html.Raw(Ui.Js("TheActionCouldNotBeCompleted")), 'danger');
                         return;
                     }
 
@@ -854,11 +853,11 @@
                     topluBtnDurumGuncelle();
 
                     if (basariliSayisi > 0 && hataSayisi === 0) {
-                        App.bildirimGoster(basariliSayisi + ' ders başarıyla eklendi.', 'success');
+                        App.bildirimGoster(basariliSayisi + @Html.Raw(Ui.Js("CoursesAddedSuccessfully", " ", "")), 'success');
                     } else if (basariliSayisi > 0 && hataSayisi > 0) {
-                        App.bildirimGoster(basariliSayisi + ' ders eklendi, ' + hataSayisi + ' ders eklenemedi.', 'warning');
+                        App.bildirimGoster((@Html.Raw(Ui.Js("CoursesAdded0CoursesThatCouldNotBe"))).replace('{0}', basariliSayisi).replace('{1}', hataSayisi), 'warning');
                     } else {
-                        App.bildirimGoster('Seçilen dersler eklenemedi.', 'danger');
+                        App.bildirimGoster(@Html.Raw(Ui.Js("CouldNotAddTheSelectedCourses")), 'danger');
                     }
                 });
             });

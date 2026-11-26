@@ -4,8 +4,8 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title text-white" id="muhurOnizlemeBaslik">Mühürleme Önizlemesi</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Kapat">
+                <h5 class="modal-title text-white" id="muhurOnizlemeBaslik">@Ui.Text("SealPreview2")</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="@Ui.Text("Close")">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -14,26 +14,26 @@
                 <!-- ZORUNLU KIRMIZI UYARI BLOĞU — geri alınamazlık her zaman en üstte. -->
                 <div class="ydcu-muhur-geri-alinamaz">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                    <div>Mühürleme geri alınamaz bir işlemdir. Mühürlendikten sonra bu dersin notları değiştirilemez ve öğrenciler tarafından görülmeye başlar. Hatalı mühür yalnızca Admin tarafından, gerekçe kaydıyla açılabilir.</div>
+                    <div>@Ui.Text("SealingIsPermanentOnceSealedTheGradesFor")</div>
                 </div>
 
                 <div id="muhurOnizlemeYukleniyor" class="text-center text-muted py-4">
                     <svg class="svg-ikon" viewBox="0 0 24 24" style="animation:spin .7s linear infinite;"><path d="M21 12a9 9 0 1 1-9-9" /></svg>
-                    Önizleme hazırlanıyor...
+                    @Ui.Text("PreparingPreview")
                 </div>
 
                 <div id="muhurOnizlemeIcerik" style="display:none;">
 
                     <!-- Özet rozetleri -->
                     <div class="ydcu-muhur-ozet-satir">
-                        <div class="ydcu-muhur-ozet-kutu"><span>Toplam Öğrenci</span><strong id="muhurOzetToplam">0</strong></div>
-                        <div class="ydcu-muhur-ozet-kutu"><span>Eksik Puanlı</span><strong id="muhurOzetEksik">0</strong></div>
-                        <div class="ydcu-muhur-ozet-kutu"><span>Hiç Puanı Olmayan</span><strong id="muhurOzetHicPuan">0</strong></div>
+                        <div class="ydcu-muhur-ozet-kutu"><span>@Ui.Text("TotalStudents")</span><strong id="muhurOzetToplam">0</strong></div>
+                        <div class="ydcu-muhur-ozet-kutu"><span>@Ui.Text("MissingSomeScores")</span><strong id="muhurOzetEksik">0</strong></div>
+                        <div class="ydcu-muhur-ozet-kutu"><span>@Ui.Text("NoScores")</span><strong id="muhurOzetHicPuan">0</strong></div>
                     </div>
 
                     <!-- Harf notu dağılımı -->
                     <div class="mb-3">
-                        <span class="ydcu-muhur-alt-baslik">Harf Notu Dağılımı</span>
+                        <span class="ydcu-muhur-alt-baslik">@Ui.Text("LetterGradeDistribution")</span>
                         <div id="muhurHarfDagilimi" class="ydcu-muhur-rozet-satir"></div>
                     </div>
 
@@ -45,12 +45,12 @@
                         <table class="table table-sm ydcu-muhur-tablosu">
                             <thead>
                                 <tr>
-                                    <th>Öğrenci No</th>
-                                    <th>Ad Soyad</th>
-                                    <th class="text-center">Ham Not</th>
-                                    <th class="text-center">Harf</th>
-                                    <th class="text-center">Katsayı</th>
-                                    <th>Durum</th>
+                                    <th>@Ui.Text("StudentNo")</th>
+                                    <th>@Ui.Text("FullName2")</th>
+                                    <th class="text-center">@Ui.Text("RawGrade")</th>
+                                    <th class="text-center">@Ui.Text("LetterGrade2")</th>
+                                    <th class="text-center">@Ui.Text("GradePoints")</th>
+                                    <th>@Ui.Text("Status2")</th>
                                 </tr>
                             </thead>
                             <tbody id="muhurOnizlemeTabloGovde"></tbody>
@@ -61,17 +61,17 @@
                     <div id="muhurEksikPuanOnayAlani" class="ydcu-muhur-onay-kutu" style="display:none;">
                         <label class="ydcu-muhur-onay-label">
                             <input type="checkbox" id="muhurEksikPuanOnayKutusu" />
-                            <span>Girilmemiş puanların 0 olarak değerlendirileceğini anladım ve onaylıyorum.</span>
+                            <span>@Ui.Text("IUnderstandAndConfirmThatScoresLeftBlank")</span>
                         </label>
                     </div>
                 </div>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">@Ui.Text("Cancel")</button>
                 <button type="button" class="btn btn-danger" id="muhurleBtn" disabled>
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                    <span>Mühürle</span>
+                    <span>@Ui.Text("Seal")</span>
                 </button>
             </div>
 

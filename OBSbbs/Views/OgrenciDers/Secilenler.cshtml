@@ -1,7 +1,7 @@
 ﻿@model OBSbbs.Models.ViewModels.SecilenDerslerViewModel
 @using OBSbbs.Ortak
 @{
-    ViewBag.Title = "Seçilen Derslerim";
+    ViewBag.Title = Ui.Text("MySelectedCourses");
     // FXB7.5: Sabit 30 yerine, Sec.cshtml'deki (FXB7.3) ile aynı dinamik alan.
     // FIX: Servis hata dondugunde Controller bos SecilenDerslerViewModel gonderir ve
     // EtkinLimit 0 kalir; bolme DivideByZeroException firlatip 500 sayfasi uretiyordu.
@@ -14,28 +14,28 @@
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik">
-        <h1>Seçilen Derslerim</h1>
-        <p>Ders seçim sepetinizdeki tüm kayıtları ve onay durumlarını buradan takip edebilirsiniz.</p>
+        <h1>@Ui.Text("MySelectedCourses")</h1>
+        <p>@Ui.Text("ViewYourSelectedCoursesAndTheirApprovalStatuses")</p>
     </div>
 
     <!-- ============ ÖZET KARTI ============ -->
     <div class="ydcu-ozet-karti">
         <div class="ydcu-ozet-satir">
             <div class="ydcu-ozet-blok">
-                <span class="ydcu-ozet-etiket">Aktif Dönem</span>
+                <span class="ydcu-ozet-etiket">@Ui.Text("ActiveTerm")</span>
                 <span class="ydcu-ozet-deger">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
                     @Model.DonemBilgisi
                 </span>
             </div>
             <div class="ydcu-ozet-blok">
-                <span class="ydcu-ozet-etiket">Toplam Seçilen Ders</span>
+                <span class="ydcu-ozet-etiket">@Ui.Text("TotalSelectedCourses")</span>
                 <span class="ydcu-ozet-deger ydcu-ozet-sayi">@Model.ToplamDersSayisi</span>
             </div>
             <div class="ydcu-ozet-blok ydcu-ozet-kredi-blok">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="ydcu-ozet-etiket">Toplam Onaylı / Bekleyen Kredi</span>
-                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / @etkinLimit Kredi</span>
+                    <span class="ydcu-ozet-etiket">@Ui.Text("TotalApprovedPendingCredits")</span>
+                    <span class="ydcu-ozet-deger">@Model.ToplamKredi / @etkinLimit @Ui.Text("Credits2")</span>
                 </div>
                 <div class="ydcu-kredi-bar-disi">
                     <div class="ydcu-kredi-bar-ici @barRenk @(yuzde >= 100 ? "ydcu-bar-dolu" : "")" style="width:@(yuzde)%;"></div>
@@ -55,14 +55,14 @@
         <table class="table table-hover ydcu-ders-tablosu">
             <thead>
                 <tr>
-                    <th>Ders Kodu</th>
-                    <th class="d-none d-md-table-cell">Ders Adı</th>
-                    <th class="d-none d-md-table-cell">Öğretim Görevlisi</th>
-                    <th class="d-none d-md-table-cell">Kredi</th>
-                    <th class="d-none d-md-table-cell">Gün ve Saat</th>
-                    <th class="d-none d-md-table-cell">Seçim Tarihi</th>
-                    <th class="d-none d-md-table-cell">Onay Durumu</th>
-                    <th class="text-md-right">İşlem</th>
+                    <th>@Ui.Text("CourseCode2")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("CourseName")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("Instructor")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("Credits2")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("DayAndTime")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("SelectionDate")</th>
+                    <th class="d-none d-md-table-cell">@Ui.Text("ApprovalStatus")</th>
+                    <th class="text-md-right">@Ui.Text("Action2")</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@
                                 <strong>@ders.DersKodu</strong>
                                 @if (ders.AlttanDersMi)
                                 {
-                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">ALTTAN</span>
+                                    <span class="ydcu-alttan-rozet" data-toggle="tooltip" title="@ders.TekrarAciklama">@Ui.Text("RetakeRequired")</span>
                                 }
 
                                 <!-- MOBİL DETAY (yalnızca < 768px) -->
@@ -87,15 +87,15 @@
                                         {
                                             <span class="ydcu-hap ydcu-hap-hoca">@ders.OgretmenAd</span>
                                         }
-                                        <span class="ydcu-hap">@ders.Kredi kredi</span>
+                                        <span class="ydcu-hap">@ders.Kredi @Ui.Text("Credits4")</span>
                                         @if (!string.IsNullOrEmpty(ders.GunSaatBilgisi))
                                         {
-                                            <span class="ydcu-hap">@ders.GunSaatBilgisi</span>
+                                            <span class="ydcu-hap">@Ui.Schedule(ders.GunSaatBilgisi)</span>
                                         }
                                         <span class="ydcu-hap">@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</span>
                                     </div>
                                     <div class="ydcu-mobil-durum">
-                                        <span class="@durum.ToRozetCss()">@ders.DurumMetni</span>
+                                        <span class="@durum.ToRozetCss()">@Ui.Label(ders.DurumMetni)</span>
                                         @if (durum == SecimDurumu.Reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
                                         {
                                             <div class="ydcu-red-nedeni"><em>@ders.RedNedeni</em></div>
@@ -106,10 +106,10 @@
                             <td class="d-none d-md-table-cell align-middle ydcu-hucre-ad">@ders.DersAd</td>
                             <td class="d-none d-md-table-cell align-middle text-muted">@ders.OgretmenAd</td>
                             <td class="d-none d-md-table-cell align-middle">@ders.Kredi</td>
-                            <td class="d-none d-md-table-cell align-middle text-muted">@ders.GunSaatBilgisi</td>
+                            <td class="d-none d-md-table-cell align-middle text-muted">@Ui.Schedule(ders.GunSaatBilgisi)</td>
                             <td class="d-none d-md-table-cell align-middle text-muted">@ders.SecimTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                             <td class="d-none d-md-table-cell align-middle">
-                                <span class="@durum.ToRozetCss()">@ders.DurumMetni</span>
+                                <span class="@durum.ToRozetCss()">@Ui.Label(ders.DurumMetni)</span>
                                 @if (durum == SecimDurumu.Reddedildi && !string.IsNullOrWhiteSpace(ders.RedNedeni))
                                 {
                                     <div class="ydcu-red-nedeni"><em>@ders.RedNedeni</em></div>
@@ -120,7 +120,7 @@
                                 {
                                     <button type="button" class="btn btn-sm ydcu-birak-btn" data-secim-id="@ders.SecimID" data-ders-kod="@ders.DersKodu">
                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
-                                        <span>Bırak</span>
+                                        <span>@Ui.Text("Drop")</span>
                                     </button>
                                 }
                                 else
@@ -134,7 +134,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4 ydcu-bos-satir">Henüz seçilmiş bir ders bulunmuyor.</td>
+                        <td colspan="8" class="text-center text-muted py-4 ydcu-bos-satir">@Ui.Text("NoCoursesHaveBeenSelectedYet")</td>
                     </tr>
                 }
             </tbody>
@@ -479,8 +479,8 @@
                 var dersKod = $(this).data('ders-kod');
 
                 App.onayModal(
-                    'Ders Bırakma Onayı',
-                    "'" + dersKod + "' dersini listenizden çıkarmak istediğinize emin misiniz? Kontenjan sisteme iade edilecektir.",
+                    @Html.Raw(Ui.Js("ConfirmCourseDrop")),
+                    (@Html.Raw(Ui.Js("DropCourseConfirmation"))).replace('{0}', function () { return dersKod; }),
                     function () {
                         $('#birakSecimId').val(secimId);
                         $('#birakForm').submit();

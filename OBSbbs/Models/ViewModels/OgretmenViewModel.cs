@@ -10,50 +10,50 @@ namespace OBSbbs.Models.ViewModels
         public int OgretmenID { get; set; }
         public int KullaniciID { get; set; }
 
-        [Display(Name = "Ad")]
-        [Required(ErrorMessage = "Ad alanı zorunludur.")]
-        [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.FirstName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.FirstNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(50, ErrorMessageResourceName = nameof(UiAnnotations.FirstNameCannotExceed50Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Ad { get; set; }
 
-        [Display(Name = "Soyad")]
-        [Required(ErrorMessage = "Soyad alanı zorunludur.")]
-        [StringLength(50, ErrorMessage = "Soyad en fazla 50 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.LastName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.LastNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(50, ErrorMessageResourceName = nameof(UiAnnotations.LastNameCannotExceed50Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Soyad { get; set; }
 
-        [Display(Name = "Unvan")]
-        [Required(ErrorMessage = "Unvan seçimi zorunludur.")]
-        [StringLength(50, ErrorMessage = "Unvan en fazla 50 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.Title), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.ATitleIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(50, ErrorMessageResourceName = nameof(UiAnnotations.TheTitleCannotExceed50Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Unvan { get; set; } // Prof. Dr., Doç. Dr., Dr. Öğr. Üyesi, Öğr. Gör., Arş. Gör.
 
-        [Display(Name = "Sicil No")]
-        [Required(ErrorMessage = "Sicil No zorunludur.")]
-        [StringLength(20, ErrorMessage = "Sicil No en fazla 20 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.StaffNo2), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.StaffNumberIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(20, ErrorMessageResourceName = nameof(UiAnnotations.StaffNumberCannotExceed20Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string SicilNo { get; set; }
 
-        [Display(Name = "Bölüm")]
-        [Required(ErrorMessage = "Bölüm seçimi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.Department), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.ADepartmentIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         public int BolumID { get; set; }
 
-        [Display(Name = "Bölüm Adı")]
+        [Display(Name = nameof(UiAnnotations.DepartmentName), ResourceType = typeof(UiAnnotations))]
         public string BolumAd { get; set; }
 
         // FXF — Detay/Profil ekranında gösterim için (serviste projeksiyona alınır).
         public string FakulteAd { get; set; }
 
-        [Display(Name = "E-posta")]
-        [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.Email3), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.EmailUsernameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         // DB: Kullanicilar.Eposta nvarchar(50) — sınır şema ile hizalandı (truncation riski sıfır).
         // Forma yalnızca "@" öncesi kullanıcı adı girilir; alan adı serviste eklenir.
-        [StringLength(35, ErrorMessage = "E-posta kullanıcı adı en fazla 35 karakter olabilir.")]
+        [StringLength(35, ErrorMessageResourceName = nameof(UiAnnotations.TheEmailUsernameCannotExceed35Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Eposta { get; set; }
 
         // 4.4.3: Ekleme anında zorunlu, düzenleme anında boş geçilebilir
-        [Display(Name = "Parola")]
+        [Display(Name = nameof(UiAnnotations.Password2), ResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Password)]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Parola en az 6 karakter olmalıdır.")]
+        [StringLength(100, MinimumLength = 6, ErrorMessageResourceName = nameof(UiAnnotations.ThePasswordMustContainAtLeast6Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Parola { get; set; }
 
-        [Display(Name = "Durum")]
+        [Display(Name = nameof(UiAnnotations.Status2), ResourceType = typeof(UiAnnotations))]
         public bool AktifMi { get; set; } = true;
 
         // Tam Ad Gösterimi

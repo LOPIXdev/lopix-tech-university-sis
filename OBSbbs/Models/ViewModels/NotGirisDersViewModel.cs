@@ -11,33 +11,33 @@ namespace OBSbbs.Models.ViewModels
     {
         public int DersID { get; set; }
 
-        [Display(Name = "Ders Kodu")]
+        [Display(Name = nameof(UiAnnotations.CourseCode2), ResourceType = typeof(UiAnnotations))]
         public string DersKodu { get; set; }
 
-        [Display(Name = "Ders Adı")]
+        [Display(Name = nameof(UiAnnotations.CourseName), ResourceType = typeof(UiAnnotations))]
         public string DersAd { get; set; }
 
-        [Display(Name = "Kredi")]
+        [Display(Name = nameof(UiAnnotations.Credits2), ResourceType = typeof(UiAnnotations))]
         public int Kredi { get; set; }
 
-        [Display(Name = "Sınıf")]
+        [Display(Name = nameof(UiAnnotations.Year9), ResourceType = typeof(UiAnnotations))]
         public byte? Sinif { get; set; }
 
         public int DonemID { get; set; }
 
-        [Display(Name = "Dönem")]
+        [Display(Name = nameof(UiAnnotations.Term), ResourceType = typeof(UiAnnotations))]
         public string DonemAd { get; set; }
 
-        [Display(Name = "Bölüm")]
+        [Display(Name = nameof(UiAnnotations.Department), ResourceType = typeof(UiAnnotations))]
         public string BolumAd { get; set; }
 
-        [Display(Name = "Onaylı Öğrenci")]
+        [Display(Name = nameof(UiAnnotations.ApprovedStudents2), ResourceType = typeof(UiAnnotations))]
         public int OnayliOgrenciSayisi { get; set; }
 
-        [Display(Name = "Tanımlı Sınav")]
+        [Display(Name = nameof(UiAnnotations.DefinedAssessments), ResourceType = typeof(UiAnnotations))]
         public int TanimliSinavSayisi { get; set; }
 
-        [Display(Name = "Ağırlık Toplamı (%)")]
+        [Display(Name = nameof(UiAnnotations.TotalWeight2), ResourceType = typeof(UiAnnotations))]
         public int AgirlikToplami { get; set; }
 
         // AgirlikToplami == Sabitler.SINAV_AGIRLIK_TOPLAMI (100)
@@ -45,7 +45,7 @@ namespace OBSbbs.Models.ViewModels
 
         // FXB3.5 — Sınav bileşenlerinin okunabilir dağılımı (Örn: "Vize %40, Final %60").
         // Hiç aktif bileşen yoksa null.
-        [Display(Name = "Değerlendirme")]
+        [Display(Name = nameof(UiAnnotations.Assessment2), ResourceType = typeof(UiAnnotations))]
         public string BilesenOzeti { get; set; }
 
         // Bu dersin TÜM onaylı öğrencilerinin DersNotSonuclari.IsSealed değeri true mu.
@@ -58,14 +58,14 @@ namespace OBSbbs.Models.ViewModels
 
         // FXB — Admin Not Yönetimi ekranı (AdminNot/Index) için salt-gösterim alanları.
         // Hiçbir iş kuralı buna dayanmaz; NotGirisi akışını (öğretmen ekranı) etkilemez.
-        [Display(Name = "Öğretim Görevlisi")]
+        [Display(Name = nameof(UiAnnotations.Instructor), ResourceType = typeof(UiAnnotations))]
         public string OgretmenAdSoyad { get; set; }
 
-        [Display(Name = "Mühür Tarihi")]
+        [Display(Name = nameof(UiAnnotations.SealDate3), ResourceType = typeof(UiAnnotations))]
         [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
         public DateTime? MuhurTarihi { get; set; }
 
-        [Display(Name = "Mühürleyen")]
+        [Display(Name = nameof(UiAnnotations.SealedBy2), ResourceType = typeof(UiAnnotations))]
         public string MuhurleyenAdSoyad { get; set; }
     }
 }

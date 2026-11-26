@@ -148,11 +148,11 @@ namespace OBSbbs.Controllers
             var sonuc = _transkriptServisi.GetirDersDetayi(kullaniciId, secimId);
 
             if (!sonuc.Basarili)
-                return Json(new { Basarili = false, Mesaj = sonuc.Mesaj });
+                return Json(new { Basarili = false, Mesaj = Ui.Message(sonuc.Mesaj) });
 
             var satir = sonuc.Veri.Dersler.Count > 0 ? sonuc.Veri.Dersler[0] : null;
             if (satir == null)
-                return Json(new { Basarili = false, Mesaj = "Ders detayı bulunamadı." });
+                return Json(new { Basarili = false, Mesaj = Ui.Message("Ders detayı bulunamadı.") });
 
             return Json(new
             {

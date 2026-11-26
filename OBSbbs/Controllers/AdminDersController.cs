@@ -129,7 +129,7 @@ namespace OBSbbs.Controllers
             {
                 Kontrol = sonuc.Basarili,
                 Musait = sonuc.Basarili && sonuc.Veri,
-                Mesaj = sonuc.Mesaj
+                Mesaj = Ui.Message(sonuc.Mesaj)
             });
         }
 
@@ -149,7 +149,7 @@ namespace OBSbbs.Controllers
 
             var girdi = ModelState[alan];
             if (girdi != null) girdi.Errors.Clear();
-            ModelState.AddModelError(alan, mesaj);
+            ModelState.AddModelError(alan, Ui.Message(mesaj));
         }
 
         // FXB3: Sınav Bileşenleri Tanımlama Ekranı (GET)
@@ -177,7 +177,7 @@ namespace OBSbbs.Controllers
         {
             int islemYapanId = Convert.ToInt32(Session["KullaniciID"]);
             var sonuc = _dersServisi.SinavlariKaydet(dersId, sinavlar, islemYapanId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // 4.6.4: Pasife Al (Soft Delete / BR-11)

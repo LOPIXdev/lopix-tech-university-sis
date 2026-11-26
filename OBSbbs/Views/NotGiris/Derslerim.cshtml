@@ -2,7 +2,7 @@
 @using OBSbbs.Ortak
 @model List<OBSbbs.Models.ViewModels.NotGirisDersViewModel>
 @{
-    ViewBag.Title = "Not Girişi - Derslerim";
+    ViewBag.Title = Ui.Text("GradeEntryMyCourses");
 
     var donemler = ViewBag.Donemler as List<OBSbbs.Models.ViewModels.DonemViewModel>
                    ?? new List<OBSbbs.Models.ViewModels.DonemViewModel>();
@@ -232,13 +232,13 @@
     <!-- ============ SAYFA BAŞLIĞI VE ÜST AKSİYONLAR ============ -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
-            <h1 class="h4 font-weight-bold text-dark mb-1">Not Girişi - Derslerim</h1>
-            <p class="text-muted small mb-0">Dönem dersleri, sınav değerlendirme bileşenleri ve not giriş durumları</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1">@Ui.Text("GradeEntryMyCourses")</h1>
+            <p class="text-muted small mb-0">@Ui.Text("TermCoursesAssessmentComponentsAndGradeEntryStatus")</p>
         </div>
         <div class="ydcu-ust-aksiyon-grubu d-flex align-items-center gap-2">
             <a href="@Url.Action("Program", "NotGiris")" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width:14px;height:14px;"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
-                <span>Haftalık Programım</span>
+                <span>@Ui.Text("MyWeeklySchedule")</span>
             </a>
         </div>
     </div>
@@ -247,7 +247,7 @@
     {
         <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center py-2 px-3 mb-3 small" role="alert">
             <svg class="svg-ikon mr-2 flex-shrink-0" viewBox="0 0 24 24" style="width:16px;height:16px;"><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
-            <div>@TempData["Hata"]</div>
+            <div>@Ui.Message(Convert.ToString(TempData["Hata"]))</div>
         </div>
     }
 
@@ -257,7 +257,7 @@
         <!-- Yükleniyor Katmanı -->
         <div id="tabloYukleniyorOverlay">
             <div class="spinner-border spinner-border-sm text-primary" role="status">
-                <span class="sr-only">Yükleniyor...</span>
+                <span class="sr-only">@Ui.Text("Loading")</span>
             </div>
         </div>
 
@@ -267,7 +267,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <div class="ydcu-donem-secici-kapsul">
                         <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-                        <span class="text-muted small font-weight-medium">Dönem:</span>
+                        <span class="text-muted small font-weight-medium">@Ui.Text("Term3")</span>
                         <select name="donemId" id="donemSecici" class="form-control form-control-sm custom-select custom-select-sm ydcu-donem-select">
                             @foreach (var d in donemler)
                             {
@@ -285,7 +285,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-light border-right-0 py-1 px-2"><svg class="svg-ikon text-muted" viewBox="0 0 24 24" style="width:13px;height:13px;"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg></span>
                         </div>
-                        <input type="text" id="hizliDersAra" class="form-control form-control-sm border-left-0 bg-light" placeholder="Ders kodu veya adı ara..." autocomplete="off">
+                        <input type="text" id="hizliDersAra" class="form-control form-control-sm border-left-0 bg-light" placeholder="@Ui.Text("SearchByCourseCodeOrName")" autocomplete="off">
                     </div>
                 </div>
             </div>
@@ -298,7 +298,7 @@
                             <!-- 1. Ders Kodu (%11) -->
                             <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 11%;">
                                 <div class="ydcu-baslik-sarmal">
-                                    <span>DERS KODU</span>
+                                    <span>@Ui.Text("CourseCode")</span>
                                     <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                                 </div>
                             </th>
@@ -306,7 +306,7 @@
                             <!-- 2. Ders Adı (%28) -->
                             <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 28%;">
                                 <div class="ydcu-baslik-sarmal">
-                                    <span>DERS ADI</span>
+                                    <span>@Ui.Text("CourseName2")</span>
                                     <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                                 </div>
                             </th>
@@ -314,7 +314,7 @@
                             <!-- 3. Sınıf (%8) -->
                             <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 8%;">
                                 <div class="ydcu-baslik-sarmal justify-content-center">
-                                    <span>SINIF</span>
+                                    <span>@Ui.Text("Year")</span>
                                     <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                                 </div>
                             </th>
@@ -322,26 +322,26 @@
                             <!-- 4. Onaylı Öğrenci (%11) -->
                             <th class="border-top-0 text-center ydcu-siralanabilir" data-sort-tip="sayi" style="width: 11%;">
                                 <div class="ydcu-baslik-sarmal justify-content-center">
-                                    <span>ONAYLI ÖĞRENCİ</span>
+                                    <span>@Ui.Text("ApprovedStudents")</span>
                                     <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                                 </div>
                             </th>
 
                             <!-- 5. Değerlendirme (%20) -->
                             <th class="border-top-0" style="width: 20%;">
-                                <span>DEĞERLENDİRME</span>
+                                <span>@Ui.Text("Assessment")</span>
                             </th>
 
                             <!-- 6. Durum (%14) -->
                             <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 14%;">
                                 <div class="ydcu-baslik-sarmal">
-                                    <span>DURUM</span>
+                                    <span>@Ui.Text("Status")</span>
                                     <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                                 </div>
                             </th>
 
                             <!-- 7. İşlem (%8) -->
-                            <th class="border-top-0 text-right pr-3" style="width: 8%;">İŞLEM</th>
+                            <th class="border-top-0 text-right pr-3" style="width: 8%;">@Ui.Text("Action")</th>
                         </tr>
                     </thead>
                     <tbody id="notGirisTabloGovde">
@@ -369,7 +369,7 @@
 
                                     <!-- Sınıf -->
                                     <td class="text-center text-secondary small" data-sort-val="@(ders.Sinif ?? 0)">
-                                        @(ders.Sinif.HasValue ? ders.Sinif.Value + ". Sınıf" : "-")
+                                        @(ders.Sinif.HasValue ? ders.Sinif.Value + Ui.Text("Year6") : "-")
                                     </td>
 
                                     <!-- Onaylı Öğrenci -->
@@ -389,7 +389,7 @@
                                         }
                                         else
                                         {
-                                            <span class="ydcu-soft-badge soft-rose py-0 px-2" style="font-size: 0.70rem;">Tanımlanmamış</span>
+                                            <span class="ydcu-soft-badge soft-rose py-0 px-2" style="font-size: 0.70rem;">@Ui.Text("Undefined")</span>
                                         }
                                     </td>
 
@@ -398,26 +398,26 @@
                                         @if (ders.DurumEtiketi == "Not girişi açık")
                                         {
                                             <span class="ydcu-soft-badge soft-emerald py-0 px-2" style="font-size: 0.72rem;">
-                                                <span class="badge-dot dot-emerald"></span> Not Girişi Açık
+                                                <span class="badge-dot dot-emerald"></span> @Ui.Text("GradeEntryOpen")
                                             </span>
                                         }
                                         else if (ders.DurumEtiketi == "Mühürlü")
                                         {
                                             <span class="ydcu-soft-badge soft-slate py-0 px-2" style="font-size: 0.72rem;">
                                                 <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:11px;height:11px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                                                Mühürlü
+                                                @Ui.Text("Sealed")
                                             </span>
                                         }
                                         else if (ders.DurumEtiketi == "Not giriş dönemi dışında")
                                         {
                                             <span class="ydcu-soft-badge soft-amber py-0 px-2" style="font-size: 0.72rem;">
-                                                <span class="badge-dot dot-amber"></span> Dönem Dışı
+                                                <span class="badge-dot dot-amber"></span> @Ui.Text("OutsideWindow")
                                             </span>
                                         }
                                         else
                                         {
                                             <span class="ydcu-soft-badge soft-rose py-0 px-2" style="font-size: 0.72rem;">
-                                                <span class="badge-dot dot-rose"></span> @ders.DurumEtiketi
+                                                <span class="badge-dot dot-rose"></span> @Ui.Label(ders.DurumEtiketi)
                                             </span>
                                         }
                                     </td>
@@ -429,28 +429,28 @@
                                             {
                                                 <a href="@Url.Action("Index", "NotGiris", new { dersId = ders.DersID })"
                                                    class="btn-tablo-ikon not-giris-aktif"
-                                                   title="Not Girişi Yap">
+                                                   title="@Ui.Text("EnterGrades")">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
                                                 </a>
                                             }
                                             else if (!ders.BilesenlerHazirMi)
                                             {
                                                 <button type="button" class="btn-tablo-ikon disabled" disabled
-                                                        title="Önce ders için sınav değerlendirme bileşenleri tanımlanmalıdır.">
+                                                        title="@Ui.Text("SetUpAssessmentComponentsForThisCourseFirst")">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
                                                 </button>
                                                 if (adminMi)
                                                 {
                                                     <a href="@Url.Action("Sinavlar", "AdminDers", new { id = ders.DersID })"
                                                        class="btn-tablo-ikon bilesen-tanimla-btn ml-1"
-                                                       title="Sınav Bileşenlerini Tanımla">
+                                                       title="@Ui.Text("DefineAssessmentComponents")">
                                                         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                                                     </a>
                                                 }
                                             }
                                             else
                                             {
-                                                <button type="button" class="btn-tablo-ikon disabled" disabled title="@ders.DurumEtiketi">
+                                                <button type="button" class="btn-tablo-ikon disabled" disabled title="@Ui.Label(ders.DurumEtiketi)">
                                                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
                                                 </button>
                                             }
@@ -463,7 +463,7 @@
                         {
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-5">
-                                    Bu dönemde size atanmış ders bulunmamaktadır.
+                                    @Ui.Text("YouHaveNoCoursesAssignedForThisTerm")
                                 </td>
                             </tr>
                         }
@@ -489,10 +489,10 @@
 
                                     <div class="ydcu-mk-rozetler d-flex flex-wrap align-items-center mt-1 mb-1">
                                         <span class="badge badge-secondary font-monospace">@ders.DersKodu</span>
-                                        <span class="badge badge-light border text-dark">@ders.Kredi Kredi</span>
+                                        <span class="badge badge-light border text-dark">@ders.Kredi @Ui.Text("Credits2")</span>
                                         @if (ders.Sinif.HasValue)
                                         {
-                                            <span class="badge badge-light border text-secondary">@(ders.Sinif). Sınıf</span>
+                                            <span class="badge badge-light border text-secondary">@(ders.Sinif)@Ui.Text("Year6")</span>
                                         }
                                     </div>
 
@@ -502,29 +502,29 @@
                                     }
 
                                     <div class="ydcu-mk-ozet font-weight-bold mt-1 @(string.IsNullOrEmpty(ders.BilesenOzeti) ? "text-danger" : "text-primary")">
-                                        @(string.IsNullOrEmpty(ders.BilesenOzeti) ? "Bileşenler Tanımlanmamış" : ders.BilesenOzeti)
+                                        @(string.IsNullOrEmpty(ders.BilesenOzeti) ? Ui.Text("ComponentsNotDefined") : ders.BilesenOzeti)
                                     </div>
                                 </div>
 
                                 <!-- SAĞ: Durum & işlem (sağa yaslı kompakt kolon) -->
                                 <div class="ydcu-mk-sag text-right d-flex flex-column align-items-end">
-                                    <span class="badge badge-light border text-success font-weight-bold mb-1">@ders.OnayliOgrenciSayisi Onaylı</span>
+                                    <span class="badge badge-light border text-success font-weight-bold mb-1">@ders.OnayliOgrenciSayisi @Ui.Text("Approved3")</span>
 
                                     @if (ders.DurumEtiketi == "Not girişi açık")
                                     {
-                                        <span class="ydcu-soft-badge soft-emerald py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-emerald"></span> Not Girişi Açık</span>
+                                        <span class="ydcu-soft-badge soft-emerald py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-emerald"></span> @Ui.Text("GradeEntryOpen")</span>
                                     }
                                     else if (ders.DurumEtiketi == "Mühürlü")
                                     {
-                                        <span class="ydcu-soft-badge soft-slate py-0 px-2 mb-1" style="font-size: 0.68rem;">Mühürlü</span>
+                                        <span class="ydcu-soft-badge soft-slate py-0 px-2 mb-1" style="font-size: 0.68rem;">@Ui.Text("Sealed")</span>
                                     }
                                     else if (ders.DurumEtiketi == "Not giriş dönemi dışında")
                                     {
-                                        <span class="ydcu-soft-badge soft-amber py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-amber"></span> Dönem Dışı</span>
+                                        <span class="ydcu-soft-badge soft-amber py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-amber"></span> @Ui.Text("OutsideWindow")</span>
                                     }
                                     else
                                     {
-                                        <span class="ydcu-soft-badge soft-rose py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-rose"></span> @ders.DurumEtiketi</span>
+                                        <span class="ydcu-soft-badge soft-rose py-0 px-2 mb-1" style="font-size: 0.68rem;"><span class="badge-dot dot-rose"></span> @Ui.Label(ders.DurumEtiketi)</span>
                                     }
 
                                     @if (ders.NotGirisiAcikMi)
@@ -532,21 +532,21 @@
                                         <a href="@Url.Action("Index", "NotGiris", new { dersId = ders.DersID })"
                                            class="btn btn-primary btn-sm px-2 py-1 mt-1 d-inline-flex align-items-center gap-1" style="font-size: 0.72rem;">
                                             <svg class="svg-ikon" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
-                                            <span>Not Girişi</span>
+                                            <span>@Ui.Text("GradeEntry")</span>
                                         </a>
                                     }
                                     else if (!ders.BilesenlerHazirMi)
                                     {
                                         <button type="button" class="btn btn-secondary btn-sm px-2 py-1 mt-1 disabled" disabled
-                                                title="Önce ders için sınav değerlendirme bileşenleri tanımlanmalıdır." style="font-size: 0.72rem;">
-                                            Not Girişi
+                                                title="@Ui.Text("SetUpAssessmentComponentsForThisCourseFirst")" style="font-size: 0.72rem;">
+                                            @Ui.Text("GradeEntry")
                                         </button>
                                     }
                                     else
                                     {
                                         <button type="button" class="btn btn-secondary btn-sm px-2 py-1 mt-1 disabled" disabled
-                                                title="@ders.DurumEtiketi" style="font-size: 0.72rem;">
-                                            Not Girişi
+                                                title="@Ui.Label(ders.DurumEtiketi)" style="font-size: 0.72rem;">
+                                            @Ui.Text("GradeEntry")
                                         </button>
                                     }
                                 </div>
@@ -556,7 +556,7 @@
                 }
                 else
                 {
-                    <div class="text-center text-muted py-5">Bu dönemde size atanmış ders bulunmamaktadır.</div>
+                    <div class="text-center text-muted py-5">@Ui.Text("YouHaveNoCoursesAssignedForThisTerm")</div>
                 }
             </div>
 
@@ -564,11 +564,11 @@
             <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top gap-2">
                 <div class="d-flex align-items-center flex-wrap gap-3">
                     <div class="text-muted small mb-0" id="sayfalamaBilgiMetin">
-                        Yükleniyor...
+                        @Ui.Text("Loading")
                     </div>
                     <!-- Sayfa Boyutu Toggle (Max 100) -->
                     <div class="ydcu-sayfa-boyut-sarmal">
-                        <span class="text-muted small" style="font-size: 0.75rem;">Göster:</span>
+                        <span class="text-muted small" style="font-size: 0.75rem;">@Ui.Text("Show")</span>
                         <div class="ydcu-sayfa-boyutu-grup" id="sayfaBoyutuToggle">
                             <button type="button" class="ydcu-boyut-btn" data-boyut="20">20</button>
                             <button type="button" class="ydcu-boyut-btn active" data-boyut="50">50</button>
@@ -644,18 +644,18 @@
                 $('.ydcu-mobil-ders-listesi .ydcu-arama-yok-kart').remove();
 
                 if (toplamKayit === 0) {
-                    $('#notGirisDerslerTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="7" class="text-center py-5 text-muted">Arama kriterlerine uyan ders kaydı bulunamadı.</td></tr>');
+                    $('#notGirisDerslerTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="7" class="text-center py-5 text-muted">@Ui.Text("NoCoursesMatchTheSearch2")</td></tr>');
                     if (tumKartlar.length > 0) {
-                        $('.ydcu-mobil-ders-listesi').append('<div class="ydcu-arama-yok-kart text-center py-5 text-muted">Arama kriterlerine uyan ders kaydı bulunamadı.</div>');
+                        $('.ydcu-mobil-ders-listesi').append('<div class="ydcu-arama-yok-kart text-center py-5 text-muted">@Ui.Text("NoCoursesMatchTheSearch2")</div>');
                     }
-                    $('#sayfalamaBilgiMetin').text('Eşleşen ders bulunamadı.');
+                    $('#sayfalamaBilgiMetin').text(@Html.Raw(Ui.Js("NoMatchingCoursesFound")));
                     $('#sayfalamaButonlari').empty();
                 } else {
                     $.each(sayfadakiKayitlar, function (i, satir) {
                         $(satir).show();
                     });
 
-                    $('#sayfalamaBilgiMetin').text('Toplam ' + toplamKayit + ' dersten ' + (baslangic + 1) + ' - ' + bitis + ' arası gösteriliyor.');
+                    $('#sayfalamaBilgiMetin').text('Toplam ' + toplamKayit + ' dersten ' + (baslangic + 1) + ' - ' + bitis + @Html.Raw(Ui.Js("Displayed", " ", "")));
                     sayfalamaCiz(toplamSayfa);
                 }
             }

@@ -1,7 +1,7 @@
 ﻿@using System.Linq
 @model OBSbbs.Models.ViewModels.DersViewModel
 @{
-    ViewBag.Title = "Sınav Bileşenleri";
+    ViewBag.Title = Ui.Text("AssessmentComponents");
 
     var sinavTipleri = ViewBag.SinavTipleri as List<OBSbbs.Models.ViewModels.SinavTipiViewModel>
                        ?? new List<OBSbbs.Models.ViewModels.SinavTipiViewModel>();
@@ -16,23 +16,23 @@
 
 <div class="ydcu-form-sayfa">
     <div class="ydcu-form-karti">
-        <div class="ydcu-form-karti-header mavi">Sınav Bileşenleri: @Model.DersKodu - @Model.DersAd</div>
+        <div class="ydcu-form-karti-header mavi">@Ui.Text("AssessmentComponents2") @Model.DersKodu - @Model.DersAd</div>
 
         <div class="ydcu-form-govde">
             @Html.AntiForgeryToken()
 
             <div class="ydcu-ders-ozet">
-                <div><span>Ders Kodu</span><strong>@Model.DersKodu</strong></div>
-                <div><span>Ders Adı</span><strong>@Model.DersAd</strong></div>
-                <div><span>Dönem</span><strong>@donemAd</strong></div>
-                <div><span>Kredi</span><strong>@Model.Kredi</strong></div>
+                <div><span>@Ui.Text("CourseCode2")</span><strong>@Model.DersKodu</strong></div>
+                <div><span>@Ui.Text("CourseName")</span><strong>@Model.DersAd</strong></div>
+                <div><span>@Ui.Text("Term")</span><strong>@donemAd</strong></div>
+                <div><span>@Ui.Text("Credits2")</span><strong>@Model.Kredi</strong></div>
             </div>
 
             <div class="ydcu-form-ayrac ydcu-bilesen-baslik">
-                <span>Değerlendirme Bileşenleri</span>
+                <span>@Ui.Text("AssessmentComponents3")</span>
                 <button type="button" class="btn btn-sm btn-outline-success" id="bilesenEkleBtn">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-                    <span>Bileşen Ekle</span>
+                    <span>@Ui.Text("AddComponent")</span>
                 </button>
             </div>
 
@@ -40,11 +40,11 @@
                 <table class="table table-sm ydcu-bilesen-tablosu" id="bilesenTablosu">
                     <thead>
                         <tr>
-                            <th style="width:26%;">Sınav Tipi</th>
-                            <th style="width:16%;">Ağırlık (%)</th>
-                            <th style="width:22%;">Tarih</th>
-                            <th>Derslik</th>
-                            <th style="width:50px;" class="text-center">Sil</th>
+                            <th style="width:26%;">@Ui.Text("AssessmentType")</th>
+                            <th style="width:16%;">@Ui.Text("Weight")</th>
+                            <th style="width:22%;">@Ui.Text("Date")</th>
+                            <th>@Ui.Text("Classroom")</th>
+                            <th style="width:50px;" class="text-center">@Ui.Text("Delete")</th>
                         </tr>
                     </thead>
                     <tbody id="bilesenTabloGovdesi">
@@ -68,8 +68,8 @@
                                 </td>
                                 <td><input type="number" min="1" max="100" class="form-control bilesen-agirlik" value="@s.AgirlikYuzdesi" /></td>
                                 <td><input type="date" class="form-control bilesen-tarih" value="@(s.Tarih.HasValue ? s.Tarih.Value.ToString("yyyy-MM-dd") : "")" /></td>
-                                <td><input type="text" class="form-control bilesen-derslik" value="@s.Derslik" placeholder="Örn: D-103" /></td>
-                                <td class="text-center"><button type="button" class="ydcu-satir-sil-btn bilesen-sil-btn" title="Satırı Sil">&times;</button></td>
+                                <td><input type="text" class="form-control bilesen-derslik" value="@s.Derslik" placeholder="@Ui.Text("EGD103")" /></td>
+                                <td class="text-center"><button type="button" class="ydcu-satir-sil-btn bilesen-sil-btn" title="@Ui.Text("DeleteRow")">&times;</button></td>
                             </tr>
                         }
                     </tbody>
@@ -80,18 +80,18 @@
                kaliyordu; projedeki diger tablolarda bos-durum mesaji var, burada yoktu.
                Mesaj <tr> degil ayri bir kutu olarak eklendi ki satir sayan JS mantigi bozulmasin. *@
             <div class="ydcu-bilesen-bos" id="bilesenBosDurum" style="display:none;">
-                Bu ders için henüz değerlendirme bileşeni tanımlanmamış. "Bileşen Ekle" ile başlayın.
+                @Ui.Text("NoAssessmentComponentsHaveBeenDefinedSelectAdd")
             </div>
 
             <div class="ydcu-toplam-kutu" id="toplamKutu">
-                Ağırlık Toplamı: <strong id="toplamDeger">0</strong> / @agirlikToplami
+                @Ui.Text("TotalWeight") <strong id="toplamDeger">0</strong> / @agirlikToplami
                 <span id="toplamUyari" class="ydcu-toplam-uyari"></span>
             </div>
         </div>
 
         <div class="ydcu-form-alt-cubuk">
-            <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
-            <button type="button" class="btn btn-primary" id="kaydetBtn" data-ders-id="@Model.DersID">Bileşenleri Kaydet</button>
+            <a href="@Url.Action("Index", "AdminDers")" class="btn btn-outline-secondary">@Ui.Text("CancelBackToList")</a>
+            <button type="button" class="btn btn-primary" id="kaydetBtn" data-ders-id="@Model.DersID">@Ui.Text("SaveComponents")</button>
         </div>
     </div>
 </div>
@@ -215,7 +215,7 @@
                 var gecerli = !satirVar || toplam === HEDEF_TOPLAM;
 
                 $('#toplamKutu').toggleClass('gecerli', gecerli);
-                $('#toplamUyari').text(gecerli ? '' : 'Kaydetmek için ağırlık toplamı tam olarak ' + HEDEF_TOPLAM + ' olmalıdır.');
+                $('#toplamUyari').text(gecerli ? '' : @Html.Raw(Ui.Js("TotalWeightMustEqualExactly", "", " ")) + HEDEF_TOPLAM + @Html.Raw(Ui.Js("Text2", " ", "")));
                 $('#kaydetBtn').prop('disabled', !gecerli || !satirVar);
             }
 
@@ -231,8 +231,8 @@
                     '<td>' + tipSelectHtml() + '</td>' +
                     '<td><input type="number" min="1" max="100" class="form-control bilesen-agirlik" /></td>' +
                     '<td><input type="date" class="form-control bilesen-tarih" /></td>' +
-                    '<td><input type="text" class="form-control bilesen-derslik" placeholder="Örn: D-103" /></td>' +
-                    '<td class="text-center"><button type="button" class="ydcu-satir-sil-btn bilesen-sil-btn" title="Satırı Sil">&times;</button></td>' +
+                    '<td><input type="text" class="form-control bilesen-derslik" placeholder="@Ui.Text("EGD103")" /></td>' +
+                    '<td class="text-center"><button type="button" class="ydcu-satir-sil-btn bilesen-sil-btn" title="@Ui.Text("DeleteRow")">&times;</button></td>' +
                     '</tr>';
                 $('#bilesenTabloGovdesi').append(satir);
                 satirOlaylari();
@@ -266,7 +266,7 @@
                 });
 
                 if (hataliSatir) {
-                    App.bildirimGoster('Her satırda sınav tipi ve ağırlık zorunludur.', 'danger');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("SetAnAssessmentTypeAndWeightForEach")), 'danger');
                     return;
                 }
 

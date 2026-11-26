@@ -7,33 +7,33 @@ namespace OBSbbs.Models.ViewModels
     {
         public int FakulteID { get; set; }
 
-        [Display(Name = "Fakülte Kodu")]
-        [Required(ErrorMessage = "Fakülte kodu zorunludur.")]
-        [StringLength(20, MinimumLength = 2, ErrorMessage = "Fakülte kodu 2-20 karakter olmalıdır.")]
+        [Display(Name = nameof(UiAnnotations.FacultyCode), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.FacultyCodeIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(20, MinimumLength = 2, ErrorMessageResourceName = nameof(UiAnnotations.FacultyCodeMustBe2To20Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string FakulteKodu { get; set; }
 
-        [Display(Name = "Fakülte Adı")]
-        [Required(ErrorMessage = "Fakülte adı zorunludur.")]
-        [StringLength(150, ErrorMessage = "Fakülte adı en fazla 150 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.FacultyName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.FacultyNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(150, ErrorMessageResourceName = nameof(UiAnnotations.FacultyNameCannotExceed150Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string FakulteAd { get; set; }
 
-        [Display(Name = "Fakülte Tipi")]
-        [Required(ErrorMessage = "Fakülte tipi zorunludur.")]
-        [Range(1, 4, ErrorMessage = "Lütfen geçerli bir fakülte tipi seçiniz.")]
+        [Display(Name = nameof(UiAnnotations.FacultyType), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.FacultyTypeIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [Range(1, 4, ErrorMessageResourceName = nameof(UiAnnotations.SelectAValidFacultyType), ErrorMessageResourceType = typeof(UiAnnotations))]
         public byte FakulteTipi { get; set; }
 
         // Salt gösterim — enum'dan üretilir, formdan gelmez
-        [Display(Name = "Fakülte Tipi")]
+        [Display(Name = nameof(UiAnnotations.FacultyType), ResourceType = typeof(UiAnnotations))]
         public string FakulteTipiAd { get; set; }
 
-        [Display(Name = "Durum")]
+        [Display(Name = nameof(UiAnnotations.Status2), ResourceType = typeof(UiAnnotations))]
         public bool AktifMi { get; set; } = true;
 
-        [Display(Name = "Oluşturulma Tarihi")]
+        [Display(Name = nameof(UiAnnotations.DateCreated), ResourceType = typeof(UiAnnotations))]
         [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy}")]
         public DateTime? OlusturmaTarihi { get; set; }
 
-        [Display(Name = "Aktif Bölüm")]
+        [Display(Name = nameof(UiAnnotations.ActiveDepartment), ResourceType = typeof(UiAnnotations))]
         public int BagliBolumSayisi { get; set; }
     }
 }

@@ -10,59 +10,59 @@ namespace OBSbbs.Models.ViewModels
         public int OgrenciID { get; set; }
         public int KullaniciID { get; set; }
 
-        [Display(Name = "Öğrenci No")]
-        [Required(ErrorMessage = "Öğrenci numarası zorunludur.")]
-        [RegularExpression(@"^[0-9]{4,9}$", ErrorMessage = "Öğrenci numarası sadece rakamlardan oluşmalı ve 4-9 basamak arasında olmalıdır.")]
+        [Display(Name = nameof(UiAnnotations.StudentNo), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.StudentNumberIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [RegularExpression(@"^[0-9]{4,9}$", ErrorMessageResourceName = nameof(UiAnnotations.TheStudentNumberMustContain4To9), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string OgrenciNo { get; set; }
 
-        [Display(Name = "Ad")]
-        [Required(ErrorMessage = "Ad alanı zorunludur.")]
-        [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.FirstName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.FirstNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(50, ErrorMessageResourceName = nameof(UiAnnotations.FirstNameCannotExceed50Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Ad { get; set; }
 
-        [Display(Name = "Soyad")]
-        [Required(ErrorMessage = "Soyad alanı zorunludur.")]
-        [StringLength(50, ErrorMessage = "Soyad en fazla 50 karakter olabilir.")]
+        [Display(Name = nameof(UiAnnotations.LastName), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.LastNameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [StringLength(50, ErrorMessageResourceName = nameof(UiAnnotations.LastNameCannotExceed50Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Soyad { get; set; }
 
-        [Display(Name = "Bölüm")]
-        [Required(ErrorMessage = "Bölüm seçimi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.Department), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.ADepartmentIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         public int BolumID { get; set; }
 
-        [Display(Name = "Bölüm Adı")]
+        [Display(Name = nameof(UiAnnotations.DepartmentName), ResourceType = typeof(UiAnnotations))]
         public string BolumAd { get; set; }
 
-        [Display(Name = "Danışman")]
-        [Required(ErrorMessage = "Danışman seçimi zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.Advisor), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.AnAdvisorIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         public int DanismanID { get; set; }
 
-        [Display(Name = "Danışman Adı Soyadı")]
+        [Display(Name = nameof(UiAnnotations.AdvisorFullName), ResourceType = typeof(UiAnnotations))]
         public string DanismanAdSoyad { get; set; }
 
-        [Display(Name = "Kayıt Yılı")]
-        [Required(ErrorMessage = "Kayıt yılı zorunludur.")]
-        [Range(1950, 2100, ErrorMessage = "Kayıt yılı 1950 ile 2100 arasında olmalıdır.")]
+        [Display(Name = nameof(UiAnnotations.EnrollmentYear), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.EnrollmentYearIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [Range(1950, 2100, ErrorMessageResourceName = nameof(UiAnnotations.EnrollmentYearMustBeBetween1950And2100), ErrorMessageResourceType = typeof(UiAnnotations))]
         public int KayitYili { get; set; } = DateTime.Now.Year;
 
-        [Display(Name = "Sınıf")]
-        [Required(ErrorMessage = "Sınıf zorunludur.")]
-        [Range(1, 4, ErrorMessage = "Sınıf 1 ile 4 arasında olmalıdır.")]
+        [Display(Name = nameof(UiAnnotations.Year9), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.YearLevelIsRequired2), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [Range(1, 4, ErrorMessageResourceName = nameof(UiAnnotations.YearLevelMustBeBetween1And42), ErrorMessageResourceType = typeof(UiAnnotations))]
         public int Sinif { get; set; } = 1;
 
-        [Display(Name = "E-posta")]
-        [Required(ErrorMessage = "E-posta kullanıcı adı zorunludur.")]
+        [Display(Name = nameof(UiAnnotations.Email3), ResourceType = typeof(UiAnnotations))]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.EmailUsernameIsRequired), ErrorMessageResourceType = typeof(UiAnnotations))]
         // DB: Kullanicilar.Eposta nvarchar(50) — sınır şema ile hizalandı. Forma yalnızca "@" öncesi
         // kullanıcı adı girilir; "@ogr.ydcu.edu.tr" serviste eklenir (16 karakter pay bırakıldı).
-        [StringLength(30, ErrorMessage = "E-posta kullanıcı adı en fazla 30 karakter olabilir.")]
+        [StringLength(30, ErrorMessageResourceName = nameof(UiAnnotations.TheEmailUsernameCannotExceed30Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Eposta { get; set; }
 
         // Ekleme anında zorunlu, düzenlemede boş bırakılırsa eski şifre korunur (4.4.3 kuralının aynısı)
-        [Display(Name = "Parola")]
+        [Display(Name = nameof(UiAnnotations.Password2), ResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Password)]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Parola en az 6 karakter olmalıdır.")]
+        [StringLength(100, MinimumLength = 6, ErrorMessageResourceName = nameof(UiAnnotations.ThePasswordMustContainAtLeast6Characters), ErrorMessageResourceType = typeof(UiAnnotations))]
         public string Parola { get; set; }
 
-        [Display(Name = "Durum")]
+        [Display(Name = nameof(UiAnnotations.Status2), ResourceType = typeof(UiAnnotations))]
         public bool AktifMi { get; set; } = true;
 
         public string AdSoyad => $"{Ad} {Soyad}".Trim();

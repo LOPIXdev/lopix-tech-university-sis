@@ -1,11 +1,11 @@
 ﻿@model OBSbbs.Models.ViewModels.OgrenciViewModel
 @{
-    ViewBag.Title = "Yeni Öğrenci Ekle";
+    ViewBag.Title = Ui.Text("AddStudent");
 }
 
 <div class="ydcu-form-sayfa">
     <div class="ydcu-form-karti">
-        <div class="ydcu-form-karti-header mavi">Yeni Öğrenci Tanımla</div>
+        <div class="ydcu-form-karti-header mavi">@Ui.Text("DefineANewStudent")</div>
 
         @using (Html.BeginForm("Ekle", "AdminOgrenci", FormMethod.Post, new { novalidate = "novalidate", data_ydcu_dogrula = "true" }))
         {
@@ -16,18 +16,18 @@
                 <div class="ydcu-form-grid ydcu-grid-3">
                     <div class="form-group">
                         @Html.LabelFor(m => m.OgrenciNo)
-                        @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", placeholder = "Örn: 260101001", id = "OgrenciNo", autocomplete = "off", maxlength = "9", data_ydcu_kural = "ogrencino", data_ydcu_min = "4", data_ydcu_max = "9", data_ydcu_etiket = "Öğrenci No" })
+                        @Html.TextBoxFor(m => m.OgrenciNo, new { @class = "form-control", placeholder = Ui.Text("EG260101001"), id = "OgrenciNo", autocomplete = "off", maxlength = "9", data_ydcu_kural = "ogrencino", data_ydcu_min = "4", data_ydcu_max = "9", data_ydcu_etiket = Ui.Text("StudentNo") })
                         @Html.ValidationMessageFor(m => m.OgrenciNo, "", new { @class = "text-danger small" })
                         <div class="ydcu-inline-durum" id="ogrenciNoDurum"></div>
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Ad)
-                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Örn: Ali", maxlength = "50", data_ydcu_kural = "ad", data_ydcu_etiket = "Ad" })
+                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = Ui.Text("EGAli"), maxlength = "50", data_ydcu_kural = "ad", data_ydcu_etiket = Ui.Text("FirstName") })
                         @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Soyad)
-                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Örn: Kaya", maxlength = "50", data_ydcu_kural = "soyad", data_ydcu_etiket = "Soyad" })
+                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = Ui.Text("EGKaya"), maxlength = "50", data_ydcu_kural = "soyad", data_ydcu_etiket = Ui.Text("LastName") })
                         @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -35,12 +35,12 @@
                 <div class="ydcu-form-grid">
                     <div class="form-group">
                         @Html.LabelFor(m => m.BolumID)
-                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, "-- Bölüm Seçiniz --", new { @class = "form-control", id = "BolumID", data_ydcu_kural = "secim", data_ydcu_etiket = "Bölüm" })
+                        @Html.DropDownListFor(m => m.BolumID, Model.BolumlerListesi, Ui.Text("SelectADepartment2"), new { @class = "form-control", id = "BolumID", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("Department") })
                         @Html.ValidationMessageFor(m => m.BolumID, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.DanismanID)
-                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, "-- Önce Bölüm Seçiniz --", new { @class = "form-control", id = "DanismanID", data_ydcu_kural = "secim", data_ydcu_etiket = "Danışman" })
+                        @Html.DropDownListFor(m => m.DanismanID, Model.DanismanlarListesi, Ui.Text("SelectADepartmentFirst"), new { @class = "form-control", id = "DanismanID", data_ydcu_kural = "secim", data_ydcu_etiket = Ui.Text("Advisor") })
                         @Html.ValidationMessageFor(m => m.DanismanID, "", new { @class = "text-danger small" })
                     </div>
                 </div>
@@ -50,16 +50,16 @@
                         @Html.LabelFor(m => m.Sinif)
                         @Html.DropDownListFor(m => m.Sinif, new List<SelectListItem>
                         {
-                            new SelectListItem { Text = "1. Sınıf", Value = "1" },
-                            new SelectListItem { Text = "2. Sınıf", Value = "2" },
-                            new SelectListItem { Text = "3. Sınıf", Value = "3" },
-                            new SelectListItem { Text = "4. Sınıf", Value = "4" }
+                            new SelectListItem { Text = Ui.Text("Year1"), Value = "1" },
+                            new SelectListItem { Text = Ui.Text("Year2"), Value = "2" },
+                            new SelectListItem { Text = Ui.Text("Year3"), Value = "3" },
+                            new SelectListItem { Text = Ui.Text("Year4"), Value = "4" }
                         }, new { @class = "form-control", id = "Sinif" })
                         @Html.ValidationMessageFor(m => m.Sinif, "", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.KayitYili)
-                        @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number", data_ydcu_kural = "sayi", data_ydcu_min = "1950", data_ydcu_max = "2100", data_ydcu_tamsayi = "true", data_ydcu_etiket = "Kayıt Yılı" })
+                        @Html.TextBoxFor(m => m.KayitYili, new { @class = "form-control", type = "number", data_ydcu_kural = "sayi", data_ydcu_min = "1950", data_ydcu_max = "2100", data_ydcu_tamsayi = "true", data_ydcu_etiket = Ui.Text("EnrollmentYear") })
                         @Html.ValidationMessageFor(m => m.KayitYili, "", new { @class = "text-danger small" })
                     </div>
                     <div></div>
@@ -69,7 +69,7 @@
                     <div class="form-group">
                         @Html.LabelFor(m => m.Eposta)
                         <div class="input-group">
-                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = "Örn: ali.kaya", maxlength = "30", data_ydcu_kural = "eposta-yerel", data_ydcu_etiket = "E-posta kullanıcı adı" })
+                            @Html.TextBoxFor(m => m.Eposta, new { @class = "form-control", placeholder = Ui.Text("EGAliKaya"), maxlength = "30", data_ydcu_kural = "eposta-yerel", data_ydcu_etiket = Ui.Text("EmailUsername") })
                             <div class="input-group-append">
                                 <span class="input-group-text ydcu-eposta-uzanti">@@ogr.ydcu.edu.tr</span>
                             </div>
@@ -79,15 +79,15 @@
                     </div>
                     <div class="form-group">
                         @Html.LabelFor(m => m.Parola)
-                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password", data_ydcu_kural = "sifre", data_ydcu_zorunlu = "true", data_ydcu_etiket = "Parola" })
+                        @Html.PasswordFor(m => m.Parola, new { @class = "form-control", autocomplete = "new-password", data_ydcu_kural = "sifre", data_ydcu_zorunlu = "true", data_ydcu_etiket = Ui.Text("Password2") })
                         @Html.ValidationMessageFor(m => m.Parola, "", new { @class = "text-danger small" })
                     </div>
                 </div>
             </div>
 
             <div class="ydcu-form-alt-cubuk">
-                <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
-                <button type="submit" class="btn btn-success">Öğrenciyi Kaydet</button>
+                <a href="@Url.Action("Index", "AdminOgrenci")" class="btn btn-outline-secondary">@Ui.Text("CancelBackToList")</a>
+                <button type="submit" class="btn btn-success">@Ui.Text("SaveStudent")</button>
             </div>
         }
     </div>
@@ -253,13 +253,13 @@
                                 $danismanSelect.append($opt);
                             });
                         } else {
-                            $danismanSelect.append($('<option/>', { value: '', text: '-- Bu Bölümde Aktif Danışman Yok --' }));
+                            $danismanSelect.append($('<option/>', { value: '', text: @Html.Raw(Ui.Js("NoActiveAdvisorsInThisDepartment")) }));
                         }
                     }).fail(function () {
-                        $danismanSelect.empty().append($('<option/>', { value: '', text: 'Danışman listesi yüklenemedi' }));
+                        $danismanSelect.empty().append($('<option/>', { value: '', text: @Html.Raw(Ui.Js("CouldNotLoadTheListOfAdvisors")) }));
                     });
                 } else {
-                    $danismanSelect.empty().append($('<option/>', { value: '', text: '-- Önce Bölüm Seçiniz --' }));
+                    $danismanSelect.empty().append($('<option/>', { value: '', text: @Html.Raw(Ui.Js("SelectADepartmentFirst")) }));
                 }
             }
 
@@ -289,15 +289,15 @@
                 }
 
                 if (ogrenciNo.length < 4) {
-                    $durum.html('<span class="text-muted" style="font-size: 0.8rem;">En az 4 rakam giriniz...</span>');
+                    $durum.html('<span class="text-muted" style="font-size: 0.8rem;">@Ui.Text("EnterAtLeast4Digits")</span>');
                     return;
                 }
 
                 App.ajaxGonder('@Url.Action("OgrenciNoBenzersizMi", "AdminOgrenci")', { ogrenciNo: ogrenciNo }, null, function (res) {
                     if (res.Musait) {
-                        $durum.html('<span class="text-success font-weight-bold" style="font-size: 0.82rem;">✓ ' + (res.Mesaj || 'Bu numara kullanılabilir.') + '</span>');
+                        $durum.html('<span class="text-success font-weight-bold" style="font-size: 0.82rem;">✓ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisNumberIsAvailable"))) + '</span>');
                     } else {
-                        $durum.html('<span class="text-danger font-weight-bold" style="font-size: 0.82rem;">✗ ' + (res.Mesaj || 'Bu numara kullanılamaz.') + '</span>');
+                        $durum.html('<span class="text-danger font-weight-bold" style="font-size: 0.82rem;">✗ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisNumberCannotBeUsed"))) + '</span>');
                     }
                 });
             });
@@ -308,11 +308,11 @@
             function epostaKontrol() {
                 var v = ($eposta.val() || '').trim();
                 if (v.length < 2) { epostaDurumYaz('notr', ''); return; }
-                epostaDurumYaz('notr', 'Kontrol ediliyor…');
+                epostaDurumYaz('notr', @Html.Raw(Ui.Js("Checking")));
                 App.ajaxGonder('@Url.Action("EpostaMusaitMi", "AdminOgrenci")', { eposta: v }, null, function (res) {
-                    if (!res || res.Kontrol === false) { epostaDurumYaz('notr', 'Şu an kontrol edilemedi (kayıt sırasında doğrulanır).'); return; }
-                    if (res.Musait) { epostaDurumYaz('uygun', '✓ ' + (res.Mesaj || 'Kullanılabilir.')); }
-                    else { epostaDurumYaz('dolu', '✗ ' + (res.Mesaj || 'Bu e-posta kullanımda.')); }
+                    if (!res || res.Kontrol === false) { epostaDurumYaz('notr', @Html.Raw(Ui.Js("CouldNotCheckNowWillBeVerifiedWhen"))); return; }
+                    if (res.Musait) { epostaDurumYaz('uygun', '✓ ' + (res.Mesaj || @Html.Raw(Ui.Js("Available")))); }
+                    else { epostaDurumYaz('dolu', '✗ ' + (res.Mesaj || @Html.Raw(Ui.Js("ThisEmailIsInUse")))); }
                 });
             }
             $eposta.on('input', function () { clearTimeout(epostaZaman); epostaZaman = setTimeout(epostaKontrol, 400); });
@@ -320,7 +320,7 @@
             $('form').on('submit', function (e) {
                 if ($epostaDurum.hasClass('dolu')) {
                     e.preventDefault(); e.stopImmediatePropagation();
-                    if (window.App && App.bildirimGoster) { App.bildirimGoster('Bu e-posta adresi kullanımda. Lütfen farklı bir kullanıcı adı girin.', 'warning'); }
+                    if (window.App && App.bildirimGoster) { App.bildirimGoster(@Html.Raw(Ui.Js("ThisEmailAddressIsInUseEnterA")), 'warning'); }
                 }
             });
         });

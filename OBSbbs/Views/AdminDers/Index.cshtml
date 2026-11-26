@@ -1,6 +1,6 @@
 ﻿@model List<OBSbbs.Models.ViewModels.DersViewModel>
 @{
-    ViewBag.Title = "Ders Tanımlamaları";
+    ViewBag.Title = Ui.Text("CourseCatalog");
 }
 
 <style>
@@ -190,14 +190,14 @@
     <!-- ============ SAYFA BAŞLIĞI VE AKSİYON BUTONLARI ============ -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <div>
-            <h1 class="h4 font-weight-bold text-dark mb-1">Ders Tanımlamaları</h1>
-            <p class="text-muted small mb-0">Müfredat dersleri, haftalık programlar ve kontenjan durumları</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1">@Ui.Text("CourseCatalog")</h1>
+            <p class="text-muted small mb-0">@Ui.Text("CurriculumCoursesWeeklySchedulesAndEnrollmentCapacity")</p>
         </div>
         <div class="ydcu-ust-aksiyon-grubu mt-1 mt-md-0 d-flex align-items-center gap-2">
             <!-- Filtre Aç/Kapat Butonu -->
             <button type="button" class="btn btn-outline-secondary btn-sm ydcu-filtre-tetik-btn" id="filtrePanelToggle">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
-                <span>Filtreler</span>
+                <span>@Ui.Text("Filters")</span>
                 <span class="ydcu-filtre-aktif-sayac" id="filtreSayacRozet" style="display:none;">0</span>
                 <svg class="svg-ikon ydcu-chevron-ok" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" /></svg>
             </button>
@@ -205,7 +205,7 @@
             <!-- Yeni Ders Ekle Butonu -->
             <a href="@Url.Action("Ekle", "AdminDers")" class="btn btn-primary btn-sm">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-                <span>Yeni Ders Tanımla</span>
+                <span>@Ui.Text("DefineANewCourse")</span>
             </a>
         </div>
     </div>
@@ -218,52 +218,52 @@
                     <div class="row g-2">
                         <!-- 1. Ders Kodu -->
                         <div class="col-md-2 col-sm-6 mb-2 mb-md-0">
-                            <div class="ydcu-filtre-mikro-baslik">DERS KODU</div>
+                            <div class="ydcu-filtre-mikro-baslik">@Ui.Text("CourseCode")</div>
                             <div class="ydcu-filtre-kapsul-input">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-                                <input type="text" id="filtreDersKodu" class="ydcu-kapsul-alan" placeholder="Örn: BLM101..." autocomplete="off" />
+                                <input type="text" id="filtreDersKodu" class="ydcu-kapsul-alan" placeholder="@Ui.Text("EGBlm101")" autocomplete="off" />
                             </div>
                         </div>
 
                         <!-- 2. Ders Adı -->
                         <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                            <div class="ydcu-filtre-mikro-baslik">DERS ADI</div>
+                            <div class="ydcu-filtre-mikro-baslik">@Ui.Text("CourseName2")</div>
                             <div class="ydcu-filtre-kapsul-input">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                                <input type="text" id="filtreDersAd" class="ydcu-kapsul-alan" placeholder="Ders adı ara..." autocomplete="off" />
+                                <input type="text" id="filtreDersAd" class="ydcu-kapsul-alan" placeholder="@Ui.Text("SearchByCourseName")" autocomplete="off" />
                             </div>
                         </div>
 
                         <!-- 3. Bölüm -->
                         <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                            <div class="ydcu-filtre-mikro-baslik">BÖLÜM</div>
+                            <div class="ydcu-filtre-mikro-baslik">@Ui.Text("Department2")</div>
                             <div class="ydcu-filtre-kapsul-input">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4" /></svg>
-                                @Html.DropDownList("filtreBolumId", (IEnumerable<SelectListItem>)ViewBag.Bolumler, "--- Tüm Bölümler ---", new { @class = "ydcu-kapsul-alan", id = "filtreBolumId" })
+                                @Html.DropDownList("filtreBolumId", (IEnumerable<SelectListItem>)ViewBag.Bolumler, Ui.Text("AllDepartments"), new { @class = "ydcu-kapsul-alan", id = "filtreBolumId" })
                             </div>
                         </div>
 
                         <!-- 4. Sınıf -->
                         <div class="col-md-2 col-sm-6 mb-2 mb-md-0">
-                            <div class="ydcu-filtre-mikro-baslik">SINIF</div>
+                            <div class="ydcu-filtre-mikro-baslik">@Ui.Text("Year")</div>
                             <div class="ydcu-filtre-kapsul-input">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></svg>
                                 <select id="filtreSinif" class="ydcu-kapsul-alan">
-                                    <option value="">--- Tüm Sınıflar ---</option>
-                                    <option value="1">1. Sınıf</option>
-                                    <option value="2">2. Sınıf</option>
-                                    <option value="3">3. Sınıf</option>
-                                    <option value="4">4. Sınıf</option>
+                                    <option value="">@Ui.Text("AllYears")</option>
+                                    <option value="1">@Ui.Text("Year1")</option>
+                                    <option value="2">@Ui.Text("Year2")</option>
+                                    <option value="3">@Ui.Text("Year3")</option>
+                                    <option value="4">@Ui.Text("Year4")</option>
                                 </select>
                             </div>
                         </div>
 
                         <!-- 5. Öğretim Görevlisi -->
                         <div class="col-md-2 col-sm-6">
-                            <div class="ydcu-filtre-mikro-baslik">ÖĞRETİM GÖREVLİSİ</div>
+                            <div class="ydcu-filtre-mikro-baslik">@Ui.Text("Instructor2")</div>
                             <div class="ydcu-filtre-kapsul-input">
                                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                                @Html.DropDownList("filtreOgretmenId", (IEnumerable<SelectListItem>)ViewBag.Ogretmenler, "--- Tüm Öğretmenler ---", new { @class = "ydcu-kapsul-alan", id = "filtreOgretmenId" })
+                                @Html.DropDownList("filtreOgretmenId", (IEnumerable<SelectListItem>)ViewBag.Ogretmenler, Ui.Text("AllInstructors"), new { @class = "ydcu-kapsul-alan", id = "filtreOgretmenId" })
                             </div>
                         </div>
                     </div>
@@ -271,11 +271,11 @@
                     <!-- Filtre Alt Aksiyon Satırı -->
                     <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
                         <div class="text-muted small" id="filtreBilgiMetin" style="font-size: 0.76rem;">
-                            Filtrelemek istediğiniz kriterleri belirleyin
+                            @Ui.Text("ChooseTheFiltersToApply")
                         </div>
                         <button type="button" class="ydcu-filtre-temizle-link" id="filtreTemizleBtn" style="display:none;">
                             <svg class="svg-ikon" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
-                            <span>Filtreleri Temizle</span>
+                            <span>@Ui.Text("ClearFilters")</span>
                         </button>
                     </div>
                 </form>
@@ -292,7 +292,7 @@
                         <!-- MASAÜSTÜ: 1. Kod (%8) -->
                         <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 8%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>KOD</span>
+                                <span>@Ui.Text("Code")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
@@ -300,22 +300,22 @@
                         <!-- 1. SÜTUN: Web'de DERS ADI (%22), Mobilde DERS BİLGİSİ -->
                         <th class="border-top-0 ydcu-siralanabilir" data-sort-tip="metin" style="width: 22%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span class="d-none d-md-inline">DERS ADI</span>
-                                <span class="d-md-none">DERS BİLGİSİ</span>
+                                <span class="d-none d-md-inline">@Ui.Text("CourseName2")</span>
+                                <span class="d-md-none">@Ui.Text("CourseInformation")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
                         <!-- SADECE MOBİLDE GÖRÜNEN 2. SÜTUN BAŞLIĞI -->
                         <th class="border-top-0 d-md-none text-right pr-3" style="width: 105px;">
-                            HIZLI İŞLEM & ERİŞİM
+                            @Ui.Text("QuickActionsAccess")
                         </th>
 
                         <!-- ============ MASAÜSTÜ (WEB) SÜTUN BAŞLIKLARI ============ -->
                         <!-- 3. Bölüm ve Sınıf (%19) -->
                         <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 19%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>BÖLÜM VE SINIF</span>
+                                <span>@Ui.Text("DepartmentAndYear")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
@@ -323,7 +323,7 @@
                         <!-- 4. Öğretim Görevlisi (%15) -->
                         <th class="border-top-0 d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="metin" style="width: 15%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>ÖĞRETİM GÖREVLİSİ</span>
+                                <span>@Ui.Text("Instructor2")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
@@ -331,24 +331,24 @@
                         <!-- 5. Kredi (%6) -->
                         <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 6%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>KREDİ</span>
+                                <span>@Ui.Text("Credits")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
                         <!-- 6. Tür (%6) -->
-                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 8%;">TÜR</th>
+                        <th class="border-top-0 text-center d-none d-md-table-cell" style="width: 8%;">@Ui.Text("Type")</th>
 
                         <!-- 7. Doluluk (%11) -->
                         <th class="border-top-0 text-center d-none d-md-table-cell ydcu-siralanabilir" data-sort-tip="sayi" style="width: 11%;">
                             <div class="ydcu-baslik-sarmal">
-                                <span>DOLULUK</span>
+                                <span>@Ui.Text("Enrollment")</span>
                                 <span class="ydcu-siralama-ikon"><svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15" /></svg></span>
                             </div>
                         </th>
 
                         <!-- 8. İşlemler (%13) -->
-                        <th class="border-top-0 text-right pr-3 d-none d-md-table-cell" style="width: 13%;">İŞLEMLER</th>
+                        <th class="border-top-0 text-right pr-3 d-none d-md-table-cell" style="width: 13%;">@Ui.Text("Actions")</th>
                     </tr>
                 </thead>
                 <tbody id="dersTabloGovde">
@@ -381,16 +381,16 @@
                                         <!-- Satır 2: Kod, Kredi, Tür, Sınıf Rozetleri (Mobilde Yatay) -->
                                         <div class="d-md-none d-flex align-items-center gap-1 mt-1 flex-wrap">
                                             <span class="badge badge-secondary px-1 py-0 font-monospace" style="font-size: 0.68rem;">@d.DersKodu</span>
-                                            <span class="badge badge-light border text-dark px-1 py-0 font-weight-bold" style="font-size: 0.65rem;">@d.Kredi Kredi</span>
+                                            <span class="badge badge-light border text-dark px-1 py-0 font-weight-bold" style="font-size: 0.65rem;">@d.Kredi @Ui.Text("Credits2")</span>
                                             @if (d.ZorunluMu)
                                             {
-                                                <span class="ydcu-soft-badge soft-blue py-0 px-1" style="font-size: 0.65rem;">Zorunlu</span>
+                                                <span class="ydcu-soft-badge soft-blue py-0 px-1" style="font-size: 0.65rem;">@Ui.Text("Required")</span>
                                             }
                                             else
                                             {
-                                                <span class="ydcu-soft-badge soft-indigo py-0 px-1" style="font-size: 0.65rem;">Seçmeli</span>
+                                                <span class="ydcu-soft-badge soft-indigo py-0 px-1" style="font-size: 0.65rem;">@Ui.Text("Elective")</span>
                                             }
-                                            <span class="text-secondary small" style="font-size: 0.68rem;">@(d.Sinif). Snf</span>
+                                            <span class="text-secondary small" style="font-size: 0.68rem;">@(d.Sinif)@Ui.Text("Year5")</span>
                                         </div>
 
                                         <!-- Satır 3: Bölüm ve Öğretim Görevlisi (Mobilde Dikey) -->
@@ -409,7 +409,7 @@
                                     <div class="d-flex flex-column align-items-end justify-content-center gap-1">
                                         <!-- Mobil Doluluk ve Kontenjan Rozeti -->
                                         <div>
-                                            <span class="ydcu-soft-badge @(dolulukYuzde >= 90 ? "soft-rose" : (dolulukYuzde >= 65 ? "soft-amber" : "soft-emerald")) py-0 px-1 font-monospace font-weight-bold" style="font-size: 0.65rem;" title="@d.DoluKontenjan / @d.Kontenjan Kontenjan">
+                                            <span class="ydcu-soft-badge @(dolulukYuzde >= 90 ? "soft-rose" : (dolulukYuzde >= 65 ? "soft-amber" : "soft-emerald")) py-0 px-1 font-monospace font-weight-bold" style="font-size: 0.65rem;" title="@d.DoluKontenjan / @d.Kontenjan @Ui.Text("Capacity")">
                                                 @d.DoluKontenjan/@d.Kontenjan (%@dolulukYuzde)
                                             </span>
                                         </div>
@@ -420,19 +420,19 @@
                                             <a href="@Url.Action("Sinavlar", "AdminDers", new { id = d.DersID })"
                                                class="btn-tablo-ikon"
                                                style="width: 26px; height: 26px;"
-                                               title="Sınav Bileşenleri">
+                                               title="@Ui.Text("AssessmentComponents")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                                             </a>
                                             <!-- Düzenle Butonu -->
                                             <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })"
                                                class="btn-tablo-ikon duzenle"
                                                style="width: 26px; height: 26px;"
-                                               title="Dersi Düzenle">
+                                               title="@Ui.Text("EditCourse3")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                             </a>
 
                                             <!-- Görsel Sil (mobil) -->
-                                            <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" style="width: 26px; height: 26px;" title="Kaydı listeden kaldır">
+                                            <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" style="width: 26px; height: 26px;" title="@Ui.Text("RemoveRecordFromList")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width: 13px; height: 13px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
                                             </button>
 
@@ -442,8 +442,8 @@
                                                 using (Html.BeginForm("Pasiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "m_formPasif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                                 {
                                                     @Html.AntiForgeryToken()
-                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Pasife Al" style="transform: scale(0.80); transform-origin: right center;">
-                                                        <input type="checkbox" checked onchange="durumDegistir(this, 'm_formPasif_@d.DersID', '@d.DersKodu kodlu dersi pasifleştirmek istediğinize emin misiniz?');">
+                                                    <label class="ydcu-toggle-switch m-0" title="@Ui.Text("DeactivateCourse")" style="transform: scale(0.80); transform-origin: right center;">
+                                                        <input type="checkbox" checked data-confirm-message="@Ui.Format("DeactivateCourse0", d.DersKodu)" onchange="durumDegistir(this, 'm_formPasif_@d.DersID', this.dataset.confirmMessage);">
                                                         <span class="slider">
                                                             <span class="slider-ikon">
                                                                 <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
@@ -457,8 +457,8 @@
                                                 using (Html.BeginForm("Aktiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "m_formAktif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                                 {
                                                     @Html.AntiForgeryToken()
-                                                    <label class="ydcu-toggle-switch m-0" title="Dersi Aktifleştir" style="transform: scale(0.80); transform-origin: right center;">
-                                                        <input type="checkbox" onchange="durumDegistir(this, 'm_formAktif_@d.DersID', '@d.DersKodu kodlu dersi yeniden aktifleştirmek istediğinize emin misiniz?');">
+                                                    <label class="ydcu-toggle-switch m-0" title="@Ui.Text("ActivateCourse")" style="transform: scale(0.80); transform-origin: right center;">
+                                                        <input type="checkbox" data-confirm-message="@Ui.Format("ActivateCourse0", d.DersKodu)" onchange="durumDegistir(this, 'm_formAktif_@d.DersID', this.dataset.confirmMessage);">
                                                         <span class="slider">
                                                             <span class="slider-ikon">
                                                                 <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -476,7 +476,7 @@
                                 <td class="d-none d-md-table-cell">
                                     <div class="ydcu-tablo-bolum-bilgi">
                                         <span class="bolum-ad text-truncate" style="font-size: 0.82rem;" title="@d.BolumAd">@d.BolumAd</span>
-                                        <span class="sinif-etiket py-0" style="font-size: 0.70rem;">@(d.Sinif). Sınıf</span>
+                                        <span class="sinif-etiket py-0" style="font-size: 0.70rem;">@(d.Sinif)@Ui.Text("Year6")</span>
                                     </div>
                                 </td>
 
@@ -494,11 +494,11 @@
                                 <td class="text-center d-none d-md-table-cell">
                                     @if (d.ZorunluMu)
                                     {
-                                        <span class="ydcu-soft-rozet mavi py-0 px-2" style="font-size: 0.72rem;">Zorunlu</span>
+                                        <span class="ydcu-soft-rozet mavi py-0 px-2" style="font-size: 0.72rem;">@Ui.Text("Required")</span>
                                     }
                                     else
                                     {
-                                        <span class="ydcu-soft-rozet mor py-0 px-2" style="font-size: 0.72rem;">Seçmeli</span>
+                                        <span class="ydcu-soft-rozet mor py-0 px-2" style="font-size: 0.72rem;">@Ui.Text("Elective")</span>
                                     }
                                 </td>
 
@@ -509,7 +509,7 @@
                                             <span class="font-weight-bold text-dark font-monospace" style="font-size: 0.76rem;">@d.DoluKontenjan/@d.Kontenjan</span>
                                             <span class="text-muted font-monospace" style="font-size: 0.70rem;">(%@dolulukYuzde)</span>
                                         </div>
-                                        <div class="ydcu-mini-progress @dolulukSinifi" title="Doluluk Oranı: %@dolulukYuzde">
+                                        <div class="ydcu-mini-progress @dolulukSinifi" title="@Ui.Text("Enrollment2")@dolulukYuzde">
                                             <div class="progress-bar-dolu" style="width: @(dolulukYuzde)%"></div>
                                         </div>
                                     </div>
@@ -521,19 +521,19 @@
                                         <!-- FXB3: Sınav Bileşenleri -->
                                         <a href="@Url.Action("Sinavlar", "AdminDers", new { id = d.DersID })"
                                            class="btn-tablo-ikon"
-                                           title="Sınav Bileşenleri">
+                                           title="@Ui.Text("AssessmentComponents")">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                                         </a>
 
                                         <!-- Düzenle Butonu -->
                                         <a href="@Url.Action("Duzenle", "AdminDers", new { id = d.DersID })"
                                            class="btn-tablo-ikon duzenle"
-                                           title="Dersi Düzenle">
+                                           title="@Ui.Text("EditCourse3")">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                         </a>
 
                                         <!-- Görsel Sil: yalnızca pasif satırda görünür, kaydı listeden kaldırır (DB'ye dokunmaz) -->
-                                        <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" title="Kaydı listeden kaldır">
+                                        <button type="button" class="btn-tablo-ikon pasiflestir js-sil-btn @(d.AktifMi ? "d-none" : "")" title="@Ui.Text("RemoveRecordFromList")">
                                             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
                                         </button>
 
@@ -543,8 +543,8 @@
                                             using (Html.BeginForm("Pasiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "formPasif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                             {
                                                 @Html.AntiForgeryToken()
-                                                <label class="ydcu-toggle-switch ml-1" title="Dersi Pasife Al">
-                                                    <input type="checkbox" checked onchange="durumDegistir(this, 'formPasif_@d.DersID', '@d.DersKodu kodlu dersi pasifleştirmek istediğinize emin misiniz?');">
+                                                <label class="ydcu-toggle-switch ml-1" title="@Ui.Text("DeactivateCourse")">
+                                                    <input type="checkbox" checked data-confirm-message="@Ui.Format("DeactivateCourse0", d.DersKodu)" onchange="durumDegistir(this, 'formPasif_@d.DersID', this.dataset.confirmMessage);">
                                                     <span class="slider">
                                                         <span class="slider-ikon">
                                                             <svg class="ikon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
@@ -558,8 +558,8 @@
                                             using (Html.BeginForm("Aktiflestir", "AdminDers", new { id = d.DersID }, FormMethod.Post, new { id = "formAktif_" + d.DersID, @class = "m-0 d-inline-flex align-items-center" }))
                                             {
                                                 @Html.AntiForgeryToken()
-                                                <label class="ydcu-toggle-switch ml-1" title="Dersi Aktifleştir">
-                                                    <input type="checkbox" onchange="durumDegistir(this, 'formAktif_@d.DersID', '@d.DersKodu kodlu dersi yeniden aktifleştirmek istediğinize emin misiniz?');">
+                                                <label class="ydcu-toggle-switch ml-1" title="@Ui.Text("ActivateCourse")">
+                                                    <input type="checkbox" data-confirm-message="@Ui.Format("ActivateCourse0", d.DersKodu)" onchange="durumDegistir(this, 'formAktif_@d.DersID', this.dataset.confirmMessage);">
                                                     <span class="slider">
                                                         <span class="slider-ikon">
                                                             <svg class="ikon-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -577,7 +577,7 @@
                     {
                         <tr>
                             <td colspan="8" class="text-center py-5 text-muted">
-                                Kayıtlı ders bulunamadı.
+                                @Ui.Text("NoCoursesFound")
                             </td>
                         </tr>
                     }
@@ -589,17 +589,17 @@
         <div class="ydcu-tablo-alt-cubuk p-3 d-flex flex-column flex-md-row justify-content-between align-items-center border-top gap-2">
             <div class="d-flex align-items-center flex-wrap gap-3">
                 <div class="text-muted small mb-0" id="sayfalamaBilgiMetin">
-                    Yükleniyor...
+                    @Ui.Text("Loading")
                 </div>
                 <!-- 1040+ Kayıt İçin Sayfa Boyutu Seçici -->
                 <div class="ydcu-sayfa-boyut-sarmal">
-                    <span class="text-muted small" style="font-size: 0.75rem;">Göster:</span>
+                    <span class="text-muted small" style="font-size: 0.75rem;">@Ui.Text("Show")</span>
                     <div class="ydcu-sayfa-boyutu-grup" id="sayfaBoyutuToggle">
                         <button type="button" class="ydcu-boyut-btn" data-boyut="25">25</button>
                         <button type="button" class="ydcu-boyut-btn active" data-boyut="50">50</button>
                         <button type="button" class="ydcu-boyut-btn" data-boyut="100">100</button>
                         <button type="button" class="ydcu-boyut-btn" data-boyut="250">250</button>
-                        <button type="button" class="ydcu-boyut-btn" data-boyut="all">Tümü</button>
+                        <button type="button" class="ydcu-boyut-btn" data-boyut="all">@Ui.Text("All")</button>
                     </div>
                 </div>
             </div>
@@ -614,7 +614,7 @@
     <script>
         function durumDegistir(checkboxElem, formId, onayMesaji) {
             var eskiDurum = !checkboxElem.checked;
-            App.onayModal('Ders Durum Değişikliği', onayMesaji, function () {
+            App.onayModal(@Html.Raw(Ui.Js("ChangeCourseStatus")), onayMesaji, function () {
                 $('#' + formId).submit();
             });
             $('#ortakOnayModal').one('hidden.bs.modal', function () {
@@ -632,7 +632,7 @@
         $(function () {
             $(document).on('click', '.js-sil-btn', function () {
                 var $btn = $(this);
-                App.onayModal('Kaydı Sil', 'Bu kaydı silmek istediğinize emin misiniz? (SOFT DELETE)', function () {
+                App.onayModal(@Html.Raw(Ui.Js("DeleteRecord")), @Html.Raw(Ui.Js("AreYouSureYouWantToDeleteThis")), function () {
                     $btn.closest('tr').fadeOut(300, function () { $(this).remove(); });
                     $('.sekme-oge[data-filtre="hepsi"] .sekme-sayac, .sekme-oge[data-filtre="pasif"] .sekme-sayac').each(function () {
                         var n = parseInt($(this).text(), 10);
@@ -713,11 +713,11 @@
 
                 if (aktifFiltreSayisi > 0) {
                     $('#filtreSayacRozet').text(aktifFiltreSayisi).show();
-                    $('#filtreBilgiMetin').html('<span><strong class="text-dark">' + aktifFiltreSayisi + '</strong> filtre kriteri devrede</span>');
+                    $('#filtreBilgiMetin').html('<span><strong class="text-dark">' + aktifFiltreSayisi + '</strong> @Ui.Text("ActiveFilters")</span>');
                     $('#filtreTemizleBtn').show();
                 } else {
                     $('#filtreSayacRozet').hide();
-                    $('#filtreBilgiMetin').text('Filtrelemek istediğiniz kriterleri belirleyin');
+                    $('#filtreBilgiMetin').text(@Html.Raw(Ui.Js("ChooseTheFiltersToApply")));
                     $('#filtreTemizleBtn').hide();
                 }
 
@@ -757,15 +757,15 @@
                 $('#derslerTablosu tbody .ydcu-arama-yok-satir').remove();
 
                 if (toplamKayit === 0) {
-                    $('#derslerTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="8" class="text-center py-5 text-muted">Kriterlere uyan ders bulunamadı.</td></tr>');
-                    $('#sayfalamaBilgiMetin').text('Eşleşen kayıt bulunamadı.');
+                    $('#derslerTablosu tbody').append('<tr class="ydcu-arama-yok-satir"><td colspan="8" class="text-center py-5 text-muted">@Ui.Text("NoCoursesMatchTheFilters")</td></tr>');
+                    $('#sayfalamaBilgiMetin').text(@Html.Raw(Ui.Js("NoMatchingRecordsFound")));
                     $('#sayfalamaButonlari').empty();
                 } else {
                     $.each(sayfadakiKayitlar, function (i, satir) {
                         $(satir).show();
                     });
 
-                    $('#sayfalamaBilgiMetin').text('Toplam ' + toplamKayit + ' dersten ' + (baslangic + 1) + ' - ' + bitis + ' arası gösteriliyor.');
+                    $('#sayfalamaBilgiMetin').text('Toplam ' + toplamKayit + ' dersten ' + (baslangic + 1) + ' - ' + bitis + @Html.Raw(Ui.Js("Displayed", " ", "")));
                     sayfalamaCiz(toplamSayfa);
                 }
             }

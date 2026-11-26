@@ -59,7 +59,7 @@
 <!-- ============ LOGO VE DİNAMİK METİN ALANI ============ -->
 <div class="sidebar-marka">
     <!-- Menüyü Daraltma Butonu -->
-    <button type="button" class="sidebar-toggle-mini-btn" id="sidebarToggleBtn" title="Menüyü Daralt / Genişlet">
+    <button type="button" class="sidebar-toggle-mini-btn" id="sidebarToggleBtn" title="@Ui.Text("CollapseOrExpandMenu")">
         <svg class="svg-ikon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
 
@@ -67,7 +67,7 @@
         <!-- Logo -->
         <img src="@Url.Content("~/images/ltu-university-emblem.png")"
              class="sidebar-logo-img"
-             alt="LOPIX Tech University amblemi" width="862" height="1009"
+             alt="@Ui.Text("LopixTechUniversityEmblem")" width="862" height="1009"
              onerror="this.style.display='none'" />
 
         <!-- Üniversite Başlığı (İki Ayrı Renk/Katman) -->
@@ -77,11 +77,11 @@
         </div>
 
         <!-- Sistem Başlığı -->
-        <div class="sidebar-obs-baslik-buyuk">Öğrenci Bilgi Sistemi</div>
+        <div class="sidebar-obs-baslik-buyuk">@Ui.Text("StudentInformationSystem")</div>
     </div>
 </div>
 
-<nav class="sidebar-nav" aria-label="Ana menü">
+<nav class="sidebar-nav" aria-label="@Ui.Text("MainMenu")">
     @*<a class="sidebar-link @(aktifMi("Home") ? "aktif" : "")" href="@Url.Action("Index", "Home")" title="Ana Sayfa" >
         <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v10h14V10" /></svg>
         <span>Ana Sayfa</span>
@@ -91,177 +91,177 @@
     {
         if (SessionHelper.Rol == RolTipi.Ogrenci)
         {
-            <div class="sidebar-baslik">Öğrenci İşlemleri</div>
+            <div class="sidebar-baslik">@Ui.Text("StudentServices")</div>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "aktif" : "")" href="@Url.Action("Index", "Ogrenci")" title="Genel Bakış">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "aktif" : "")" href="@Url.Action("Index", "Ogrenci")" title="@Ui.Text("Overview")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                <span>Genel Bakış</span>
+                <span>@Ui.Text("Overview")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("OgrenciDers") && ViewContext.RouteData.Values["action"]?.ToString() == "Sec" ? "aktif" : "")" href="@Url.Action("Sec", "OgrenciDers")" title="Ders Seçimi">
+            <a class="sidebar-link @(aktifMi("OgrenciDers") && ViewContext.RouteData.Values["action"]?.ToString() == "Sec" ? "aktif" : "")" href="@Url.Action("Sec", "OgrenciDers")" title="@Ui.Text("CourseSelection")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                <span>Ders Seçimi</span>
+                <span>@Ui.Text("CourseSelection")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("OgrenciDers") && ViewContext.RouteData.Values["action"]?.ToString() == "Secilenler" ? "aktif" : "")" href="@Url.Action("Secilenler", "OgrenciDers")" title="Seçilen Dersler">
+            <a class="sidebar-link @(aktifMi("OgrenciDers") && ViewContext.RouteData.Values["action"]?.ToString() == "Secilenler" ? "aktif" : "")" href="@Url.Action("Secilenler", "OgrenciDers")" title="@Ui.Text("SelectedCourses")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                <span>Seçilen Dersler</span>
+                <span>@Ui.Text("SelectedCourses")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "Ogrenci")" title="Ders Programım">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "Ogrenci")" title="@Ui.Text("MyCourseSchedule")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /></svg>
-                <span>Ders Programım</span>
+                <span>@Ui.Text("MyCourseSchedule")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Notlarim" ? "aktif" : "")" href="@Url.Action("Notlarim", "Ogrenci")" title="Notlarım">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Notlarim" ? "aktif" : "")" href="@Url.Action("Notlarim", "Ogrenci")" title="@Ui.Text("MyGrades")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></svg>
-                <span>Notlarım</span>
+                <span>@Ui.Text("MyGrades")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Transkript" ? "aktif" : "")" href="@Url.Action("Transkript", "Ogrenci")" title="Transkript">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Transkript" ? "aktif" : "")" href="@Url.Action("Transkript", "Ogrenci")" title="@Ui.Text("Transcript")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /><path d="M8 9h2" /></svg>
-                <span>Transkript</span>
+                <span>@Ui.Text("Transcript")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "DersGecmisim" ? "aktif" : "")" href="@Url.Action("DersGecmisim", "Ogrenci")" title="Ders Geçmişim">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "DersGecmisim" ? "aktif" : "")" href="@Url.Action("DersGecmisim", "Ogrenci")" title="@Ui.Text("MyCourseHistory")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></svg>
-                <span>Ders Geçmişim</span>
+                <span>@Ui.Text("MyCourseHistory")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Mezuniyet" ? "aktif" : "")" href="@Url.Action("Mezuniyet", "Ogrenci")" title="Mezuniyet Durumu">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Mezuniyet" ? "aktif" : "")" href="@Url.Action("Mezuniyet", "Ogrenci")" title="@Ui.Text("GraduationStatus")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /><path d="M22 10v6" /></svg>
-                <span>Mezuniyet Durumu</span>
+                <span>@Ui.Text("GraduationStatus")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Danismanim" ? "aktif" : "")" href="@Url.Action("Danismanim", "Ogrenci")" title="Danışmanım">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Danismanim" ? "aktif" : "")" href="@Url.Action("Danismanim", "Ogrenci")" title="@Ui.Text("MyAdvisor")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><polyline points="17 11 19 13 23 9" /></svg>
-                <span>Danışmanım</span>
+                <span>@Ui.Text("MyAdvisor")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Profilim" ? "aktif" : "")" href="@Url.Action("Profilim", "Ogrenci")" title="Profilim">
+            <a class="sidebar-link @(aktifMi("Ogrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "Profilim" ? "aktif" : "")" href="@Url.Action("Profilim", "Ogrenci")" title="@Ui.Text("MyProfile")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></svg>
-                <span>Profilim</span>
+                <span>@Ui.Text("MyProfile")</span>
             </a>
         }
         else if (SessionHelper.Rol == RolTipi.OgretimGorevlisi)
         {
-            <div class="sidebar-baslik">Akademisyen İşlemleri</div>
+            <div class="sidebar-baslik">@Ui.Text("InstructorServices2")</div>
 
             string ogretmenAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
-            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "Index" ? "aktif" : "")" href="@Url.Action("Index", "Ogretmen")" title="Genel Bakış">
+            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "Index" ? "aktif" : "")" href="@Url.Action("Index", "Ogretmen")" title="@Ui.Text("Overview")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                <span>Genel Bakış</span>
+                <span>@Ui.Text("Overview")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogretmen") && (ogretmenAction == "Danisanlarim" || ogretmenAction == "DanisanProgram" || ogretmenAction == "OnayPaneli" || ogretmenAction == "OgrenciAkademik") ? "aktif" : "")" href="@Url.Action("Danisanlarim", "Ogretmen")" title="Danışanlarım">
+            <a class="sidebar-link @(aktifMi("Ogretmen") && (ogretmenAction == "Danisanlarim" || ogretmenAction == "DanisanProgram" || ogretmenAction == "OnayPaneli" || ogretmenAction == "OgrenciAkademik") ? "aktif" : "")" href="@Url.Action("Danisanlarim", "Ogretmen")" title="@Ui.Text("MyAdvisees")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                <span>Danışanlarım</span>
+                <span>@Ui.Text("MyAdvisees")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "KararGecmisim" ? "aktif" : "")" href="@Url.Action("KararGecmisim", "Ogretmen")" title="Karar Geçmişim">
+            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "KararGecmisim" ? "aktif" : "")" href="@Url.Action("KararGecmisim", "Ogretmen")" title="@Ui.Text("MyDecisionHistory")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 8v4l3 3" /><circle cx="12" cy="12" r="9" /></svg>
-                <span>Karar Geçmişim</span>
+                <span>@Ui.Text("MyDecisionHistory")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() != "Program" ? "aktif" : "")" href="@Url.Action("Derslerim", "NotGiris")" title="Not Girişi">
+            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() != "Program" ? "aktif" : "")" href="@Url.Action("Derslerim", "NotGiris")" title="@Ui.Text("GradeEntry")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
-                <span>Not Girişi</span>
+                <span>@Ui.Text("GradeEntry")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "NotGiris")" title="Ders Programım">
+            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "NotGiris")" title="@Ui.Text("MyCourseSchedule")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /></svg>
-                <span>Ders Programım</span>
+                <span>@Ui.Text("MyCourseSchedule")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "Profilim" ? "aktif" : "")" href="@Url.Action("Profilim", "Ogretmen")" title="Profilim">
+            <a class="sidebar-link @(aktifMi("Ogretmen") && ogretmenAction == "Profilim" ? "aktif" : "")" href="@Url.Action("Profilim", "Ogretmen")" title="@Ui.Text("MyProfile")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></svg>
-                <span>Profilim</span>
+                <span>@Ui.Text("MyProfile")</span>
             </a>
         }
         else if (SessionHelper.Rol == RolTipi.Admin)
         {
-            <div class="sidebar-baslik">Yönetim</div>
+            <div class="sidebar-baslik">@Ui.Text("Administration")</div>
 
-            <a class="sidebar-link @(aktifMi("Admin") ? "aktif" : "")" href="@Url.Action("Index", "Admin")" title="Genel Bakış">
+            <a class="sidebar-link @(aktifMi("Admin") ? "aktif" : "")" href="@Url.Action("Index", "Admin")" title="@Ui.Text("Overview")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                <span>Genel Bakış</span>
+                <span>@Ui.Text("Overview")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminDonem") ? "aktif" : "")" href="@Url.Action("Index", "AdminDonem")" title="Dönem Ayarları">
+            <a class="sidebar-link @(aktifMi("AdminDonem") ? "aktif" : "")" href="@Url.Action("Index", "AdminDonem")" title="@Ui.Text("TermSettings")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="m16 20 2 2 4-4" /></svg>
-                <span>Dönem Ayarları</span>
+                <span>@Ui.Text("TermSettings")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminLog") ? "aktif" : "")" href="@Url.Action("Index", "AdminLog")" title="Sistem Kayıtları">
+            <a class="sidebar-link @(aktifMi("AdminLog") ? "aktif" : "")" href="@Url.Action("Index", "AdminLog")" title="@Ui.Text("SystemActivity")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
-                <span>Sistem Kayıtları</span>
+                <span>@Ui.Text("SystemActivity")</span>
             </a>
 
-            <div class="sidebar-baslik">Akademik Kadro &amp; Yapı</div>
+            <div class="sidebar-baslik">@Ui.Text("AcademicStaffStructure")</div>
 
-            <a class="sidebar-link @(aktifMi("AdminFakulte") ? "aktif" : "")" href="@Url.Action("Index", "AdminFakulte")" title="Fakülteler">
+            <a class="sidebar-link @(aktifMi("AdminFakulte") ? "aktif" : "")" href="@Url.Action("Index", "AdminFakulte")" title="@Ui.Text("Faculties")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><polygon points="12 2 21 7 3 7" /><line x1="4" y1="10" x2="4" y2="17" /><line x1="9" y1="10" x2="9" y2="17" /><line x1="15" y1="10" x2="15" y2="17" /><line x1="20" y1="10" x2="20" y2="17" /><line x1="2" y1="21" x2="22" y2="21" /><line x1="3" y1="17" x2="21" y2="17" /></svg>
-                <span>Fakülteler</span>
+                <span>@Ui.Text("Faculties")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminBolum") ? "aktif" : "")" href="@Url.Action("Index", "AdminBolum")" title="Bölümler">
+            <a class="sidebar-link @(aktifMi("AdminBolum") ? "aktif" : "")" href="@Url.Action("Index", "AdminBolum")" title="@Ui.Text("Departments")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 9h1" /><path d="M14 9h1" /><path d="M9 13h1" /><path d="M14 13h1" /><path d="M9 17h1" /><path d="M14 17h1" /></svg>
-                <span>Bölümler</span>
+                <span>@Ui.Text("Departments")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminOgretmen") ? "aktif" : "")" href="@Url.Action("Index", "AdminOgretmen")" title="Öğretim Görevlileri">
+            <a class="sidebar-link @(aktifMi("AdminOgretmen") ? "aktif" : "")" href="@Url.Action("Index", "AdminOgretmen")" title="@Ui.Text("Instructors")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                <span>Öğretim Görevlileri</span>
+                <span>@Ui.Text("Instructors")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminDers") ? "aktif" : "")" href="@Url.Action("Index", "AdminDers")" title="Dersler">
+            <a class="sidebar-link @(aktifMi("AdminDers") ? "aktif" : "")" href="@Url.Action("Index", "AdminDers")" title="@Ui.Text("Courses")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                <span>Dersler</span>
+                <span>@Ui.Text("Courses")</span>
             </a>
 
-            <div class="sidebar-baslik">Not &amp; Öğrenci İşleri</div>
+            <div class="sidebar-baslik">@Ui.Text("GradesStudentServices")</div>
 
             @* FIX: Mezuniyet Denetimi de AdminOgrenci controller'inda oldugu icin o sayfada
                 HEM "Öğrenciler" HEM "Mezuniyet Denetimi" ayni anda aktif goruntuleniyordu. *@
-            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() != "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("Index", "AdminOgrenci")" title="Öğrenciler">
+            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() != "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("Index", "AdminOgrenci")" title="@Ui.Text("Students")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10 12 4 2 10l10 6 10-6z" /><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" /></svg>
-                <span>Öğrenciler</span>
+                <span>@Ui.Text("Students")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("MezuniyetDenetim", "AdminOgrenci")" title="Mezuniyet Denetimi">
+            <a class="sidebar-link @(aktifMi("AdminOgrenci") && ViewContext.RouteData.Values["action"]?.ToString() == "MezuniyetDenetim" ? "aktif" : "")" href="@Url.Action("MezuniyetDenetim", "AdminOgrenci")" title="@Ui.Text("GraduationEligibilityCheck")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg>
-                <span>Mezuniyet Denetimi</span>
+                <span>@Ui.Text("GraduationEligibilityCheck")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() != "Program" ? "aktif" : "")" href="@Url.Action("Derslerim", "NotGiris")" title="Not Girişi">
+            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() != "Program" ? "aktif" : "")" href="@Url.Action("Derslerim", "NotGiris")" title="@Ui.Text("GradeEntry")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
-                <span>Not Girişi</span>
+                <span>@Ui.Text("GradeEntry")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "NotGiris")" title="Ders Programım">
+            <a class="sidebar-link @(aktifMi("NotGiris") && ViewContext.RouteData.Values["action"]?.ToString() == "Program" ? "aktif" : "")" href="@Url.Action("Program", "NotGiris")" title="@Ui.Text("MyCourseSchedule")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /></svg>
-                <span>Ders Programım</span>
+                <span>@Ui.Text("MyCourseSchedule")</span>
             </a>
 
-            <a class="sidebar-link @(aktifMi("AdminNot") ? "aktif" : "")" href="@Url.Action("Index", "AdminNot")" title="Not Yönetimi">
+            <a class="sidebar-link @(aktifMi("AdminNot") ? "aktif" : "")" href="@Url.Action("Index", "AdminNot")" title="@Ui.Text("GradeManagement")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h2" /><path d="M8 17h2" /><path d="M14 13h2" /><path d="M14 17h2" /></svg>
-                <span>Not Yönetimi</span>
+                <span>@Ui.Text("GradeManagement")</span>
             </a>
 
-            <div class="sidebar-baslik">Yapay Zeka Modülleri</div>
+            <div class="sidebar-baslik">@Ui.Text("AiModules")</div>
 
-            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yeda @(aktifMi("YedaGateway") ? "aktif" : "")" href="/YedaGateway/Kapi" target="_blank" rel="noopener" title="YEDA — LLM tabanlı eğitici ek sistem (yeni sekme)">
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yeda @(aktifMi("YedaGateway") ? "aktif" : "")" href="/YedaGateway/Kapi" target="_blank" rel="noopener" title="@Ui.Text("YedaLlmBasedEducationalSupportSystemOpensIn")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
                 <span>YEDA</span>
             </a>
 
-            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yaza @(aktifMi("YazaKonsol") ? "aktif" : "")" href="/yaza-konsol" target="_blank" rel="noopener" title="YAZA — Yöneticinin kaynak koduna komutla müdahale eder (yeni sekme)">
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yaza @(aktifMi("YazaKonsol") ? "aktif" : "")" href="/yaza-konsol" target="_blank" rel="noopener" title="@Ui.Text("YazaCommandDrivenAdministrativeSourceCodeToolsOpens")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M7 9l3 3-3 3" /><line x1="13" y1="15" x2="17" y2="15" /></svg>
                 <span>YAZA</span>
             </a>
 
-            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yora @(aktifMi("Yora") ? "aktif" : "")" href="/Yora/Gecis" target="_blank" rel="noopener" title="YORA — Risk analisti (yeni sekme)">
+            <a class="sidebar-link sidebar-eklenti sidebar-eklenti-yora @(aktifMi("Yora") ? "aktif" : "")" href="/Yora/Gecis" target="_blank" rel="noopener" title="@Ui.Text("YoraRiskAnalystOpensInANewTab")">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="12" y1="8" x2="12" y2="13" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
                 <span>YORA</span>
             </a>
@@ -269,16 +269,16 @@
     }
     else
     {
-        <div class="sidebar-baslik">Erişim</div>
-        <a class="sidebar-link @(aktifMi("Hesap") ? "aktif" : "")" href="@Url.Action("Giris", "Hesap")" title="Giriş Yap">
+        <div class="sidebar-baslik">@Ui.Text("Access")</div>
+        <a class="sidebar-link @(aktifMi("Hesap") ? "aktif" : "")" href="@Url.Action("Giris", "Hesap")" title="@Ui.Text("SignIn")">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
-            <span>Giriş Yap</span>
+            <span>@Ui.Text("SignIn")</span>
         </a>
     }
 </nav>
 
 <div class="sidebar-scroll-cue" hidden>
-    <button type="button" aria-label="Menüde aşağı kaydır">
+    <button type="button" aria-label="@Ui.Text("ScrollDownInTheMenu")">
         <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
     </button>
 </div>

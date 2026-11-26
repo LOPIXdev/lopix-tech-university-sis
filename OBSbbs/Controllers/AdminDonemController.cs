@@ -70,7 +70,7 @@ namespace OBSbbs.Controllers
         public JsonResult KombinasyonMusaitMi(string akademikYil, string donemTipi, int? haricId)
         {
             var s = _donemServisi.KombinasyonMusaitMi(akademikYil, donemTipi, haricId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         // 4. Dönem Düzenle Formu

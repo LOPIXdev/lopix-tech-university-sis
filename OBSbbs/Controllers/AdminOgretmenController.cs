@@ -71,7 +71,7 @@ namespace OBSbbs.Controllers
         {
             if (string.IsNullOrWhiteSpace(model.Parola))
             {
-                ModelState.AddModelError("Parola", "Yeni öğretmen kaydında parola zorunludur.");
+                ModelState.AddModelError("Parola", Ui.Message("Yeni öğretmen kaydında parola zorunludur."));
             }
 
             BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
@@ -102,7 +102,7 @@ namespace OBSbbs.Controllers
         public JsonResult SicilNoMusaitMi(string sicilNo, int? haricId)
         {
             var s = _ogretmenServisi.SicilNoMusaitMi(sicilNo, haricId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         [HttpPost]
@@ -110,7 +110,7 @@ namespace OBSbbs.Controllers
         public JsonResult EpostaMusaitMi(string eposta, int? haricId)
         {
             var s = _ogretmenServisi.EpostaMusaitMi(eposta, haricId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         // 4. Öğretmen Düzenle Formu (4.4.3)

@@ -17,19 +17,19 @@
 
             @if (TempData["Basari"] != null)
             {
-                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Basari"].ToString(), true)), 'success');</text>
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(Ui.Message(TempData["Basari"].ToString()), true)), 'success');</text>
             }
             @if (TempData["Hata"] != null)
             {
-                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Hata"].ToString(), true)), 'danger');</text>
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(Ui.Message(TempData["Hata"].ToString()), true)), 'danger');</text>
             }
             @if (TempData["Uyari"] != null)
             {
-                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Uyari"].ToString(), true)), 'warning');</text>
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(Ui.Message(TempData["Uyari"].ToString()), true)), 'warning');</text>
             }
             @if (TempData["Bilgi"] != null)
             {
-                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Bilgi"].ToString(), true)), 'info');</text>
+                <text>App.bildirimGoster(@Html.Raw(HttpUtility.JavaScriptStringEncode(Ui.Message(TempData["Bilgi"].ToString()), true)), 'info');</text>
             }
         });
     </script>

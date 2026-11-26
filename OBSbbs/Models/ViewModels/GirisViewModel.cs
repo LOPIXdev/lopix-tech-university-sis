@@ -4,17 +4,17 @@ namespace OBSbbs.Models.ViewModels
 {
     public class GirisViewModel
     {
-        [Required(ErrorMessage = "Lütfen e-posta adresinizi giriniz.")]
-        [EmailAddress(ErrorMessage = "Lütfen geçerli bir e-posta formatı giriniz.")]
-        [Display(Name = "E-Posta")]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.EnterYourEmailAddress), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [EmailAddress(ErrorMessageResourceName = nameof(UiAnnotations.EnterAValidEmailAddress), ErrorMessageResourceType = typeof(UiAnnotations))]
+        [Display(Name = nameof(UiAnnotations.Email2), ResourceType = typeof(UiAnnotations))]
         public string Eposta { get; set; }
 
-        [Required(ErrorMessage = "Lütfen parolanızı giriniz.")]
+        [Required(ErrorMessageResourceName = nameof(UiAnnotations.EnterYourPassword), ErrorMessageResourceType = typeof(UiAnnotations))]
         [DataType(DataType.Password)]
-        [Display(Name = "Parola")]
+        [Display(Name = nameof(UiAnnotations.Password2), ResourceType = typeof(UiAnnotations))]
         public string Parola { get; set; }
 
-        [Display(Name = "Beni Hatırla")]
+        [Display(Name = nameof(UiAnnotations.RememberMe), ResourceType = typeof(UiAnnotations))]
         public bool BeniHatirla { get; set; }
 
         // Controller ile geriye dönük uyumluluk

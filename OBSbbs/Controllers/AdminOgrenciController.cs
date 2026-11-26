@@ -142,7 +142,7 @@ namespace OBSbbs.Controllers
 
             if (model.DanismanID <= 0)
             {
-                ModelState.AddModelError("DanismanID", "Lütfen bir danışman seçiniz.");
+                ModelState.AddModelError("DanismanID", Ui.Message("Lütfen bir danışman seçiniz."));
             }
 
             BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
@@ -229,12 +229,12 @@ namespace OBSbbs.Controllers
         {
             if (string.IsNullOrWhiteSpace(model.Parola))
             {
-                ModelState.AddModelError("Parola", "Yeni öğrenci kaydında parola zorunludur.");
+                ModelState.AddModelError("Parola", Ui.Message("Yeni öğrenci kaydında parola zorunludur."));
             }
 
             if (model.DanismanID <= 0)
             {
-                ModelState.AddModelError("DanismanID", "Lütfen bir danışman seçiniz.");
+                ModelState.AddModelError("DanismanID", Ui.Message("Lütfen bir danışman seçiniz."));
             }
 
             BaglamaHatasiTurkcelestir("BolumID", "Lütfen bir bölüm seçiniz.");
@@ -372,7 +372,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.DersOnayla(secimId, kullaniciId, rolId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // 7.3.2 & 7.3.3: Ders Reddetme ve Anlık Kredi Hesaplaması (AJAX)
@@ -397,7 +397,7 @@ namespace OBSbbs.Controllers
                 }
             }
 
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj, GuncelKredi = guncelKredi });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj), GuncelKredi = guncelKredi });
         }
 
         // 7.3.1: Toplu Onay İşlemi (AJAX)
@@ -409,7 +409,7 @@ namespace OBSbbs.Controllers
             int rolId = SessionHelper.RolID;
 
             var sonuc = _onayServisi.TopluOnayla(ogrenciId, kullaniciId, rolId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
 
         // 7.4.4: Form gönderilmeden önce Öğrenci Numarası benzersizlik kontrolü (AJAX)
@@ -418,14 +418,14 @@ namespace OBSbbs.Controllers
         public JsonResult OgrenciNoBenzersizMi(string ogrenciNo, int? haricTutulacakOgrenciId)
         {
             if (string.IsNullOrWhiteSpace(ogrenciNo))
-                return Json(new { Musait = false, Mesaj = "Öğrenci numarası boş bırakılamaz." });
+                return Json(new { Musait = false, Mesaj = Ui.Message("Öğrenci numarası boş bırakılamaz.") });
 
             string temizNo = ogrenciNo.Trim();
 
             // Sadece rakam ve 4-9 hane kontrolü
             if (!System.Text.RegularExpressions.Regex.IsMatch(temizNo, @"^[0-9]{4,9}$"))
             {
-                return Json(new { Musait = false, Mesaj = "Numara 4-9 basamaklı sadece rakamlardan oluşmalıdır." });
+                return Json(new { Musait = false, Mesaj = Ui.Message("Numara 4-9 basamaklı sadece rakamlardan oluşmalıdır.") });
             }
 
             using (var db = new DersSecimDBEntities())
@@ -434,7 +434,7 @@ namespace OBSbbs.Controllers
                 return Json(new
                 {
                     Musait = !kullaniliyor,
-                    Mesaj = kullaniliyor ? "Bu öğrenci numarası zaten kullanımda." : "Bu numara kullanılabilir."
+                    Mesaj = Ui.Message(kullaniliyor ? "Bu öğrenci numarası zaten kullanımda." : "Bu numara kullanılabilir.")
                 });
             }
         }
@@ -445,7 +445,7 @@ namespace OBSbbs.Controllers
         public JsonResult EpostaMusaitMi(string eposta, int? haricTutulacakOgrenciId)
         {
             var s = _ogrenciServisi.EpostaMusaitMi(eposta, haricTutulacakOgrenciId);
-            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = s.Mesaj });
+            return Json(new { Kontrol = s.Basarili, Musait = s.Basarili && s.Veri, Mesaj = Ui.Message(s.Mesaj) });
         }
 
         // 7.4.3: Sayfa yenilenmeden Öğrenci Pasifleştirme (AJAX)
@@ -456,7 +456,7 @@ namespace OBSbbs.Controllers
             // Artık controller içinde db açmıyoruz; tüm atomik iade ve iptal mantığını yürüten servisi çağırıyoruz.
             int kullaniciId = Helpers.SessionHelper.KullaniciID;
             var sonuc = _ogrenciServisi.Pasiflestir(ogrenciId, kullaniciId);
-            return Json(new { Basarili = sonuc.Basarili, Mesaj = sonuc.Mesaj });
+            return Json(new { Basarili = sonuc.Basarili, Mesaj = Ui.Message(sonuc.Mesaj) });
         }
     }
 }

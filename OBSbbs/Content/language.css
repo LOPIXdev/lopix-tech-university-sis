@@ -1,0 +1,30 @@
+.ltu-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 .5rem 0 0;
+    flex-shrink: 0;
+}
+
+.ltu-language button {
+    min-width: 30px;
+    min-height: 28px;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    line-height: 1;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.ltu-language button[aria-pressed="true"] {
+    border-color: currentColor;
+}
+
+.ltu-language button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}

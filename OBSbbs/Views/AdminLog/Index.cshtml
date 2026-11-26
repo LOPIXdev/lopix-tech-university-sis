@@ -1,6 +1,6 @@
 @model OBSbbs.Models.ViewModels.DenetimLogListeViewModel
 @{
-    ViewBag.Title = "Sistem Kayıtları";
+    ViewBag.Title = Ui.Text("SystemActivity");
 
     // İşlem tipine göre renkli rozet (Bootstrap 4.6.2)
     Func<string, string> rozetCss = tip =>
@@ -46,8 +46,8 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h1 class="h4 font-weight-bold text-dark mb-1">Sistem Kayıtları</h1>
-            <p class="text-muted small mb-0">Tüm kullanıcıların işlem ve denetim geçmişi (salt okunur)</p>
+            <h1 class="h4 font-weight-bold text-dark mb-1">@Ui.Text("SystemActivity")</h1>
+            <p class="text-muted small mb-0">@Ui.Text("ActivityAndAuditHistoryForAllUsersRead")</p>
         </div>
     </div>
 
@@ -57,19 +57,19 @@
             <svg class="svg-ikon mr-2" viewBox="0 0 24 24" style="width:16px;height:16px;flex:0 0 auto;">
                 <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            <span>Denetim kayıtları değiştirilemez. Bu ekran yalnızca görüntüleme amaçlıdır; silme, düzenleme veya dışa aktarma yapılamaz.</span>
+            <span>@Ui.Text("AuditRecordsCannotBeChangedThisScreenIs")</span>
         </div>
         <button type="button"
                 class="btn btn-primary btn-sm px-3 ydcu-log-rapor-buton"
                 data-toggle="modal"
                 data-target="#logExportModal"
-                title="Sistem kayıtlarını seçtiğiniz formatta indirin">
+                title="@Ui.Text("DownloadSystemActivityInTheFormatYouSelect")">
             <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:15px;height:15px;">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            Rapor İndir
+            @Ui.Text("DownloadReport")
         </button>
     </div>
 
@@ -79,9 +79,9 @@
             <form method="get" action="@Url.Action("Index", "AdminLog")" class="m-0">
                 <div class="form-row">
                     <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="ydcu-mikro-label">İŞLEM TİPİ</label>
+                        <label class="ydcu-mikro-label">@Ui.Text("ActionType")</label>
                         <select name="islemTipi" class="form-control form-control-sm custom-select custom-select-sm">
-                            <option value="">Tümü</option>
+                            <option value="">@Ui.Text("All")</option>
                             @foreach (var it in Model.IslemTipleri)
                             {
                                 if (it == Model.FiltreIslemTipi)
@@ -96,24 +96,24 @@
                         </select>
                     </div>
                     <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="ydcu-mikro-label">TABLO ADI</label>
-                        <input type="text" name="tabloAdi" value="@Model.FiltreTabloAdi" class="form-control form-control-sm" placeholder="Örn: DersSecimleri" autocomplete="off" />
+                        <label class="ydcu-mikro-label">@Ui.Text("TableName")</label>
+                        <input type="text" name="tabloAdi" value="@Model.FiltreTabloAdi" class="form-control form-control-sm" placeholder="@Ui.Text("EGDerssecimleri")" autocomplete="off" />
                     </div>
                     <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="ydcu-mikro-label">BAŞLANGIÇ</label>
+                        <label class="ydcu-mikro-label">@Ui.Text("Start2")</label>
                         <input type="date" name="baslangic" value="@basStr" class="form-control form-control-sm" />
                     </div>
                     <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="ydcu-mikro-label">BİTİŞ</label>
+                        <label class="ydcu-mikro-label">@Ui.Text("End2")</label>
                         <input type="date" name="bitis" value="@bitStr" class="form-control form-control-sm" />
                     </div>
                     <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="ydcu-mikro-label">AÇIKLAMADA ARA</label>
-                        <input type="text" name="arama" value="@Model.FiltreArama" class="form-control form-control-sm" placeholder="Örn: [YAZA]" autocomplete="off" />
+                        <label class="ydcu-mikro-label">@Ui.Text("SearchDescription")</label>
+                        <input type="text" name="arama" value="@Model.FiltreArama" class="form-control form-control-sm" placeholder="@Ui.Text("EGYaza")" autocomplete="off" />
                     </div>
                     <div class="col-md-2 col-sm-6 mb-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary btn-sm mr-1">Filtrele</button>
-                        <a href="@Url.Action("Index", "AdminLog")" class="btn btn-outline-secondary btn-sm">Temizle</a>
+                        <button type="submit" class="btn btn-primary btn-sm mr-1">@Ui.Text("Filter")</button>
+                        <a href="@Url.Action("Index", "AdminLog")" class="btn btn-outline-secondary btn-sm">@Ui.Text("Clear2")</a>
                     </div>
                 </div>
             </form>
@@ -126,12 +126,12 @@
             <table class="table table-hover table-sm align-middle mb-0" id="logTablosu">
                 <thead class="ydcu-tablo-baslik-kurumsal">
                     <tr>
-                        <th class="border-top-0" style="width: 150px;">TARİH</th>
-                        <th class="border-top-0" style="width: 170px;">KULLANICI</th>
-                        <th class="border-top-0" style="width: 130px;">İŞLEM TİPİ</th>
-                        <th class="border-top-0" style="width: 130px;">TABLO</th>
-                        <th class="border-top-0 text-center" style="width: 80px;">KAYIT ID</th>
-                        <th class="border-top-0">AÇIKLAMA</th>
+                        <th class="border-top-0" style="width: 150px;">@Ui.Text("Date2")</th>
+                        <th class="border-top-0" style="width: 170px;">@Ui.Text("User2")</th>
+                        <th class="border-top-0" style="width: 130px;">@Ui.Text("ActionType")</th>
+                        <th class="border-top-0" style="width: 130px;">@Ui.Text("Table")</th>
+                        <th class="border-top-0 text-center" style="width: 80px;">@Ui.Text("RecordId")</th>
+                        <th class="border-top-0">@Ui.Text("Description2")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -148,7 +148,7 @@
                                         <span class="text-muted">(#@k.KullaniciID)</span>
                                     }
                                 </td>
-                                <td><span class="@rozetCss(k.IslemTipi)">@k.IslemTipi</span></td>
+                                <td data-activity-code="@k.IslemTipi"><span class="@rozetCss(k.IslemTipi)" title="@k.IslemTipi">@Ui.Activity(k.IslemTipi)</span></td>
                                 <td class="small text-muted">@(string.IsNullOrEmpty(k.TabloAdi) ? "-" : k.TabloAdi)</td>
                                 <td class="text-center small text-muted">@(k.KayitID.HasValue ? k.KayitID.Value.ToString() : "-")</td>
                                 <td class="small">
@@ -160,7 +160,7 @@
                                                     class="btn btn-outline-secondary btn-sm py-0 px-2 flex-shrink-0 js-log-detay"
                                                     data-log-id="@k.LogID"
                                                     style="font-size:0.72rem;">
-                                                Detay
+                                                @Ui.Text("Details")
                                             </button>
                                         }
                                     </div>
@@ -171,7 +171,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Filtreye uyan kayıt bulunamadı.</td>
+                            <td colspan="6" class="text-center py-5 text-muted">@Ui.Text("NoRecordsMatchTheFilters")</td>
                         </tr>
                     }
                 </tbody>
@@ -183,11 +183,11 @@
             <div class="text-muted small mb-2 mb-md-0">
                 @if (Model.ToplamKayit == 0)
                 {
-                    <text>Kayıt yok.</text>
+                    <text>@Ui.Text("NoRecords")</text>
                 }
                 else
                 {
-                    <text>Toplam @Model.ToplamKayit kayıttan @ilkKayit - @sonKayit arası gösteriliyor.</text>
+                    <text>@Ui.Text("Total") @Model.ToplamKayit @Ui.Text("Records") @ilkKayit - @sonKayit @Ui.Text("Displayed")</text>
                 }
 
                 @*<div class="triad-icon-container">
@@ -219,12 +219,12 @@
                 <div class="ydcu-sayfalama-nav d-flex align-items-center gap-1">
                     @if (Model.Sayfa > 1)
                     {
-                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa - 1)">Önceki</a>
+                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa - 1)">@Ui.Text("Previous2")</a>
                     }
-                    <span class="small text-muted px-2">Sayfa @Model.Sayfa / @Model.ToplamSayfa</span>
+                    <span class="small text-muted px-2">@Ui.Text("Page") @Model.Sayfa / @Model.ToplamSayfa</span>
                     @if (Model.Sayfa < Model.ToplamSayfa)
                     {
-                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa + 1)">Sonraki</a>
+                        <a class="btn btn-outline-secondary btn-sm" href="@sayfaUrl(Model.Sayfa + 1)">@Ui.Text("Next2")</a>
                     }
                 </div>
             }
@@ -243,44 +243,44 @@
                         <polyline points="7 10 12 15 17 10" />
                         <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
-                    Rapor İndir
+                    @Ui.Text("DownloadReport")
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@Ui.Text("Close")"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
 
-                <label class="ydcu-mikro-label">DOSYA FORMATI</label>
+                <label class="ydcu-mikro-label">@Ui.Text("FileFormat")</label>
                 <div class="ydcu-export-formatlar mb-2">
-                    <label class="ydcu-export-kart aktif" title="Excel uyumlu HTML tablo (.xls)">
+                    <label class="ydcu-export-kart aktif" title="@Ui.Text("ExcelCompatibleHtmlTableXls")">
                         <input type="radio" name="exportFormat" value="excel" checked />
                         <svg class="ydcu-export-ikon" viewBox="0 0 24 24">
                             <rect x="3" y="3" width="18" height="18" rx="2" />
                             <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
                         </svg>
                         <span class="ydcu-export-kart-ad">Excel</span>
-                        <span class="ydcu-export-kart-alt">.xls tablo</span>
+                        <span class="ydcu-export-kart-alt">@Ui.Text("XlsTable")</span>
                     </label>
-                    <label class="ydcu-export-kart" title="Markdown tablo sözdizimi (.md)">
+                    <label class="ydcu-export-kart" title="@Ui.Text("MarkdownTableSyntaxMd")">
                         <input type="radio" name="exportFormat" value="markdown" />
                         <svg class="ydcu-export-ikon" viewBox="0 0 24 24">
                             <rect x="3" y="4" width="18" height="16" rx="2" />
                             <path d="M7 14v-5l4 4 4-4v5" />
                         </svg>
                         <span class="ydcu-export-kart-ad">Markdown</span>
-                        <span class="ydcu-export-kart-alt">.md tablo</span>
+                        <span class="ydcu-export-kart-alt">@Ui.Text("MdTable")</span>
                     </label>
-                    <label class="ydcu-export-kart" title="Yazdırma penceresi üzerinden PDF kaydetme">
+                    <label class="ydcu-export-kart" title="@Ui.Text("SaveAsPdfFromThePrintDialog")">
                         <input type="radio" name="exportFormat" value="pdf" />
                         <svg class="ydcu-export-ikon" viewBox="0 0 24 24">
                             <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
                             <path d="M9 17v-6h3a2 2 0 0 1 0 4H9" />
                         </svg>
                         <span class="ydcu-export-kart-ad">PDF</span>
-                        <span class="ydcu-export-kart-alt">Yazdır / Kaydet</span>
+                        <span class="ydcu-export-kart-alt">@Ui.Text("PrintSave")</span>
                     </label>
                 </div>
 
-                <label class="ydcu-mikro-label mt-3">KAYIT LİMİTİ</label>
+                <label class="ydcu-mikro-label mt-3">@Ui.Text("RecordLimit")</label>
                 <div class="ydcu-export-limitler">
                     <label class="ydcu-export-limit aktif">
                         <input type="radio" name="exportLimit" value="50" checked />
@@ -296,7 +296,7 @@
                     </label>
                     <label class="ydcu-export-limit">
                         <input type="radio" name="exportLimit" value="all" />
-                        <span>Tamamı (Mevcut Filtrelenenler)</span>
+                        <span>@Ui.Text("AllCurrentFilteredResults")</span>
                     </label>
                 </div>
 
@@ -309,14 +309,14 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">@Ui.Text("Cancel")</button>
                 <button type="button" class="btn btn-primary btn-sm px-3" id="btnExportBaslat">
                     <svg class="svg-ikon mr-1" viewBox="0 0 24 24" style="width:15px;height:15px;">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="7 10 12 15 17 10" />
                         <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
-                    İndirmeyi Başlat
+                    @Ui.Text("StartDownload")
                 </button>
             </div>
         </div>
@@ -328,36 +328,36 @@
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">İşlem Detayı ve Değer Değişimi</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Kapat"><span aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title">@Ui.Text("ActionDetailsAndValueChanges")</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@Ui.Text("Close")"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
                 <dl class="row small mb-3">
-                    <dt class="col-sm-3 text-muted">Tarih</dt>
+                    <dt class="col-sm-3 text-muted">@Ui.Text("Date")</dt>
                     <dd class="col-sm-9" id="mdTarih"></dd>
-                    <dt class="col-sm-3 text-muted">Kullanıcı</dt>
+                    <dt class="col-sm-3 text-muted">@Ui.Text("User")</dt>
                     <dd class="col-sm-9" id="mdKullanici"></dd>
-                    <dt class="col-sm-3 text-muted">İşlem Tipi</dt>
+                    <dt class="col-sm-3 text-muted">@Ui.Text("ActionType2")</dt>
                     <dd class="col-sm-9" id="mdIslemTipi"></dd>
-                    <dt class="col-sm-3 text-muted">Tablo / Kayıt</dt>
+                    <dt class="col-sm-3 text-muted">@Ui.Text("TableRecord")</dt>
                     <dd class="col-sm-9" id="mdTabloKayit"></dd>
-                    <dt class="col-sm-3 text-muted">Açıklama</dt>
+                    <dt class="col-sm-3 text-muted">@Ui.Text("Description")</dt>
                     <dd class="col-sm-9" id="mdAciklama"></dd>
                 </dl>
                 <div class="row">
                     <div class="col-md-6 mb-2">
-                        <label class="ydcu-mikro-label text-danger">ESKİ DEĞER</label>
+                        <label class="ydcu-mikro-label text-danger">@Ui.Text("OldValue")</label>
                         <pre class="border rounded bg-light p-2 small mb-0" style="max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;" id="mdEskiDeger"></pre>
                     </div>
                     <div class="col-md-6 mb-2">
-                        <label class="ydcu-mikro-label text-success">YENİ DEĞER</label>
+                        <label class="ydcu-mikro-label text-success">@Ui.Text("NewValue")</label>
                         <pre class="border rounded bg-light p-2 small mb-0" style="max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;" id="mdYeniDeger"></pre>
                     </div>
                 </div>
-                <p class="text-muted small mt-2 mb-0">Değerler denetim kaydında saklandığı ham biçimde gösterilir.</p>
+                <p class="text-muted small mt-2 mb-0">@Ui.Text("ValuesAppearAsStoredInTheAuditRecord")</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Kapat</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">@Ui.Text("Close")</button>
             </div>
         </div>
     </div>
@@ -367,7 +367,7 @@
     <script>
         $(function () {
             function bicimle(val) {
-                if (val === null || typeof val === 'undefined' || val === '') { return '(boş)'; }
+                if (val === null || typeof val === 'undefined' || val === '') { return @Html.Raw(Ui.Js("Empty")); }
                 // Ham JSON'u okunabilir kılmaya çalış; olmazsa metni aynen göster.
                 try { return JSON.stringify(JSON.parse(val), null, 2); }
                 catch (e) { return String(val); }
@@ -379,7 +379,7 @@
 
                 App.ajaxGonder('@Url.Action("Detay", "AdminLog")', { id: logId }, $btn, function (res) {
                     if (!res || !res.Basarili) {
-                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : 'Kayıt detayı alınamadı.', 'danger');
+                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : @Html.Raw(Ui.Js("CouldNotLoadTheRecordDetails")), 'danger');
                         return;
                     }
 
@@ -434,7 +434,7 @@
                         // 📌 "Detay" butonu içeren hücreler için metin temizliği:
                         //    Açıklama hücresinde "Detay" buton metni tekrarlanmasın diye
                         //    yalnızca .text()'in ilk satırını (asıl açıklama) koruyoruz.
-                        var metin = $.trim($(this).text());
+                        var metin = $(this).attr("data-activity-code") || $.trim($(this).text());
                         if ($(this).find('.js-log-detay').length > 0) {
                             metin = $.trim($(this).find('span').first().text());
                         }
@@ -491,7 +491,7 @@
                 var dosyaAdiTaban = 'SistemKayitlari_' + zamanDamgasi;
 
                 if (veri.satirlar.length === 0) {
-                    App.bildirimGoster('Dışa aktarılacak kayıt bulunamadı. Filtreyi genişletip tekrar deneyin.', 'warning');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("NoRecordsToExportBroadenTheFilterAnd")), 'warning');
                     return;
                 }
 
@@ -510,9 +510,9 @@
                         }).join('');
 
                         var htmlTablo =
-                            '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+                            '<html lang="@Ui.Language" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
                             '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
-                            '<x:Name>Sistem Kayitlari</x:Name>' +
+                            '<x:Name>@Ui.Text("SystemActivity2")</x:Name>' +
                             '<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>' +
                             '</x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>' +
                             '<body><table border="1">' + trBaslik + trGovde + '</table></body></html>';
@@ -528,7 +528,7 @@
                                 return String(h).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
                             }).join(' | ') + ' |');
                         });
-                        var mdIcerik = '# Sistem Kayıtları Raporu\n\n> Oluşturulma: ' + new Date().toLocaleString('tr-TR') + '\n\n' + mdSatirlar.join('\n') + '\n';
+                        var mdIcerik = @Html.Raw(Ui.Js("SystemActivityReportCreated", "", " ")) + new Date().toLocaleString('tr-TR') + '\n\n' + mdSatirlar.join('\n') + '\n';
                         exportDosyaIndir('\uFEFF' + mdIcerik, dosyaAdiTaban + '.md', 'text/markdown');
 
                     } else if (format === 'pdf') {
@@ -544,10 +544,10 @@
                             }).join('') + '</tr>';
                         }).join('');
 
-                        var sayfaBaslik = 'Sistem Kayıtları Raporu';
+                        var sayfaBaslik = @Html.Raw(Ui.Js("SystemActivityReport"));
 
                         var printPencereHtml =
-                            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + sayfaBaslik + '</title>' +
+                            '<!DOCTYPE html><html lang="@Ui.Language"><head><meta charset="utf-8"><title>' + sayfaBaslik + '</title>' +
                             '<style>' +
                             '*{box-sizing:border-box;margin:0;padding:0;}' +
                             'body{font-family:"Segoe UI",Arial,sans-serif;color:#1e1e1e;padding:24px;font-size:12px;}' +
@@ -565,17 +565,17 @@
                             '}' +
                             '</style></head><body>' +
                             '<div class="rapor-baslik">' +
-                            '  <h1>Sistem Kayıtları Raporu</h1>' +
-                            '  <div class="tarih">Oluşturulma: ' + new Date().toLocaleString('tr-TR') + '</div>' +
+                            '  <h1>@Ui.Text("SystemActivityReport")</h1>' +
+                            '  <div class="tarih">@Ui.Text("Created2") ' + new Date().toLocaleString('tr-TR') + '</div>' +
                             '</div>' +
                             '<table><thead><tr>' + printBaslikHtml + '</tr></thead><tbody>' + printGovdeHtml + '</tbody></table>' +
-                            '<div class="kayit-sayisi">Toplam ' + veri.satirlar.length + ' kayıt gösteriliyor.</div>' +
+                            '<div class="kayit-sayisi">@Ui.Text("Total") ' + veri.satirlar.length + ' @Ui.Text("RecordsDisplayed")</div>' +
                             '<script>window.onload = function () { window.print(); };<\/script>' +
                             '</body></html>';
 
                         var printPencere = window.open('', '_blank', 'width=1100,height=750');
                         if (!printPencere) {
-                            App.bildirimGoster('Pop-up engelleyici yazdırma penceresini açmadı. Lütfen izin verip tekrar deneyin.', 'warning');
+                            App.bildirimGoster(@Html.Raw(Ui.Js("ThePopUpBlockerPreventedThePrintWindow")), 'warning');
                             return;
                         }
                         printPencere.document.write(printPencereHtml);
@@ -584,10 +584,10 @@
 
                     // Vazgeç butonuyla aynı davranış — modalı kapat
                     $('#logExportModal').modal('hide');
-                    App.bildirimGoster('Rapor ' + (format === 'pdf' ? 'yazdırma penceresi açıldı.' : 'indirildi.'), 'success');
+                    App.bildirimGoster((format === 'pdf' ? @Html.Raw(Ui.Js("TheReportPrintWindowOpened")) : @Html.Raw(Ui.Js("ReportDownloaded"))), 'success');
 
                 } catch (err) {
-                    App.bildirimGoster('Dışa aktarma sırasında bir hata oluştu: ' + err.message, 'danger');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("AnErrorOccurredDuringExport", "", " ")) + err.message, 'danger');
                 }
             });
 
@@ -596,12 +596,12 @@
                 var gorunenKayit = $('#logTablosu tbody tr').length;
                 var $durumMetni = $('#exportDurumBilgiMetni');
                 if (gorunenKayit === 0) {
-                    $durumMetni.text('Tablo boş. Dışa aktarılacak kayıt bulunmuyor. Filtreyi genişletip tekrar deneyin.');
+                    $durumMetni.text(@Html.Raw(Ui.Js("TheTableIsEmptyThereAreNoRecords")));
                 } else {
-                    $durumMetni.text('Bu sayfada ' + gorunenKayit + ' kayıt görüntüleniyor. Limit seçiminiz görünen kayıtlara uygulanır; '
+                    $durumMetni.text(@Html.Raw(Ui.Js("ThisPageHas")) + ' ' + gorunenKayit + @Html.Raw(Ui.Js("RecordsDisplayedTheLimitAppliesToTheDisplayed", " ", " "))
                         + ($('input[name="exportLimit"]:checked').val() === 'all'
-                            ? 'tamamı indirilecek.'
-                            : 'en fazla ' + $('input[name="exportLimit"]:checked').val() + ' kayıt işlenecek.'));
+                            ? @Html.Raw(Ui.Js("AllWillBeDownloaded"))
+                            : @Html.Raw(Ui.Js("UpTo")) + ' ' + $('input[name="exportLimit"]:checked').val() + @Html.Raw(Ui.Js("RecordsWillBeProcessed", " ", ""))));
                 }
             });
         });

@@ -1,7 +1,7 @@
 @model OBSbbs.Models.ViewModels.DonemNotlariViewModel
 @using OBSbbs.Ortak
 @{
-    ViewBag.Title = "Notlarım";
+    ViewBag.Title = Ui.Text("MyGrades");
 
     Func<string, string> harfRozetSinifi = (harf) =>
     {
@@ -41,8 +41,8 @@
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik">
-        <h1>Notlarım</h1>
-        <p>Açıklanmış (mühürlenmiş) notlarınızı, dönem ortalamalarınızı ve genel not ortalamanızı buradan takip edebilirsiniz.</p>
+        <h1>@Ui.Text("MyGrades")</h1>
+        <p>@Ui.Text("ViewYourSealedAndPublishedGradesTermGpa")</p>
         @*<a href="@Url.Action("Transkript", "Ogrenci")" class="ydcu-transkript-link">Transkript &#8594;</a>*@
     </div>
 
@@ -50,18 +50,18 @@
     {
         <div class="ydcu-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <p>Henüz açıklanmış notunuz bulunmamaktadır. Notlar, öğretim görevlisi tarafından ilan edildikten sonra bu sayfada görünecektir.</p>
+            <p>@Ui.Text("YouHaveNoPublishedGradesYetGradesWill")</p>
         </div>
     }
     else if (Model.DonemSecilmedi)
     {
         <div class="ydcu-donem-secici">
-            <label for="donemSeciciSelect">Dönem</label>
-            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, "Lütfen dönem seçiniz", new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
+            <label for="donemSeciciSelect">@Ui.Text("Term")</label>
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, Ui.Text("SelectATerm2"), new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
         </div>
         <div class="ydcu-bos-durum">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <p>Notlarınızı görüntülemek için yukarıdan bir dönem seçiniz.</p>
+            <p>@Ui.Text("SelectATermAboveToViewYourGrades")</p>
         </div>
     }
     else
@@ -69,7 +69,7 @@
         <!-- ============ ÜST ÖZET KARTLARI ============ -->
         <div class="ydcu-notlar-ozet-grid">
             <div class="ydcu-notlar-ozet-karti">
-                <span class="ydcu-notlar-ozet-etiket">Güncel GNO</span>
+                <span class="ydcu-notlar-ozet-etiket">@Ui.Text("CurrentCumulativeGpa")</span>
                 @if (Model.Gno.HasValue)
                 {
                     <span class="ydcu-notlar-ozet-deger @gnoRozetSinifi(Model.Gno)">@Model.Gno.Value.ToString("0.00")</span>
@@ -77,11 +77,11 @@
                 else
                 {
                     <span class="ydcu-notlar-ozet-deger ydcu-gno-notr">—</span>
-                    <small class="text-muted d-block">Ortalama henüz hesaplanmadı.</small>
+                    <small class="text-muted d-block">@Ui.Text("TheAverageHasNotBeenCalculatedYet")</small>
                 }
             </div>
             <div class="ydcu-notlar-ozet-karti">
-                <span class="ydcu-notlar-ozet-etiket">Dönem ANO</span>
+                <span class="ydcu-notlar-ozet-etiket">@Ui.Text("TermGpa3")</span>
                 @if (Model.Ano.HasValue)
                 {
                     <span class="ydcu-notlar-ozet-deger">@Model.Ano.Value.ToString("0.00")</span>
@@ -89,15 +89,15 @@
                 else
                 {
                     <span class="ydcu-notlar-ozet-deger ydcu-gno-notr">—</span>
-                    <small class="text-muted d-block">Ortalama henüz hesaplanmadı.</small>
+                    <small class="text-muted d-block">@Ui.Text("TheAverageHasNotBeenCalculatedYet")</small>
                 }
             </div>
             <div class="ydcu-notlar-ozet-karti">
-                <span class="ydcu-notlar-ozet-etiket">Kazanılan Kredi</span>
+                <span class="ydcu-notlar-ozet-etiket">@Ui.Text("CreditsEarned")</span>
                 <span class="ydcu-notlar-ozet-deger">@Model.KazanilanKredi</span>
             </div>
             <div class="ydcu-notlar-ozet-karti">
-                <span class="ydcu-notlar-ozet-etiket">Alınan Ders</span>
+                <span class="ydcu-notlar-ozet-etiket">@Ui.Text("CoursesTaken")</span>
                 <span class="ydcu-notlar-ozet-deger">@(Model.Dersler != null ? Model.Dersler.Count : 0)</span>
             </div>
         </div>
@@ -106,21 +106,21 @@
         {
             <div class="ydcu-uyari-satir">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-                <span>Dönem ortalamanız henüz hesaplanmamıştır.</span>
+                <span>@Ui.Text("YourTermGpaHasNotBeenCalculatedYet")</span>
             </div>
         }
 
         <!-- ============ DÖNEM SEÇİCİ ============ -->
         <div class="ydcu-donem-secici">
-            <label for="donemSeciciSelect">Dönem</label>
-            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, "Lütfen dönem seçiniz", new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
+            <label for="donemSeciciSelect">@Ui.Text("Term")</label>
+            @Html.DropDownList("donemId", (SelectList)ViewBag.DonemSecenekleri, Ui.Text("SelectATerm2"), new { id = "donemSeciciSelect", @class = "form-control form-control-sm" })
         </div>
 
         if (donemdeNotYok)
         {
             <div class="ydcu-bos-durum">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                <p>Bu döneme ait açıklanmış not bulunmamaktadır.</p>
+                <p>@Ui.Text("ThereAreNoPublishedGradesForThisTerm")</p>
             </div>
         }
         else
@@ -130,20 +130,20 @@
                 <table class="table table-sm table-hover ydcu-not-tablosu">
                     <thead>
                         <tr>
-                            <th>Ders Kodu</th>
-                            <th>Ders Adı</th>
-                            <th>Kredi</th>
-                            <th>AKTS</th>
-                            <th>Ham Not</th>
-                            <th>Harf</th>
-                            <th>Katsayı</th>
-                            <th>Durum</th>
+                            <th>@Ui.Text("CourseCode2")</th>
+                            <th>@Ui.Text("CourseName")</th>
+                            <th>@Ui.Text("Credits2")</th>
+                            <th>@Ui.Text("EctsCredits3")</th>
+                            <th>@Ui.Text("RawGrade")</th>
+                            <th>@Ui.Text("LetterGrade2")</th>
+                            <th>@Ui.Text("GradePoints")</th>
+                            <th>@Ui.Text("Status2")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var ders in Model.Dersler)
                         {
-                            string durumMetni = ders.BasariliMi == true ? "Başarılı" : (ders.BasariliMi == false ? "Başarısız" : "Değerlendirilmedi");
+                            string durumMetni = ders.BasariliMi == true ? Ui.Text("Passed") : (ders.BasariliMi == false ? Ui.Text("Failed") : Ui.Text("NotAssessed"));
                             bool kosulluGecti = (ders.Harf == "DC" || ders.Harf == "DD") && ders.BasariliMi == true;
                             <tr class="ydcu-not-satiri @(ders.TekrarEdildi ? "ydcu-tekrar-edilen" : "")" data-secim-id="@ders.SecimID">
                                 <td><strong>@ders.DersKodu</strong></td>
@@ -158,13 +158,13 @@
                                     @if (kosulluGecti)
                                     {
                                         <svg class="svg-ikon ydcu-kosullu-ikon" viewBox="0 0 24 24" data-toggle="tooltip"
-                                             title="Koşullu geçti — genel not ortalamanız 2.00 ve üzerinde olduğu için bu ders başarılı sayılmıştır.">
+                                             title="@Ui.Text("ConditionalPassThisCourseCountsAsPassedBecause")">
                                             <circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" />
                                         </svg>
                                     }
                                     @if (ders.TekrarEdildi)
                                     {
-                                        <span class="ydcu-tekrar-etiket">Tekrar</span>
+                                        <span class="ydcu-tekrar-etiket">@Ui.Text("Repeat")</span>
                                     }
                                 </td>
                             </tr>
@@ -173,10 +173,10 @@
                     <tfoot>
                         <tr class="ydcu-donem-ozet-satiri">
                             <td colspan="8">
-                                <strong>Dönem Özeti:</strong>
-                                ANO: @(Model.Ano.HasValue ? Model.Ano.Value.ToString("0.00") : "—")
-                                &nbsp;|&nbsp; Dönem Kredi/AKTS: @Model.DonemKredi / @Model.DonemAkts
-                                &nbsp;|&nbsp; Kazanılan Kredi/AKTS: @Model.KazanilanKredi / @Model.KazanilanAkts
+                                <strong>@Ui.Text("TermSummary")</strong>
+                                @Ui.Text("TermGpa4") @(Model.Ano.HasValue ? Model.Ano.Value.ToString("0.00") : "—")
+                                @Ui.Text("TermCreditsEctsCredits") @Model.DonemKredi / @Model.DonemAkts
+                                @Ui.Text("EarnedCreditsEctsCredits") @Model.KazanilanKredi / @Model.KazanilanAkts
                             </td>
                         </tr>
                     </tfoot>
@@ -189,24 +189,24 @@
         {
             <div class="ydcu-alttan-bos">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
-                <span>Tekrar alınması gereken dersiniz bulunmamaktadır.</span>
+                <span>@Ui.Text("YouHaveNoCoursesToRetake2")</span>
             </div>
         }
         else
         {
             <div class="ydcu-alttan-bolum">
-                <h2>Tekrar Alınması Gereken Dersler</h2>
-                <p class="ydcu-alttan-ozet">Toplam @alttanDersler.Count ders, @alttanKredi kredi</p>
+                <h2>@Ui.Text("CoursesToRetake")</h2>
+                <p class="ydcu-alttan-ozet">@Ui.Text("Total") @alttanDersler.Count @Ui.Text("Courses4") @alttanKredi @Ui.Text("Credits4")</p>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover ydcu-alttan-tablosu">
                         <thead>
                             <tr>
-                                <th>Ders Kodu</th>
-                                <th>Ders Adı</th>
-                                <th>Kredi</th>
-                                <th>Son Not</th>
-                                <th>Deneme Sayısı</th>
-                                <th>Son Alındığı Dönem</th>
+                                <th>@Ui.Text("CourseCode2")</th>
+                                <th>@Ui.Text("CourseName")</th>
+                                <th>@Ui.Text("Credits2")</th>
+                                <th>@Ui.Text("LatestGrade")</th>
+                                <th>@Ui.Text("Attempts")</th>
+                                <th>@Ui.Text("LastTermTaken2")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -227,7 +227,7 @@
                 @if (kosulluAlttanVarMi)
                 {
                     <div class="ydcu-kosullu-not">
-                        Not: Koşullu geçtiğiniz (DC/DD) dersler, genel not ortalamanız 2.00'ın altına düştüğünde yeniden alınması gereken ders durumuna geçer.
+                        @Ui.Text("CoursesWithAConditionalPassDcDdMust")
                     </div>
                 }
             </div>
@@ -462,14 +462,14 @@
 
                 App.ajaxGonder('@Url.Action("DersDetay", "Ogrenci")', { secimId: secimId }, null, function (res) {
                     if (!res || !res.Basarili) {
-                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : 'Ders detayı alınamadı.', 'danger');
+                        App.bildirimGoster((res && res.Mesaj) ? res.Mesaj : @Html.Raw(Ui.Js("CouldNotLoadTheCourseDetails")), 'danger');
                         return;
                     }
 
                     // 🔴 Tüm alanlar .text() ile yazılır - HAM innerHTML KULLANILMAZ (XSS).
                     $('#ddModalBaslik').text((res.DersKodu || '-') + ' — ' + (res.DersAd || '-'));
                     $('#ddHarf').text(res.Harf || '-').attr('class', $satir.find('.badge').attr('class') || 'badge badge-secondary');
-                    $('#ddMuhurTarihi').text(res.MuhurTarihi ? ('Mühür Tarihi: ' + res.MuhurTarihi) : '');
+                    $('#ddMuhurTarihi').text(res.MuhurTarihi ? (@Html.Raw(Ui.Js("SealDate", "", " ")) + res.MuhurTarihi) : '');
 
                     var $tbody = $('#ddSinavTablosu tbody').empty();
                     var formulParcalari = [];
@@ -502,9 +502,9 @@
                         var hamNotMetni = res.HamBasariNotu !== null && typeof res.HamBasariNotu !== 'undefined'
                             ? Number(res.HamBasariNotu).toFixed(2)
                             : (toplamAgirlikli / 100).toFixed(2);
-                        $('#ddFormul').text('Ham Başarı Notu = (' + formulParcalari.join(' + ') + ') / 100 = ' + hamNotMetni);
+                        $('#ddFormul').text(@Html.Raw(Ui.Js("RawGrade2")) + formulParcalari.join(' + ') + ') / 100 = ' + hamNotMetni);
                     } else {
-                        $('#ddFormul').text('Bu ders için henüz puan girilmemiştir.');
+                        $('#ddFormul').text(@Html.Raw(Ui.Js("NoMarksHaveBeenEnteredForThisCourse")));
                     }
 
                     $('#dersDetayModal').modal('show');

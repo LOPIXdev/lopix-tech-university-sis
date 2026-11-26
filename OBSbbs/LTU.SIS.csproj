@@ -165,6 +165,10 @@
     <Compile Include="Controllers\HataController.cs" />
     <Compile Include="Controllers\HesapController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\LanguageController.cs" />
+    <Compile Include="Helpers\GradeScoreBinder.cs" />
+    <Compile Include="Localization\Ui.cs" />
+    <Compile Include="Localization\UiAnnotations.cs" />
     <Compile Include="Controllers\NotGirisController.cs" />
     <Compile Include="Controllers\OgrenciController.cs" />
     <Compile Include="Controllers\OgrenciDersController.cs" />
@@ -593,6 +597,8 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Shared\_LanguageSelector.cshtml" />
+    <Content Include="Content\language.css" />
     <Content Include="Views\Shared\_NavbarPartial.cshtml" />
     <Content Include="Views\Shared\_MesajPartial.cshtml" />
     <Content Include="Views\Shared\_OnayModal.cshtml" />
@@ -747,6 +753,10 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="Scripts\index.d.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\Strings.resx" />
+    <EmbeddedResource Include="Localization\Strings.tr.resx" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

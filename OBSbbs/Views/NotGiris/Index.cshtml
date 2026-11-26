@@ -3,14 +3,14 @@
 @using Newtonsoft.Json
 @model OBSbbs.Models.ViewModels.NotGirisViewModel
 @{
-    ViewBag.Title = "Not Girişi";
+    ViewBag.Title = Ui.Text("GradeEntry");
 
     bool bilesenYok = Model.Sinavlar == null || !Model.Sinavlar.Any();
     bool ogrenciYok = Model.Satirlar == null || !Model.Satirlar.Any();
 
     string bilesenOzeti = bilesenYok
-        ? "Tanımlı bileşen yok"
-        : string.Join(" · ", Model.Sinavlar.Select(s => $"{s.SinavTipiAd} %{s.AgirlikYuzdesi}")) + $" · Toplam %{Model.AgirlikToplami}";
+        ? Ui.Text("NoComponentsDefined")
+        : string.Join(" · ", Model.Sinavlar.Select(s => $"{s.SinavTipiAd} %{s.AgirlikYuzdesi}")) + Ui.Format("Total0", Model.AgirlikToplami);
 
     string agirlikHaritasiJson = JsonConvert.SerializeObject(
         Model.Sinavlar.ToDictionary(s => s.SinavID.ToString(CultureInfo.InvariantCulture), s => (int)s.AgirlikYuzdesi));
@@ -30,18 +30,18 @@
 <div class="container-fluid">
 
     <div class="ydcu-sayfa-baslik-satir">
-        <h1>Not Girişi</h1>
+        <h1>@Ui.Text("GradeEntry")</h1>
         <div class="d-flex" style="gap:.6rem;">
             @if (muhurleBtnGosterilsinMi)
             {
                 <button type="button" class="btn btn-danger" id="muhurleAcBtn" data-ders-id="@Model.DersID">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                    <span>Mühürle ve İlan Et</span>
+                    <span>@Ui.Text("SealAndPublish")</span>
                 </button>
             }
             <a href="@Url.Action("Derslerim", "NotGiris")" class="btn btn-outline-secondary">
                 <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
-                <span>Derslerime Dön</span>
+                <span>@Ui.Text("BackToMyCourses")</span>
             </a>
         </div>
     </div>
@@ -53,9 +53,9 @@
             <span>@Model.DersKodu - @Model.DersAd</span>
         </div>
         <div class="ydcu-ders-serit-body">
-            <div><span>Dönem</span><strong>@Model.DonemAd</strong></div>
-            <div><span>Onaylı Öğrenci</span><strong>@(Model.Satirlar?.Count ?? 0)</strong></div>
-            <div class="ydcu-bilesen-ozet-kutu"><span>Bileşen Özeti</span><strong>@bilesenOzeti</strong></div>
+            <div><span>@Ui.Text("Term")</span><strong>@Model.DonemAd</strong></div>
+            <div><span>@Ui.Text("ApprovedStudents2")</span><strong>@(Model.Satirlar?.Count ?? 0)</strong></div>
+            <div class="ydcu-bilesen-ozet-kutu"><span>@Ui.Text("ComponentSummary")</span><strong>@bilesenOzeti</strong></div>
         </div>
     </div>
 
@@ -65,14 +65,14 @@
         <div class="ydcu-uyari-panel muhurlu mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
             <div>
-                <strong>MÜHÜRLÜ</strong> — Bu dersin notları mühürlenmiştir ve öğrenciler tarafından görülebilir. Değişiklik için Admin ile iletişime geçin.
+                <strong>@Ui.Text("Sealed3")</strong> @Ui.Text("TheseGradesAreSealedAndVisibleToStudents")
                 @if (Model.MuhurTarihi.HasValue)
                 {
-                    <span> Mühür tarihi: <strong>@Model.MuhurTarihi.Value.ToString("dd.MM.yyyy HH:mm")</strong>.</span>
+                    <span> @Ui.Text("SealDate2") <strong>@Model.MuhurTarihi.Value.ToString("dd.MM.yyyy HH:mm")</strong>.</span>
                 }
                 @if (!string.IsNullOrEmpty(Model.MuhurleyenAdSoyad))
                 {
-                    <span> Mühürleyen: <strong>@Model.MuhurleyenAdSoyad</strong>.</span>
+                    <span> @Ui.Text("SealedBy") <strong>@Model.MuhurleyenAdSoyad</strong>.</span>
                 }
             </div>
         </div>
@@ -82,7 +82,7 @@
         <!-- ============ TASLAK BİLGİ BANDI (ZORUNLU) ============ -->
         <div class="ydcu-uyari-panel info mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v.01" /><path d="M11 11h1v5h1" /></svg>
-            <div>Bu ekranda girdiğiniz notlar <strong>TASLAK</strong> olarak kaydedilir ve öğrenciler tarafından görülmez. Notların öğrencilere ilan edilmesi için mühürleme işlemi gerekir.</div>
+            <div>@Ui.Text("TheGradesEnteredOnThisScreenAreSaved") <strong>@Ui.Text("Draft")</strong> @Ui.Text("AndAreHiddenFromStudentsUntilYouSeal")</div>
         </div>
     }
 
@@ -90,7 +90,7 @@
     {
         <div class="ydcu-uyari-panel @(kapaliDanger ? "danger" : "warning") mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-            <div>@Model.KapanmaMesaji</div>
+            <div>@Ui.Message(Model.KapanmaMesaji)</div>
         </div>
     }
 
@@ -98,19 +98,19 @@
     {
         <div class="ydcu-uyari-panel warning mb-3">
             <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" /></svg>
-            <div>Bu dersin sınav bileşeni ağırlıkları toplamı 100 değil (%@Model.AgirlikToplami). Not girişi yapılabilir ancak hesaplama doğru olmayacaktır.</div>
+            <div>@Ui.Text("TheAssessmentComponentWeightsForThisCourseDo")@Model.AgirlikToplami@Ui.Text("YouCanEnterGradesButTheCalculationWill")</div>
         </div>
     }
 
     <!-- ============ MATRİS TABLOSU / BOŞ DURUM ============ -->
     <div class="card">
         <div class="card-header ydcu-not-tablo-header">
-            <span>Öğrenci Notları</span>
+            <span>@Ui.Text("StudentGrades")</span>
             @if (kaydetGosterilsinMi)
             {
                 <button type="button" class="btn btn-primary btn-sm" id="kaydetBtn" data-ders-id="@Model.DersID">
                     <svg class="svg-ikon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
-                    <span>Notları Kaydet</span>
+                    <span>@Ui.Text("SaveGrades")</span>
                 </button>
             }
         </div>
@@ -118,13 +118,13 @@
             @if (bilesenYok)
             {
                 <div class="text-center text-muted py-5 px-3">
-                    @(string.IsNullOrEmpty(Model.KapanmaMesaji) ? "Bu ders için değerlendirme bileşenleri henüz tanımlanmamış." : Model.KapanmaMesaji)
+                    @(string.IsNullOrEmpty(Model.KapanmaMesaji) ? Ui.Text("AssessmentComponentsHaveNotBeenDefinedForThis") : Ui.Message(Model.KapanmaMesaji))
                 </div>
             }
             else if (ogrenciYok)
             {
                 <div class="text-center text-muted py-5 px-3">
-                    Bu dersi onaylanmış olarak seçen öğrenci bulunmamaktadır. Öğrenciler danışman onayından geçtikten sonra bu listede görünecektir.
+                    @Ui.Text("NoStudentsHaveBeenApprovedForThisCourse")
                 </div>
             }
             else
@@ -134,22 +134,22 @@
                         <thead>
                             <tr>
                                 <th style="width:40px;">#</th>
-                                <th>Öğrenci No</th>
-                                <th>Ad Soyad</th>
+                                <th>@Ui.Text("StudentNo")</th>
+                                <th>@Ui.Text("FullName2")</th>
                                 @foreach (var sinav in Model.Sinavlar)
                                 {
                                     <th class="text-center">@sinav.SinavTipiAd<br /><small class="text-muted">(%@sinav.AgirlikYuzdesi)</small></th>
                                 }
                                 @if (Model.DersMuhurluMu)
                                 {
-                                    <th class="text-center">Ham Not</th>
-                                    <th class="text-center">Harf</th>
+                                    <th class="text-center">@Ui.Text("RawGrade")</th>
+                                    <th class="text-center">@Ui.Text("LetterGrade2")</th>
                                 }
                                 else
                                 {
-                                    <th class="text-center">Ham Başarı<br /><small class="text-muted">(önizleme)</small></th>
+                                    <th class="text-center">@Ui.Text("RawGrade3")<br /><small class="text-muted">@Ui.Text("Preview")</small></th>
                                 }
-                                <th class="text-center">Durum</th>
+                                <th class="text-center">@Ui.Text("Status2")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -182,15 +182,15 @@
                                     else
                                     {
                                         <td class="text-center">
-                                            <span class="ydcu-onizleme-deger">—</span> <small class="text-muted">önizleme</small>
+                                            <span class="ydcu-onizleme-deger">—</span> <small class="text-muted">@Ui.Text("Preview2")</small>
                                         </td>
                                     }
                                     <td class="text-center">
                                         @if (satir.MuhurluMu)
                                         {
-                                            <span class="ydcu-rozet ydcu-rozet-gri" title="Bu öğrencinin notu mühürlenmiştir, değiştirilemez.">
+                                            <span class="ydcu-rozet ydcu-rozet-gri" title="@Ui.Text("ThisStudentSGradeIsSealedAndCannot")">
                                                 <svg class="svg-ikon" viewBox="0 0 24 24" style="width:12px;height:12px;"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                                                Mühürlü
+                                                @Ui.Text("Sealed")
                                             </span>
                                         }
                                         else
@@ -490,7 +490,7 @@
             // ---- Sayfadan ayrılma uyarısı ----
             window.onbeforeunload = function () {
                 if (sayfaKirliMi) {
-                    return 'Kaydedilmemiş not değişiklikleriniz var. Sayfadan ayrılmak istediğinize emin misiniz?';
+                    return @Html.Raw(Ui.Js("YouHaveUnsavedGradeChangesLeaveThisPage"));
                 }
             };
 
@@ -520,12 +520,12 @@
                 });
 
                 if (gecersizVar) {
-                    App.bildirimGoster('Geçersiz puan değerleri var (0-100 aralığı dışında). Lütfen düzeltip tekrar deneyin.', 'danger');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("SomeScoresAreOutsideTheValidRangeOf")), 'danger');
                     return;
                 }
 
                 if (degisenler.length === 0) {
-                    App.bildirimGoster('Değişiklik yapılmadı.', 'info');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("NoChangesMade")), 'info');
                     return;
                 }
 
@@ -591,13 +591,13 @@
                         });
                     })
                     .fail(function () {
-                        App.bildirimGoster('Resmi not verileri yüklenirken bir hata oluştu.', 'warning');
+                        App.bildirimGoster(@Html.Raw(Ui.Js("AnErrorOccurredWhileLoadingTheOfficialGrades")), 'warning');
                     });
             }
 
             // ---- Mühür ön izleme modalını doldurur ----
             function muhurOnizlemeDoldur(veri) {
-                $('#muhurOnizlemeBaslik').text('Mühürleme Önizlemesi — ' + veri.DersKodu);
+                $('#muhurOnizlemeBaslik').text(@Html.Raw(Ui.Js("SealPreview", "", " ")) + veri.DersKodu);
                 $('#muhurOzetToplam').text(veri.ToplamOgrenci);
                 $('#muhurOzetEksik').text(veri.EksikPuanliOgrenciSayisi);
                 $('#muhurOzetHicPuan').text(veri.HicPuanYokSayisi);
@@ -625,7 +625,7 @@
 
                 if (engeller.length > 0) {
                     var $engelKutu = $('<div></div>').addClass('ydcu-muhur-engel-liste engel')
-                        .append($('<strong></strong>').text('Mühürleme engellendi:'));
+                        .append($('<strong></strong>').text(@Html.Raw(Ui.Js("SealingBlocked"))));
                     var $ul = $('<ul></ul>');
                     $.each(engeller, function (i, e) { $ul.append($('<li></li>').text(e)); });
                     $engelKutu.append($ul);
@@ -634,7 +634,7 @@
 
                 if (uyarilar.length > 0) {
                     var $uyariKutu = $('<div></div>').addClass('ydcu-muhur-engel-liste uyari')
-                        .append($('<strong></strong>').text('Uyarılar:'));
+                        .append($('<strong></strong>').text(@Html.Raw(Ui.Js("Warnings"))));
                     var $ul2 = $('<ul></ul>');
                     $.each(uyarilar, function (i, e) { $ul2.append($('<li></li>').text(e.replace('UYARI: ', ''))); });
                     $uyariKutu.append($ul2);
@@ -659,11 +659,11 @@
 
                     var $durumTd = $('<td></td>');
                     if (s.EksikPuanVar) {
-                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text('Bazı puanlar girilmemiş, 0 kabul edilecek'));
+                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text(@Html.Raw(Ui.Js("SomeScoresAreMissingAndWillCountAs"))));
                     } else if (s.HicPuanYok) {
-                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text('GR - hiç puan girilmemiş'));
+                        $durumTd.append($('<span></span>').addClass('ydcu-rozet ydcu-rozet-gri').text(@Html.Raw(Ui.Js("GrNoScoresEntered"))));
                     } else {
-                        $durumTd.append($('<span></span>').text('Tamam'));
+                        $durumTd.append($('<span></span>').text(@Html.Raw(Ui.Js("Ok"))));
                     }
                     $tr.append($durumTd);
 
@@ -692,7 +692,7 @@
             // ---- [Mühürle ve İlan Et] üst buton: önizlemeyi açar ----
             $('#muhurleAcBtn').on('click', function () {
                 if (sayfaKirliMi) {
-                    App.bildirimGoster('Önce notları kaydedin, sonra mühürleyin.', 'warning');
+                    App.bildirimGoster(@Html.Raw(Ui.Js("SaveYourGradesBeforeSealing")), 'warning');
                     return;
                 }
 
@@ -717,7 +717,7 @@
                         $('#muhurOnizlemeIcerik').show();
                     })
                     .fail(function () {
-                        App.bildirimGoster('Mühür önizlemesi yüklenirken bir hata oluştu.', 'danger');
+                        App.bildirimGoster(@Html.Raw(Ui.Js("AnErrorOccurredWhileLoadingTheSealPreview")), 'danger');
                         $('#muhurOnizlemeModal').modal('hide');
                     });
             });
@@ -729,8 +729,8 @@
                 var eksikPuanOnaylandi = $('#muhurEksikPuanOnayKutusu').is(':checked');
 
                 App.onayModal(
-                    'Mühürleme Onayı',
-                    '@Model.DersKodu dersinin notlarını mühürlemek üzeresiniz. Bu işlem geri alınamaz. Devam edilsin mi?',
+                    @Html.Raw(Ui.Js("ConfirmSealAndPublish")),
+                    @Html.Raw(HttpUtility.JavaScriptStringEncode(Ui.Format("SealAndPublishGradesFor0ThisAction", Model.DersKodu), true)),
                     function () {
                         muhurGonderiliyor = true;
                         var $btn = $('#muhurleBtn');
