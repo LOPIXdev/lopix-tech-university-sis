@@ -11,10 +11,31 @@ What began as a course registration assignment during my six-week software engin
 Beyond the academic system, I developed **YEDA, YAZA and YORA** to address three problems I met along the way: understanding system behavior, experimenting with controlled configuration changes and investigating concurrent workloads.
 
 <p align="center">
-  <a href="ltu-docs/media/originals/desktop/hero-admin.png"><img src="ltu-docs/media/originals/desktop/hero-admin.png" width="32%" alt="Administrator dashboard with summary counts, quick setup actions and a chart of students by faculty"></a>
-  <a href="ltu-docs/media/originals/desktop/hero-student.png"><img src="ltu-docs/media/originals/desktop/hero-student.png" width="32%" alt="Student dashboard with GPA, credit load, graduation progress, pending approvals and an academic calendar"></a>
-  <a href="ltu-docs/media/originals/desktop/hero-instructor.png"><img src="ltu-docs/media/originals/desktop/hero-instructor.png" width="32%" alt="Instructor dashboard with advisees, pending approvals, active course load and grade publishing rate"></a>
-  <br><sub><b>Administrator</b> · <b>Student</b> · <b>Instructor / Advisor</b> (left to right)<br>The original application, desktop view: three academic roles in one connected system.<br> Some labels and sample records are in Turkish because the interface supports both languages.</sub>
+  <a href="ltu-docs/media/originals/desktop/hero-admin.png">
+    <img src="ltu-docs/media/originals/desktop/hero-admin.png" width="95%" alt="Administrator dashboard">
+  </a>
+  <br>
+  <sub><b>Administrator Dashboard</b></sub>
+</p>
+
+<p align="center">
+  <a href="ltu-docs/media/originals/desktop/hero-student.png">
+    <img src="ltu-docs/media/originals/desktop/hero-student.png" width="95%" alt="Student dashboard">
+  </a>
+  <br>
+  <sub><b>Student Dashboard</b></sub>
+</p>
+
+<p align="center">
+  <a href="ltu-docs/media/originals/desktop/hero-instructor.png">
+    <img src="ltu-docs/media/originals/desktop/hero-instructor.png" width="95%" alt="Instructor and advisor dashboard">
+  </a>
+  <br>
+  <sub><b>Instructor / Advisor Dashboard</b></sub>
+</p>
+
+<p align="center">
+  <sub>Three academic roles in one connected system, with English and Turkish interface support.</sub>
 </p>
 
 <p align="center">
@@ -45,9 +66,19 @@ The system is organized around academic relationships: faculties and departments
 A course request has to pass more than form validation. The selection window must be open, the student eligible, the credit load within the limit, the timetable free of conflicts and the section's capacity not yet used up. The request then waits for the student's advisor, who approves or rejects it, and that decision becomes part of the student's academic state. Repeat-course rules apply too, which is why the advisor panel flags a retake.
 
 <p align="center">
-  <a href="ltu-docs/media/originals/desktop/academic-course-selection.png"><img src="ltu-docs/media/originals/desktop/academic-course-selection.png" width="49%" alt="Student course selection list with course code, name, credits, capacity, day and time, and a Select or Added state for each course"></a>
-  <a href="ltu-docs/media/originals/desktop/academic-advisor-approval.png"><img src="ltu-docs/media/originals/desktop/academic-advisor-approval.png" width="49%" alt="Advisor course approval panel with pending credits, a retake flag and approve and reject buttons for each request"></a>
-  <br><sub>Left: student course selection with capacity, schedule and per-course actions. Right: advisor review of pending requests.<br>Two separate captures, not one continuous session.</sub>
+  <a href="ltu-docs/media/originals/desktop/academic-course-selection.png">
+    <img src="ltu-docs/media/originals/desktop/academic-course-selection.png" width="95%" alt="Student course selection interface">
+  </a>
+  <br>
+  <sub><b>Student — Course Selection</b><br>Course availability, capacity, credits and timetable information.</sub>
+</p>
+
+<p align="center">
+  <a href="ltu-docs/media/originals/desktop/academic-advisor-approval.png">
+    <img src="ltu-docs/media/originals/desktop/academic-advisor-approval.png" width="95%" alt="Advisor course approval panel">
+  </a>
+  <br>
+  <sub><b>Instructor / Advisor — Course Approval</b><br>Pending requests, credit summaries and approval decisions.</sub>
 </p>
 
 ### Grade integrity and academic records
