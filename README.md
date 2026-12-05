@@ -60,9 +60,19 @@ Grading follows one rule that came out of those conversations with academic staf
 - **Authorized reopening.** Only an administrator can reopen a sealed course, and the dialog asks for a written reason that the audit record keeps.
 
 <p align="center">
-  <a href="ltu-docs/media/originals/desktop/academic-grade-draft.png"><img src="ltu-docs/media/originals/desktop/academic-grade-draft.png" width="49%" alt="Instructor grade entry screen with a draft notice, midterm and final inputs, a raw grade preview and a Seal and Publish button"></a>
-  <a href="ltu-docs/media/originals/desktop/academic-grade-reopening.png"><img src="ltu-docs/media/originals/desktop/academic-grade-reopening.png" width="49%" alt="Administrator grade management list with a dialog asking for a reason before unsealing a published course"></a>
-  <br><sub>Left: instructor grade entry with draft marks and the Seal and Publish action; nothing is sealed in this capture. Right: the administrator's unseal dialog, which asks for a reason. It shows the available control, not a completed reopening.</sub>
+  <a href="ltu-docs/media/originals/desktop/academic-grade-draft.png">
+    <img src="ltu-docs/media/originals/desktop/academic-grade-draft.png" width="95%" alt="Instructor grade entry with weighted assessments, draft marks and grade publication controls">
+  </a>
+  <br>
+  <sub><b>Instructor — Grade Entry & Publication</b><br>Draft marks, weighted assessments and the Seal and Publish action.</sub>
+</p>
+
+<p align="center">
+  <a href="ltu-docs/media/originals/desktop/academic-grade-reopening.png">
+    <img src="ltu-docs/media/originals/desktop/academic-grade-reopening.png" width="95%" alt="Administrator grade management with an authorized reopening dialog">
+  </a>
+  <br>
+  <sub><b>Administrator — Authorized Grade Reopening</b><br>The reopening dialog requires a written justification before a sealed course can be reopened.</sub>
 </p>
 
 <details>
@@ -141,23 +151,27 @@ YORA measures a controlled shadow workload, not production HTTP throughput. Targ
 The application is a layered ASP.NET MVC system. Role-specific Razor views talk to controllers and authorization filters, C# domain services implement the academic rules and transactional operations, and Entity Framework maps a database-first SQL Server model. Audit records and the engineering tools extend these paths without replacing the deterministic business logic.
 
 ```mermaid
-flowchart TD
-    subgraph APP["Original application"]
-        UI["Razor views<br/>desktop and mobile layouts, jQuery/AJAX"]
-        MVC["MVC controllers<br/>authorization filters"]
-        SVC["Domain services<br/>academic rules, transactions"]
-        EF["Entity Framework 6<br/>database-first model"]
-        DB[("SQL Server<br/>academic model")]
-        AUD["Audit, error logging<br/>and request telemetry"]
+flowchart LR
+    subgraph APP["Core Academic System"]
+        UI["Razor UI<br/>Desktop / Mobile"]
+        MVC["MVC Controllers<br/>Authorization"]
+        SVC["Domain Services<br/>Rules / Transactions"]
+        EF["Entity Framework 6"]
+        DB[("SQL Server")]
+
+        UI --> MVC --> SVC --> EF --> DB
     end
-    subgraph TOOLS["Engineering modules"]
-        YEDA["YEDA<br/>context and retrieval"]
-        YAZA["YAZA<br/>bounded configuration proposals"]
-        YORA["YORA<br/>workload runner"]
-        SH[("Shadow tables<br/>in SQL Server")]
-        REP["Live telemetry<br/>and reports"]
+
+    subgraph TOOLS["Engineering Modules"]
+        YEDA["YEDA<br/>Context & Retrieval"]
+        YAZA["YAZA<br/>Configuration Control"]
+        YORA["YORA<br/>Workload Analysis"]
     end
-    UI --> MVC --> SVC --> EF --> DB
+
+    AUD["Audit & Telemetry"]
+    SH[("Shadow Tables")]
+    REP["Live Reports"]
+
     MVC --> AUD
     SVC --> AUD
     AUD --> YEDA
