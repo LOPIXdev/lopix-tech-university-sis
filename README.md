@@ -130,6 +130,19 @@ Students follow their course selections, credit load and approval states, instru
   <a href="ltu-docs/media/originals/mobile/mobile-instructor-dashboard.png"><img src="ltu-docs/media/originals/mobile/mobile-instructor-dashboard.png" width="32%" alt="Instructor mobile dashboard with pending advisor approvals, advisees, course load and grade publishing rate"></a>
   <br><sub><b>Administrator</b> · <b>Student</b> · <b>Instructor / Advisor</b> (left to right)<br>The original application on a phone, with a dedicated session for each academic role. </sub>
 </p>
+<p align="center">
+  <a href="ltu-docs/media/originals/mobile/mobile-admin-student-management.png">
+    <img src="ltu-docs/media/originals/mobile/mobile-admin-student-management.png" width="32%" alt="Mobile student management with filters, student records and administrative controls">
+  </a>
+  <a href="ltu-docs/media/originals/mobile/mobile-admin-course-catalog.png">
+    <img src="ltu-docs/media/originals/mobile/mobile-admin-course-catalog.png" width="32%" alt="Mobile course catalog showing business rule BR-11 preventing course deactivation while approved students exist">
+  </a>
+  <a href="ltu-docs/media/originals/mobile/mobile-admin-student-analytics.png">
+    <img src="ltu-docs/media/originals/mobile/mobile-admin-student-analytics.png" width="32%" alt="Mobile academic analytics showing interactive GPA trends and course outcome distribution">
+  </a>
+  <br>
+  <sub><b>Student Management · Business Rule Enforcement · Academic Analytics</b><br>Administrative workflows, validation feedback and interactive academic charts adapted for mobile use.</sub>
+</p>
 
 YORA has a mobile interface of a different kind, a remote controller for its desktop operations center. It is covered under [Beyond the SIS](#beyond-the-sis) and is not a fourth academic role.
 
