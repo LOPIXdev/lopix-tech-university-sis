@@ -298,20 +298,6 @@ The two applications share no database, API or authentication session. The showc
 
 The original application and its source remain private. A technical walkthrough may be possible on request, subject to permission and to the environment being available.
 
-<!--
-Activation notes for the owner (not rendered):
-- Add a demo link, contact link, walkthrough or presentation link only once a real, authorized destination exists.
-- Planned companion documents, to be linked individually when the approved files exist.
-  Grouped by topic:
-  academic workflows: docs/academic-system.md, docs/case-studies/academic-workflows.md, docs/case-studies/concurrent-enrollment.md
-  mobile experience:  docs/mobile-experience.md (candidate home for the additional mobile workflow captures)
-  architecture:       docs/architecture.md
-  database design:    docs/database-design.md
-  engineering modules: docs/modules/yeda.md, docs/modules/yaza.md, docs/modules/yora.md
-  development history: docs/engineering-journey.md
-  validation:         docs/validation.md, docs/evidence/, docs/presentation/ltu-sis-presentation-en.pdf
--->
-
 ---
 
 *LTU SIS began as an internship engineering project and was later adapted for the LOPIX portfolio. LOPIX Tech University is a fictional institutional identity; this project does not represent an operating university or claim an institutional production deployment.*

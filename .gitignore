@@ -362,3 +362,51 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 .aider*
+
+# ---------------------------------------------------------------------------
+# LTU SIS: private development artifacts and local-only material
+# These rules only prevent accidental tracking. They do not untrack files that
+# are already tracked and they do not remove anything from Git history.
+# ---------------------------------------------------------------------------
+
+# Local AI-agent workspaces, agent instructions and session records
+/.claude/
+/.codex/
+/CLAUDE*.md
+/claude_history.md
+/claudess/
+
+# Local secret and configuration overrides (never commit real credentials)
+*.local.config
+.env
+.env.*
+!.env.example
+
+# Generated YORA run reports (the report services write them at runtime)
+/OBSbbs/Yora/App_Data/Raporlar/
+
+# Database backups and data exports
+/fxb6fulldatabackupbeforedatas
+/fxlschemaanddatawithouttestdatasfull.sql
+*.bak
+*.bacpac
+
+# Local binary utilities and tool downloads
+/cloudflared*.exe
+/vscode_cli*.zip
+
+# Private audits, plans and screenshot working sets
+/AUDIT_PHASE1_REPORT.md
+/Guide-REV/
+/ltu-docs/LTU_MASTER_HANDBOOK.md
+/ltu-docs/planning/
+/ltu-docs/demo-reference/
+/ltu-docs/temp-old/
+/ltu-docs/logos/
+/LTU_SIS_*AUDIT*.md
+/LTU_SIS_CLEAN0*.md
+/LTU_SIS_PRECOMMIT*.md
+
+# Owner working sets kept locally (README media preparation, Notion exports)
+/ltu-docs/media/output/
+/notion-docs/
