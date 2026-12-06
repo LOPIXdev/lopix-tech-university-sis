@@ -186,7 +186,7 @@ YORA runs bounded, in-process concurrent scenarios against SQL shadow tables to 
 
 A dedicated mobile remote lets an operator adjust the workload from a phone while watching that desktop dashboard.
 
-<p align="center"><img src="ltu-docs/media/originals/videos/yora-mobile-remote.gif" width="86%" alt="Recording of the YORA mobile remote controlling the desktop operations dashboard"><br><sub>The mobile remote controlling the simulated workload while the desktop dashboard responds. </sub></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/c4d53bd8-ac11-4324-8332-ceb8f153d01c" width="86%" alt="Recording of the YORA mobile remote controlling the desktop operations dashboard"><br><sub>The mobile remote controlling the simulated workload while the desktop dashboard responds. </sub></p>
 
 YORA measures a controlled shadow workload, not production HTTP throughput. Target user counts and operation rates are simulation settings and readings, not production traffic. The shadow model and scenario coverage differ from the normal academic execution paths, so a run does not certify those paths, and recorded runs have surfaced validity and database-comparison warnings. The report states these limits next to the numbers.
 
