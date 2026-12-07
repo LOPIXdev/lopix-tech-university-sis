@@ -65,20 +65,23 @@ The system is organized around academic relationships: faculties and departments
 
 A course request has to pass more than form validation. The selection window must be open, the student eligible, the credit load within the limit, the timetable free of conflicts and the section's capacity not yet used up. The request then waits for the student's advisor, who approves or rejects it, and that decision becomes part of the student's academic state. Repeat-course rules apply too, which is why the advisor panel flags a retake.
 
+<img width="1912" height="925" alt="image (53) (1)" src="https://github.com/user-attachments/assets/161f1d2d-ffe7-42d6-8b0a-d2bacdce8f45" />
+
 <p align="center">
   <a href="ltu-docs/media/originals/desktop/academic-course-selection.png">
-    <img src="ltu-docs/media/originals/desktop/academic-course-selection.png" width="95%" alt="Student course selection interface">
+    <img src="https://github.com/user-attachments/assets/deaa70ea-36b3-4ab3-968c-eccb8fbc8e73" width="95%" alt="Student course selection interface">
   </a>
   <br>
-  <sub><b>Student — Course Selection</b><br>Course availability, capacity, credits and timetable information.</sub>
+  <sub><b>Admin — Student Details</b>
+</sub>
 </p>
 
 <p align="center">
   <a href="ltu-docs/media/originals/desktop/academic-advisor-approval.png">
-    <img src="ltu-docs/media/originals/desktop/academic-advisor-approval.png" width="95%" alt="Advisor course approval panel">
+    <img src="https://github.com/user-attachments/assets/161f1d2d-ffe7-42d6-8b0a-d2bacdce8f45" width="95%" alt="Advisor course approval panel">
   </a>
   <br>
-  <sub><b>Instructor / Advisor — Course Approval</b><br>Pending requests, credit summaries and approval decisions.</sub>
+  <sub><b>Admin - Instructor Details</b></sub>
 </p>
 
 ### Grade integrity and academic records
