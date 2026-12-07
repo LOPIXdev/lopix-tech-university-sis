@@ -11,6 +11,34 @@ What began as a course registration assignment during my six-week software engin
 Beyond the academic system, I developed **YEDA, YAZA and YORA** to address three problems I met along the way: understanding system behavior, experimenting with controlled configuration changes and investigating concurrent workloads.
 
 <p align="center">
+  <a href="https://projects.lopix.dev/live/ltusis-demo/">
+    <img src="https://img.shields.io/badge/INTERACTIVE_LIVE_DEMO-Explore-991B1B?style=for-the-badge" alt="Interactive Live Demo">
+  </a>
+  <a href="#engineering-documentation">
+    <img src="https://img.shields.io/badge/ENGINEERING_DOCUMENTATION-Read-334155?style=for-the-badge" alt="Engineering Documentation">
+  </a>
+  <a href="https://github.com/LOPIXdev/lopix-tech-university-sis-demo">
+    <img src="https://img.shields.io/badge/DEMO_REPOSITORY-GitHub-24292F?style=for-the-badge&logo=github" alt="Demo Repository">
+  </a>
+</p>
+
+## Engineering Documentation
+
+Throughout my internship and subsequent development, I maintained a detailed engineering archive in Notion, documenting not only the final system but also the process behind it.
+
+The archive includes foundational learning, technical research, development planning, architectural decisions, implementation steps, failed attempts, debugging, refactoring, and validation records.
+
+Three development documents are available in English, while the original technical learning archive is preserved in Turkish.
+
+| Document | Content | Language |
+| --- | --- | --- |
+| [Implementation & Progress Records](ltu-docs/media/notion-docs/implementation-progress.en.md) | Detailed implementation history, source code excerpts, database changes, debugging, regression checks, and YORA simulation reports. | English |
+| [Original Technical Learning Archive](ltu-docs/media/notion-docs/education-notes-TR-original.md) | The original collection of technical learning notes, research, practical exercises, code examples, and concept explanations. | Turkish (Original) |
+| [Daily Planning & Development Schedule](ltu-docs/media/notion-docs/daily-planning-and-schedule.en.md) | Phase-by-phase development planning, technical tasks, business rules, checkpoints, test scenarios, and definitions of done. | English |
+
+> These documents are historical engineering records, not specifications of the current system. They preserve the project's evolution, including experimental approaches, superseded decisions, mistakes, and the gradual transition from manual development to AI-assisted engineering.
+
+<p align="center">
   <a href="ltu-docs/media/originals/desktop/hero-admin.png">
     <img src="ltu-docs/media/originals/desktop/hero-admin.png" width="95%" alt="Administrator dashboard">
   </a>
@@ -65,7 +93,6 @@ The system is organized around academic relationships: faculties and departments
 
 A course request has to pass more than form validation. The selection window must be open, the student eligible, the credit load within the limit, the timetable free of conflicts and the section's capacity not yet used up. The request then waits for the student's advisor, who approves or rejects it, and that decision becomes part of the student's academic state. Repeat-course rules apply too, which is why the advisor panel flags a retake.
 
-<img width="1912" height="925" alt="image (53) (1)" src="https://github.com/user-attachments/assets/161f1d2d-ffe7-42d6-8b0a-d2bacdce8f45" />
 
 <p align="center">
   <a href="ltu-docs/media/originals/desktop/academic-course-selection.png">
@@ -267,6 +294,37 @@ As the application grew I relied more on coding agents for implementation, and k
 | **Early Sep** | Expanded academic model, grading, transcripts, repeat rules, timetables<br>and YORA workload scenarios. |
 | **Sep 2026** | Validation, interface work, the presentation on 9 September<br>and internship completion on 11 September. |
 | **Nov 2026** | LTU portfolio identity, English interface support<br>and the separate interactive showcase. |
+
+For a deeper look into the learning process, technical planning, implementation decisions, and validation history behind this project, explore the [Engineering Documentation](#engineering-documentation) archive, including the original Turkish technical learning notes.
+
+<h3>Illustrated Engineering Development Journal</h3>
+
+<p>
+  A chronological engineering record covering six weeks of
+  foundational learning, technical planning, implementation,
+  architectural decisions, debugging, and iterative refinement.
+</p>
+
+<p align="center">
+  <a href="ltu-docs/publications/engineering-development-journal.en.pdf">
+    <img
+      src="ltu-docs/publications/engineering-development-journal-cover.png"
+      width="35%"
+      alt="Illustrated Engineering Development Journal">
+  </a>
+</p>
+
+<p align="center">
+  <b>6 Weeks · 30 Working Days · 227 Recorded Hours</b>
+  <br>
+  <sub>29 pages of illustrated engineering history.</sub>
+  <br><br>
+  <a href="ltu-docs/publications/engineering-development-journal.en.pdf">
+    <img
+      src="https://img.shields.io/badge/READ_ENGINEERING_JOURNAL-PDF-991B1B?style=for-the-badge"
+      alt="Read Engineering Journal PDF">
+  </a>
+</p>
 
 <p align="center">
   <img src="ltu-docs/media/journey/early-sql-practice.png" width="49%" alt="Early practice database diagram with two related tables, departments and students">
