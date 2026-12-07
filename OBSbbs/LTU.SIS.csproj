@@ -186,6 +186,7 @@
     <Compile Include="Startup.cs" />
     <Compile Include="Helpers\DenetimHelper.cs" />
     <Compile Include="Helpers\GirisHizSiniri.cs" />
+    <Compile Include="Helpers\GizliAyar.cs" />
     <Compile Include="Helpers\IslemCalistirici.cs" />
     <Compile Include="Helpers\LogHelper.cs" />
     <Compile Include="Helpers\SaatCakismaHelper.cs" />

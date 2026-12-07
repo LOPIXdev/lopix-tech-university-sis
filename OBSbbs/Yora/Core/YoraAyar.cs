@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using OBSbbs.Helpers;
 using System.Linq;
 
 namespace OBSbbs.Yora.Core
@@ -524,9 +525,9 @@ namespace OBSbbs.Yora.Core
         /// <summary>
         /// FFB 6.3 — YORA kapanis raporunun yazilacagi Notion sayfasinin ID'si
         /// ("Yora.Notion.PageId"). YEDA'nin sayfasindan (<c>Yeda.Notion.PageId</c>)
-        /// AYRIDIR; YORA bagimsiz bir sayfaya yazar. Anahtar yoksa/bossa gomulu
-        /// varsayilana duser (bkz. <see cref="VarsayilanNotionPageId"/>). Tire'li
-        /// veya tiresiz UUID kabul edilir.
+        /// AYRIDIR; YORA bagimsiz bir sayfaya yazar. Gomulu varsayilan YOKTUR:
+        /// anahtar yoksa, bossa veya redaksiyon isareti iceriyorsa bos doner ve
+        /// Notion gonderimi yapilandirilmamis sayilir. Tire'li veya tiresiz UUID kabul edilir.
         /// </summary>
         public static string NotionPageId
         {
@@ -645,9 +646,6 @@ namespace OBSbbs.Yora.Core
 
         private const string VarsayilanNotionBaslik = "YORA TEST RAPORLARI";
 
-        /// <summary>Anahtar bos/tanimsizsa kullanilacak YORA Notion sayfa ID'si (tiresiz UUID).</summary>
-        private const string VarsayilanNotionPageId = "***REDACTED-K11***";
-
         private static string NotionBaslikOku()
         {
             string ham = StringOku("Yora.Notion.Baslik", VarsayilanNotionBaslik);
@@ -656,8 +654,7 @@ namespace OBSbbs.Yora.Core
 
         private static string NotionPageIdOku()
         {
-            string ham = StringOku("Yora.Notion.PageId", VarsayilanNotionPageId);
-            return string.IsNullOrWhiteSpace(ham) ? VarsayilanNotionPageId : ham.Trim();
+            return GizliAyar.Temizle(StringOku("Yora.Notion.PageId", string.Empty));
         }
 
         /// <summary>Virgulle ayrilmis senaryo kodu listesini ayristirir; hicbir kosulda exception firlatmaz.</summary>

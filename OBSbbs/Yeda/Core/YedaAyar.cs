@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Configuration;
+using OBSbbs.Helpers;
 using System.Diagnostics;
 
 namespace OBSbbs.Yeda.Core
@@ -49,13 +50,13 @@ namespace OBSbbs.Yeda.Core
             new Lazy<string>(() => NotionTokenOku());
 
         private static readonly Lazy<string> _notionSayfaId =
-            new Lazy<string>(() => StringOku("Yeda.Notion.PageId", string.Empty).Trim());
+            new Lazy<string>(() => GizliAyar.Temizle(StringOku("Yeda.Notion.PageId", string.Empty)));
 
         private static readonly Lazy<string> _notionBaslik =
             new Lazy<string>(() => NotionBaslikOku());
 
         private static readonly Lazy<string> _kapiSifresi =
-            new Lazy<string>(() => StringOku("Yeda.Gate.Password", "***REDACTED-K06***"));
+            new Lazy<string>(() => GizliAyar.Temizle(StringOku("Yeda.Gate.Password", string.Empty)));
 
         private static readonly Lazy<int> _kapiMaxDeneme =
             new Lazy<int>(() => IntOku("Yeda.Gate.MaxAttempts", 5));
@@ -173,11 +174,22 @@ namespace OBSbbs.Yeda.Core
 
         /// <summary>
         /// Okuyucu panelinin demo kapi sifresi ("Yeda.Gate.Password").
-        /// Varsayilan "***REDACTED-K06***". GERCEK BIR YETKI SINIRI DEGILDIR.
+        /// Gomulu varsayilan YOKTUR: anahtar yoksa, bossa veya redaksiyon isareti
+        /// iceriyorsa bos doner ve kapi hicbir sifreyi kabul etmez
+        /// (bkz. <see cref="KapiYapilandirildi"/>). GERCEK BIR YETKI SINIRI DEGILDIR.
         /// </summary>
         public static string KapiSifresi
         {
             get { return _kapiSifresi.Value; }
+        }
+
+        /// <summary>
+        /// Kapi sifresi gecerli bicimde yapilandirilmis mi? false ise kapi
+        /// fail-closed calisir: bos girdi dahil hicbir sifre kabul edilmez.
+        /// </summary>
+        public static bool KapiYapilandirildi
+        {
+            get { return _kapiSifresi.Value.Length > 0; }
         }
 
         /// <summary>
@@ -207,7 +219,7 @@ namespace OBSbbs.Yeda.Core
             try
             {
                 string ortam = Environment.GetEnvironmentVariable("YEDA_AI_KEY");
-                if (!string.IsNullOrWhiteSpace(ortam))
+                if (GizliAyar.GecerliMi(ortam))
                 {
                     return ortam.Trim();
                 }
@@ -218,7 +230,7 @@ namespace OBSbbs.Yeda.Core
                 Trace.TraceWarning("[YEDA] YEDA_AI_KEY ortam degiskeni okunamadi, Web.config'e dusuluyor: " + ex.Message);
             }
 
-            return (StringOku("Yeda.Ai.ApiKey", string.Empty) ?? string.Empty).Trim();
+            return GizliAyar.Temizle(StringOku("Yeda.Ai.ApiKey", string.Empty));
         }
 
         /// <summary>Notion baslik ayari bos birakilirsa kullanilacak deger.</summary>
@@ -234,7 +246,7 @@ namespace OBSbbs.Yeda.Core
             try
             {
                 string ortam = Environment.GetEnvironmentVariable("YEDA_NOTION_TOKEN");
-                if (!string.IsNullOrWhiteSpace(ortam))
+                if (GizliAyar.GecerliMi(ortam))
                 {
                     return ortam.Trim();
                 }
@@ -245,7 +257,7 @@ namespace OBSbbs.Yeda.Core
                 Trace.TraceWarning("[YEDA] YEDA_NOTION_TOKEN ortam degiskeni okunamadi, Web.config'e dusuluyor: " + ex.Message);
             }
 
-            return (StringOku("Yeda.Notion.Token", string.Empty) ?? string.Empty).Trim();
+            return GizliAyar.Temizle(StringOku("Yeda.Notion.Token", string.Empty));
         }
 
         /// <summary>

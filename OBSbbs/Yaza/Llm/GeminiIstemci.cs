@@ -207,7 +207,7 @@ namespace OBSbbs.Yaza.Llm
                 try
                 {
                     string deger = Environment.GetEnvironmentVariable(OrtamDegiskeni, kapsam);
-                    if (!string.IsNullOrWhiteSpace(deger))
+                    if (GizliAyar.GecerliMi(deger))
                     {
                         return deger.Trim();
                     }

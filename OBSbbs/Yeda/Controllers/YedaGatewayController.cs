@@ -72,7 +72,9 @@ namespace OBSbbs.Yeda.Controllers
                 return View("~/Yeda/Views/Gateway/Kapi.cshtml");
             }
 
-            if (SabitZamanliEsit(sifre, YedaAyar.KapiSifresi))
+            // CLEAN-03: sifre yapilandirilmamissa SabitZamanliEsit("", "") true donerdi;
+            // KapiYapilandirildi kontrolu kapinin bu durumda fail-closed kalmasini saglar.
+            if (YedaAyar.KapiYapilandirildi && SabitZamanliEsit(sifre, YedaAyar.KapiSifresi))
             {
                 DenemeSayisiniYaz(0);
                 KapiyiAc();

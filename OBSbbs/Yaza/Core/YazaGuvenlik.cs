@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Configuration;
+using OBSbbs.Helpers;
 
 namespace OBSbbs.Yaza.Core
 {
@@ -8,7 +9,9 @@ namespace OBSbbs.Yaza.Core
     /// YAZA gizli giriş kapısının parola ve hız-sınırı mantığı.
     /// <para>
     /// Parola <c>Web.config</c> içindeki <c>appSettings["YazaParola"]</c> anahtarından
-    /// okunur; anahtar yoksa geliştirme kolaylığı için <c>"***REDACTED-K12***"</c> kullanılır.
+    /// okunur; değer izlenmeyen <c>Secrets.local.config</c> dosyasından gelir. Anahtar yoksa,
+    /// boşsa veya bir redaksiyon işareti içeriyorsa konsol KAPALI kalır: gömülü varsayılan
+    /// parola YOKTUR (CLEAN-03, fail-closed).
     /// </para>
     /// <para>
     /// Hız sınırı ana projedeki <c>Helpers/GirisHizSiniri.cs</c> desenini örnek alır
@@ -17,9 +20,6 @@ namespace OBSbbs.Yaza.Core
     /// </summary>
     public static class YazaGuvenlik
     {
-        /// <summary>Web.config'te <c>YazaParola</c> tanımlı değilse kullanılacak parola.</summary>
-        private const string VarsayilanParola = "***REDACTED-K12***";
-
         /// <summary>Hız-sınırı penceresi (dakika).</summary>
         private const int PencereDakika = 5;
 
@@ -35,14 +35,22 @@ namespace OBSbbs.Yaza.Core
         private static readonly ConcurrentDictionary<string, Sayac> _sayaclar =
             new ConcurrentDictionary<string, Sayac>();
 
-        /// <summary>Geçerli konsol parolası (Web.config veya varsayılan).</summary>
+        /// <summary>
+        /// Geçerli konsol parolası. Yapılandırılmamışsa (anahtar yok, boş veya
+        /// redaksiyon işareti) boş string döner.
+        /// </summary>
         public static string Parola
         {
             get
             {
-                string ham = ConfigurationManager.AppSettings["YazaParola"];
-                return string.IsNullOrWhiteSpace(ham) ? VarsayilanParola : ham.Trim();
+                return GizliAyar.Temizle(ConfigurationManager.AppSettings["YazaParola"]);
             }
+        }
+
+        /// <summary>Konsol parolası geçerli biçimde yapılandırılmış mı?</summary>
+        public static bool Yapilandirildi
+        {
+            get { return Parola.Length > 0; }
         }
 
         /// <summary>
@@ -51,12 +59,14 @@ namespace OBSbbs.Yaza.Core
         /// </summary>
         public static bool ParolaDogruMu(string girilen)
         {
-            if (girilen == null)
+            // Parola yapılandırılmamışsa hiçbir girdi (boş girdi dahil) kabul edilmez.
+            string beklenen = Parola;
+            if (girilen == null || beklenen.Length == 0)
             {
                 return false;
             }
 
-            return string.Equals(girilen.Trim(), Parola, StringComparison.Ordinal);
+            return string.Equals(girilen.Trim(), beklenen, StringComparison.Ordinal);
         }
 
         /// <summary>
